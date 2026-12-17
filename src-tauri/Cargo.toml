@@ -1,6 +1,6 @@
 [package]
 name = "proflo"
-version = "0.1.7"
+version = "1.0.0"
 description = "Ideas have room to grow."
 authors = ["MoroAJoseph"]
 edition = "2024"

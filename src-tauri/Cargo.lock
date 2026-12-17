@@ -2908,7 +2908,7 @@ dependencies = [
 
 [[package]]
 name = "proflo"
-version = "0.1.7"
+version = "1.0.0"
 dependencies = [
  "chrono",
  "image",
