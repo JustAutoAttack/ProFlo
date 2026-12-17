@@ -19,8 +19,7 @@
         "minWidth": 800,
         "minHeight": 600,
         "decorations": false,
-        "dragDropEnabled": false,
-        "devtools": true
+        "dragDropEnabled": false
       }
     ],
     "security": {
