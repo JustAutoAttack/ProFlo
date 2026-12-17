@@ -1,0 +1,262 @@
+import { useCallback, useEffect, type RefObject } from "react";
+import {
+  expandDrop,
+  onFilesDropped,
+  pickFolder,
+  pickImages,
+  scanFolder,
+} from "../../ipc/assets";
+import type { SpaceStore } from "../../model/space";
+import { useImportUiStore } from "../../stores/importUi";
+import { useConfirmStore } from "../../stores/confirm";
+import { useUrlImportStore } from "../../stores/urlImport";
+import { useLibraryStore } from "../../stores/library";
+import { pushEvent } from "../../stores/feed";
+import { useSelectionStore } from "../../stores/selection";
+import { screenToWorld, type Point } from "../camera/camera";
+import { currentSpace, validPath, type Nav } from "../camera/nav";
+import type { Size } from "../camera/rebase";
+import { hitItem } from "./items";
+
+const VIEW_SHARE = 0.25; // an imported image's longest side, as a share of the view
+
+type Target = { parent: string | number; at: Point; size: number };
+
+/** A long list of failures would swamp the notice, so only the first few are shown. */
+function summarize(failed: string[]): string {
+  const shown = failed.slice(0, 3).join(" · ");
+  return failed.length > 3 ? `${shown} · and ${failed.length - 3} more` : shown;
+}
+
+function setNotice(message: string | null) {
+  if (message) pushEvent(message, "error");
+}
+
+/** Selects what was just imported, if it landed in the space being viewed. */
+function selectImported(parent: Target["parent"], placements: number[]) {
+  const selection = useSelectionStore.getState();
+  if (placements.length === 0 || selection.space !== Number(parent)) return;
+  selection.setSelected(placements.map(String));
+}
+
+export function useImageImport(
+  store: SpaceStore,
+  element: RefObject<HTMLDivElement | null>,
+  navRef: RefObject<Nav>,
+  sizeRef: RefObject<Size>,
+) {
+  const resolveTarget = useCallback(
+    (screen: Point, intoFrames: boolean): Target => {
+      const { path, camera } = navRef.current;
+      const space = currentSpace(store, validPath(store, path));
+      let parent = space.id;
+      let at = screenToWorld(camera, screen);
+      let size = (sizeRef.current.width / camera.zoom) * VIEW_SHARE;
+
+      // Dropping onto a space frame places the images inside it
+      const hit = intoFrames ? hitItem(space.items, at) : null;
+      if (hit?.kind === "space") {
+        const { bounds, id } = store.spaces[hit.spaceId];
+        parent = id;
+        at = {
+          x: bounds.x + bounds.width / 2,
+          y: bounds.y + bounds.height / 2,
+        };
+        size = bounds.width * VIEW_SHARE;
+      }
+      return { parent, at, size };
+    },
+    [store, navRef, sizeRef],
+  );
+
+  const run = useCallback(async (paths: string[], target: Target) => {
+    if (paths.length === 0) return;
+    const ui = useImportUiStore.getState();
+    ui.setProgress({ done: 0, total: paths.length });
+    const failed = await useLibraryStore.getState().importImages(
+      Number(target.parent),
+      paths,
+      target.at,
+      target.size,
+      (done, total) => ui.setProgress({ done, total }),
+      (placements) => selectImported(target.parent, placements),
+    );
+    ui.setProgress(null);
+    setNotice(failed.length > 0 ? summarize(failed) : null);
+  }, []);
+
+  /** Dropped files import at once. A dropped folder is only imported after it is confirmed. */
+  const importDrop = useCallback(
+    async (paths: string[], screen: Point) => {
+      const target = resolveTarget(screen, true);
+      const drop = await expandDrop(paths).catch(() => null);
+      if (!drop || drop.folders.length === 0) {
+        void run(drop ? drop.files : paths, target);
+        return;
+      }
+      const inFolders = drop.folders.flatMap((folder) => folder.paths);
+      const all = [...drop.files, ...inFolders];
+      if (all.length === 0) {
+        setNotice("The dropped folder has no images to import.");
+        return;
+      }
+      const names = drop.folders.map((folder) => `“${folder.name}”`).join(", ");
+      const extra =
+        drop.files.length > 0
+          ? `, plus ${drop.files.length} dropped file${drop.files.length === 1 ? "" : "s"}`
+          : "";
+      useConfirmStore.getState().ask({
+        title:
+          drop.folders.length === 1
+            ? "Import from this folder?"
+            : "Import from these folders?",
+        description: `${names}: ${inFolders.length} image${inFolders.length === 1 ? "" : "s"}${extra}. Images inside subfolders are not included.`,
+        confirmLabel: `Import ${all.length}`,
+        onConfirm: () => void run(all, target),
+      });
+    },
+    [run, resolveTarget],
+  );
+
+  const pickFilesAt = useCallback(
+    async (screen: Point) => {
+      const target = resolveTarget(screen, false);
+      await run(await pickImages(), target);
+    },
+    [resolveTarget, run],
+  );
+
+  /** A folder is only imported after it is confirmed. */
+  const pickFolderAt = useCallback(
+    async (screen: Point) => {
+      const target = resolveTarget(screen, false);
+      const chosen = await pickFolder();
+      if (!chosen) return;
+      try {
+        const scan = await scanFolder(chosen);
+        if (scan.paths.length === 0) {
+          setNotice(`“${scan.name}” has no images to import.`);
+          return;
+        }
+        const count = scan.paths.length;
+        useConfirmStore.getState().ask({
+          title: "Import from this folder?",
+          description: `“${scan.name}” has ${count} image${count === 1 ? "" : "s"}. Images inside its subfolders are not included.`,
+          confirmLabel: `Import ${count}`,
+          onConfirm: () => void run(scan.paths, target),
+        });
+      } catch (error) {
+        setNotice(String(error));
+      }
+    },
+    [resolveTarget, run],
+  );
+
+  useEffect(
+    () =>
+      onFilesDropped((paths, at) => {
+        if (!element.current) return;
+        const bounds = element.current.getBoundingClientRect();
+        const x = at.x - bounds.left;
+        const y = at.y - bounds.top;
+        if (x < 0 || y < 0 || x > bounds.width || y > bounds.height) return;
+        void importDrop(paths, { x, y });
+      }),
+    [element, importDrop],
+  );
+
+  const importUrl = useCallback(
+    async (input: string, screen: Point) => {
+      const urls = input
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean);
+      const target = resolveTarget(screen, true);
+      const ui = useImportUiStore.getState();
+      const columns = Math.ceil(Math.sqrt(urls.length));
+      const cell = target.size * 1.05;
+      const failed: string[] = [];
+      const placed: number[] = [];
+      for (const [i, url] of urls.entries()) {
+        ui.setProgress({ done: i, total: urls.length });
+        const at = {
+          x: target.at.x + (i % columns) * cell,
+          y: target.at.y + Math.floor(i / columns) * cell,
+        };
+        failed.push(
+          ...(await useLibraryStore
+            .getState()
+            .importUrl(Number(target.parent), url, at, target.size, (ids) =>
+              placed.push(...ids),
+            )),
+        );
+      }
+      ui.setProgress(null);
+      selectImported(target.parent, placed);
+      setNotice(failed.length > 0 ? summarize(failed) : null);
+    },
+    [resolveTarget],
+  );
+
+  const askUrl = useCallback(
+    (screen: Point) => {
+      useUrlImportStore.getState().ask((url) => void importUrl(url, screen));
+    },
+    [importUrl],
+  );
+
+  // Images dragged in from a web page carry an address instead of a file
+  useEffect(() => {
+    const node = element.current;
+    if (!node) return;
+
+    function addressOf(event: DragEvent): string | null {
+      const data = event.dataTransfer;
+      if (!data || data.files.length > 0) return null;
+      const html = data.getData("text/html");
+      const src = /<img[^>]+src=["']([^"']+)["']/i.exec(html)?.[1];
+      const list = data
+        .getData("text/uri-list")
+        .split("\n")
+        .find((line) => line && !line.startsWith("#"));
+      const url = (src || list || data.getData("text/plain") || "").trim();
+      return /^(https?:\/\/|data:image\/)/i.test(url) ? url : null;
+    }
+
+    function onDragOver(event: DragEvent) {
+      const types = Array.from(event.dataTransfer?.types ?? []);
+      if (types.includes("Files")) return;
+      if (
+        types.some((t) =>
+          ["text/uri-list", "text/html", "text/plain"].includes(t),
+        )
+      ) {
+        event.preventDefault();
+      }
+    }
+
+    function onDrop(event: DragEvent) {
+      const url = addressOf(event);
+      if (!url || !node) return;
+      event.preventDefault();
+      const bounds = node.getBoundingClientRect();
+      void importUrl(url, {
+        x: event.clientX - bounds.left,
+        y: event.clientY - bounds.top,
+      });
+    }
+
+    node.addEventListener("dragover", onDragOver);
+    node.addEventListener("drop", onDrop);
+    return () => {
+      node.removeEventListener("dragover", onDragOver);
+      node.removeEventListener("drop", onDrop);
+    };
+  }, [element, importUrl]);
+
+  return {
+    pickFilesAt,
+    pickFolderAt,
+    askUrl,
+  };
+}

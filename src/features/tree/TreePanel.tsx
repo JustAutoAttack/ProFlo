@@ -1,0 +1,206 @@
+import { useEffect, useRef, useState } from "react";
+import { Folder as Home } from "lucide-react";
+import { placementsIn, ROOT_ID, type Id } from "@/model/library";
+import { useDashboardStore } from "@/stores/dashboard";
+import { useLibraryStore } from "@/stores/library";
+import { useNavigationStore } from "@/stores/navigation";
+import { useSelectionStore } from "@/stores/selection";
+import { NO_ROWS, useTreeStore } from "@/stores/tree";
+import { goHome, isInside, moveInto, newSpaceRect } from "./treeActions";
+import { TreeMenu } from "./TreeMenu";
+import { TreeNode } from "./TreeNode";
+import type { MenuState, TreeControls } from "./types";
+
+export default function TreePanel({
+  panelId = "library",
+}: {
+  panelId?: string;
+}) {
+  const library = useLibraryStore((state) => state.library);
+  const root = useDashboardStore((state) => state.project) ?? ROOT_ID;
+  const selected = useSelectionStore((state) => state.selected);
+  const atHome = useNavigationStore((state) => state.path.length < 2);
+  const expanded = useTreeStore((state) => state.sets[panelId] ?? NO_ROWS);
+  const toggleIn = useTreeStore((state) => state.toggleIn);
+  const toggle = (id: number) => toggleIn(panelId, id);
+  const [dropTarget, setDropTarget] = useState<Id | null>(null);
+  const [renaming, setRenaming] = useState<Id | null>(null);
+  const [menu, setMenu] = useState<MenuState | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const justDragged = useRef(false);
+
+  // Close the menu on any outside press or Escape
+  const menuOpen = menu !== null;
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onPointerDown(event: globalThis.PointerEvent) {
+      if (!menuRef.current?.contains(event.target as Node)) setMenu(null);
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenu(null);
+    }
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
+
+  const ctl: TreeControls = {
+    dropTarget,
+    renaming,
+    consumeDrag: () => {
+      const was = justDragged.current;
+      justDragged.current = false;
+      return was;
+    },
+    startDrag: (event, placementId) => {
+      if (event.button !== 0) return;
+      const startX = event.clientX;
+      const startY = event.clientY;
+      const chosen = useSelectionStore.getState().selected.map(Number);
+      const ids = chosen.includes(placementId) ? chosen : [placementId];
+      let dragging = false;
+      let target: Id | null = null;
+
+      function targetAt(e: globalThis.PointerEvent): Id | null {
+        const element = document
+          .elementFromPoint(e.clientX, e.clientY)
+          ?.closest<HTMLElement>("[data-drop-space]");
+        if (!element) return null;
+        const space = Number(element.dataset.dropSpace);
+        const current = useLibraryStore.getState().library;
+        const blocked = ids.some((id) => {
+          const placement = current.placements[id];
+          return placement && isInside(current, placement.object, space);
+        });
+        return blocked ? null : space;
+      }
+
+      function onMove(e: globalThis.PointerEvent) {
+        if (
+          !dragging &&
+          Math.hypot(e.clientX - startX, e.clientY - startY) < 5
+        ) {
+          return;
+        }
+        dragging = true;
+        target = targetAt(e);
+        setDropTarget(target);
+      }
+
+      function onUp() {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        if (!dragging) return;
+        justDragged.current = true;
+        window.setTimeout(() => (justDragged.current = false), 0);
+        setDropTarget(null);
+        if (target !== null) {
+          moveInto(useLibraryStore.getState().library, target, ids);
+        }
+      }
+
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+    },
+    openMenu: (event, placementId) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (
+        placementId !== null &&
+        !useSelectionStore.getState().selected.includes(String(placementId))
+      ) {
+        useSelectionStore.getState().setSelected([String(placementId)]);
+      }
+      setMenu({ x: event.clientX, y: event.clientY, placement: placementId });
+    },
+    finishRename: (object, title) => {
+      setRenaming(null);
+      const trimmed = title?.trim();
+      if (trimmed) void useLibraryStore.getState().rename(object, trimmed);
+    },
+  };
+
+  const target =
+    menu?.placement != null ? library.placements[menu.placement] : null;
+  const targetObject = target ? library.objects[target.object] : null;
+  const selectedPlacements = selected.map(Number);
+  const anyGrouped = selectedPlacements.some(
+    (id) => library.placements[id]?.group != null,
+  );
+
+  function createSpace() {
+    // Inside the right-clicked space, beside the right-clicked item, or in Home
+    const parent =
+      targetObject?.kind === "space"
+        ? targetObject.id
+        : target
+          ? target.space
+          : root;
+    if (target && targetObject?.kind === "space") {
+      useTreeStore.getState().expandIn(panelId, [target.id]);
+    }
+    void useLibraryStore
+      .getState()
+      .createSpace(parent, "New space", newSpaceRect(library, parent));
+  }
+
+  const homeTitle = library.objects[root]?.title ?? "Home";
+
+  return (
+    <div
+      data-tree-root
+      className="min-h-full"
+      onContextMenu={(event) => ctl.openMenu(event, null)}
+    >
+      <div
+        data-drop-space={root}
+        role="button"
+        tabIndex={0}
+        title="Go to Home"
+        className={`mb-1 flex cursor-default items-center gap-1 rounded px-1 py-0.5 text-sm select-none ${
+          dropTarget === root
+            ? "ring-primary ring-2 ring-inset"
+            : atHome && selected.length === 0
+              ? "bg-accent text-accent-foreground"
+              : "hover:bg-accent/50"
+        }`}
+        onClick={() => goHome(root)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") goHome(root);
+        }}
+      >
+        <Home className="text-muted-foreground size-3.5 shrink-0" />
+        <span className="truncate">{homeTitle}</span>
+      </div>
+      {placementsIn(library, root).map((placement) => (
+        <TreeNode
+          key={placement.id}
+          library={library}
+          placementId={placement.id}
+          depth={0}
+          path={[root]}
+          expanded={expanded}
+          toggle={toggle}
+          ctl={ctl}
+        />
+      ))}
+
+      {menu && (
+        <TreeMenu
+          menu={menu}
+          menuRef={menuRef}
+          target={target}
+          targetObject={targetObject}
+          selectedPlacements={selectedPlacements}
+          anyGrouped={anyGrouped}
+          setMenu={setMenu}
+          setRenaming={setRenaming}
+          createSpace={createSpace}
+        />
+      )}
+    </div>
+  );
+}

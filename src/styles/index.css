@@ -1,0 +1,444 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* --------------------------------------------------
+   THEME TOKENS
+-------------------------------------------------- */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-cta: var(--cta);
+  --color-cta-foreground: var(--cta-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* --------------------------------------------------
+   LIGHT THEME
+-------------------------------------------------- */
+
+:root {
+  color-scheme: light;
+
+  --radius: 0.625rem;
+
+  --background: oklch(0.985 0 0);
+  --foreground: oklch(0.16 0 0);
+
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.16 0 0);
+
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.16 0 0);
+
+  --primary: oklch(0.23 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+
+  --secondary: oklch(0.94 0 0);
+  --secondary-foreground: oklch(0.2 0 0);
+
+  --muted: oklch(0.95 0 0);
+  --muted-foreground: oklch(0.43 0 0);
+
+  /* Higher contrast hover */
+  --accent: oklch(0.88 0 0);
+  --accent-foreground: oklch(0.14 0 0);
+
+  /* Stronger selected state */
+  --selection: oklch(0.82 0 0);
+  --selection-foreground: oklch(0.1 0 0);
+
+  --destructive: oklch(0.58 0.22 27);
+  --destructive-foreground: oklch(0.985 0 0);
+
+  --border: oklch(0.87 0 0);
+  --input: oklch(0.87 0 0);
+  --ring: oklch(0.48 0 0);
+
+  --chart-1: oklch(0.55 0 0);
+  --chart-2: oklch(0.65 0 0);
+  --chart-3: oklch(0.45 0 0);
+  --chart-4: oklch(0.75 0 0);
+  --chart-5: oklch(0.35 0 0);
+
+  --sidebar: oklch(0.97 0 0);
+  --sidebar-foreground: oklch(0.16 0 0);
+  --sidebar-primary: oklch(0.23 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.88 0 0);
+  --sidebar-accent-foreground: oklch(0.14 0 0);
+  --sidebar-border: oklch(0.87 0 0);
+  --sidebar-ring: oklch(0.48 0 0);
+
+  /* The surface the docks sit on, a step apart from the header and footer */
+  --dock-backdrop: oklch(0.94 0 0);
+  --dock-accent: var(--ring);
+  /* The path being viewed in the tree: a darker step of the accent */
+  --branch: color-mix(in srgb, var(--primary) 70%, black);
+  /* Call to action: replaced at runtime by the icon's main color */
+  --cta: oklch(0.55 0.2 262);
+  --cta-foreground: oklch(0.99 0 0);
+}
+
+/* --------------------------------------------------
+   DARK THEME
+-------------------------------------------------- */
+
+.dark {
+  color-scheme: dark;
+
+  --background: oklch(0.15 0 0);
+  --foreground: oklch(0.96 0 0);
+
+  --card: oklch(0.19 0 0);
+  --card-foreground: oklch(0.96 0 0);
+
+  --popover: oklch(0.19 0 0);
+  --popover-foreground: oklch(0.96 0 0);
+
+  --primary: oklch(0.92 0 0);
+  --primary-foreground: oklch(0.16 0 0);
+
+  --secondary: oklch(0.25 0 0);
+  --secondary-foreground: oklch(0.96 0 0);
+
+  --muted: oklch(0.23 0 0);
+  --muted-foreground: oklch(0.7 0 0);
+
+  /* Higher contrast hover */
+  --accent: oklch(0.32 0 0);
+  --accent-foreground: oklch(0.99 0 0);
+
+  /* Stronger selected state */
+  --selection: oklch(0.4 0 0);
+  --selection-foreground: oklch(0.99 0 0);
+
+  --destructive: oklch(0.65 0.19 25);
+  --destructive-foreground: oklch(0.99 0 0);
+
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.65 0 0);
+
+  --chart-1: oklch(0.7 0 0);
+  --chart-2: oklch(0.6 0 0);
+  --chart-3: oklch(0.8 0 0);
+  --chart-4: oklch(0.5 0 0);
+  --chart-5: oklch(0.4 0 0);
+
+  --sidebar: oklch(0.18 0 0);
+  --sidebar-foreground: oklch(0.96 0 0);
+  --sidebar-primary: oklch(0.7 0 0);
+  --sidebar-primary-foreground: oklch(0.12 0 0);
+  --sidebar-accent: oklch(0.32 0 0);
+  --sidebar-accent-foreground: oklch(0.99 0 0);
+  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-ring: oklch(0.65 0 0);
+
+  --dock-backdrop: oklch(0.115 0 0);
+  --dock-accent: var(--ring);
+  --branch: var(--primary);
+}
+
+/* The icon and custom accents are written at runtime (IconAccentSync). */
+
+/* Call to action: the icon's gradient, over the solid colour until the icon is sampled */
+.bg-cta {
+  background-image: var(--cta-gradient, none);
+}
+
+/* CTA buttons (the logo button too): a gradient border at rest, the gradient fill on hover */
+button.bg-cta {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--background), var(--background)) padding-box,
+    var(--cta-gradient, linear-gradient(var(--cta), var(--cta))) border-box;
+  color: var(--foreground);
+}
+
+button.bg-cta:not(:disabled):hover {
+  background: var(--cta-gradient, linear-gradient(var(--cta), var(--cta)))
+    border-box;
+  color: white;
+  /* Keeps white text legible over the yellow and green parts */
+  text-shadow: 0 1px 2px rgb(0 0 0 / 55%);
+}
+
+/* --------------------------------------------------
+   NOTICES: the bar that drains as a notice fades
+-------------------------------------------------- */
+
+.notice-bar {
+  height: 2px;
+  background: var(--primary);
+  opacity: 0.7;
+  transform-origin: left center;
+  animation-name: notice-drain;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes notice-drain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* --------------------------------------------------
+   BASE STYLES
+-------------------------------------------------- */
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    min-height: 100vh;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* --------------------------------------------------
+   INTERACTION STATES
+-------------------------------------------------- */
+
+/* Hover only applies to intentional interactive rows.
+   Do not globally override every button. */
+
+[role="menuitem"]:hover:not([aria-disabled="true"]),
+[role="tab"]:hover:not([aria-disabled="true"]),
+[data-tree-row]:hover:not([data-selected="true"]) {
+  background-color: var(--accent) !important;
+  color: var(--accent-foreground) !important;
+}
+
+/* Every button hovers in the accent */
+
+button:not(:disabled):not([aria-pressed="true"]):not([data-active="true"]):not(
+    [data-tool-active="true"]
+  ):not([data-variant="destructive"]):not([data-variant="default"]):not(
+    [aria-current="true"]
+  ):not([data-destructive]):not([role="switch"]):not([data-no-hover]):not(
+    [aria-haspopup="menu"][aria-expanded="true"]
+  ):hover,
+[role="button"]:not([aria-disabled="true"]):not([aria-pressed="true"]):not(
+    [data-no-hover]
+  ):hover,
+[role="option"]:not([aria-disabled="true"]):not([aria-selected="true"]):hover,
+summary:hover,
+a[href]:not([data-no-hover]):hover {
+  background-color: var(--accent) !important;
+  color: var(--accent-foreground) !important;
+}
+
+button:not(:disabled):not([aria-pressed="true"]):not([role="switch"]):hover svg,
+summary:hover svg {
+  color: inherit;
+}
+
+/* Dropdowns */
+
+select:not(:disabled):hover {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+}
+
+select option:checked,
+select option:hover {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+select,
+input[type="range"] {
+  accent-color: var(--primary);
+}
+
+/* Selected states */
+
+[role="tab"][data-state="active"],
+[role="tab"][aria-selected="true"],
+[data-tree-row][data-selected="true"],
+[role="menuitem"][data-active="true"],
+[aria-current="true"],
+button[aria-haspopup="menu"][aria-expanded="true"],
+button[aria-pressed="true"] {
+  background-color: var(--selection) !important;
+  color: var(--selection-foreground) !important;
+  font-weight: 600;
+}
+
+/* Keep selected items selected when hovered */
+
+[role="tab"][data-state="active"]:hover,
+[role="tab"][aria-selected="true"]:hover,
+[data-tree-row][data-selected="true"]:hover,
+[role="menuitem"][data-active="true"]:hover,
+[aria-current="true"]:hover,
+button[aria-pressed="true"]:hover {
+  background-color: var(--selection) !important;
+  color: var(--selection-foreground) !important;
+}
+
+/* Tool active states */
+
+[data-tool-active="true"],
+[data-tool][data-active="true"] {
+  background-color: var(--selection);
+  color: var(--selection-foreground);
+}
+
+/* Destructive hover states */
+
+[data-destructive]:hover,
+button[data-variant="destructive"]:hover:not(:disabled) {
+  background-color: color-mix(
+    in srgb,
+    var(--destructive) 65%,
+    var(--accent)
+  ) !important;
+  color: var(--destructive-foreground) !important;
+}
+
+/* --------------------------------------------------
+   FOCUS STATES
+-------------------------------------------------- */
+
+:where(
+  button,
+  [role="tab"],
+  [role="menuitem"],
+  [data-tree-row],
+  input,
+  textarea,
+  select
+):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------
+   REDUCED MOTION
+-------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* scrollbars: quiet at rest, the accent colour while the pointer is over them */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--foreground) 22%, transparent)
+    transparent;
+}
+*:hover {
+  scrollbar-color: color-mix(in srgb, var(--dock-accent) 70%, transparent)
+    transparent;
+}
+
+/* Focus mode with the accent off: the CTA goes neutral too */
+:root[data-focus-neutral] {
+  --cta: var(--foreground);
+  --cta-foreground: var(--background);
+  --cta-gradient: linear-gradient(var(--cta), var(--cta));
+}
+
+/* The glow on a stroke the eraser touched: shows, then fades */
+@keyframes proflo-erase {
+  0% {
+    opacity: 1;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The ProFlo logo button: no border at rest, the CTA on hover */
+button.bg-cta.logo-button:not(:hover) {
+  background: transparent;
+  border-color: transparent;
+  color: var(--foreground);
+}

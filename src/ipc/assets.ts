@@ -1,0 +1,109 @@
+import { invoke, Channel, convertFileSrc } from ".";
+import { getCurrentWebview } from "@tauri-apps/api/webview";
+import type { Applied, Id } from "../model/library";
+import type { ImageAsset } from "../model/space";
+
+type AssetInfo = Omit<ImageAsset, "url"> & { path: string };
+
+const toAsset = ({ path, ...rest }: AssetInfo): ImageAsset => ({
+  ...rest,
+  url: convertFileSrc(path),
+});
+
+export async function listAssets(): Promise<ImageAsset[]> {
+  return (await invoke<AssetInfo[]>("list_assets")).map(toAsset);
+}
+
+export function pickImages(): Promise<string[]> {
+  return invoke<string[]>("pick_images");
+}
+
+export async function importImages(
+  parent: Id,
+  paths: string[],
+  at: { x: number; y: number },
+  size: number,
+  onProgress?: (done: number, total: number) => void,
+) {
+  const progress = new Channel<{ done: number; total: number }>();
+  progress.onmessage = ({ done, total }) => onProgress?.(done, total);
+  const result = await invoke<{
+    applied: Applied | null;
+    assets: AssetInfo[];
+    failed: string[];
+  }>("import_images", { parent, paths, at, size, progress });
+  return { ...result, assets: result.assets.map(toAsset) };
+}
+
+/** Reports files dropped on the window, in CSS pixels. Returns a stop function. */
+export function onFilesDropped(
+  handler: (paths: string[], at: { x: number; y: number }) => void,
+): () => void {
+  const listening = getCurrentWebview().onDragDropEvent(({ payload }) => {
+    if (payload.type !== "drop") return;
+    const ratio = window.devicePixelRatio || 1;
+    const { x, y } = payload.position;
+    handler(payload.paths, { x: x / ratio, y: y / ratio });
+  });
+  return () => void listening.then((stop) => stop());
+}
+
+/** Copies picked files into the library without placing them on a canvas. */
+export async function addLibraryImages() {
+  const result = await invoke<{ assets: AssetInfo[]; failed: string[] }>(
+    "add_library_images",
+  );
+  return { ...result, assets: result.assets.map(toAsset) };
+}
+
+/** Uses an image from the library as an object's picture. */
+export function setCover(object: Id, assetId: string): Promise<Applied> {
+  return invoke<Applied>("set_cover", { object, assetId });
+}
+
+export function clearCover(object: Id): Promise<Applied> {
+  return invoke<Applied>("clear_cover", { object });
+}
+
+/** Resolves to null if the dialog was cancelled. */
+export function pickFolder(): Promise<string | null> {
+  return invoke<string | null>("pick_folder");
+}
+
+/** The images directly inside a folder, not its subfolders. */
+export function scanFolder(path: string) {
+  return invoke<{ name: string; paths: string[] }>("scan_folder", { path });
+}
+
+/** A smaller copy of an image, made in Rust and cached on disk. Resolves to a URL. */
+export async function imageVariant(
+  assetId: string,
+  width: number,
+): Promise<string> {
+  return convertFileSrc(
+    await invoke<string>("image_variant", { assetId, width }),
+  );
+}
+
+/** Splits dropped paths into files and folders. */
+export function expandDrop(paths: string[]) {
+  return invoke<{
+    files: string[];
+    folders: { name: string; paths: string[] }[];
+  }>("expand_drop", { paths });
+}
+
+/** Downloads an image from a web address and places it. */
+export async function importUrl(
+  parent: Id,
+  url: string,
+  at: { x: number; y: number },
+  size: number,
+) {
+  const result = await invoke<{
+    applied: Applied | null;
+    assets: AssetInfo[];
+    failed: string[];
+  }>("import_url", { parent, url, at, size });
+  return { ...result, assets: result.assets.map(toAsset) };
+}

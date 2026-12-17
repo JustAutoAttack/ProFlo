@@ -1,0 +1,5 @@
+dist
+src-tauri
+docs
+package-lock.json
+.change_backup

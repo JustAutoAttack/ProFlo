@@ -1,0 +1,23 @@
+import { useEffect } from "react";
+import { useLookStore } from "@/stores/look";
+import { usePlainColorsStore } from "@/stores/plainColors";
+import { useSettingsStore } from "@/stores/settings";
+
+/** Hands the default colors and the Plain colors switch to the canvas. Renders nothing. */
+export default function LookSync() {
+  const background = useSettingsStore(
+    (state) => state.settings.spaceBackground,
+  );
+  const border = useSettingsStore((state) => state.settings.spaceBorder);
+  const plain = usePlainColorsStore((state) => state.on);
+
+  useEffect(() => {
+    useLookStore.getState().setLook({
+      plain,
+      spaceBackground: background || null,
+      spaceBorder: border || null,
+    });
+  }, [plain, background, border]);
+
+  return null;
+}
