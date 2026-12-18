@@ -34,15 +34,32 @@ export type Menu = {
 };
 export type Renaming = { object: number; title: string; x: number; y: number };
 
+/**
+ * A world point turned back by an item's rotation, around the center of its rect, so it can be
+ * tested against the unturned rect. Rotation is in degrees, clockwise, like CSS rotate().
+ */
+export function toItemFrame(point: Point, rect: Rect, rotation: number): Point {
+  if (!rotation) return point;
+  const rad = (rotation * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  const cx = rect.x + rect.width / 2;
+  const cy = rect.y + rect.height / 2;
+  const dx = point.x - cx;
+  const dy = point.y - cy;
+  return { x: cx + dx * cos + dy * sin, y: cy - dx * sin + dy * cos };
+}
+
 export function hitItem(items: SpaceItem[], world: Point): SpaceItem | null {
   let hit: SpaceItem | null = null;
   for (const item of items) {
     const r = item.home;
+    const p = toItemFrame(world, r, item.rotation ?? 0);
     if (
-      world.x >= r.x &&
-      world.x <= r.x + r.width &&
-      world.y >= r.y &&
-      world.y <= r.y + r.height
+      p.x >= r.x &&
+      p.x <= r.x + r.width &&
+      p.y >= r.y &&
+      p.y <= r.y + r.height
     ) {
       hit = item; // later items draw on top, so the last hit wins
     }

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { blockedReason } from "./blocked";
 import {
   DEFAULTS,
   DEFINITIONS,
@@ -21,7 +22,12 @@ function load(): Bindings {
       const saved = raw as Record<string, unknown>;
       for (const def of DEFINITIONS) {
         const value = saved[def.id];
-        if (typeof value === "string" && isCombo(value)) {
+        // A saved combo that is now blocked falls back to the default
+        if (
+          typeof value === "string" &&
+          isCombo(value) &&
+          !blockedReason(value)
+        ) {
           bindings[def.id] = value;
         }
       }
@@ -50,6 +56,7 @@ type ShortcutStore = {
   /** True while the capture dialog is open, so no shortcut fires. */
   capturing: boolean;
   setCapturing: (capturing: boolean) => void;
+  /** Blocked combos are ignored. The capture dialog already refuses them. */
   setBinding: (id: ShortcutId, combo: string) => void;
   /**
    * Puts a shortcut back to its default. If another shortcut already uses that default,
@@ -65,6 +72,7 @@ export const useShortcutStore = create<ShortcutStore>()((set, get) => ({
   setCapturing: (capturing) => set({ capturing }),
   setBinding: (id, combo) =>
     set((state) => {
+      if (blockedReason(combo)) return state;
       const bindings = { ...state.bindings, [id]: combo };
       save(bindings);
       return { bindings };
