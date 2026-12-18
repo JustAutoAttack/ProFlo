@@ -8,16 +8,18 @@ ProFlo is a spatial creative workspace for collecting, arranging, exploring, con
 
 It's a place to work, not a database to maintain.
 
+**Docs:** [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [License](LICENSE)
+
 ---
 
 ## Screenshots
 
-> *Images coming soon.*
+> _Images coming soon._
 
-| Dashboard | Primary workspace |
-|---|---|
-| ![ProFlo Dashboard](docs/screenshots/dashboard.png) | ![ProFlo Workspace](docs/screenshots/workspace.png) |
-| Projects and global spaces at a glance | A spatial canvas with nested spaces, dockable panels, and the tree view |
+| Dashboard                                            | Primary workspace                                                       |
+| ---------------------------------------------------- | ----------------------------------------------------------------------- |
+| ![ProFlo Dashboard](media/screenshots/dashboard.png) | ![ProFlo Workspace](media/screenshots/workspace.png)                    |
+| Projects and global spaces at a glance               | A spatial canvas with nested spaces, dockable panels, and the tree view |
 
 ---
 
@@ -94,15 +96,29 @@ ProFlo is in active development. Version 1.0 covers the core spatial workspace: 
 
 ProFlo has two file types. Both are ordinary zip archives with their own extension and a fixed layout. Renaming one to `.zip` always works, so your images are never locked in.
 
-| | **Backup** `.pflob` | **Project** `.pflop` |
-|---|---|---|
-| Covers | The whole app: the library, portable settings, and every image file | One project and everything reachable from it |
-| Purpose | Disaster recovery, moving to a new computer | Moving one project to another computer or person |
+|            | **Backup** `.pflob`                                                           | **Project** `.pflop`                                     |
+| ---------- | ----------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Covers     | The whole app: the library, portable settings, and every image file           | One project and everything reachable from it             |
+| Purpose    | Disaster recovery, moving to a new computer                                   | Moving one project to another computer or person         |
 | Opening it | **Restore.** Replaces the library and portable settings, after a confirmation | **Import.** Adds a new project. Never replaces or merges |
 
 ## Privacy
 
 ProFlo runs no server and relays nothing. There is no analytics, no telemetry, and no crash uploads. Every network use is listed in the app's documentation and can be turned off. Nothing is sent anywhere without your consent.
+
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report bugs, propose features, and set up a development environment.
+
+## Security
+
+Found a vulnerability? Do not open a public issue. See [SECURITY.md](SECURITY.md) for how to report it privately.
+
+## License
+
+ProFlo is released under the MIT License. See [LICENSE](LICENSE) for details.
+
+By contributing, you agree to the contributor terms in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Brand
 
@@ -112,4 +128,4 @@ A spatial creative environment where ideas, images, and projects can flow, conne
 
 ---
 
-*ProFlo is not affiliated with PureRef, Miro, Figma, or any other product mentioned for comparison.*
+_ProFlo is not affiliated with PureRef, Miro, Figma, or any other product mentioned for comparison._
