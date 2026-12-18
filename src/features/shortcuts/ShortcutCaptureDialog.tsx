@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { blockedReason } from "./blocked";
 import {
   DEFINITIONS,
   conflictFor,
@@ -71,8 +72,10 @@ function Capture({ id, onClose }: { id: ShortcutId; onClose: () => void }) {
   }, []);
 
   const clash = combo ? conflictFor(combo, id, bindings) : null;
+  const blocked = combo ? blockedReason(combo) : null;
   const unchanged = combo !== null && combo === bindings[id];
-  const canConfirm = combo !== null && !pressing && !clash && !unchanged;
+  const canConfirm =
+    combo !== null && !pressing && !clash && !blocked && !unchanged;
 
   const preview =
     held.length > 0 ? `${held.map(modifierLabel).join(" + ")} + …` : null;
@@ -116,7 +119,12 @@ function Capture({ id, onClose }: { id: ShortcutId; onClose: () => void }) {
           Confirm
         </Button>
       </DialogFooter>
-      {clash && (
+      {blocked && !pressing && (
+        <p role="alert" className="text-destructive text-sm">
+          That shortcut cannot be used: {blocked}. Pick another.
+        </p>
+      )}
+      {clash && !blocked && (
         <p role="alert" className="text-destructive text-sm">
           Already used by “{clash}”. Change that one first, or pick another
           shortcut.

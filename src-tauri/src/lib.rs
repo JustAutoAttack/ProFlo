@@ -38,6 +38,8 @@ pub fn run() {
             std::fs::create_dir_all(&dir)?;
             diagnostics::init(&dir);
             let unclean = diagnostics::mark_started(&dir);
+            // Dropped files a crash left in the temp folder
+            ipc::assets::clear_staged();
             diagnostics::log(
                 "INFO",
                 &format!("ProFlo {} started", env!("CARGO_PKG_VERSION")),
@@ -93,6 +95,7 @@ pub fn run() {
             ipc::assets::image_variant,
             ipc::assets::expand_drop,
             ipc::assets::import_url,
+            ipc::assets::stage_drop,
             ipc::library::set_placement_rotation,
             ipc::library::set_placement_crop,
             ipc::library::load_snapshot,

@@ -93,6 +93,16 @@ export function expandDrop(paths: string[]) {
   }>("expand_drop", { paths });
 }
 
+/**
+ * Hands a dropped file's bytes to Rust, which keeps them in a temp file under the original
+ * name. Resolves to that file's path, ready for importImages.
+ */
+export function stageDrop(name: string, bytes: Uint8Array): Promise<string> {
+  return invoke<string>("stage_drop", bytes, {
+    headers: { "x-file-name": encodeURIComponent(name) },
+  });
+}
+
 /** Downloads an image from a web address and places it. */
 export async function importUrl(
   parent: Id,
