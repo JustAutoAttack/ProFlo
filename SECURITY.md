@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-ProFlo is in active development toward 1.0. Security fixes are applied to the latest released version. Older versions are not supported.
+ProFlo 1.0 is the current release. Security fixes are applied to the latest released version. Older versions are not supported.
 
 | Version        | Supported |
 | -------------- | --------- |

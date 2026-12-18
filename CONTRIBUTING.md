@@ -63,9 +63,10 @@ npm install
 Run from the `src-tauri` directory:
 
 ```bash
+cd src-tauri
 cargo test
 cargo clippy
-cd ../
+cd ..
 ```
 
 ### Frontend checks
@@ -89,8 +90,6 @@ npm run tauri dev
 
 ### Building
 
-Run from the repository root:
-
 ```bash
 npm run tauri build
 ```
@@ -106,7 +105,8 @@ Installers are signed and notarized for release builds. Local builds are unsigne
 | `src/`                   | React interface                             |
 | `src-tauri/`             | Rust backend: storage, files, network calls |
 | `src/assets/changelogs/` | Bundled changelog files, read-only          |
-| `media/`                 | Screenshots and supporting documentation    |
+| `changelogs/`            | One Markdown file per released version      |
+| `docs/`                  | Screenshots and supporting documentation    |
 
 Rust owns storage, files, and all network calls. React owns the interface. Every edit is one named, reversible command, which serves both per-edit saving and undo.
 
