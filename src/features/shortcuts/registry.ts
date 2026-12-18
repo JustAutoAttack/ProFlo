@@ -1,7 +1,7 @@
 /**
  * Every shortcut the user can change, and the ones that are fixed.
- * A combo is text like "Alt+Comma" or "Mod+Shift+KeyV": modifiers first, then the physical
- * key (KeyboardEvent.code). "Mod" is Ctrl, or Cmd on a Mac.
+ * A combo is text like "Alt+Comma", "Mod+Shift+KeyV", or "Shift+MouseLeft".
+ * Mod is Ctrl, or Cmd on a Mac.
  */
 export const CATEGORIES = [
   "Tools",
@@ -12,6 +12,7 @@ export const CATEGORIES = [
   "Navigation",
   "View",
 ] as const;
+
 export type Category = (typeof CATEGORIES)[number];
 
 export const DEFINITIONS = [
@@ -199,6 +200,18 @@ export const DEFINITIONS = [
     category: "View",
     combo: "Mod+Shift+KeyN",
   },
+  {
+    id: "view.focusSelection",
+    label: "Focus selection",
+    category: "View",
+    combo: "Shift+KeyF",
+  },
+  {
+    id: "view.radialMenu",
+    label: "Quick slots radial menu",
+    category: "View",
+    combo: "MouseMiddle",
+  },
 ] as const satisfies readonly {
   id: string;
   label: string;
@@ -212,7 +225,7 @@ export const DEFAULTS = Object.fromEntries(
   DEFINITIONS.map((def) => [def.id, def.combo]),
 ) as Record<ShortcutId, string>;
 
-/** Shown in Settings but not changeable. Their combos cannot be given to anything else. */
+/** Shown in Settings but not changeable. */
 export const FIXED: { label: string; combos: string[]; display?: string }[] = [
   {
     label: "Pan temporarily",
@@ -224,7 +237,6 @@ export const FIXED: { label: string; combos: string[]; display?: string }[] = [
   { label: "Redo", combos: ["Mod+Shift+KeyZ", "Mod+KeyY"] },
   { label: "Delete (alternate key)", combos: ["Backspace"] },
   { label: "Open Settings", combos: ["Mod+Comma"] },
-  { label: "Quick slots radial menu", combos: [], display: "Middle mouse" },
 ];
 
 const isMac =
@@ -243,8 +255,12 @@ const MODIFIER_CODES = new Set([
   "AltGraph",
 ]);
 
-/** The modifiers held during an event, in a fixed order. */
-export function modifiersOf(event: KeyboardEvent): string[] {
+type ModifierEvent = Pick<
+  KeyboardEvent,
+  "altKey" | "ctrlKey" | "metaKey" | "shiftKey"
+>;
+
+export function modifiersOf(event: ModifierEvent): string[] {
   const mods: string[] = [];
   if (isMac ? event.metaKey : event.ctrlKey) mods.push("Mod");
   if (isMac && event.ctrlKey) mods.push("Ctrl");
@@ -257,11 +273,41 @@ export function modifiersOf(event: KeyboardEvent): string[] {
 /** The combo for a key press, or null while only modifiers are down. */
 export function eventToCombo(event: KeyboardEvent): string | null {
   if (!event.code || MODIFIER_CODES.has(event.code)) return null;
+
   return [...modifiersOf(event), event.code].join("+");
+}
+
+/** The combo for a mouse button press. */
+export function mouseEventToCombo(event: MouseEvent): string | null {
+  let button: string;
+
+  switch (event.button) {
+    case 0:
+      button = "MouseLeft";
+      break;
+    case 1:
+      button = "MouseMiddle";
+      break;
+    case 2:
+      button = "MouseRight";
+      break;
+    case 3:
+      button = "Mouse4";
+      break;
+    case 4:
+      button = "Mouse5";
+      break;
+    default:
+      if (event.button < 5) return null;
+      button = `Mouse${event.button + 1}`;
+  }
+
+  return [...modifiersOf(event), button].join("+");
 }
 
 const COMBO = /^(?:(?:Mod|Ctrl|Meta|Alt|Shift)\+)*[A-Za-z0-9]+$/;
 
+/** Whether a stored combo has a valid format. */
 export function isCombo(value: string): boolean {
   return COMBO.test(value);
 }
@@ -287,16 +333,25 @@ const KEY_LABELS: Record<string, string> = {
   Enter: "Enter",
   Backspace: "Backspace",
   Delete: "Delete",
+  MouseLeft: "Left Mouse",
+  MouseMiddle: "Middle Mouse",
+  MouseRight: "Right Mouse",
+  Mouse4: "Mouse 4 (Back)",
+  Mouse5: "Mouse 5 (Forward)",
 };
 
 function keyLabel(code: string): string {
   if (KEY_LABELS[code]) return KEY_LABELS[code];
+
   const letter = /^Key([A-Z])$/.exec(code);
   if (letter) return letter[1];
+
   const digit = /^Digit(\d)$/.exec(code);
   if (digit) return digit[1];
+
   const numpad = /^Numpad(.+)$/.exec(code);
   if (numpad) return `Num ${numpad[1]}`;
+
   return code;
 }
 
@@ -311,6 +366,7 @@ export function modifierLabel(mod: string): string {
 export function formatCombo(combo: string): string {
   const parts = combo.split("+");
   const code = parts[parts.length - 1];
+
   return [...parts.slice(0, -1).map(modifierLabel), keyLabel(code)].join(" + ");
 }
 
@@ -321,10 +377,16 @@ export function conflictFor(
   bindings: Record<ShortcutId, string>,
 ): string | null {
   for (const def of DEFINITIONS) {
-    if (def.id !== id && bindings[def.id] === combo) return def.label;
+    if (def.id !== id && bindings[def.id] === combo) {
+      return def.label;
+    }
   }
+
   for (const fixed of FIXED) {
-    if (fixed.combos.includes(combo)) return `${fixed.label} (fixed)`;
+    if (fixed.combos.includes(combo)) {
+      return `${fixed.label} (fixed)`;
+    }
   }
+
   return null;
 }

@@ -105,6 +105,8 @@ type LibraryStore = {
   chooseCover: (object: Id) => Promise<void>;
   clearCover: (object: Id) => Promise<void>;
   rename: (object: Id, title: string) => Promise<void>;
+  /** Renames several objects as one undo step. */
+  renameMany: (items: { object: Id; title: string }[]) => Promise<void>;
   /** A hex color, or null for the default look. */
   setBackground: (object: Id, color: string | null) => Promise<void>;
   setBorder: (object: Id, color: string | null) => Promise<void>;
@@ -397,6 +399,12 @@ export const useLibraryStore = create<LibraryStore>()((set, get) => {
     },
     rename: async (object, title) => {
       await run(() => ipc.renameObject(object, title));
+    },
+    renameMany: async (items) => {
+      if (items.length === 0) return;
+      await run(() => ipc.renameObjects(items), {
+        note: `Renamed ${items.length} item${items.length === 1 ? "" : "s"}`,
+      });
     },
     setBackground: async (object, color) => {
       await run(() => ipc.setObjectBackground(object, color));

@@ -91,10 +91,9 @@ function LibraryPanel(props: IDockviewPanelProps) {
   );
 }
 
-function InspectorPanelWrapper(props: IDockviewPanelProps) {
+function InspectorPanelWrapper() {
   return (
     <aside className="h-full overflow-y-auto bg-sidebar p-3 text-sm text-sidebar-foreground">
-      <FollowingCanvas api={props.containerApi} />
       <DetailsPanel />
     </aside>
   );

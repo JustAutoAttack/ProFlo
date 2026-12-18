@@ -12,7 +12,6 @@ const NEVER = new Set([
   "PrintScreen",
   "Pause",
   "ContextMenu",
-  "ContextMenu",
   "IntlRo",
   "IntlYen",
   "Lang1",
@@ -20,6 +19,9 @@ const NEVER = new Set([
   "NonConvert",
   "Convert",
   "KanaMode",
+  // Left and right click are for selecting, dragging and the context menu
+  "MouseLeft",
+  "MouseRight",
 ]);
 
 /** Not usable on their own, but fine with a modifier. They are needed for typing and editing. */
@@ -63,12 +65,25 @@ export function blockedReason(combo: string): string | null {
   const code = parts[parts.length - 1];
   const mods = parts.slice(0, -1);
 
-  if (mods.includes("Meta")) return "the operating system uses the Windows key";
-  if (NEVER.has(code)) return "that key is reserved";
+  if (mods.includes("Meta")) {
+    return "the operating system uses the Windows key";
+  }
+
+  if (code === "MouseLeft" || code === "MouseRight") {
+    return "left and right click are used for selecting and the context menu";
+  }
+
+  if (NEVER.has(code)) {
+    return "that key is reserved";
+  }
+
   if (mods.length === 0 && NEEDS_MODIFIER.has(code)) {
     return "that key needs Ctrl, Alt or Shift with it";
   }
-  if (RESERVED.has(combo))
+
+  if (RESERVED.has(combo)) {
     return "the system or the app window already uses it";
+  }
+
   return null;
 }

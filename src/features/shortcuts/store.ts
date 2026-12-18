@@ -5,6 +5,7 @@ import {
   DEFINITIONS,
   conflictFor,
   eventToCombo,
+  mouseEventToCombo,
   formatCombo,
   isCombo,
   type ShortcutId,
@@ -104,6 +105,30 @@ export function idForEvent(event: KeyboardEvent): ShortcutId | null {
     if (state.bindings[def.id] === combo) return def.id;
   }
   return null;
+}
+
+/** Which shortcut a mouse button press triggers, or null. */
+export function idForMouseEvent(
+  event: MouseEvent | PointerEvent,
+): ShortcutId | null {
+  const state = useShortcutStore.getState();
+  if (state.capturing) return null;
+
+  const combo = mouseEventToCombo(event);
+  if (!combo) return null;
+
+  for (const def of DEFINITIONS) {
+    if (state.bindings[def.id] === combo) return def.id;
+  }
+
+  return null;
+}
+
+export function matchesMouse(
+  event: MouseEvent | PointerEvent,
+  id: ShortcutId,
+): boolean {
+  return idForMouseEvent(event) === id;
 }
 
 export function matches(event: KeyboardEvent, id: ShortcutId): boolean {

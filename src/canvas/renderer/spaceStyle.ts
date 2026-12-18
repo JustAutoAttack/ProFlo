@@ -52,6 +52,17 @@ export function titleColor(space: Space): string {
   return background ? textOn(background) : `hsl(${space.hue} 8% 30%)`;
 }
 
+/**
+ * A grid cell's on-screen size that is never too small to read. When the real cell would be
+ * under MIN_GRID_PX the cell doubles until it is not, so the grid thins out instead of vanishing.
+ * Doubling keeps every kept line on a line of the finer grid. Returns 0 for a size that is not usable.
+ */
+export function fitGridCell(cellPx: number): number {
+  if (!(cellPx > 0) || !Number.isFinite(cellPx)) return 0;
+  if (cellPx >= MIN_GRID_PX) return cellPx;
+  return cellPx * 2 ** Math.ceil(Math.log2(MIN_GRID_PX / cellPx));
+}
+
 export function gridImage(color: string, line: number): string {
   return `linear-gradient(${color} ${line}px, transparent ${line}px), linear-gradient(90deg, ${color} ${line}px, transparent ${line}px)`;
 }

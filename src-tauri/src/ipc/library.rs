@@ -6,6 +6,13 @@ use tauri::{AppHandle, Manager, State};
 
 pub type SharedLibrary = Mutex<Library<SqliteStorage>>;
 
+/// One object and its new title, as sent by the batch rename dialog.
+#[derive(serde::Deserialize)]
+pub struct ObjectTitle {
+    pub object: Id,
+    pub title: String,
+}
+
 pub(super) fn run<T>(
     library: &SharedLibrary,
     action: impl FnOnce(&mut Library<SqliteStorage>) -> Result<T, EditError>,
@@ -120,6 +127,19 @@ pub fn rename_object(
     title: String,
 ) -> Result<Applied, String> {
     run(&state, |library| library.rename(object, &title))
+}
+
+/// Renames several objects as a single edit, so one undo reverts all of them.
+#[tauri::command]
+pub fn rename_objects(
+    state: State<'_, SharedLibrary>,
+    items: Vec<ObjectTitle>,
+) -> Result<Applied, String> {
+    let renames: Vec<(Id, String)> = items
+        .into_iter()
+        .map(|item| (item.object, item.title))
+        .collect();
+    run(&state, |library| library.rename_many(&renames))
 }
 
 /// Sets a space's canvas color as a hex code, or clears it with null.

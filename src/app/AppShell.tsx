@@ -43,6 +43,7 @@ import ClipboardShortcuts from "@/features/organize/ClipboardShortcuts";
 import DeleteShortcut from "@/features/organize/DeleteShortcut";
 import TrashButton from "@/features/organize/TrashButton";
 import TrashDialog from "@/features/organize/TrashDialog";
+import BatchRenameDialog from "@/features/organize/BatchRenameDialog";
 import {
   PlainColorsIndicator,
   SettingsButton,
@@ -413,6 +414,7 @@ export default function AppShell({ version }: { version: string }) {
       <DeleteShortcut />
       <ClipboardShortcuts />
       <Hotkeys />
+      <BatchRenameDialog />
       <TrashDialog />
       <Notices />
     </div>
