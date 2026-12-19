@@ -66,6 +66,13 @@ export function renameObject(object: Id, title: string): Promise<Applied> {
   return invoke<Applied>("rename_object", { object, title });
 }
 
+/** Renames several objects in one call, so it is one undo step. */
+export function renameObjects(
+  items: { object: Id; title: string }[],
+): Promise<Applied> {
+  return invoke<Applied>("rename_objects", { items });
+}
+
 /** A hex color, or null to go back to the default. */
 export function setObjectBackground(
   object: Id,

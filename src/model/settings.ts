@@ -20,6 +20,20 @@ export const GRID_LEVEL_DEFAULT = 5;
 
 export const MAX_PROFILE_NAME = 60;
 
+/** Keys that can be held while zooming out to leave a space. Esc always leaves. */
+export const UNLOCK_KEYS = ["alt", "ctrl", "meta"] as const;
+export type UnlockKey = (typeof UNLOCK_KEYS)[number];
+
+const UNLOCK_KEY_NAMES: Record<UnlockKey, string> = {
+  alt: "Alt",
+  ctrl: "Ctrl",
+  meta: "Cmd/Win",
+};
+
+export function unlockKeyName(key: UnlockKey): string {
+  return UNLOCK_KEY_NAMES[key];
+}
+
 /** What the auto-backup menus offer. A saved value outside them is still honored. */
 export const AUTO_BACKUP_MINUTES = [15, 30, 60, 180, 360, 1440] as const;
 export const AUTO_BACKUP_KEEP = [3, 5, 10, 20, 50] as const;
@@ -53,6 +67,8 @@ export type Settings = {
   confirmDelete: boolean;
   /** Label objects and spaces on the canvas. */
   showNames: boolean;
+  /** The key to hold while zooming out to leave a space. Esc always leaves. */
+  zoomUnlockKey: UnlockKey;
   /** How a space's thumbnail is made when it has no choice of its own. */
   defaultThumbnail: ThumbLayoutChoice;
   /** Canvas color of a space that has none of its own. Empty means the built-in tint. */
@@ -99,6 +115,7 @@ export const DEFAULT_SETTINGS: Settings = {
   gridLevel: GRID_LEVEL_DEFAULT,
   confirmDelete: true,
   showNames: true,
+  zoomUnlockKey: "alt",
   defaultThumbnail: "preserve",
   spaceBackground: "",
   spaceBorder: "",
@@ -134,6 +151,7 @@ export const PORTABLE_KEYS = [
   "gridLevel",
   "confirmDelete",
   "showNames",
+  "zoomUnlockKey",
   "defaultThumbnail",
   "spaceBackground",
   "spaceBorder",
@@ -272,6 +290,9 @@ export function parseSettings(text: string | null): Settings {
       typeof data.showNames === "boolean"
         ? data.showNames
         : DEFAULT_SETTINGS.showNames,
+    zoomUnlockKey: UNLOCK_KEYS.includes(data.zoomUnlockKey as UnlockKey)
+      ? (data.zoomUnlockKey as UnlockKey)
+      : DEFAULT_SETTINGS.zoomUnlockKey,
     defaultThumbnail: THUMB_LAYOUTS.includes(
       data.defaultThumbnail as ThumbLayoutChoice,
     )

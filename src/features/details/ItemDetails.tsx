@@ -138,22 +138,10 @@ export function ItemDetails({
 
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between gap-2 text-xs">
-        <div className="text-muted-foreground flex items-center gap-1.5">
-          {icon}
-          {kindLabel}
-          {!chosen && !isHome && <span>· you are inside</span>}
-        </div>
-        <div className="text-muted-foreground flex items-center gap-2.5 font-mono text-[11px]">
-          <span title="The object itself: its content, title and colors. Shared by every link to it.">
-            <span className="opacity-70">Object</span> #{object.id}
-          </span>
-          {placement && (
-            <span title="This appearance of it on the canvas: its position, size and rotation.">
-              <span className="opacity-70">Canvas</span> #{placement.id}
-            </span>
-          )}
-        </div>
+      <div className="text-muted-foreground mb-3 flex items-center gap-1.5 text-xs">
+        {icon}
+        {kindLabel}
+        {!chosen && !isHome && <span>· you are here</span>}
       </div>
 
       {placement && appearances.length > 1 && (

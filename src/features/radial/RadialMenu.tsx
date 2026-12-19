@@ -13,7 +13,12 @@ import {
   useQuickSlots,
   type SlotAction,
 } from "@/stores/quickSlots";
-import { RADIAL_SIZES, useRadialStore } from "@/stores/radial";
+import {
+  RADIAL_SIZES,
+  buttonMask,
+  pointer,
+  useRadialStore,
+} from "@/stores/radial";
 import { useViewportStore } from "@/stores/viewport";
 
 /** Releasing this close to the centre chooses nothing. */
@@ -38,11 +43,13 @@ function positionAt(dx: number, dy: number, count: number): number | null {
 }
 
 /**
- * The radial quick-actions menu: hold the middle mouse button, drag toward a slot and release
- * to run it. It shows only while the button is held. Overshooting still picks the nearest slot.
+ * The radial quick-actions menu. Hold the shortcut (a mouse button or a key, as set under
+ * Shortcuts > View), move toward a slot and let go to run it. It shows only while the shortcut
+ * is held. Overshooting still picks the nearest slot.
  */
 export default function RadialMenu({ viewportId }: { viewportId: string }) {
   const at = useRadialStore((state) => state.at);
+  const trigger = useRadialStore((state) => state.trigger);
   const hideEmpty = useRadialStore((state) => state.hideEmpty);
   const sizeName = useRadialStore((state) => state.size);
   const slots = useQuickSlots((state) => state.slots);
@@ -57,7 +64,7 @@ export default function RadialMenu({ viewportId }: { viewportId: string }) {
   }, []);
 
   useEffect(() => {
-    if (!at || at.viewportId !== viewportId) return;
+    if (!at || !trigger || at.viewportId !== viewportId) return;
 
     void useQuickSlots.getState().load();
     void useLayoutsStore.getState().load();
@@ -71,13 +78,9 @@ export default function RadialMenu({ viewportId }: { viewportId: string }) {
         useRadialStore.getState().hideEmpty,
       );
 
-    const finish = (event: PointerEvent) => {
+    const finish = (clientX: number, clientY: number) => {
       const shownSlots = list();
-      const position = positionAt(
-        event.clientX - x,
-        event.clientY - y,
-        shownSlots.length,
-      );
+      const position = positionAt(clientX - x, clientY - y, shownSlots.length);
 
       close();
 
@@ -93,8 +96,11 @@ export default function RadialMenu({ viewportId }: { viewportId: string }) {
 
     const onMove = (event: PointerEvent) => {
       // The release can be missed, for example outside the window
-      if (!(event.buttons & 4)) {
-        finish(event);
+      if (
+        trigger.kind === "mouse" &&
+        !(event.buttons & buttonMask(trigger.button))
+      ) {
+        finish(event.clientX, event.clientY);
         return;
       }
 
@@ -102,27 +108,41 @@ export default function RadialMenu({ viewportId }: { viewportId: string }) {
     };
 
     const onUp = (event: PointerEvent) => {
-      if (event.button === 1) finish(event);
+      if (trigger.kind === "mouse" && event.button === trigger.button) {
+        finish(event.clientX, event.clientY);
+      }
     };
 
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (trigger.kind === "key" && event.code === trigger.code) {
+        finish(pointer.x ?? x, pointer.y ?? y);
+      }
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        useRadialStore.getState().close(true);
+      }
     };
 
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", close);
-    window.addEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
     window.addEventListener("blur", close);
 
     return () => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", close);
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", close);
+      setHover(null);
     };
-  }, [at, viewportId]);
+  }, [at, trigger, viewportId]);
 
   if (!mine || !at) return null;
 
@@ -145,10 +165,15 @@ export default function RadialMenu({ viewportId }: { viewportId: string }) {
       ? describeSlot(slots[hoveredIndex], ctx, "size-5")
       : null;
 
+  const idle =
+    trigger?.kind === "key"
+      ? "Move to a slot, release the key to run it"
+      : "Drag to a slot, release to run it";
+
   const label =
     hoveredIndex === null
       ? anySet
-        ? "Drag to a slot, release to run it"
+        ? idle
         : "No quick slots set. Assign them in Settings > Shortcuts."
       : hovered
         ? `${hovered.kind}: ${hovered.name}${hovered.missing ? " (missing)" : ""}`

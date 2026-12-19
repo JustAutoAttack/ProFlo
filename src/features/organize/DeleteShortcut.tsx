@@ -1,11 +1,24 @@
 import { useEffect } from "react";
-import { idForEvent } from "@/features/shortcuts/store";
+import {
+  dialogOpen,
+  isTyping,
+  mouseShortcutBlocked,
+} from "@/features/shortcuts/guards";
+import { idForEvent, idForMouseEvent } from "@/features/shortcuts/store";
 import { useSelectionStore } from "@/stores/selection";
 import { requestDelete } from "./actions";
 
+/** Asks to delete the selection. Returns false when nothing is selected. */
+function deleteSelection(): boolean {
+  const { selected } = useSelectionStore.getState();
+  if (selected.length === 0) return false;
+  requestDelete(selected.map(Number));
+  return true;
+}
+
 /**
- * Removes the selection on the Delete shortcut. Backspace always works too.
- * Left alone while you are typing or a dialog is open.
+ * Removes the selection on the Delete shortcut, on a key or a mouse button. Backspace always
+ * works too. Left alone while you are typing or a dialog is open.
  */
 export default function DeleteShortcut() {
   useEffect(() => {
@@ -19,22 +32,27 @@ export default function DeleteShortcut() {
       );
       const backspace = event.key === "Backspace" && plain;
       if (!backspace && idForEvent(event) !== "organize.delete") return;
-      const target = event.target as HTMLElement | null;
-      if (
-        target &&
-        (target.isContentEditable ||
-          ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
-      ) {
-        return;
-      }
-      if (document.querySelector('[role="dialog"]')) return;
-      const { selected } = useSelectionStore.getState();
-      if (selected.length === 0) return;
-      event.preventDefault();
-      requestDelete(selected.map(Number));
+      if (isTyping(event.target)) return;
+      if (dialogOpen()) return;
+      if (deleteSelection()) event.preventDefault();
     }
+
+    function onPointerDown(event: PointerEvent) {
+      if (event.defaultPrevented) return;
+      if (mouseShortcutBlocked(event)) return;
+      if (idForMouseEvent(event) !== "organize.delete") return;
+      if (deleteSelection()) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }
+
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onPointerDown, true);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onPointerDown, true);
+    };
   }, []);
   return null;
 }

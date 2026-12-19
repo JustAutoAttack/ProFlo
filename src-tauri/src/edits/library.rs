@@ -434,21 +434,22 @@ impl<S: Storage> Library<S> {
         )
     }
 
-    pub fn rename(&mut self, object: Id, title: &str) -> Result<Applied, EditError> {
+    /// The edits that give one object a new title. Empty when the title is already that.
+    /// A text object's words live in its data, so renaming it also updates the drawn words,
+    /// which keeps the canvas label and the title in step.
+    fn title_edits(&self, object: Id, title: &str) -> Result<Vec<Edit>, EditError> {
         let current = self
             .storage
             .object(object)?
             .ok_or(EditError::Missing(object))?;
         if current.title == title {
-            return self.commit("Rename", Vec::new());
+            return Ok(Vec::new());
         }
         let mut edits = vec![Edit::SetTitle {
             object,
             from: current.title,
             to: title.to_string(),
         }];
-        // A text object's words live in its data. Renaming it also updates the
-        // drawn words so the canvas label and the title stay in step.
         if matches!(current.kind, ObjectKind::Text)
             && let Some(old_data) = current.data.as_deref()
             && let Ok(mut value) = serde_json::from_str::<serde_json::Value>(old_data)
@@ -467,7 +468,32 @@ impl<S: Storage> Library<S> {
                 });
             }
         }
+        Ok(edits)
+    }
+
+    pub fn rename(&mut self, object: Id, title: &str) -> Result<Applied, EditError> {
+        let edits = self.title_edits(object, title)?;
         self.commit("Rename", edits)
+    }
+
+    /// Renames several objects as one undo step. An object listed twice is renamed once, to
+    /// its first title. Objects that already have the title are left alone. If any object
+    /// does not exist, nothing is renamed.
+    pub fn rename_many(&mut self, renames: &[(Id, String)]) -> Result<Applied, EditError> {
+        let mut edits = Vec::new();
+        let mut seen = HashSet::new();
+        for (object, title) in renames {
+            if !seen.insert(*object) {
+                continue;
+            }
+            edits.extend(self.title_edits(*object, title)?);
+        }
+        let label = if seen.len() == 1 {
+            "Rename".to_string()
+        } else {
+            format!("Rename {} items", seen.len())
+        };
+        self.commit(label, edits)
     }
 
     /// Sets a space's canvas color, or clears it with None. Setting what is already there
@@ -2322,7 +2348,39 @@ mod tests {
                     lib.redo().unwrap();
                     assert_eq!(lib.storage().object(object).unwrap().unwrap().title, "New");
                 }
+                
+                                #[test]
+                fn renaming_several_objects_undoes_in_one_step() {
+                    let mut lib = library();
+                    let (a, _) = created(
+                        &lib.create_space(ROOT_ID, "A", rect(0.0, 0.0, 10.0, 10.0))
+                            .unwrap(),
+                    );
+                    let (b, _) = created(
+                        &lib.create_space(ROOT_ID, "B", rect(20.0, 0.0, 10.0, 10.0))
+                            .unwrap(),
+                    );
+                    let title = |lib: &Library<$storage>, id| {
+                        lib.storage().object(id).unwrap().unwrap().title
+                    };
 
+                    lib.rename_many(&[(a, "X 1".into()), (b, "X 2".into())])
+                        .unwrap();
+                    assert_eq!(title(&lib, a), "X 1");
+                    assert_eq!(title(&lib, b), "X 2");
+
+                    // One undo reverts both
+                    lib.undo().unwrap();
+                    assert_eq!(title(&lib, a), "A");
+                    assert_eq!(title(&lib, b), "B");
+
+                    // A missing object means nothing is renamed
+                    assert!(lib
+                        .rename_many(&[(a, "Y".into()), (12345, "Z".into())])
+                        .is_err());
+                    assert_eq!(title(&lib, a), "A");
+                }
+                
                 #[test]
                 fn renaming_to_the_same_title_is_not_an_undo_step() {
                     let mut lib = library();

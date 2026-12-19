@@ -40,6 +40,7 @@ pub const PORTABLE_APP_KEYS: &[&str] = &[
     "autoBackup",
     "autoBackupMinutes",
     "autoBackupKeep",
+    "zoomUnlockKey",
     "spaceBackground",
     "spaceBorder", "textColor", "textFill", "textOutline", "strokeColor",
     "showNotices",
