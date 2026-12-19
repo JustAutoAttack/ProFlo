@@ -5,6 +5,7 @@ import {
   pickFolder,
   pickImages,
   scanFolder,
+  stageDrop,
 } from "../../ipc/assets";
 import type { SpaceStore } from "../../model/space";
 import { useImportUiStore } from "../../stores/importUi";
@@ -17,6 +18,8 @@ import { screenToWorld, type Point } from "../camera/camera";
 import { currentSpace, validPath, type Nav } from "../camera/nav";
 import type { Size } from "../camera/rebase";
 import { hitItem } from "./items";
+import { cursor } from "../../stores/cursor";
+import { setImagePaste } from "./imagePaste";
 
 const VIEW_SHARE = 0.25; // an imported image's longest side, as a share of the view
 
@@ -85,6 +88,22 @@ export function useImageImport(
     setNotice(failed.length > 0 ? summarize(failed) : null);
   }, []);
 
+  /** Where pasted images go: at the pointer if it is over this space, else the view's center. */
+  const pasteTarget = useCallback((): Target => {
+    const { path, camera } = navRef.current;
+    const space = currentSpace(store, validPath(store, path));
+    const { width, height } = sizeRef.current;
+    const pointer = cursor.space === Number(space.id) ? cursor.world : null;
+    const at =
+      pointer ?? screenToWorld(camera, { x: width / 2, y: height / 2 });
+    return { parent: space.id, at, size: (width / camera.zoom) * VIEW_SHARE };
+  }, [store, navRef, sizeRef]);
+
+  useEffect(() => {
+    setImagePaste((paths) => run(paths, pasteTarget()));
+    return () => setImagePaste(null);
+  }, [run, pasteTarget]);
+
   /** Dropped files import at once. A dropped folder is only imported after it is confirmed. */
   const importDrop = useCallback(
     async (paths: string[], screen: Point) => {
@@ -152,6 +171,7 @@ export function useImageImport(
     [resolveTarget, run],
   );
 
+  // Native drops. Only fires when the window has dragDropEnabled on.
   useEffect(
     () =>
       onFilesDropped((paths, at) => {
@@ -198,6 +218,52 @@ export function useImageImport(
     [resolveTarget],
   );
 
+  /**
+   * Files dropped through the web view. These carry no paths, so each image's bytes go to Rust,
+   * which keeps them in a temp file under their own name. They then take the same path as any
+   * other file, so the title is the name the file had. Items that are not images are skipped.
+   */
+  const importFiles = useCallback(
+    async (files: File[], screen: Point) => {
+      const images = files.filter((file) => file.type.startsWith("image/"));
+      const skipped = files.length - images.length;
+      if (images.length === 0) {
+        setNotice(
+          skipped > 0
+            ? "Nothing to import: dropped items must be image files. Use Import images from > Folder… for folders."
+            : null,
+        );
+        return;
+      }
+      // The view can move while the bytes are handed over, so the target is fixed now
+      const target = resolveTarget(screen, true);
+      const ui = useImportUiStore.getState();
+      ui.setProgress({ done: 0, total: images.length });
+      const paths: string[] = [];
+      const unreadable: string[] = [];
+      for (const [i, file] of images.entries()) {
+        try {
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          paths.push(await stageDrop(file.name, bytes));
+        } catch {
+          unreadable.push(file.name);
+        }
+        ui.setProgress({ done: i + 1, total: images.length });
+      }
+      ui.setProgress(null);
+      if (unreadable.length > 0) {
+        setNotice(`Could not read ${summarize(unreadable)}`);
+      }
+      if (skipped > 0) {
+        setNotice(
+          `${skipped} dropped item${skipped === 1 ? " was" : "s were"} not an image and was skipped.`,
+        );
+      }
+      void run(paths, target);
+    },
+    [run, resolveTarget],
+  );
+
   const askUrl = useCallback(
     (screen: Point) => {
       useUrlImportStore.getState().ask((url) => void importUrl(url, screen));
@@ -205,7 +271,8 @@ export function useImageImport(
     [importUrl],
   );
 
-  // Images dragged in from a web page carry an address instead of a file
+  // Files and images dragged in through the web view. Files have no path here, and images
+  // dragged from a web page carry an address instead of a file.
   useEffect(() => {
     const node = element.current;
     if (!node) return;
@@ -225,7 +292,12 @@ export function useImageImport(
 
     function onDragOver(event: DragEvent) {
       const types = Array.from(event.dataTransfer?.types ?? []);
-      if (types.includes("Files")) return;
+      // Without preventDefault here the browser never sends a drop, and may open the file
+      if (types.includes("Files")) {
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+        return;
+      }
       if (
         types.some((t) =>
           ["text/uri-list", "text/html", "text/plain"].includes(t),
@@ -236,14 +308,22 @@ export function useImageImport(
     }
 
     function onDrop(event: DragEvent) {
-      const url = addressOf(event);
-      if (!url || !node) return;
-      event.preventDefault();
+      if (!node) return;
       const bounds = node.getBoundingClientRect();
-      void importUrl(url, {
+      const screen = {
         x: event.clientX - bounds.left,
         y: event.clientY - bounds.top,
-      });
+      };
+      const files = Array.from(event.dataTransfer?.files ?? []);
+      if (files.length > 0) {
+        event.preventDefault();
+        void importFiles(files, screen);
+        return;
+      }
+      const url = addressOf(event);
+      if (!url) return;
+      event.preventDefault();
+      void importUrl(url, screen);
     }
 
     node.addEventListener("dragover", onDragOver);
@@ -252,7 +332,7 @@ export function useImageImport(
       node.removeEventListener("dragover", onDragOver);
       node.removeEventListener("drop", onDrop);
     };
-  }, [element, importUrl]);
+  }, [element, importUrl, importFiles]);
 
   return {
     pickFilesAt,

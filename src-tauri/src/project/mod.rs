@@ -84,7 +84,7 @@ pub fn write_archive<W: Write + Seek>(
 /// images (`check_assets` does) or at whether the data is sound (`validate` does).
 pub fn read_archive<R: Read + Seek>(reader: R) -> Result<Project, ArchiveError> {
     let mut file = archive::open(reader, FORMAT, FORMAT_VERSION, "project")?;
-    let bytes = file.entry(PROJECT, true)?;
+    let bytes = file.entry(PROJECT)?;
     let data: ProjectData = serde_json::from_slice(&bytes)
         .map_err(|error| ArchiveError(format!("{PROJECT} is damaged: {error}")))?;
     Ok(Project {
@@ -241,6 +241,8 @@ mod tests {
             &crate::backup::LibraryData {
                 objects: Vec::new(),
                 placements: Vec::new(),
+                tags: Vec::new(),
+                tag_links: Vec::new(),
                 assets: Vec::new(),
             },
             &crate::backup::PortableSettings::default(),

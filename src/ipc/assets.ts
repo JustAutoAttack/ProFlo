@@ -93,6 +93,16 @@ export function expandDrop(paths: string[]) {
   }>("expand_drop", { paths });
 }
 
+/**
+ * Hands a dropped file's bytes to Rust, which keeps them in a temp file under the original
+ * name. Resolves to that file's path, ready for importImages.
+ */
+export function stageDrop(name: string, bytes: Uint8Array): Promise<string> {
+  return invoke<string>("stage_drop", bytes, {
+    headers: { "x-file-name": encodeURIComponent(name) },
+  });
+}
+
 /** Downloads an image from a web address and places it. */
 export async function importUrl(
   parent: Id,
@@ -106,4 +116,13 @@ export async function importUrl(
     failed: string[];
   }>("import_url", { parent, url, at, size });
   return { ...result, assets: result.assets.map(toAsset) };
+}
+
+/** Image files or a copied picture on the system clipboard, as paths for importImages. */
+export function readClipboardImages(): Promise<string[]> {
+  return invoke<string[]>("read_clipboard_images");
+}
+
+export function clearSystemClipboard(): Promise<void> {
+  return invoke<void>("clear_clipboard");
 }

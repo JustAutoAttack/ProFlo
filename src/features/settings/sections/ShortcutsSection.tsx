@@ -10,6 +10,8 @@ import {
   type ShortcutId,
 } from "@/features/shortcuts/registry";
 import { useShortcutStore } from "@/features/shortcuts/store";
+import { UNLOCK_KEYS, unlockKeyName, type UnlockKey } from "@/model/settings";
+import { useSettingsStore } from "@/stores/settings";
 import QuickSlotPicker from "../QuickSlotPicker";
 import RadialOptions from "../RadialOptions";
 import { settingProps } from "../matching";
@@ -18,6 +20,7 @@ import { useSettingsPage } from "../pageStore";
 export function ShortcutsSection() {
   const bindings = useShortcutStore((state) => state.bindings);
   const query = useSettingsPage((state) => state.query);
+  const unlockKey = useSettingsStore((state) => state.settings.zoomUnlockKey);
   const [editing, setEditing] = useState<ShortcutId | null>(null);
   const [notice, setNotice] = useState<{
     id: ShortcutId;
@@ -107,6 +110,44 @@ export function ShortcutsSection() {
           </div>
         </section>
       ))}
+
+      <section data-subsection>
+        <h3 className="text-muted-foreground mb-1 text-xs font-medium tracking-wide uppercase">
+          Zoom
+        </h3>
+        <div
+          className="flex items-center justify-between gap-3 py-1.5"
+          {...settingProps(
+            query,
+            "Key to hold to leave a space by zooming out",
+            "zoom unlock exit leave alt ctrl",
+            "shortcut keyboard",
+          )}
+        >
+          <span className="text-sm">
+            Key to hold to leave a space by zooming out
+          </span>
+          <select
+            aria-label="Key to hold to leave a space by zooming out"
+            className="border-input bg-background h-8 rounded-md border px-2 text-sm"
+            value={unlockKey}
+            onChange={(event) =>
+              useSettingsStore
+                .getState()
+                .update({ zoomUnlockKey: event.target.value as UnlockKey })
+            }
+          >
+            {UNLOCK_KEYS.map((key) => (
+              <option key={key} value={key}>
+                {unlockKeyName(key)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <p className="text-muted-foreground mt-1 text-xs">
+          Esc always leaves the space.
+        </p>
+      </section>
 
       <section data-subsection>
         <h3 className="text-muted-foreground mb-1 text-xs font-medium tracking-wide uppercase">

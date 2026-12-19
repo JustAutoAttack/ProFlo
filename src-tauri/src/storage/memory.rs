@@ -225,13 +225,16 @@ impl Storage for MemoryStorage {
         &mut self,
         objects: Vec<Object>,
         placements: Vec<Placement>,
+        tags: Vec<Tag>,
+        tag_links: Vec<TagLink>,
         assets: Vec<Asset>,
         settings: Vec<(String, String)>,
     ) -> StorageResult<()> {
-        self.next = self.next.max(highest_id(&objects, &placements) + 1);
-        // Backups do not carry tags yet, so a restore starts without any
-        self.tags.clear();
-        self.tag_links.clear();
+        let top = highest_id(&objects, &placements)
+            .max(tags.iter().map(|tag| tag.id).max().unwrap_or(0));
+        self.next = self.next.max(top + 1);
+        self.tags = tags.into_iter().map(|tag| (tag.id, tag)).collect();
+        self.tag_links = tag_links.into_iter().collect();
         self.objects = objects.into_iter().map(|o| (o.id, o)).collect();
         self.placements = placements.into_iter().map(|p| (p.id, p)).collect();
         for asset in assets {

@@ -5,6 +5,7 @@ import BackupEvents from "@/features/backup/BackupEvents";
 import FirstRunSetup from "@/features/lifecycle/FirstRunSetup";
 import LifecycleEvents from "@/features/lifecycle/LifecycleEvents";
 import UpdateDialog from "@/features/updates/UpdateDialog";
+import BackupManagerDialog from "@/features/backup/BackupManagerDialog";
 import ChangelogDialog from "@/features/settings/ChangelogDialog";
 import UpdateEvents from "@/features/updates/UpdateEvents";
 import PersistSync from "./PersistSync";
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <UpdateEvents />
       <FirstRunSetup>{children}</FirstRunSetup>
       <UpdateDialog />
+      <BackupManagerDialog />
       <ChangelogDialog />
     </TooltipProvider>
   );

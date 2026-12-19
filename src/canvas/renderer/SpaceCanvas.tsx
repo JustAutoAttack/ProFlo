@@ -14,6 +14,7 @@ import {
   type DrawingData,
 } from "../../model/annotations";
 import { useBrushStore } from "../../stores/brush";
+import { useBatchRenameStore } from "../../stores/batchRename";
 import { selectionCss, useFocusStore } from "../../features/focus/focus";
 import { usePlainColorsStore } from "../../stores/plainColors";
 import { useStepStore } from "../../stores/steps";
@@ -23,7 +24,8 @@ import {
   useCanvasTool,
   useViewportStore,
 } from "../../stores/viewport";
-import { matches } from "../../features/shortcuts/store";
+import { matches, idForMouseEvent } from "../../features/shortcuts/store";
+import { type ShortcutId } from "../../features/shortcuts/registry";
 import {
   findChildItem,
   unionRect,
@@ -39,6 +41,7 @@ import { useNavigationStore } from "../../stores/navigation";
 import { useSelectionStore } from "../../stores/selection";
 import { useSessionStore } from "../../stores/session";
 import { useSettingsStore } from "../../stores/settings";
+import { unlockKeyName } from "../../model/settings";
 import {
   MAX_ZOOM,
   MIN_ZOOM,
@@ -92,14 +95,8 @@ import { RenameInput } from "./RenameInput";
 import { TextEditor } from "./TextEditor";
 import { SpaceItems } from "./SpaceItems";
 import ZoomPanel from "./ZoomPanel";
-import {
-  GRID_CELL,
-  gridScale,
-  MIN_GRID_PX,
-  canvasColor,
-  gridColor,
-  gridImage,
-} from "./spaceStyle";
+import { GRID_CELL, gridScale, canvasColor, gridColor } from "./spaceStyle";
+import { ScreenGrid, gridSteps } from "./GridLines";
 import { DashedRect } from "./DashedRect";
 import DrawingHighlight from "./DrawingHighlight";
 import EraserCursor from "./EraserCursor";
@@ -115,13 +112,12 @@ import { useErasingStore } from "../../stores/erasing";
 import { useSettingsStore as useGridSettings } from "../../stores/settings";
 
 const ZOOM_STEP = 1.25;
-const EXIT_NUDGE_ENABLED = true; // becomes a user setting later
 const EXIT_PRESSURE = 0.5; // total log-zoom pushed past the floor (3 wheel notches)
 const PRESSURE_RESET_MS = 600; // pressure fades if you stop pushing
 const TRANSITION_LOCK_MS = 400; // ignore leftover momentum right after leaving
 const EXIT_PADDING = 0.24; // how much of the viewport the frame fills after leaving: small enough to be a plain thumbnail again
 const ROOT_FLOOR = 0.4; // the root may zoom out to this fraction of "everything fits"
-const INNER_FLOOR = 0.4;
+const INNER_FLOOR = 0.1; // inside a space you may zoom out well past its contents
 const MAX_REL_ZOOM = 32; // hard stop inside a space: 3200% of its home view
 
 const MIN_ITEM = 20; // smallest width or height a resize can reach, in the space's own units
@@ -272,6 +268,9 @@ export default function SpaceCanvas({
   const library = useLibraryStore((state) => state.library);
 
   const pressure = useRef({ value: 0, at: 0, lockUntil: 0 });
+  // Which modifier keys are down right now, so zooming out can tell if exit is unlocked
+  const modsHeld = useRef({ alt: false, ctrl: false, meta: false });
+  const unlockKey = useSettingsStore((state) => state.settings.zoomUnlockKey);
   const [pressureShown, setPressureShown] = useState(0);
   const pressureTimer = useRef<number | undefined>(undefined);
   const images = useImageImport(store, ref, navRef, sizeRef);
@@ -452,7 +451,9 @@ export default function SpaceCanvas({
       if (factor < 1 && current.camera.zoom * factor < floor) {
         // Pushing past "fully zoomed out": hold at the floor and build up pressure
         applied = Math.min(1, Math.max(factor, floor / current.camera.zoom));
-        if (inSpace && EXIT_NUDGE_ENABLED && now >= state.lockUntil) {
+        const unlocked =
+          modsHeld.current[useSettingsStore.getState().settings.zoomUnlockKey];
+        if (inSpace && unlocked && now >= state.lockUntil) {
           if (now - state.at > PRESSURE_RESET_MS) state.value = 0;
           state.at = now;
           state.value += Math.log(applied / factor);
@@ -565,8 +566,8 @@ export default function SpaceCanvas({
     (percent: number) => {
       const current = navRef.current;
       const path = validPath(store, current.path);
-      const base = zoomBaseFor(store, path, sizeRef.current);
-      zoomBy(((percent / 100) * base) / current.camera.zoom);
+      const floor = zoomFloorFor(store, path, sizeRef.current);
+      zoomBy((floor * (1 + percent / 100)) / current.camera.zoom);
     },
     [store, zoomBy],
   );
@@ -651,8 +652,61 @@ export default function SpaceCanvas({
       setMenu(null);
       setRenaming({ object, title, x, y });
     },
-    [],
+    [setMenu, setRenaming],
   );
+
+  /**
+   * One selected item is renamed in place. Several open the batch rename dialog.
+   * Nothing selected does nothing, and links are never renamed.
+   */
+  const renameSelection = useCallback(() => {
+    const ids = selectedRef.current;
+    if (ids.length === 0) return;
+
+    const { path, camera } = navRef.current;
+    const current = currentSpace(store, validPath(store, path));
+    const library = useLibraryStore.getState().library;
+
+    const chosen = current.items.filter(
+      (entry) =>
+        ids.includes(entry.id) && !isLinkPlacement(library, Number(entry.id)),
+    );
+
+    if (ids.length === 1) {
+      const item = chosen[0];
+      if (!item) return;
+      const placement = library.placements[Number(item.id)];
+      const object = placement ? library.objects[placement.object] : undefined;
+      if (!object) return;
+      startRename(
+        object.id,
+        object.title,
+        camera.x + item.home.x * camera.zoom,
+        camera.y + item.home.y * camera.zoom,
+      );
+      return;
+    }
+
+    // Reading order, one entry per object
+    const seen = new Set<number>();
+    const targets: { object: number; title: string }[] = [];
+    [...chosen]
+      .sort((a, b) => a.home.y - b.home.y || a.home.x - b.home.x)
+      .forEach((item) => {
+        const placement = library.placements[Number(item.id)];
+        const object = placement
+          ? library.objects[placement.object]
+          : undefined;
+        if (!object || seen.has(object.id)) return;
+        seen.add(object.id);
+        targets.push({ object: object.id, title: object.title });
+      });
+
+    if (targets.length > 1) {
+      setMenu(null);
+      useBatchRenameStore.getState().open(targets);
+    }
+  }, [setMenu, startRename, store]);
 
   // An undo can remove the space you are standing in: step back to the nearest one that remains
   useEffect(() => {
@@ -773,6 +827,30 @@ export default function SpaceCanvas({
     return () => element.removeEventListener("wheel", onWheel);
   }, [applyZoom, cancelGlide, commit]);
 
+  // Track which modifiers are held. Read from key events, not from the wheel event,
+  // because a trackpad pinch also reports ctrlKey without any key being pressed.
+  useEffect(() => {
+    const held = modsHeld.current;
+    function sync(event: KeyboardEvent) {
+      held.alt = event.altKey;
+      held.ctrl = event.ctrlKey;
+      held.meta = event.metaKey;
+    }
+    function clear() {
+      held.alt = false;
+      held.ctrl = false;
+      held.meta = false;
+    }
+    window.addEventListener("keydown", sync, true);
+    window.addEventListener("keyup", sync, true);
+    window.addEventListener("blur", clear);
+    return () => {
+      window.removeEventListener("keydown", sync, true);
+      window.removeEventListener("keyup", sync, true);
+      window.removeEventListener("blur", clear);
+    };
+  }, []);
+
   // Hold Space to pan, Ctrl/Cmd+Z undoes, Ctrl/Cmd+Shift+Z or Ctrl+Y redoes, B toggles blur
   // while gliding, I toggles image labels, Escape closes the menu or leaves the current space,
   // N creates a space in the middle of the view, R renames
@@ -811,8 +889,46 @@ export default function SpaceCanvas({
         if (key === "z" || key === "y") return;
       }
 
+      if (matches(event, "view.radialMenu")) {
+        event.preventDefault();
+
+        const bounds = ref.current?.getBoundingClientRect();
+
+        if (bounds) {
+          useRadialStore
+            .getState()
+            .open(
+              viewportId,
+              bounds.left + bounds.width / 2,
+              bounds.top + bounds.height / 2,
+            );
+        }
+
+        return;
+      }
+
       if (matches(event, "view.blur")) setBlur((value) => !value);
       if (matches(event, "view.fit")) fitView();
+
+      if (matches(event, "view.focusSelection")) {
+        event.preventDefault();
+        const current = navRef.current;
+        const items = currentSpace(store, validPath(store, current.path)).items;
+        const chosen = items.filter((item) =>
+          selectedRef.current.includes(item.id),
+        );
+        if (chosen.length > 0 && sizeRef.current.width > 0) {
+          startGlide(
+            current.camera,
+            fitRect(
+              unionRect(chosen.map((item) => item.home)),
+              sizeRef.current,
+              0.65,
+            ),
+          );
+        }
+      }
+
       if (matches(event, "view.zoomIn")) zoomBy(ZOOM_STEP);
       if (matches(event, "view.zoomOut")) zoomBy(1 / ZOOM_STEP);
       if (matches(event, "view.names")) {
@@ -840,29 +956,7 @@ export default function SpaceCanvas({
 
       if (matches(event, "organize.rename")) {
         event.preventDefault();
-        const { path, camera } = navRef.current;
-        const current = currentSpace(store, validPath(store, path));
-        const ids = selectedRef.current;
-        const chosen =
-          ids.length === 1
-            ? current.items.find((item) => item.id === ids[0])
-            : undefined;
-        if (
-          chosen &&
-          isLinkPlacement(useLibraryStore.getState().library, Number(chosen.id))
-        ) {
-          return;
-        }
-        if (chosen && chosen.kind === "space") {
-          startRename(
-            Number(chosen.spaceId),
-            store.spaces[chosen.spaceId].title,
-            camera.x + chosen.home.x * camera.zoom,
-            camera.y + chosen.home.y * camera.zoom,
-          );
-        } else {
-          startRename(Number(current.id), current.title, 12, 48);
-        }
+        renameSelection();
       }
     }
 
@@ -883,7 +977,8 @@ export default function SpaceCanvas({
     exitSpace,
     fitView,
     menu,
-    startRename,
+    renameSelection,
+    startGlide,
     store,
     viewportId,
     zoomBy,
@@ -1021,16 +1116,102 @@ export default function SpaceCanvas({
     }
   }
 
+  function executeMouseShortcut(
+    id: ShortcutId,
+    event: PointerEvent<HTMLDivElement>,
+  ): boolean {
+    switch (id) {
+      case "view.radialMenu":
+        useRadialStore
+          .getState()
+          .open(viewportId, event.clientX, event.clientY);
+        return true;
+
+      case "view.blur":
+        setBlur((value) => !value);
+        return true;
+
+      case "view.fit":
+        fitView();
+        return true;
+
+      case "view.focusSelection": {
+        const current = navRef.current;
+        const items = currentSpace(store, validPath(store, current.path)).items;
+
+        const chosen = items.filter((item) =>
+          selectedRef.current.includes(item.id),
+        );
+
+        if (chosen.length > 0 && sizeRef.current.width > 0) {
+          startGlide(
+            current.camera,
+            fitRect(
+              unionRect(chosen.map((item) => item.home)),
+              sizeRef.current,
+              0.65,
+            ),
+          );
+        }
+
+        return true;
+      }
+
+      case "view.zoomIn":
+        zoomBy(ZOOM_STEP);
+        return true;
+
+      case "view.zoomOut":
+        zoomBy(1 / ZOOM_STEP);
+        return true;
+
+      case "view.names": {
+        const { settings, update } = useSettingsStore.getState();
+        update({ showNames: !settings.showNames });
+        return true;
+      }
+
+      case "organize.newSpace": {
+        const { camera } = navRef.current;
+        const box = ref.current?.getBoundingClientRect();
+
+        createSpaceAt(
+          screenToWorld(camera, {
+            x: event.clientX - (box?.left ?? 0),
+            y: event.clientY - (box?.top ?? 0),
+          }),
+        );
+
+        return true;
+      }
+
+      case "organize.rename":
+        renameSelection();
+        return true;
+
+      default:
+        return false;
+    }
+  }
+
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
     if (fromOverlay(event.target)) return;
+
     setMenu(null);
-    if (event.button === 1) {
-      // The middle button opens the radial quick-actions menu
+
+    const shortcutId = idForMouseEvent(event.nativeEvent);
+
+    if (shortcutId) {
       event.preventDefault();
-      useRadialStore.getState().open(viewportId, event.clientX, event.clientY);
-      return;
+      event.stopPropagation();
+
+      if (executeMouseShortcut(shortcutId, event)) {
+        return;
+      }
     }
+
     if (event.button !== 0) return;
+
     cancelGlide();
     event.currentTarget.setPointerCapture(event.pointerId);
 
@@ -1395,20 +1576,27 @@ export default function SpaceCanvas({
 
   function onDoubleClick(event: MouseEvent<HTMLDivElement>) {
     if (fromOverlay(event.target)) return;
+    if (transitioningRef.current || dragRef.current) return;
+
     const bounds = event.currentTarget.getBoundingClientRect();
     const current = navRef.current;
+
     const world = screenToWorld(current.camera, {
       x: event.clientX - bounds.left,
       y: event.clientY - bounds.top,
     });
-    const hit = hitItem(currentSpace(store, current.path).items, world);
-    if (hit && hit.kind === "space") enterSpace(hit);
-    else if (
-      hit &&
-      hit.kind === "text" &&
-      !isLinkPlacement(library, Number(hit.id))
-    ) {
+
+    const hit = hitItem(
+      currentSpace(store, validPath(store, current.path)).items,
+      world,
+    );
+
+    if (!hit) return;
+
+    if (hit.kind === "text" && !isLinkPlacement(library, Number(hit.id))) {
       startTextEdit(hit.id, false);
+    } else if (hit.kind === "space") {
+      enterSpace(hit);
     }
   }
 
@@ -1436,7 +1624,7 @@ export default function SpaceCanvas({
   const path = validPath(store, nav.path);
   const space = currentSpace(store, path);
   const { camera } = nav;
-  const zoomBase = size.width > 0 ? zoomBaseFor(store, path, size) : 1;
+  const zoomFloor = size.width > 0 ? zoomFloorFor(store, path, size) : 1;
   const rotOf = (item: SpaceItem) =>
     rotPreview?.id === item.id ? rotPreview.degrees : (item.rotation ?? 0);
   const shown =
@@ -1462,8 +1650,9 @@ export default function SpaceCanvas({
   );
   const gridOn = useGridSettings((state) => state.settings.showGrid);
   const gridLevel = useGridSettings((state) => state.settings.gridLevel);
-  const gridCell = GRID_CELL * gridScale(gridLevel) * camera.zoom;
-  const showGrid = gridOn && gridCell >= MIN_GRID_PX;
+  const steps = gridOn
+    ? gridSteps(GRID_CELL * gridScale(gridLevel) * camera.zoom)
+    : null;
   const rects = space.items.map((item) =>
     linking ? item.home : (drag?.[item.id] ?? item.home),
   );
@@ -1496,14 +1685,6 @@ export default function SpaceCanvas({
       }`}
       style={{
         backgroundColor: canvasColor(space),
-        backgroundImage: showGrid ? gridImage(gridColor(space), 1) : undefined,
-        backgroundSize: showGrid ? `${gridCell}px ${gridCell}px` : undefined,
-        backgroundPosition: showGrid
-          ? `${camera.x}px ${camera.y}px`
-          : undefined,
-      }}
-      onMouseDown={(event) => {
-        if (event.button === 1) event.preventDefault();
       }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -1516,6 +1697,14 @@ export default function SpaceCanvas({
       onDoubleClick={onDoubleClick}
       onContextMenu={onContextMenu}
     >
+      {steps && size.width > 0 && (
+        <ScreenGrid
+          steps={steps}
+          camera={camera}
+          size={size}
+          color={gridColor(space)}
+        />
+      )}
       {size.width > 0 && (
         <div
           className="absolute top-0 left-0 origin-top-left"
@@ -1796,8 +1985,9 @@ export default function SpaceCanvas({
       <RadialMenu viewportId={viewportId} />
 
       <ZoomPanel
-        percent={(camera.zoom / zoomBase) * 100}
+        percent={Math.max(0, (camera.zoom / zoomFloor - 1) * 100)}
         pressure={pressureShown}
+        unlockKey={unlockKeyName(unlockKey)}
         inSpace={path.length > 1}
         info={`zoom ${camera.zoom.toPrecision(4)} · path ${path.join("/")}`}
         onZoomIn={() => zoomBy(ZOOM_STEP)}

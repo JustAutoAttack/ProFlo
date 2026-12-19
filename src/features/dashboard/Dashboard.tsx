@@ -14,26 +14,23 @@ import {
 } from "lucide-react";
 import { CoverImage } from "@/canvas/renderer/CoverImage";
 import { Button } from "@/components/ui/button";
-import {
-  lastBackupTime,
-  libraryFootprint,
-  type Footprint,
-} from "@/ipc/dashboard";
+import StorageOverview from "@/features/storage/StorageOverview";
+import { useFootprint } from "@/features/storage/useFootprint";
 import {
   placementsIn,
   ROOT_ID,
-  trashId,
   type Id,
   type LibraryState,
 } from "@/model/library";
 import { useAssetStore } from "@/stores/assets";
+import { openBackupManager } from "@/stores/backupUi";
 import { useConfirmStore } from "@/stores/confirm";
 import { useDashboardStore } from "@/stores/dashboard";
 import { useDashboardBgStore } from "@/stores/dashboardBg";
 import { useLibraryStore } from "@/stores/library";
 import { useSettingsStore } from "@/stores/settings";
 import BackgroundMenu from "./BackgroundMenu";
-import { formatBytes, timeAgo } from "./format";
+import { formatBytes } from "./format";
 import ProjectEditor from "./ProjectEditor";
 import {
   askExportProject,
@@ -43,7 +40,7 @@ import { tally, type Counts, type Described } from "./stats";
 
 const NO_SIZES: Record<string, number> = {};
 
-type Kind = "project" | "images" | "texts" | "drawings" | "spaces" | "trash";
+type Kind = "project" | "images" | "texts" | "drawings" | "spaces";
 
 const LABELS: Record<Kind, string> = {
   project: "Projects",
@@ -51,7 +48,6 @@ const LABELS: Record<Kind, string> = {
   texts: "Text",
   drawings: "Drawings",
   spaces: "Spaces",
-  trash: "Trash",
 };
 
 /** One icon per kind of thing, used everywhere a kind is named. */
@@ -67,8 +63,6 @@ function iconFor(kind: Kind, className: string): ReactNode {
       return <Pencil className={className} />;
     case "spaces":
       return <Box className={className} />;
-    case "trash":
-      return <Trash2 className={className} />;
   }
 }
 
@@ -97,37 +91,6 @@ function countsFor(
   );
 }
 
-function loadAll() {
-  return Promise.all([
-    libraryFootprint().catch(() => null),
-    lastBackupTime().catch(() => null),
-  ]);
-}
-
-/** Icon on the left; name, count and storage on the right. */
-function Stat({
-  kind,
-  count,
-  size,
-}: {
-  kind: Kind;
-  count: number;
-  size?: string;
-}) {
-  return (
-    <div className="bg-card flex items-center gap-3 rounded-lg border p-3">
-      <span className="bg-muted text-muted-foreground flex size-11 shrink-0 items-center justify-center rounded-md">
-        {iconFor(kind, "size-5")}
-      </span>
-      <div className="flex min-w-0 flex-col">
-        <span className="text-sm font-medium">{LABELS[kind]}</span>
-        <span className="text-muted-foreground text-xs">{count}</span>
-        <span className="text-muted-foreground text-xs">{size ?? "—"}</span>
-      </div>
-    </div>
-  );
-}
-
 /** Icon, count and storage, on a line of its own, for a project card. */
 function Line({
   kind,
@@ -150,7 +113,7 @@ function Line({
   );
 }
 
-/** The dashboard page: storage, projects, backup and integrations. */
+/** The dashboard page: projects, then storage, then integrations. */
 export default function Dashboard() {
   const library = useLibraryStore((state) => state.library);
   const project = useDashboardStore((state) => state.project);
@@ -166,12 +129,7 @@ export default function Dashboard() {
     rootObject?.kind === "space" && rootObject.cover
       ? assets[rootObject.cover]
       : undefined;
-  const [footprint, setFootprint] = useState<Footprint | null>(null);
-  const [lastBackup, setLastBackup] = useState<number | null | undefined>(
-    undefined,
-  );
-  const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
-  const backupVersion = useDashboardStore((state) => state.backupVersion);
+  const footprint = useFootprint();
   // The background's real width, so a bigger window gets a sharper copy of the image
   const backdrop = useRef<HTMLDivElement>(null);
   const [backdropWidth, setBackdropWidth] = useState(1600);
@@ -191,19 +149,6 @@ export default function Dashboard() {
   }, []);
 
   useEffect(() => {
-    let live = true;
-    void loadAll().then(([sizes, backup]) => {
-      if (!live) return;
-      setFootprint(sizes);
-      setLastBackup(backup);
-      setNow(Math.floor(Date.now() / 1000));
-    });
-    return () => {
-      live = false;
-    };
-  }, [library, backupVersion]);
-
-  useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
       if (useDashboardStore.getState().naming) return;
@@ -216,7 +161,7 @@ export default function Dashboard() {
   }, []);
 
   const sizes = footprint?.assets ?? NO_SIZES;
-  const { projects, total } = useMemo(() => {
+  const { projects } = useMemo(() => {
     const list: {
       id: Id;
       title: string;
@@ -254,12 +199,6 @@ export default function Dashboard() {
     return { projects: list, total: sum };
   }, [library, sizes]);
 
-  const imageBytes = Object.values(sizes).reduce((sum, size) => sum + size, 0);
-  const trash = trashId(library);
-  const trashed = trash === null ? null : countsFor(library, trash, sizes);
-  const storage = footprint
-    ? imageBytes + footprint.thumbnails + footprint.database
-    : null;
   const bytes = (value: number) => (footprint ? formatBytes(value) : "…");
 
   function cancelNaming() {
@@ -271,7 +210,7 @@ export default function Dashboard() {
     useConfirmStore.getState().ask({
       title: `Delete ${title}?`,
       description:
-        "This permanently deletes the project and everything in it. It cannot be undone and is not kept in the Trash. The only way back is restoring a backup.",
+        "Permanently deletes the project and everything in it. Not kept in the Trash.",
       confirmLabel: "Delete project",
       destructive: true,
       requireText: title,
@@ -316,59 +255,6 @@ export default function Dashboard() {
           </div>
 
           <section className="bg-background/50 rounded-xl border p-4 shadow-sm backdrop-blur-md">
-            <div className="mb-2 flex items-baseline justify-between gap-3">
-              <h2 className="text-lg font-semibold">Storage</h2>
-              <span className="text-base font-semibold">
-                {storage === null ? "…" : formatBytes(storage)}
-              </span>
-            </div>
-            <div className="flex flex-col gap-3">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-                <Stat kind="project" count={projects.length} />
-                <Stat
-                  kind="images"
-                  count={total.images}
-                  size={bytes(Math.max(0, imageBytes - (trashed?.bytes ?? 0)))}
-                />
-                <Stat
-                  kind="texts"
-                  count={total.texts}
-                  size={bytes(total.textBytes)}
-                />
-                <Stat
-                  kind="drawings"
-                  count={total.drawings}
-                  size={bytes(total.drawingBytes)}
-                />
-                <Stat kind="spaces" count={total.spaces} />
-                <Stat
-                  kind="trash"
-                  count={
-                    trashed
-                      ? trashed.images +
-                        trashed.texts +
-                        trashed.drawings +
-                        trashed.spaces
-                      : 0
-                  }
-                  size={bytes(
-                    trashed
-                      ? trashed.bytes + trashed.textBytes + trashed.drawingBytes
-                      : 0,
-                  )}
-                />
-              </div>
-              {footprint && (
-                <p className="text-muted-foreground text-[11px]">
-                  Images {formatBytes(imageBytes)} · Previews{" "}
-                  {formatBytes(footprint.thumbnails)} · Database{" "}
-                  {formatBytes(footprint.database)}
-                </p>
-              )}
-            </div>
-          </section>
-
-          <section className="bg-background/50 rounded-xl border p-4 shadow-sm backdrop-blur-md">
             <div className="mb-2 flex items-center justify-between">
               <h2 className="text-lg font-semibold">Projects</h2>
               <div className="flex gap-2">
@@ -387,7 +273,6 @@ export default function Dashboard() {
                   type="button"
                   variant="outline"
                   size="sm"
-                  title="Add a project from a .pflop file"
                   onClick={() => void askImportProject()}
                 >
                   <Upload className="size-3.5" />
@@ -470,7 +355,6 @@ export default function Dashboard() {
                         <button
                           type="button"
                           aria-label={`Export ${item.title}`}
-                          title="Export project as a .pflop file"
                           className="text-muted-foreground hover:bg-accent hover:text-foreground flex h-7 items-center gap-1 rounded px-2"
                           onClick={() =>
                             void askExportProject(item.id, item.title)
@@ -482,7 +366,7 @@ export default function Dashboard() {
                         <button
                           type="button"
                           aria-label={`Edit ${item.title}`}
-                          title="Edit name and thumbnail"
+                          title="Edit"
                           className="text-muted-foreground hover:bg-accent hover:text-foreground flex size-7 items-center justify-center rounded"
                           onClick={() => setEditing(item.id)}
                         >
@@ -505,33 +389,22 @@ export default function Dashboard() {
             </div>
             {projects.length === 0 && (
               <p className="text-muted-foreground pt-3 text-sm">
-                No projects yet. Create one to start working.
+                No projects yet.
               </p>
             )}
           </section>
 
-          <div className="grid gap-3 md:grid-cols-2">
-            <section className="bg-card/50 rounded-xl border p-4 shadow-sm backdrop-blur-md">
-              <h2 className="mb-1 text-base font-semibold">Backup</h2>
-              <p className="text-muted-foreground text-sm">
-                {lastBackup === undefined
-                  ? "…"
-                  : lastBackup === null
-                    ? "No backup yet."
-                    : `Last backup ${timeAgo(lastBackup, now)} (${new Date(lastBackup * 1000).toLocaleString()}).`}
-              </p>
-              <p className="text-muted-foreground pt-2 text-xs">
-                Back up and restore are in Settings, under Library.
-              </p>
-            </section>
-            <section className="bg-card/50 rounded-xl border p-4 shadow-sm backdrop-blur-md">
-              <h2 className="mb-1 text-base font-semibold">Integrations</h2>
-              <p className="text-muted-foreground text-sm">
-                Nothing is connected. Services you connect for sharing will show
-                up here.
-              </p>
-            </section>
-          </div>
+          <section className="bg-background/50 rounded-xl border p-4 shadow-sm backdrop-blur-md">
+            <StorageOverview
+              footprint={footprint}
+              onManage={openBackupManager}
+            />
+          </section>
+
+          <section className="bg-card/50 rounded-xl border p-4 shadow-sm backdrop-blur-md">
+            <h2 className="mb-1 text-base font-semibold">Integrations</h2>
+            <p className="text-muted-foreground text-sm">Nothing connected.</p>
+          </section>
         </div>
       </div>
 

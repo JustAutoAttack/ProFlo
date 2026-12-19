@@ -6,11 +6,7 @@ import { Button } from "@/components/ui/button";
 import Notices from "@/features/notices/Notices";
 import WindowControls from "@/features/window/WindowControls";
 import { chooseBackupFolder, defaultBackupFolder } from "@/ipc/backup";
-import {
-  AUTO_BACKUP_KEEP,
-  AUTO_BACKUP_MINUTES,
-  MAX_PROFILE_NAME,
-} from "@/model/settings";
+import { AUTO_BACKUP_MINUTES, MAX_PROFILE_NAME } from "@/model/settings";
 import { useDashboardStore } from "@/stores/dashboard";
 import { pushEvent } from "@/stores/feed";
 import { useSettingsStore } from "@/stores/settings";
@@ -133,7 +129,6 @@ function Welcome() {
   const [defaultFolder, setDefaultFolder] = useState("");
   const [autoBackup, setAutoBackup] = useState(initial.autoBackup);
   const [minutes, setMinutes] = useState(initial.autoBackupMinutes);
-  const [keep, setKeep] = useState(initial.autoBackupKeep);
   const [tray, setTray] = useState(initial.closeToTray);
   const [startup, setStartup] = useState(initial.runOnStartup);
   const [updates, setUpdates] = useState(initial.checkForUpdates);
@@ -152,11 +147,6 @@ function Welcome() {
   ).includes(minutes)
     ? [...AUTO_BACKUP_MINUTES]
     : [...AUTO_BACKUP_MINUTES, minutes].sort((a, b) => a - b);
-  const keepOptions: number[] = (
-    AUTO_BACKUP_KEEP as readonly number[]
-  ).includes(keep)
-    ? [...AUTO_BACKUP_KEEP]
-    : [...AUTO_BACKUP_KEEP, keep].sort((a, b) => a - b);
 
   useEffect(() => {
     defaultBackupFolder()
@@ -200,7 +190,6 @@ function Welcome() {
       backupFolder: folder,
       autoBackup,
       autoBackupMinutes: minutes,
-      autoBackupKeep: keep,
       closeToTray: tray,
       runOnStartup,
       checkForUpdates: updates,
@@ -247,18 +236,18 @@ function Welcome() {
                   failed disk or a lost computer.
                 </p>
                 <Row
-                  title="Auto-backup"
+                  title="Auto-save"
                   description="Copies your library in the background, only when something has changed."
                 >
                   <Switch
                     checked={autoBackup}
-                    label="Auto-backup"
+                    label="Auto-save"
                     onCheckedChange={setAutoBackup}
                   />
                 </Row>
                 <Row title="How often">
                   <select
-                    aria-label="Auto-backup interval"
+                    aria-label="Auto-save interval"
                     className={SELECT}
                     disabled={!autoBackup}
                     value={minutes}
@@ -267,24 +256,6 @@ function Welcome() {
                     {minuteOptions.map((value) => (
                       <option key={value} value={value}>
                         {intervalLabel(value)}
-                      </option>
-                    ))}
-                  </select>
-                </Row>
-                <Row
-                  title="Backups to keep"
-                  description="The oldest auto-backups are deleted."
-                >
-                  <select
-                    aria-label="Number of auto-backups to keep"
-                    className={SELECT}
-                    disabled={!autoBackup}
-                    value={keep}
-                    onChange={(event) => setKeep(Number(event.target.value))}
-                  >
-                    {keepOptions.map((value) => (
-                      <option key={value} value={value}>
-                        Newest {value}
                       </option>
                     ))}
                   </select>

@@ -100,11 +100,11 @@ export const useUpdateStore = create<UpdateStore>()((set, get) => ({
     if (!update || get().status !== "available") return;
     set({ status: "backingUp", error: null });
     try {
-      await backupNow();
+      await backupNow("preUpdate");
     } catch (error) {
       set({
         status: "error",
-        error: `Could not save a backup first, so the update was not downloaded: ${String(error)}`,
+        error: `Could not make an auto-save first, so the update was not downloaded: ${String(error)}`,
       });
       return;
     }

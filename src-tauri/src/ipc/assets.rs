@@ -127,7 +127,15 @@ pub async fn import_images(
                         loop {
                             let i = next.fetch_add(1, Ordering::Relaxed);
                             let Some(path) = paths.get(i) else { break };
-                            let result = crate::assets::import(Path::new(path), &dir);
+                            let from = Path::new(path);
+                            let mut result = crate::assets::import(from, &dir);
+                            if is_staged(from) {
+                                // A dropped file has no folder to point back to
+                                if let Ok(asset) = result.as_mut() {
+                                    asset.source_path = "dropped file".to_string();
+                                }
+                                remove_staged(from);
+                            }
                             *slots[i].lock().unwrap() = Some(result);
                             let mut count = done.lock().unwrap();
                             *count += 1;
@@ -207,6 +215,95 @@ fn place(
         assets,
         failed,
     })
+}
+
+/// Where files that arrive as bytes (dropped in the web view, or downloaded) are kept for a
+/// moment, so they can be imported like any other file and still carry their own name.
+fn staging_root() -> PathBuf {
+    std::env::temp_dir().join("proflo-staging")
+}
+
+static STAGED: AtomicUsize = AtomicUsize::new(0);
+
+/// The last part of a name, with anything a file system would refuse made safe.
+fn safe_file_name(name: &str) -> String {
+    let last = name.rsplit(['/', '\\']).next().unwrap_or("");
+    let clean: String = last
+        .chars()
+        .map(|c| {
+            if c.is_control() || "<>:\"|?*".contains(c) {
+                '_'
+            } else {
+                c
+            }
+        })
+        .take(150)
+        .collect();
+    let clean = clean.trim().trim_end_matches('.').trim_end();
+    if clean.is_empty() {
+        "image".to_string()
+    } else {
+        clean.to_string()
+    }
+}
+
+/// Writes bytes to a temp file that keeps `name`, in a folder of its own so that two files
+/// with the same name never collide. The import takes the title from this name.
+fn stage_file(name: &str, bytes: &[u8]) -> Result<PathBuf, String> {
+    let folder = staging_root().join(format!(
+        "{}-{}",
+        std::process::id(),
+        STAGED.fetch_add(1, Ordering::Relaxed)
+    ));
+    std::fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
+    let path = folder.join(safe_file_name(name));
+    std::fs::write(&path, bytes).map_err(|e| {
+        let _ = std::fs::remove_dir(&folder);
+        e.to_string()
+    })?;
+    Ok(path)
+}
+
+fn is_staged(path: &Path) -> bool {
+    path.starts_with(staging_root())
+        && !path
+            .components()
+            .any(|part| matches!(part, std::path::Component::ParentDir))
+}
+
+/// Deletes a staged file and its folder. Anything outside the staging folder is left alone.
+fn remove_staged(path: &Path) {
+    if !is_staged(path) {
+        return;
+    }
+    let _ = std::fs::remove_file(path);
+    if let Some(folder) = path.parent()
+        && folder != staging_root()
+    {
+        let _ = std::fs::remove_dir(folder);
+    }
+}
+
+/// Removes anything a crash left in the staging folder. Called once at launch.
+pub fn clear_staged() {
+    let _ = std::fs::remove_dir_all(staging_root());
+}
+
+/// Receives one dropped file. The bytes are the raw request body and the percent-encoded name
+/// is in the `x-file-name` header, so a large image is not turned into JSON. Returns the temp
+/// file's path, which then goes through `import_images` like any other path.
+#[tauri::command]
+pub async fn stage_drop(request: tauri::ipc::Request<'_>) -> Result<String, String> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("the file's bytes did not arrive".into());
+    };
+    let name = request
+        .headers()
+        .get("x-file-name")
+        .and_then(|value| value.to_str().ok())
+        .map(|value| String::from_utf8_lossy(&percent_decode(value)).into_owned())
+        .unwrap_or_default();
+    stage_file(&name, bytes).map(|path| path.to_string_lossy().into_owned())
 }
 
 const MAX_DOWNLOAD: u64 = 64 * 1024 * 1024;
@@ -402,11 +499,10 @@ fn download(url: &str, dir: &Path) -> Result<Asset, String> {
         _ if !clean.is_empty() && !clean.starts_with('.') => clean.clone(),
         _ => "image".to_string(),
     };
-    let temp =
-        std::env::temp_dir().join(format!("proflo-{}-{stem}.{extension}", std::process::id()));
-    std::fs::write(&temp, &bytes).map_err(|e| e.to_string())?;
+    let temp = stage_file(&format!("{stem}.{extension}"), &bytes)?;
+    // The file keeps its name, so the image's title is the name it came from
     let result = crate::assets::import(&temp, dir);
-    let _ = std::fs::remove_file(&temp);
+    remove_staged(&temp);
     result.map(|mut asset| {
         asset.source_path = if address.starts_with("data:") {
             "pasted image".to_string()
@@ -580,4 +676,126 @@ pub fn expand_drop(paths: Vec<String>) -> DropScan {
         }
     }
     DropScan { files, folders }
+}
+
+use clipboard_rs::common::RustImage;
+use clipboard_rs::{Clipboard, ClipboardContext, ContentFormat};
+
+const CLIPBOARD_IMAGE_EXTENSIONS: [&str; 5] = ["png", "jpg", "jpeg", "webp", "gif"];
+
+/// Image files on the clipboard (copied in Explorer or Finder). Folders and other files are skipped.
+fn clipboard_files(ctx: &ClipboardContext) -> Vec<String> {
+    ctx.get_files()
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|raw| {
+            let path = if raw.starts_with("file://") {
+                url::Url::parse(&raw).ok()?.to_file_path().ok()?
+            } else {
+                std::path::PathBuf::from(raw)
+            };
+            let ext = path.extension()?.to_string_lossy().to_lowercase();
+            (CLIPBOARD_IMAGE_EXTENSIONS.contains(&ext.as_str()) && path.is_file())
+                .then(|| path.to_string_lossy().into_owned())
+        })
+        .collect()
+}
+
+/// Paths of the images on the clipboard, ready for `import_images`. Copied image files are
+/// returned as they are. A copied picture (a screenshot, "Copy image" in a browser) is written
+/// to a temp PNG first. Empty when the clipboard holds no images.
+#[tauri::command]
+pub async fn read_clipboard_images() -> Result<Vec<String>, String> {
+    tauri::async_runtime::spawn_blocking(|| -> Result<Vec<String>, String> {
+        let ctx = ClipboardContext::new().map_err(|e| e.to_string())?;
+        let files = clipboard_files(&ctx);
+        if !files.is_empty() {
+            return Ok(files);
+        }
+        if !ctx.has(ContentFormat::Image) {
+            return Ok(Vec::new());
+        }
+        let png = ctx
+            .get_image()
+            .and_then(|image| image.to_png())
+            .map_err(|e| e.to_string())?;
+        let dir = std::env::temp_dir().join("proflo-clipboard");
+        std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        // Same name each time, so this never grows. The title becomes "Pasted image".
+        let path = dir.join("Pasted image.png");
+        std::fs::write(&path, png.get_bytes()).map_err(|e| e.to_string())?;
+        Ok(vec![path.to_string_lossy().into_owned()])
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// Empties the system clipboard. Copying objects calls this, so an older external image
+/// can't win over them.
+#[tauri::command]
+pub async fn clear_clipboard() -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(|| -> Result<(), String> {
+        ClipboardContext::new()
+            .and_then(|ctx| ctx.clear())
+            .map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_staged_file_keeps_its_name_and_is_cleaned_up() {
+        let path = stage_file("Moodboard 01.png", b"x").unwrap();
+        assert_eq!(path.file_stem().unwrap(), "Moodboard 01");
+        assert!(is_staged(&path));
+        remove_staged(&path);
+        assert!(!path.exists());
+        assert!(!path.parent().unwrap().exists());
+    }
+
+    #[test]
+    fn two_files_with_the_same_name_do_not_collide() {
+        let first = stage_file("a.png", b"1").unwrap();
+        let second = stage_file("a.png", b"2").unwrap();
+        assert_ne!(first, second);
+        assert_eq!(std::fs::read(&first).unwrap(), b"1");
+        assert_eq!(std::fs::read(&second).unwrap(), b"2");
+        remove_staged(&first);
+        remove_staged(&second);
+    }
+
+    #[test]
+    fn names_are_made_safe() {
+        assert_eq!(safe_file_name("../../etc/pass:wd.png"), "pass_wd.png");
+        assert_eq!(safe_file_name("C:\\pics\\a.png"), "a.png");
+        assert_eq!(safe_file_name("Holiday photo.jpeg "), "Holiday photo.jpeg");
+        assert_eq!(safe_file_name(""), "image");
+        assert_eq!(safe_file_name("..."), "image");
+    }
+
+    #[test]
+    fn only_files_inside_the_staging_folder_are_removed() {
+        let outside = tempfile::tempdir().unwrap();
+        let file = outside.path().join("keep.png");
+        std::fs::write(&file, b"x").unwrap();
+        remove_staged(&file);
+        assert!(file.exists());
+    }
+
+    #[test]
+    fn a_staged_picture_imports_under_its_own_name() {
+        let library = tempfile::tempdir().unwrap();
+        let mut png = Vec::new();
+        image::RgbaImage::new(4, 4)
+            .write_to(&mut Cursor::new(&mut png), ImageFormat::Png)
+            .unwrap();
+        let staged = stage_file("Sunset.png", &png).unwrap();
+        let asset = crate::assets::import(&staged, library.path()).unwrap();
+        remove_staged(&staged);
+        assert_eq!(asset.name, "Sunset");
+    }
 }

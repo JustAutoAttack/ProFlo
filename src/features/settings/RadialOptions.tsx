@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Switch } from "@/components/Switch";
 import { Button } from "@/components/ui/button";
+import { useShortcutLabel } from "@/features/shortcuts/store";
 import { useRadialStore, type RadialSize } from "@/stores/radial";
 
 const SIZES: { value: RadialSize; label: string }[] = [
@@ -9,10 +10,11 @@ const SIZES: { value: RadialSize; label: string }[] = [
   { value: "large", label: "Large" },
 ];
 
-/** How the radial menu (middle mouse) looks. The slots themselves are set below. */
+/** How the radial menu looks. The slots themselves are set below. */
 export default function RadialOptions() {
   const hideEmpty = useRadialStore((state) => state.hideEmpty);
   const size = useRadialStore((state) => state.size);
+  const trigger = useShortcutLabel("view.radialMenu");
 
   useEffect(() => {
     void useRadialStore.getState().load();
@@ -21,8 +23,10 @@ export default function RadialOptions() {
   return (
     <div className="mb-3 flex flex-col gap-3 rounded-md border p-3">
       <p className="text-muted-foreground text-sm">
-        Hold the middle mouse button, drag toward a slot and release to run it.
-        Slot 1 is at the top and they run clockwise.
+        Hold <span className="font-mono">{trigger}</span>, move toward a slot
+        and let go to run it. Slot 1 is at the top and they run clockwise.
+        Change the trigger (a mouse button or a key) under View, “Quick slots
+        radial menu”.
       </p>
       <div className="flex items-center justify-between gap-6">
         <div className="min-w-0">

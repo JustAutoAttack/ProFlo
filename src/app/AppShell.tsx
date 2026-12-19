@@ -43,6 +43,7 @@ import ClipboardShortcuts from "@/features/organize/ClipboardShortcuts";
 import DeleteShortcut from "@/features/organize/DeleteShortcut";
 import TrashButton from "@/features/organize/TrashButton";
 import TrashDialog from "@/features/organize/TrashDialog";
+import BatchRenameDialog from "@/features/organize/BatchRenameDialog";
 import {
   PlainColorsIndicator,
   SettingsButton,
@@ -62,6 +63,7 @@ import { useNavigationStore } from "@/stores/navigation";
 import Hotkeys from "@/features/tools/Hotkeys";
 import Dashboard from "@/features/dashboard/Dashboard";
 import FocusButton from "@/features/focus/FocusButton";
+import BackupMeter from "@/features/backup/BackupMeter";
 import HeaderTitle from "@/features/dashboard/HeaderTitle";
 import StatusClock from "./StatusClock";
 import WindowSwitcher from "@/features/window/WindowSwitcher";
@@ -348,6 +350,7 @@ export default function AppShell({ version }: { version: string }) {
             </Button>
           )}
           <FocusButton />
+          {!settingsOpen && !dashboardOpen && <BackupMeter />}
           <PlainColorsIndicator />
           {!dashboardOpen && !settingsOpen && <TrashButton />}
           {!settingsOpen && <SettingsButton />}
@@ -413,6 +416,7 @@ export default function AppShell({ version }: { version: string }) {
       <DeleteShortcut />
       <ClipboardShortcuts />
       <Hotkeys />
+      <BatchRenameDialog />
       <TrashDialog />
       <Notices />
     </div>

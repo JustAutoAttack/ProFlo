@@ -5,10 +5,12 @@ import { formatCombo } from "@/features/shortcuts/registry";
 import { useShortcutStore } from "@/features/shortcuts/store";
 
 type Props = {
-  /** Current zoom as a percentage of the space's home view. */
+  /** Current zoom as a percentage above the zoomed-out floor: 0 is all the way out. */
   percent: number;
   /** How far the exit meter is filled, 0 to 1. */
   pressure: number;
+  /** Name of the key to hold while scrolling out to leave the space. */
+  unlockKey: string;
   /** False at Home, where there is nothing to leave to. */
   inSpace: boolean;
   /** Shown as a tooltip, for diagnosing zoom problems. */
@@ -23,6 +25,7 @@ type Props = {
 export default function ZoomPanel({
   percent,
   pressure,
+  unlockKey,
   inSpace,
   info,
   onZoomIn,
@@ -37,7 +40,7 @@ export default function ZoomPanel({
   function commit() {
     if (text !== null) {
       const value = Number.parseFloat(text);
-      if (Number.isFinite(value) && value > 0) onSetPercent(value);
+      if (Number.isFinite(value) && value >= 0) onSetPercent(value);
     }
     setText(null);
   }
@@ -112,8 +115,8 @@ export default function ZoomPanel({
           <div
             className="bg-muted h-1.5 overflow-hidden rounded-full"
             role="progressbar"
-            aria-label="Scroll out to leave this space"
-            title="Scroll out past the edge to leave this space"
+            aria-label={`Hold ${unlockKey} and scroll out to leave this space`}
+            title={`Hold ${unlockKey} and scroll out past the edge to leave this space`}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(pressure * 100)}
@@ -126,7 +129,7 @@ export default function ZoomPanel({
           <div className="text-muted-foreground mt-1 text-[10px] leading-none">
             {pressure > 0
               ? "Keep scrolling to leave this space"
-              : "Scroll out past the edge to leave"}
+              : `Hold ${unlockKey} and scroll out to leave, or press Esc`}
           </div>
         </div>
       )}

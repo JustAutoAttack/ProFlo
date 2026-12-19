@@ -1,9 +1,11 @@
 import { create } from "zustand";
+import { blockedReason } from "./blocked";
 import {
   DEFAULTS,
   DEFINITIONS,
   conflictFor,
   eventToCombo,
+  mouseEventToCombo,
   formatCombo,
   isCombo,
   type ShortcutId,
@@ -21,7 +23,12 @@ function load(): Bindings {
       const saved = raw as Record<string, unknown>;
       for (const def of DEFINITIONS) {
         const value = saved[def.id];
-        if (typeof value === "string" && isCombo(value)) {
+        // A saved combo that is now blocked falls back to the default
+        if (
+          typeof value === "string" &&
+          isCombo(value) &&
+          !blockedReason(value)
+        ) {
           bindings[def.id] = value;
         }
       }
@@ -50,6 +57,7 @@ type ShortcutStore = {
   /** True while the capture dialog is open, so no shortcut fires. */
   capturing: boolean;
   setCapturing: (capturing: boolean) => void;
+  /** Blocked combos are ignored. The capture dialog already refuses them. */
   setBinding: (id: ShortcutId, combo: string) => void;
   /**
    * Puts a shortcut back to its default. If another shortcut already uses that default,
@@ -65,6 +73,7 @@ export const useShortcutStore = create<ShortcutStore>()((set, get) => ({
   setCapturing: (capturing) => set({ capturing }),
   setBinding: (id, combo) =>
     set((state) => {
+      if (blockedReason(combo)) return state;
       const bindings = { ...state.bindings, [id]: combo };
       save(bindings);
       return { bindings };
@@ -96,6 +105,30 @@ export function idForEvent(event: KeyboardEvent): ShortcutId | null {
     if (state.bindings[def.id] === combo) return def.id;
   }
   return null;
+}
+
+/** Which shortcut a mouse button press triggers, or null. */
+export function idForMouseEvent(
+  event: MouseEvent | PointerEvent,
+): ShortcutId | null {
+  const state = useShortcutStore.getState();
+  if (state.capturing) return null;
+
+  const combo = mouseEventToCombo(event);
+  if (!combo) return null;
+
+  for (const def of DEFINITIONS) {
+    if (state.bindings[def.id] === combo) return def.id;
+  }
+
+  return null;
+}
+
+export function matchesMouse(
+  event: MouseEvent | PointerEvent,
+  id: ShortcutId,
+): boolean {
+  return idForMouseEvent(event) === id;
 }
 
 export function matches(event: KeyboardEvent, id: ShortcutId): boolean {

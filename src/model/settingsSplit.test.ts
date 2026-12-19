@@ -4,6 +4,7 @@ import {
   MACHINE_LOCAL_KEYS,
   MAX_PROFILE_NAME,
   PORTABLE_KEYS,
+  joinSettings,
   parseSettings,
   splitSettings,
 } from "./settings";
@@ -23,6 +24,56 @@ describe("settings split", () => {
     expect(portable.profileName).toBe("Sam");
     expect(Object.keys(portable).sort()).toEqual([...PORTABLE_KEYS].sort());
     expect(Object.keys(machineLocal)).toEqual([...MACHINE_LOCAL_KEYS]);
+  });
+
+  it("joins the halves again, so nothing is lost on the way through", () => {
+    const original = {
+      ...DEFAULT_SETTINGS,
+      profileName: "Sam",
+      closeToTray: false,
+    };
+    const { portable, machineLocal } = splitSettings(original);
+    const joined = joinSettings(
+      JSON.stringify(portable),
+      JSON.stringify(machineLocal),
+    );
+    expect(parseSettings(joined)).toEqual(original);
+  });
+
+  it("trusts each half only for its own keys", () => {
+    const joined = JSON.parse(
+      joinSettings(
+        JSON.stringify({ theme: "dark", backupFolder: "/from-a-backup" }),
+        JSON.stringify({
+          backupFolder: "/mine",
+          closeToTray: false,
+          theme: "light",
+        }),
+      ) as string,
+    );
+    expect(joined.theme).toBe("dark");
+    expect(joined.backupFolder).toBe("/mine");
+    expect(joined.closeToTray).toBe(false);
+    const alone = JSON.parse(
+      joinSettings(
+        JSON.stringify({ backupFolder: "/from-a-backup" }),
+        null,
+      ) as string,
+    );
+    expect("backupFolder" in alone).toBe(false);
+  });
+
+  it("joins nothing to nothing, and survives damaged halves", () => {
+    expect(joinSettings(null, null)).toBeNull();
+    expect(joinSettings("", "")).toBeNull();
+    const damaged = joinSettings(
+      "nonsense",
+      JSON.stringify({ closeToTray: false }),
+    );
+    expect(parseSettings(damaged).closeToTray).toBe(false);
+    expect(parseSettings(joinSettings("[1]", "7")).theme).toBe(
+      DEFAULT_SETTINGS.theme,
+    );
   });
 
   it("reads the profile name and accent, with safe fallbacks", () => {

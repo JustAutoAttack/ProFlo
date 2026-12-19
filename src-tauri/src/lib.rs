@@ -9,6 +9,7 @@ mod lifecycle;
 mod model;
 mod project;
 mod storage;
+mod vault;
 
 use edits::Library;
 use std::sync::Mutex;
@@ -38,6 +39,8 @@ pub fn run() {
             std::fs::create_dir_all(&dir)?;
             diagnostics::init(&dir);
             let unclean = diagnostics::mark_started(&dir);
+            // Dropped files a crash left in the temp folder
+            ipc::assets::clear_staged();
             diagnostics::log(
                 "INFO",
                 &format!("ProFlo {} started", env!("CARGO_PKG_VERSION")),
@@ -93,6 +96,9 @@ pub fn run() {
             ipc::assets::image_variant,
             ipc::assets::expand_drop,
             ipc::assets::import_url,
+            ipc::assets::stage_drop,
+            ipc::assets::read_clipboard_images,
+            ipc::assets::clear_clipboard,
             ipc::library::set_placement_rotation,
             ipc::library::set_placement_crop,
             ipc::library::load_snapshot,
@@ -106,6 +112,7 @@ pub fn run() {
             ipc::library::remove_tag,
             ipc::library::create_image,
             ipc::library::rename_object,
+            ipc::library::rename_objects,
             ipc::library::set_object_background,
             ipc::library::set_object_border,
             ipc::library::set_placement_rect,
@@ -127,10 +134,16 @@ pub fn run() {
             ipc::library::seed_sample,
             ipc::backup::export_library,
             ipc::backup::backup_now,
+            ipc::backup::backup_status,
+            ipc::backup::list_backups,
+            ipc::backup::pin_backup,
+            ipc::backup::delete_backup,
+            ipc::backup::verify_backup,
+            ipc::backup::reveal_backup,
             ipc::backup::pick_backup_file,
             ipc::backup::inspect_backup,
             ipc::backup::restore_backup,
-        ipc::backup::reset_all_data,
+            ipc::backup::reset_all_data,
             ipc::backup::choose_backup_folder,
             ipc::backup::default_backup_folder,
             ipc::backup::take_pending_open,
@@ -140,7 +153,13 @@ pub fn run() {
             ipc::backup::inspect_project,
             ipc::backup::import_project,
             ipc::dashboard::library_footprint,
+            ipc::backup::unused_content,
+            ipc::backup::delete_all_content,
             ipc::dashboard::last_backup_time,
+            ipc::dashboard::clear_previews,
+            ipc::dashboard::clear_unused_content,
+            ipc::dashboard::clear_previews,
+            ipc::dashboard::clear_unused_content,
             ipc::session::load_session,
             ipc::session::save_session,
             ipc::settings::load_settings,

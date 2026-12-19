@@ -1,6 +1,6 @@
 [package]
 name = "proflo"
-version = "1.0.0"
+version = "1.1.0"
 description = "Ideas have room to grow."
 authors = ["MoroAJoseph"]
 edition = "2024"
@@ -17,6 +17,8 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+clipboard-rs = "0.3"
+url = "2"
 tauri = { version = "2", features = [
     "protocol-asset",
     "tray-icon",
@@ -43,6 +45,7 @@ image = { version = "0.25", default-features = false, features = [
     "ico"
 ] }
 sha2 = "0.10"
+fs2 = "0.4"
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 reqwest = { version = "0.12", default-features = false, features = [
     "blocking",

@@ -17,13 +17,12 @@ import { SpaceItems } from "./SpaceItems";
 import {
   GRID_CELL,
   gridScale,
-  MIN_GRID_PX,
   canvasColor,
   frameBorderColor,
   gridColor,
-  gridImage,
   titleColor,
 } from "./spaceStyle";
+import { FrameGrid, gridSteps } from "./GridLines";
 
 /** Frames smaller than this on screen are drawn as flat boxes. */
 const MIN_DETAIL_PX = 40;
@@ -75,9 +74,10 @@ export function SpaceFrame({ item, rect, ctx, level }: FrameProps) {
   const titleSize = rect.height * 0.07;
   const showTitle =
     showNames && detailed && titleSize * view.zoom >= 7 && u < 0.99;
-  const gridCell = real ? GRID_CELL * gridScale(gridLevel) * real.scale : 0;
-  const showGrid =
-    gridOn && real !== null && u > 0.01 && gridCell * view.zoom >= MIN_GRID_PX;
+  const steps =
+    gridOn && real !== null && u > 0.01
+      ? gridSteps(GRID_CELL * gridScale(gridLevel) * real.scale * view.zoom)
+      : null;
 
   let childRects: Rect[] = [];
   if (detailed) {
@@ -118,16 +118,17 @@ export function SpaceFrame({ item, rect, ctx, level }: FrameProps) {
             opacity={1 - u}
           />
         )}
-        {showGrid && real && (
-          <div
-            className="absolute inset-0"
-            style={{
-              opacity: u,
-              borderRadius: radius,
-              backgroundImage: gridImage(gridColor(space), 1 / view.zoom),
-              backgroundSize: `${gridCell}px ${gridCell}px`,
-              backgroundPosition: `${real.x - rect.x}px ${real.y - rect.y}px`,
-            }}
+        {steps && real && (
+          <FrameGrid
+            steps={steps}
+            rect={rect}
+            rotation={item.rotation ?? 0}
+            origin={{ x: real.x - rect.x, y: real.y - rect.y }}
+            view={view}
+            viewport={viewport}
+            color={gridColor(space)}
+            opacity={u}
+            radius={radius}
           />
         )}
         <div

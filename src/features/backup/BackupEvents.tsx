@@ -3,15 +3,19 @@ import {
   takePendingOpen,
   onBackupError,
   onBackupDone,
+  onBackupBlocked,
   onBackupFileOpened,
+  onBackupProgress,
+  onBackupStarted,
 } from "@/ipc/backup";
+import { useBackupUiStore } from "@/stores/backupUi";
 import { useDashboardStore } from "@/stores/dashboard";
 import { pushEvent } from "@/stores/feed";
 import {
   askImportProject,
   isProjectFile,
 } from "@/features/projects/projectFiles";
-import { askRestore } from "./restore";
+import { askRestore, showAfterReload } from "./restore";
 
 /**
  * Listens for backup notifications and files opened by the system.
@@ -20,6 +24,7 @@ import { askRestore } from "./restore";
 export default function BackupEvents() {
   useEffect(() => {
     let mounted = true;
+    let current = "";
 
     function openOffered() {
       void takePendingOpen()
@@ -33,12 +38,34 @@ export default function BackupEvents() {
     }
 
     const subscriptions = [
-      onBackupError((message) => pushEvent(message, "error")),
-      onBackupDone(() => useDashboardStore.getState().noteBackup()),
+      onBackupError((message) => {
+        const ui = useBackupUiStore.getState();
+        ui.endSaving();
+        // A full Vault is already on screen, with its own action
+        if (!ui.blocked || !message.includes(ui.blocked.message)) {
+          pushEvent(message, "error");
+        }
+        void ui.refresh();
+      }),
+      onBackupDone(() => {
+        useDashboardStore.getState().noteBackup();
+        useBackupUiStore.getState().finished();
+        if (current === "auto") pushEvent("Auto-saved");
+        current = "";
+      }),
+      onBackupStarted((kind) => {
+        current = kind;
+        useBackupUiStore.getState().startSaving();
+      }),
+      onBackupProgress((done, total) =>
+        useBackupUiStore.getState().saveProgress(done, total),
+      ),
+      onBackupBlocked((blocked) => useBackupUiStore.getState().block(blocked)),
       onBackupFileOpened(openOffered),
     ];
 
     openOffered();
+    showAfterReload();
 
     return () => {
       mounted = false;

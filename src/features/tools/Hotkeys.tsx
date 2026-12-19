@@ -1,7 +1,12 @@
 import { useEffect, useRef } from "react";
-import { invoke } from "@tauri-apps/api/core";
+import { newWindow } from "@/ipc/window";
 import type { ShortcutId } from "@/features/shortcuts/registry";
-import { idForEvent } from "@/features/shortcuts/store";
+import {
+  dialogOpen,
+  isTyping,
+  mouseShortcutBlocked,
+} from "@/features/shortcuts/guards";
+import { idForEvent, idForMouseEvent } from "@/features/shortcuts/store";
 import { QUICK_SLOTS, runQuickSlot, useQuickSlots } from "@/stores/quickSlots";
 import { useLibraryStore } from "@/stores/library";
 import { usePlainColorsStore } from "@/stores/plainColors";
@@ -10,15 +15,6 @@ import { useFilterStore } from "@/stores/filter";
 import { useSelectionStore } from "@/stores/selection";
 import type { Tool } from "@/stores/tool";
 import { setCanvasTool, useViewportStore } from "@/stores/viewport";
-
-function isTyping(target: EventTarget | null): boolean {
-  const element = target as HTMLElement | null;
-  return Boolean(
-    element &&
-    (element.isContentEditable ||
-      ["INPUT", "TEXTAREA", "SELECT"].includes(element.tagName)),
-  );
-}
 
 function selectedIds(): number[] {
   return useSelectionStore.getState().selected.map(Number);
@@ -47,9 +43,10 @@ function restack(toFront: boolean) {
 }
 
 /**
- * Tool, organize, arrange and breadcrumb shortcuts, all read from the shortcut registry.
- * Left alone while you are typing or while a dialog is open. "Back" goes to the parent space,
- * and "forward" goes down again along the path you just came back from.
+ * Tool, organize, arrange and breadcrumb shortcuts, all read from the shortcut registry, on the
+ * keyboard and on the mouse (middle, back, forward and other extra buttons). Left alone while
+ * you are typing or while a dialog is open. "Back" goes to the parent space, and "forward"
+ * goes down again along the path you just came back from.
  */
 export default function Hotkeys() {
   const forward = useRef<number[]>([]);
@@ -70,7 +67,7 @@ export default function Hotkeys() {
         if (filter.open) document.getElementById("proflo-search")?.focus();
         else filter.setOpen(true);
       },
-      "view.newWindow": () => void invoke("new_window").catch(() => undefined),
+      "view.newWindow": () => void newWindow().catch(() => undefined),
       "organize.group": toggleGroup,
       "organize.newSpaceFrom": newSpaceFromSelection,
       "arrange.front": () => restack(true),
@@ -108,7 +105,7 @@ export default function Hotkeys() {
     function onKeyDown(event: KeyboardEvent) {
       if (event.defaultPrevented || event.repeat) return;
       if (isTyping(event.target)) return;
-      if (document.querySelector('[role="dialog"]')) return;
+      if (dialogOpen()) return;
       const id = idForEvent(event);
       const action = id ? actions[id] : undefined;
       if (!action) return;
@@ -116,8 +113,41 @@ export default function Hotkeys() {
       action();
     }
 
+    // Runs before the canvas sees the press. The canvas handles its own shortcuts (zoom, fit,
+    // the radial menu and so on), which are not in `actions`, so the two never overlap.
+    function onPointerDown(event: PointerEvent) {
+      if (mouseShortcutBlocked(event)) return;
+      const id = idForMouseEvent(event);
+      const action = id ? actions[id] : undefined;
+      if (!action) return;
+      event.preventDefault();
+      event.stopPropagation();
+      action();
+    }
+
+    // Middle-click autoscroll would otherwise start under a middle-mouse shortcut
+    function onMouseDown(event: MouseEvent) {
+      if (event.button !== 1 || isTyping(event.target)) return;
+      event.preventDefault();
+    }
+
+    // Back and forward buttons would otherwise navigate the web view
+    function onButtonRelease(event: MouseEvent) {
+      if (event.button >= 3) event.preventDefault();
+    }
+
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("mousedown", onMouseDown, true);
+    window.addEventListener("mouseup", onButtonRelease, true);
+    window.addEventListener("auxclick", onButtonRelease, true);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("mousedown", onMouseDown, true);
+      window.removeEventListener("mouseup", onButtonRelease, true);
+      window.removeEventListener("auxclick", onButtonRelease, true);
+    };
   }, []);
 
   return null;
