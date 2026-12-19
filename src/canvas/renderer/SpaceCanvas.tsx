@@ -652,7 +652,7 @@ export default function SpaceCanvas({
       setMenu(null);
       setRenaming({ object, title, x, y });
     },
-    [],
+    [setMenu, setRenaming],
   );
 
   /**
@@ -706,7 +706,7 @@ export default function SpaceCanvas({
       setMenu(null);
       useBatchRenameStore.getState().open(targets);
     }
-  }, [startRename, store]);
+  }, [setMenu, startRename, store]);
 
   // An undo can remove the space you are standing in: step back to the nearest one that remains
   useEffect(() => {

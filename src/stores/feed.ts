@@ -16,6 +16,8 @@ export type FeedEvent = {
   count: number;
   /** Milliseconds until it fades, or null for a notice that stays until dismissed. */
   duration: number | null;
+  /** An optional button on the notice, such as a way to the place that fixes it. */
+  action?: { label: string; run: () => void };
 };
 
 type FeedStore = {
@@ -50,6 +52,7 @@ export function pushEvent(
   message: string,
   tone: FeedEvent["tone"] = "info",
   kind: NoticeKind = noticeKindFor(message),
+  action?: FeedEvent["action"],
 ) {
   if (tone === "info" && !allowed(kind)) return;
   const { events } = useFeedStore.getState();
@@ -58,7 +61,7 @@ export function pushEvent(
   const id = repeat ? last.id : nextId++;
   const count = repeat && tone === "info" ? last.count + 1 : 1;
   const duration = tone === "error" ? null : NOTICE_MS;
-  const event: FeedEvent = { id, message, tone, count, duration };
+  const event: FeedEvent = { id, message, tone, count, duration, action };
   useFeedStore.setState({
     events: [...(repeat ? events.slice(0, -1) : events), event].slice(
       -MAX_EVENTS,

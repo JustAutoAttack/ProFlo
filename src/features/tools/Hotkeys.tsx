@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { invoke } from "@tauri-apps/api/core";
+import { newWindow } from "@/ipc/window";
 import type { ShortcutId } from "@/features/shortcuts/registry";
 import {
   dialogOpen,
@@ -67,7 +67,7 @@ export default function Hotkeys() {
         if (filter.open) document.getElementById("proflo-search")?.focus();
         else filter.setOpen(true);
       },
-      "view.newWindow": () => void invoke("new_window").catch(() => undefined),
+      "view.newWindow": () => void newWindow().catch(() => undefined),
       "organize.group": toggleGroup,
       "organize.newSpaceFrom": newSpaceFromSelection,
       "arrange.front": () => restack(true),

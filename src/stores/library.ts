@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { emit } from "@tauri-apps/api/event";
+import { announceLibraryChanged } from "../ipc/sync";
 import { WINDOW_LABEL } from "../ipc/windowLabel";
 import {
   clearCover,
@@ -262,7 +262,7 @@ export const useLibraryStore = create<LibraryStore>()((set, get) => {
         await fetchSnapshot(true); // out of sync: take Rust's version
       }
       if (applied.edits.length > 0) {
-        void emit("library-changed", WINDOW_LABEL).catch(() => undefined);
+        void announceLibraryChanged(WINDOW_LABEL).catch(() => undefined);
       }
       if (applied.edits.length > 0 && !options.quiet) {
         pushEvent(label, "info", noticeKindFor(label, "organize"));
@@ -516,7 +516,7 @@ export const useLibraryStore = create<LibraryStore>()((set, get) => {
       enqueue(async () => {
         try {
           const path = await backupIpc.backupNow();
-          pushEvent("Backup saved");
+          pushEvent("Auto-save created");
           return path;
         } catch (error) {
           set({ error: String(error) });

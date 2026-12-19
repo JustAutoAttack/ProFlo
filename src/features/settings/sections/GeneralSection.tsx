@@ -41,7 +41,7 @@ export default function GeneralSection() {
         </SettingRow>
         <SettingRow
           title="Keep running in the tray"
-          description="Closing the window hides ProFlo instead of quitting, so it reopens instantly and auto-backup keeps running. Quit from the tray icon. This setting stays on this computer."
+          description="Hides ProFlo instead of quitting, so auto-save keeps running. Quit from the tray icon."
         >
           <Switch
             checked={settings.closeToTray}

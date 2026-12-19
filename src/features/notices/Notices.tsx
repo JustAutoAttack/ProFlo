@@ -26,6 +26,15 @@ export default function Notices() {
                 {event.count > 1 && (
                   <span className="text-muted-foreground"> ×{event.count}</span>
                 )}
+                {event.action && (
+                  <button
+                    type="button"
+                    className="text-foreground mt-1 block text-xs underline underline-offset-2"
+                    onClick={event.action.run}
+                  >
+                    {event.action.label}
+                  </button>
+                )}
               </span>
               <button
                 type="button"

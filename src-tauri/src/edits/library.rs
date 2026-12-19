@@ -1890,12 +1890,14 @@ impl<S: Storage> Library<S> {
         &mut self,
         objects: Vec<Object>,
         placements: Vec<Placement>,
+        tags: Vec<crate::model::Tag>,
+        tag_links: Vec<crate::model::TagLink>,
         assets: Vec<Asset>,
         settings: Vec<(String, String)>,
     ) -> Result<Snapshot, EditError> {
         validate_library(&objects, &placements)?;
         self.storage
-            .replace_all_with(objects, placements, assets, settings)?;
+            .replace_all_with(objects, placements, tags, tag_links, assets, settings)?;
         self.undo.clear();
         self.redo.clear();
         self.snapshot()
@@ -1958,6 +1960,11 @@ impl<S: Storage> Library<S> {
             .all_assets()?
             .into_iter()
             .filter(|asset| used.contains(&asset.id))
+            .map(|mut asset| {
+                // Where the file came from on this computer is nobody else's business
+                asset.source_path = "imported project".to_string();
+                asset
+            })
             .collect();
 
         let tag_links: Vec<crate::model::TagLink> = self

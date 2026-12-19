@@ -41,6 +41,13 @@
         "description": "ProFlo backup",
         "role": "Editor",
         "mimeType": "application/x-proflo-backup"
+      },
+      {
+        "ext": ["pflop"],
+        "name": "ProFlo project",
+        "description": "ProFlo project",
+        "role": "Editor",
+        "mimeType": "application/x-proflo-project"
       }
     ],
     "icon": [

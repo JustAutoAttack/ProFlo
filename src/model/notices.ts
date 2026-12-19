@@ -43,7 +43,7 @@ export const NOTICE_LABELS: Record<
 
 const RULES: [RegExp, ToggleNoticeKind][] = [
   [/^(undo|redo|undid|redid)\b/i, "history"],
-  [/^(backup|library restored)/i, "backup"],
+  [/^(backup|auto-?save|restore point|library restored)/i, "backup"],
   [/^(copied|cut|pasted|duplicated)\b/i, "clipboard"],
   [/^(delet|empt)|trash/i, "delete"],
   [/^import/i, "import"],

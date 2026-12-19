@@ -112,13 +112,15 @@ pub trait Storage {
     /// Called inside the same transaction as the change it counts.
     fn bump_revision(&mut self) -> StorageResult<()>;
 
-    /// Replaces the whole library, adds the given image records and writes the given settings,
-    /// all in one step, all or nothing. Also marks the library as seeded and keeps the id
-    /// counter above every id in the new content.
+    /// Replaces the whole library, with its tags, adds the given image records and writes the
+    /// given settings, all in one step, all or nothing. Also marks the library as seeded and
+    /// keeps the id counter above every id in the new content.
     fn replace_all_with(
         &mut self,
         objects: Vec<Object>,
         placements: Vec<Placement>,
+        tags: Vec<Tag>,
+        tag_links: Vec<TagLink>,
         assets: Vec<Asset>,
         settings: Vec<(String, String)>,
     ) -> StorageResult<()>;
@@ -130,6 +132,13 @@ pub trait Storage {
         objects: Vec<Object>,
         placements: Vec<Placement>,
     ) -> StorageResult<()> {
-        self.replace_all_with(objects, placements, Vec::new(), Vec::new())
+        self.replace_all_with(
+            objects,
+            placements,
+            Vec::new(),
+            Vec::new(),
+            Vec::new(),
+            Vec::new(),
+        )
     }
 }

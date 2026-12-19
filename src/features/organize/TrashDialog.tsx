@@ -49,7 +49,6 @@ export default function TrashDialog() {
       }),
     [library],
   );
-  const here = library.objects[space]?.title || "Home";
 
   function restore(id: Id) {
     void useLibraryStore.getState().restoreFromTrash([id], space);
@@ -58,8 +57,7 @@ export default function TrashDialog() {
   function removeForever(row: Row) {
     useConfirmStore.getState().ask({
       title: `Delete “${row.title}” for good?`,
-      description:
-        "This removes it, and everything inside it, from the library. This cannot be undone, and unused image files are deleted. Undo history is cleared.",
+      description: "Removes it and everything inside it for good.",
       confirmLabel: "Delete forever",
       destructive: true,
       onConfirm: () => void useLibraryStore.getState().deleteForever([row.id]),
@@ -69,7 +67,7 @@ export default function TrashDialog() {
   function emptyAll() {
     useConfirmStore.getState().ask({
       title: "Empty the Trash?",
-      description: `${items(rows.length)} will be removed for good, along with everything inside them. This cannot be undone, and unused image files are deleted. Undo history is cleared.`,
+      description: `${items(rows.length)} and everything inside them will be removed for good.`,
       confirmLabel: "Empty Trash",
       destructive: true,
       onConfirm: () => {
@@ -84,11 +82,9 @@ export default function TrashDialog() {
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>Trash</DialogTitle>
-          <DialogDescription>
-            {rows.length === 0
-              ? "Nothing here. Deleted items wait here until you remove them for good."
-              : `Restore puts an item back where it was deleted from. If that space is gone, it goes into “${here}”, the space you are in.`}
-          </DialogDescription>
+          {rows.length === 0 && (
+            <DialogDescription>Trash is empty.</DialogDescription>
+          )}
         </DialogHeader>
         {rows.length > 0 && (
           <>
@@ -124,7 +120,7 @@ export default function TrashDialog() {
               ))}
             </ul>
             <div className="flex justify-end">
-              <Button size="sm" onClick={emptyAll}>
+              <Button size="sm" variant="destructive" onClick={emptyAll}>
                 Empty Trash
               </Button>
             </div>

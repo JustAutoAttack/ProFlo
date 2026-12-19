@@ -43,7 +43,10 @@ pub fn library_footprint(
     app: AppHandle,
     state: State<'_, SharedLibrary>,
 ) -> Result<Footprint, String> {
-    let data = app.path().app_data_dir().map_err(|error| error.to_string())?;
+    let data = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| error.to_string())?;
     let assets = {
         let library = state
             .lock()
@@ -76,6 +79,56 @@ pub fn last_backup_time(state: State<'_, SharedLibrary>) -> Result<Option<u64>, 
         .setting(LAST_BACKUP_KEY)
         .map_err(|error| error.to_string())?;
     Ok(value.and_then(|text| text.parse().ok()))
+}
+
+/// Deletes every file under `dir` and any folder left empty, but keeps `dir` itself.
+fn empty_folder(dir: &Path) {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        match entry.metadata() {
+            Ok(meta) if meta.is_dir() => {
+                empty_folder(&path);
+                let _ = fs::remove_dir(&path);
+            }
+            Ok(_) => {
+                let _ = fs::remove_file(&path);
+            }
+            Err(_) => {}
+        }
+    }
+}
+
+/// Deletes every generated preview. They are rebuilt the next time they are needed.
+/// Returns the bytes freed.
+#[tauri::command]
+pub fn clear_previews(app: AppHandle) -> Result<u64, String> {
+    let thumbs = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| error.to_string())?
+        .join("assets")
+        .join("thumbs");
+    let before = folder_bytes(&thumbs);
+    empty_folder(&thumbs);
+    Ok(before.saturating_sub(folder_bytes(&thumbs)))
+}
+
+/// Deletes imported files that no project and nothing in the Trash uses.
+#[tauri::command]
+pub fn clear_unused_content(app: AppHandle, state: State<'_, SharedLibrary>) -> Result<(), String> {
+    let dir = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| error.to_string())?
+        .join("assets");
+    let mut library = state
+        .lock()
+        .map_err(|_| "the library is unavailable".to_string())?;
+    let _ = crate::ipc::library::reclaim(&mut library, &dir);
+    Ok(())
 }
 
 #[cfg(test)]
