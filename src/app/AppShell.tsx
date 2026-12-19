@@ -63,6 +63,7 @@ import { useNavigationStore } from "@/stores/navigation";
 import Hotkeys from "@/features/tools/Hotkeys";
 import Dashboard from "@/features/dashboard/Dashboard";
 import FocusButton from "@/features/focus/FocusButton";
+import BackupMeter from "@/features/backup/BackupMeter";
 import HeaderTitle from "@/features/dashboard/HeaderTitle";
 import StatusClock from "./StatusClock";
 import WindowSwitcher from "@/features/window/WindowSwitcher";
@@ -349,6 +350,7 @@ export default function AppShell({ version }: { version: string }) {
             </Button>
           )}
           <FocusButton />
+          {!settingsOpen && !dashboardOpen && <BackupMeter />}
           <PlainColorsIndicator />
           {!dashboardOpen && !settingsOpen && <TrashButton />}
           {!settingsOpen && <SettingsButton />}

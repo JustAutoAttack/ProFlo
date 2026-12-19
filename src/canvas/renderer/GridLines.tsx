@@ -23,7 +23,8 @@ export function gridSteps(rawPx: number): GridSteps | null {
   // Big enough to read: every line, nothing fading
   if (rawPx >= 2 * min) return { cell: rawPx, oddAlpha: 1 };
   // Doubling keeps every kept line on a line of the finer grid
-  const cell = rawPx >= min ? rawPx : rawPx * 2 ** Math.ceil(Math.log2(min / rawPx));
+  const cell =
+    rawPx >= min ? rawPx : rawPx * 2 ** Math.ceil(Math.log2(min / rawPx));
   // At the readable limit the odd lines are gone, and at twice that they are full
   return { cell, oddAlpha: Math.log2(cell / min) };
 }

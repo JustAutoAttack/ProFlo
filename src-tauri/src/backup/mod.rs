@@ -2,10 +2,10 @@
 //! shared archive layout (see `archive`).
 
 use crate::archive::{self, ArchiveError, Counts, Header, Manifest};
-use crate::model::{Asset, Object, Placement};
+use crate::model::{Asset, Id, Object, ObjectKind, Placement, Tag, TagLink};
 use serde::{Deserialize, Serialize};
-use serde_json::{Map, Value};
-use std::collections::BTreeMap;
+use serde_json::Value;
+use std::collections::{BTreeMap, HashSet};
 use std::io::{Read, Seek, Write};
 
 pub use crate::archive::{check_assets, extract_assets};
@@ -13,46 +13,20 @@ pub type BackupError = ArchiveError;
 
 pub const FORMAT: &str = "proflo-backup";
 /// Bump when the layout changes, and teach `read_archive` to read the old one too.
-/// 1 and 2 were plain zips from early builds: no `format`, no checksums, no settings.
-/// Adding optional fields to the library does not need a bump.
-pub const FORMAT_VERSION: u32 = 3;
-/// The first version whose files carry checksums and settings.
-const CHECKSUMS_FROM: u32 = 3;
+pub const FORMAT_VERSION: u32 = 1;
 
 const LIBRARY: &str = "library.json";
 const SETTINGS: &str = "settings.json";
-
-/// App preferences that travel in a backup. Everything else, such as the backup folder, belongs
-/// to this computer and is neither written to a backup nor replaced by a restore.
-/// Keep in step with `PORTABLE_KEYS` in `src/model/settings.ts`.
-pub const PORTABLE_APP_KEYS: &[&str] = &[
-    "theme",
-    "accent",
-    "accentColor",
-    "plainAccent",
-    "profileName",
-    "clockFormat",
-    "showGrid",
-    "gridLevel",
-    "confirmDelete",
-    "showNames",
-    "defaultThumbnail",
-    "autoBackup",
-    "autoBackupMinutes",
-    "autoBackupKeep",
-    "zoomUnlockKey",
-    "spaceBackground",
-    "spaceBorder", "textColor", "textFill", "textOutline", "strokeColor",
-    "showNotices",
-    "hiddenNotices",
-];
 
 /// The whole library as stored in `library.json`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct LibraryData {
     pub objects: Vec<Object>,
     pub placements: Vec<Placement>,
-    /// Missing from version 1 backups, which held no image files.
+    #[serde(default)]
+    pub tags: Vec<Tag>,
+    #[serde(default)]
+    pub tag_links: Vec<TagLink>,
     #[serde(default)]
     pub assets: Vec<Asset>,
 }
@@ -60,9 +34,9 @@ pub struct LibraryData {
 /// `settings.json`: the portable settings only.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct PortableSettings {
-    /// The app preferences, portable keys only.
+    /// The portable app preferences. Opaque to Rust: the interface writes and reads them.
     #[serde(default)]
-    pub app: Map<String, Value>,
+    pub app: Value,
     /// Interface state such as the dock layout. Every key starts with `ui.`.
     #[serde(default)]
     pub ui: BTreeMap<String, String>,
@@ -72,8 +46,7 @@ pub struct PortableSettings {
 pub struct Backup {
     pub manifest: Manifest,
     pub data: LibraryData,
-    /// None for plain zips from early builds.
-    pub settings: Option<PortableSettings>,
+    pub settings: PortableSettings,
 }
 
 /// Writes a backup and hands the writer back, so the caller can flush it to disk.
@@ -119,13 +92,8 @@ fn parse<T: serde::de::DeserializeOwned>(bytes: &[u8], name: &str) -> Result<T, 
 /// (`check_assets` does) or at whether the library is sound (`validate_library` does).
 pub fn read_archive<R: Read + Seek>(reader: R) -> Result<Backup, BackupError> {
     let mut file = archive::open(reader, FORMAT, FORMAT_VERSION, "backup")?;
-    let checked = file.manifest.format_version >= CHECKSUMS_FROM;
-    let data: LibraryData = parse(&file.entry(LIBRARY, checked)?, LIBRARY)?;
-    let settings = if checked {
-        Some(parse(&file.entry(SETTINGS, true)?, SETTINGS)?)
-    } else {
-        None
-    };
+    let data: LibraryData = parse(&file.entry(LIBRARY)?, LIBRARY)?;
+    let settings: PortableSettings = parse(&file.entry(SETTINGS)?, SETTINGS)?;
     Ok(Backup {
         manifest: file.manifest.clone(),
         data,
@@ -133,16 +101,13 @@ pub fn read_archive<R: Read + Seek>(reader: R) -> Result<Backup, BackupError> {
     })
 }
 
-/// The settings that go into a backup: portable app preferences and all interface state.
+/// The settings that go into a backup: the portable app preferences exactly as saved, and all
+/// interface state. Anything that is not a JSON object is dropped.
 pub fn portable_settings(app_json: Option<&str>, ui: Vec<(String, String)>) -> PortableSettings {
-    let mut app = Map::new();
-    if let Some(Ok(Value::Object(all))) = app_json.map(serde_json::from_str::<Value>) {
-        for key in PORTABLE_APP_KEYS {
-            if let Some(value) = all.get(*key) {
-                app.insert((*key).to_string(), value.clone());
-            }
-        }
-    }
+    let app = app_json
+        .and_then(|text| serde_json::from_str::<Value>(text).ok())
+        .filter(Value::is_object)
+        .unwrap_or(Value::Null);
     PortableSettings {
         app,
         ui: ui
@@ -152,19 +117,14 @@ pub fn portable_settings(app_json: Option<&str>, ui: Vec<(String, String)>) -> P
     }
 }
 
-/// The app preferences to store after a restore: the backup's portable ones laid over what
-/// this computer has now, so machine-local settings are kept.
-pub fn merged_settings(current: Option<&str>, restored: &Map<String, Value>) -> String {
-    let mut merged = match current.and_then(|text| serde_json::from_str::<Value>(text).ok()) {
-        Some(Value::Object(map)) => map,
-        _ => Map::new(),
-    };
-    for key in PORTABLE_APP_KEYS {
-        if let Some(value) = restored.get(*key) {
-            merged.insert((*key).to_string(), value.clone());
-        }
+/// The portable app preferences as the settings table stores them. Empty means "nothing
+/// saved", which the interface reads as the defaults.
+pub fn portable_blob(app: &Value) -> String {
+    if app.is_object() {
+        app.to_string()
+    } else {
+        String::new()
     }
-    Value::Object(merged).to_string()
 }
 
 /// The interface state to write after a restore. Anything that is not an interface key is
@@ -180,10 +140,41 @@ pub fn restorable_ui(settings: &PortableSettings) -> Vec<(String, String)> {
         .collect()
 }
 
+/// Checks the tags in a library read from a file, the way `validate_library` checks objects
+/// and placements. Changes nothing.
+pub fn validate_tags(data: &LibraryData) -> Result<(), String> {
+    let mut ids: HashSet<Id> = HashSet::new();
+    for tag in &data.tags {
+        if tag.name.trim().is_empty() || tag.name.len() > 200 {
+            return Err("a tag name is not valid".into());
+        }
+        if !ids.insert(tag.id) {
+            return Err("two tags have the same id".into());
+        }
+    }
+    let taggable: HashSet<Id> = data
+        .objects
+        .iter()
+        .filter(|object| matches!(object.kind, ObjectKind::Space | ObjectKind::Image { .. }))
+        .map(|object| object.id)
+        .collect();
+    let mut seen: HashSet<(Id, Id)> = HashSet::new();
+    for link in &data.tag_links {
+        if !ids.contains(&link.tag) || !taggable.contains(&link.object) {
+            return Err("a tag is attached to something that is not in the file".into());
+        }
+        if !seen.insert((link.tag, link.object)) {
+            return Err("a tag is attached to the same thing twice".into());
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::model::{ObjectKind, Rect};
+    use serde_json::json;
     use sha2::{Digest, Sha256};
     use std::fs;
     use std::io::Cursor;
@@ -197,6 +188,13 @@ mod tests {
         home.border = Some("#ff8800".into());
         LibraryData {
             assets: Vec::new(),
+            tags: vec![Tag {
+                id: 4,
+                name: "Moodboard".into(),
+                parent: None,
+                project: None,
+            }],
+            tag_links: vec![TagLink { tag: 4, object: 2 }],
             objects: vec![
                 home,
                 Object::new(
@@ -228,10 +226,10 @@ mod tests {
     }
 
     fn settings() -> PortableSettings {
-        let mut settings = PortableSettings::default();
-        settings.app.insert("theme".into(), "dark".into());
-        settings.ui.insert("ui.brush".into(), "{\"size\":4}".into());
-        settings
+        PortableSettings {
+            app: json!({"theme": "dark"}),
+            ui: BTreeMap::from([("ui.brush".to_string(), "{\"size\":4}".to_string())]),
+        }
     }
 
     fn archive_of(data: &LibraryData) -> Vec<u8> {
@@ -253,11 +251,16 @@ mod tests {
         let data = sample();
         let read = read_archive(Cursor::new(archive_of(&data))).unwrap();
         assert_eq!(read.data, data);
-        assert_eq!(read.settings, Some(settings()));
+        assert_eq!(read.settings, settings());
         assert_eq!(read.manifest.format, FORMAT);
         assert_eq!(read.manifest.format_version, FORMAT_VERSION);
         assert_eq!(read.manifest.counts.items, 1);
         assert_eq!(read.manifest.created_at, 42);
+    }
+
+    #[test]
+    fn the_format_starts_at_version_one() {
+        assert_eq!(FORMAT_VERSION, 1);
     }
 
     #[test]
@@ -268,41 +271,6 @@ mod tests {
         let manifest = read_archive(Cursor::new(bytes)).unwrap().manifest;
         assert!(manifest.checksums.contains_key(LIBRARY));
         assert!(manifest.checksums.contains_key(SETTINGS));
-    }
-
-    #[test]
-    fn a_backup_from_before_colors_existed_still_reads() {
-        let options = SimpleFileOptions::default();
-        let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
-        zip.start_file("manifest.json", options).unwrap();
-        zip.write_all(br#"{"formatVersion":1,"appVersion":"0.1.0","createdAt":0}"#)
-            .unwrap();
-        zip.start_file(LIBRARY, options).unwrap();
-        zip.write_all(br#"{"objects":[{"id":1,"kind":"space","title":"Home"}],"placements":[]}"#)
-            .unwrap();
-        let bytes = zip.finish().unwrap().into_inner();
-
-        let read = read_archive(Cursor::new(bytes)).unwrap();
-        assert_eq!(
-            read.data.objects,
-            vec![Object::new(1, ObjectKind::Space, "Home")]
-        );
-        assert_eq!(read.settings, None);
-    }
-
-    #[test]
-    fn a_plain_zip_backup_with_images_from_an_early_build_still_reads() {
-        let options = SimpleFileOptions::default();
-        let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
-        zip.start_file("manifest.json", options).unwrap();
-        zip.write_all(br#"{"formatVersion":2,"appVersion":"0.1.0","createdAt":5}"#)
-            .unwrap();
-        zip.start_file(LIBRARY, options).unwrap();
-        zip.write_all(br#"{"objects":[{"id":1,"kind":"space","title":"Home"}],"placements":[]}"#)
-            .unwrap();
-        let bytes = zip.finish().unwrap().into_inner();
-        let read = read_archive(Cursor::new(bytes)).unwrap();
-        assert_eq!(read.manifest.format_version, 2);
     }
 
     #[test]
@@ -348,8 +316,10 @@ mod tests {
         let options = SimpleFileOptions::default();
         let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
         zip.start_file("manifest.json", options).unwrap();
-        zip.write_all(br#"{"formatVersion":99,"appVersion":"9.9.9","createdAt":0}"#)
-            .unwrap();
+        zip.write_all(
+            br#"{"format":"proflo-backup","formatVersion":99,"appVersion":"9.9.9","createdAt":0}"#,
+        )
+        .unwrap();
         zip.start_file(LIBRARY, options).unwrap();
         zip.write_all(br#"{"objects":[],"placements":[]}"#).unwrap();
         let bytes = zip.finish().unwrap().into_inner();
@@ -363,12 +333,33 @@ mod tests {
         let options = SimpleFileOptions::default();
         let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
         zip.start_file("manifest.json", options).unwrap();
-        zip.write_all(br#"{"formatVersion":1,"appVersion":"0.1.0","createdAt":0}"#)
-            .unwrap();
+        zip.write_all(
+            br#"{"format":"proflo-backup","formatVersion":1,"appVersion":"0.1.0","createdAt":0}"#,
+        )
+        .unwrap();
         let bytes = zip.finish().unwrap().into_inner();
 
         let error = read_archive(Cursor::new(bytes)).unwrap_err();
         assert!(error.0.contains("library.json"), "{error}");
+    }
+
+    #[test]
+    fn a_backup_without_checksums_is_refused() {
+        let options = SimpleFileOptions::default();
+        let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
+        zip.start_file("manifest.json", options).unwrap();
+        zip.write_all(
+            br#"{"format":"proflo-backup","formatVersion":1,"appVersion":"0.1.0","createdAt":0}"#,
+        )
+        .unwrap();
+        zip.start_file(LIBRARY, options).unwrap();
+        zip.write_all(br#"{"objects":[],"placements":[]}"#).unwrap();
+        zip.start_file(SETTINGS, options).unwrap();
+        zip.write_all(b"{}").unwrap();
+        let bytes = zip.finish().unwrap().into_inner();
+
+        let error = read_archive(Cursor::new(bytes)).unwrap_err();
+        assert!(error.0.contains("no checksum"), "{error}");
     }
 
     #[test]
@@ -377,7 +368,7 @@ mod tests {
         let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
         zip.start_file("manifest.json", options).unwrap();
         zip.write_all(
-            br#"{"format":"proflo-backup","formatVersion":3,"appVersion":"1","createdAt":0,
+            br#"{"format":"proflo-backup","formatVersion":1,"appVersion":"1","createdAt":0,
                  "checksums":{"library.json":"00","settings.json":"00"}}"#,
         )
         .unwrap();
@@ -399,44 +390,67 @@ mod tests {
     }
 
     #[test]
-    fn only_portable_settings_go_into_a_backup() {
-        let app = r#"{"theme":"dark","profileName":"Sam","backupFolder":"D:\\Backups","runOnStartup":true}"#;
+    fn the_portable_preferences_go_into_a_backup_exactly_as_saved() {
+        let app = r#"{"theme":"dark","profileName":"Sam"}"#;
         let ui = vec![
             ("ui.brush".to_string(), "1".to_string()),
             ("session".to_string(), "2".to_string()),
             ("backup.last".to_string(), "3".to_string()),
         ];
         let settings = portable_settings(Some(app), ui);
-        assert_eq!(settings.app.get("theme"), Some(&Value::from("dark")));
-        assert_eq!(settings.app.get("profileName"), Some(&Value::from("Sam")));
-        assert!(!settings.app.contains_key("backupFolder"));
-        assert!(!settings.app.contains_key("runOnStartup"));
+        assert_eq!(settings.app["theme"], "dark");
+        assert_eq!(settings.app["profileName"], "Sam");
         assert_eq!(settings.ui.len(), 1);
         assert!(settings.ui.contains_key("ui.brush"));
-        assert_eq!(portable_settings(None, Vec::new()), PortableSettings::default());
+        assert_eq!(
+            portable_settings(None, Vec::new()),
+            PortableSettings::default()
+        );
+        assert!(portable_settings(Some("[1]"), Vec::new()).app.is_null());
+        assert!(portable_settings(Some("nonsense"), Vec::new()).app.is_null());
     }
 
     #[test]
-    fn a_restore_replaces_portable_settings_and_keeps_this_computers_own() {
-        let current = r#"{"theme":"light","backupFolder":"E:\\Mine","autoBackupKeep":3}"#;
-        let mut restored = Map::new();
-        restored.insert("theme".into(), "dark".into());
-        restored.insert("backupFolder".into(), "D:\\Elsewhere".into());
-        let merged: Value =
-            serde_json::from_str(&merged_settings(Some(current), &restored)).unwrap();
-        assert_eq!(merged["theme"], "dark");
-        assert_eq!(merged["backupFolder"], "E:\\Mine");
-        // Not in the backup, so this computer's value stays
-        assert_eq!(merged["autoBackupKeep"], 3);
+    fn the_portable_blob_is_the_saved_object_or_nothing() {
+        assert_eq!(portable_blob(&json!({"theme": "dark"})), r#"{"theme":"dark"}"#);
+        assert_eq!(portable_blob(&Value::Null), "");
+        assert_eq!(portable_blob(&json!([1])), "");
     }
 
     #[test]
     fn a_restore_only_writes_interface_keys() {
         let mut settings = PortableSettings::default();
         settings.ui.insert("ui.tool".into(), "pan".into());
-        settings.ui.insert("settings".into(), "{}".into());
+        settings.ui.insert("settings.local".into(), "{}".into());
         settings.ui.insert("backup.last".into(), "1".into());
         let keys: Vec<String> = restorable_ui(&settings).into_iter().map(|(k, _)| k).collect();
         assert_eq!(keys, vec!["ui.tool".to_string()]);
+    }
+
+    #[test]
+    fn tags_travel_in_a_backup() {
+        let data = sample();
+        assert!(!data.tags.is_empty());
+        let read = read_archive(Cursor::new(archive_of(&data))).unwrap();
+        assert_eq!(read.data.tags, data.tags);
+        assert_eq!(read.data.tag_links, data.tag_links);
+    }
+
+    #[test]
+    fn tags_that_point_nowhere_are_refused() {
+        assert!(validate_tags(&sample()).is_ok());
+
+        let mut dangling = sample();
+        dangling.tag_links.push(TagLink { tag: 99, object: 2 });
+        assert!(validate_tags(&dangling).is_err());
+
+        let mut twice = sample();
+        twice.tag_links.push(TagLink { tag: 4, object: 2 });
+        assert!(validate_tags(&twice).is_err());
+
+        let mut on_text = sample();
+        on_text.objects.push(Object::new(8, ObjectKind::Text, "t"));
+        on_text.tag_links.push(TagLink { tag: 4, object: 8 });
+        assert!(validate_tags(&on_text).is_err());
     }
 }

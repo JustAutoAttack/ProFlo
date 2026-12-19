@@ -5,6 +5,7 @@ import {
   resetAllData,
   type BackupPreview,
 } from "@/ipc/backup";
+import { useBackupUiStore } from "@/stores/backupUi";
 import { useBrushStore } from "@/stores/brush";
 import { useClipboardStore } from "@/stores/clipboard";
 import { useConfirmStore } from "@/stores/confirm";
@@ -26,13 +27,8 @@ function describe(preview: BackupPreview): string {
     plural(preview.items, "item"),
     plural(preview.images, "image"),
   ].join(", ");
-  const settings = preview.hasSettings
-    ? "Your settings come from it too, except the ones that belong to this computer, such as the backup folder. "
-    : "";
-  return (
-    `${made} (${formatBytes(preview.bytes)}). It holds ${holds}. ${settings}` +
-    "Your whole library is replaced. A safety copy of the current library is saved first, and undo history is cleared."
-  );
+  const settings = preview.hasSettings ? " Settings included." : "";
+  return `${made} (${formatBytes(preview.bytes)}). ${holds}.${settings} Replaces your whole library. An auto-save is made first.`;
 }
 
 /** Navigation, selection and the clipboard may point at things that no longer exist. */
@@ -56,16 +52,22 @@ export async function askRestore(known?: string): Promise<void> {
     if (!path) return;
     const preview = await inspectBackup(path);
     useConfirmStore.getState().ask({
-      title: "Restore from this backup?",
+      title: "Restore your library?",
       description: describe(preview),
       confirmLabel: "Restore",
       destructive: true,
       onConfirm: () => {
         void (async () => {
-          const restored = await useLibraryStore
-            .getState()
-            .restoreLibrary(path);
-          if (restored) await afterRestore();
+          const ui = useBackupUiStore.getState();
+          ui.setRestoring(path);
+          try {
+            const restored = await useLibraryStore
+              .getState()
+              .restoreLibrary(path);
+            if (restored) await afterRestore();
+          } finally {
+            ui.setRestoring(null);
+          }
         })();
       },
     });
@@ -77,12 +79,12 @@ export async function askRestore(known?: string): Promise<void> {
 /** Asks twice over, then erases everything. A safety copy is saved first; not undoable. */
 export function askReset(): void {
   useConfirmStore.getState().ask({
-    title: "Reset all data?",
+    title: "Delete all data?",
     description:
-      "Deletes every project, space, image and tag, and your settings, then starts ProFlo as if new. A safety copy of the current library is saved first. This cannot be undone.",
-    confirmLabel: "Reset all data",
+      "Deletes all projects, items, tags, content and preferences, then starts ProFlo as new. Auto-saves are kept, and one is made first.",
+    confirmLabel: "Delete all data",
     destructive: true,
-    requireText: "RESET",
+    requireText: "DELETE",
     onConfirm: () => {
       void (async () => {
         // Nothing may be written back while the data is being erased, or after it
@@ -97,4 +99,27 @@ export function askReset(): void {
       })();
     },
   });
+}
+
+const AFTER_RELOAD = "proflo.afterReload";
+
+/** A toast for after the window reloads, which would otherwise discard it. */
+export function noteAfterReload(message: string): void {
+  try {
+    sessionStorage.setItem(AFTER_RELOAD, message);
+  } catch {
+    // Storage is unavailable
+  }
+}
+
+/** Shows the toast left by `noteAfterReload`, once. */
+export function showAfterReload(): void {
+  try {
+    const message = sessionStorage.getItem(AFTER_RELOAD);
+    if (!message) return;
+    sessionStorage.removeItem(AFTER_RELOAD);
+    pushEvent(message);
+  } catch {
+    // Storage is unavailable
+  }
 }

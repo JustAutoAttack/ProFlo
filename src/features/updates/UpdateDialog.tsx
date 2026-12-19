@@ -41,8 +41,8 @@ export default function UpdateDialog() {
               {state.notes}
             </span>
           )}
-          A backup is saved first. The update downloads only now that you chose
-          it, and ProFlo restarts only when you say.
+          An auto-save is made first. The update downloads only now that you
+          chose it, and ProFlo restarts only when you say.
         </>
       );
       actions = (
@@ -54,14 +54,14 @@ export default function UpdateDialog() {
             type="button"
             onClick={() => void useUpdateStore.getState().download()}
           >
-            Back up and download
+            Save and download
           </Button>
         </>
       );
       break;
     case "backingUp":
-      title = "Saving a backup first";
-      body = "The download starts when the backup is done.";
+      title = "Auto-saving first";
+      body = "The download starts when it is saved.";
       break;
     case "downloading": {
       const done = percent(state.downloaded, state.total);

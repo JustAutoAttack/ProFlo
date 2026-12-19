@@ -6,24 +6,8 @@ use std::fs;
 use std::path::Path;
 
 /// Schema versions, oldest first. The index plus one is the version stored in `user_version`.
-/// Never edit a released migration: add a new file.
-const MIGRATIONS: &[&str] = &[
-    include_str!("../../migrations/0001_init.sql"),
-    include_str!("../../migrations/0002_space_colors_and_settings.sql"),
-    include_str!("../../migrations/0003_assets.sql"),
-    include_str!("../../migrations/0004_stacking.sql"),
-    include_str!("../../migrations/0005_space_cover.sql"),
-    include_str!("../../migrations/0006_rotate_crop.sql"),
-    include_str!("../../migrations/0007_trash.sql"),
-    include_str!("../../migrations/0008_text_and_drawing.sql"),
-    include_str!("../../migrations/0009_link_resolution.sql"),
-    include_str!("../../migrations/0010_pile.sql"),
-    include_str!("../../migrations/0011_projects.sql"),
-    include_str!("../../migrations/0012_tags.sql"),
-    include_str!("../../migrations/0013_pad.sql"),
-    include_str!("../../migrations/0014_hide_in_tree.sql"),
-    include_str!("../../migrations/0015_thumbnail.sql"),
-];
+/// 1.0.0 ships version 1. From then on: never edit a released migration, add a new file.
+const MIGRATIONS: &[&str] = &[include_str!("../../migrations/0001_init.sql")];
 
 /// WAL keeps readers and the writer apart and survives a forced quit. FULL waits for the disk
 /// at every commit, so a finished action is on disk when it returns.
@@ -61,13 +45,19 @@ impl SqliteStorage {
     fn init(mut conn: Connection, path: Option<&Path>) -> StorageResult<Self> {
         conn.execute_batch(SETTINGS)?;
         if let Some(path) = path {
-            backup_before_migrating(&conn, path)?;
+            backup_before_migrating(&conn, path, MIGRATIONS.len())?;
         }
-        migrate(&mut conn)?;
+        migrate(&mut conn, MIGRATIONS)?;
         Ok(Self { conn })
     }
 
-    fn rewrite(&self, objects: &[Object], placements: &[Placement]) -> StorageResult<()> {
+    fn rewrite(
+        &self,
+        objects: &[Object],
+        placements: &[Placement],
+        tags: &[Tag],
+        tag_links: &[TagLink],
+    ) -> StorageResult<()> {
         self.conn
             .execute_batch(
                 "DELETE FROM tag_assignments; DELETE FROM tags;
@@ -79,10 +69,29 @@ impl SqliteStorage {
         for placement in placements {
             insert_placement(&self.conn, placement)?;
         }
-        let next = highest_id(objects, placements) + 1;
+        for tag in tags {
+            self.conn
+                .prepare_cached(
+                    "INSERT INTO tags (id, name, parent_id, project_id) VALUES (?1, ?2, ?3, ?4)",
+                )?
+                .execute(params![
+                    tag.id as i64,
+                    tag.name,
+                    tag.parent.map(|parent| parent as i64),
+                    tag.project.map(|project| project as i64),
+                ])?;
+        }
+        for link in tag_links {
+            self.conn
+                .prepare_cached("INSERT INTO tag_assignments (tag_id, object_id) VALUES (?1, ?2)")?
+                .execute(params![link.tag as i64, link.object as i64])?;
+        }
+        // Tags share the id counter with everything else, so it must clear them too
+        let top = highest_id(objects, placements)
+            .max(tags.iter().map(|tag| tag.id).max().unwrap_or(0));
         self.conn.execute(
             "UPDATE meta SET value = MAX(value, ?1) WHERE key = 'next_id'",
-            params![next as i64],
+            params![(top + 1) as i64],
         )?;
         self.conn
             .execute("UPDATE meta SET value = 1 WHERE key = 'seeded'", [])?;
@@ -92,9 +101,9 @@ impl SqliteStorage {
 
 /// Before a migration touches an existing library, keeps a consistent copy of it as it was.
 /// Does nothing for a new database or one that is already up to date.
-fn backup_before_migrating(conn: &Connection, path: &Path) -> StorageResult<()> {
+fn backup_before_migrating(conn: &Connection, path: &Path, latest: usize) -> StorageResult<()> {
     let current: i64 = conn.query_row("PRAGMA user_version", [], |row| row.get(0))?;
-    if current <= 0 || current >= MIGRATIONS.len() as i64 {
+    if current <= 0 || current >= latest as i64 {
         return Ok(());
     }
     let copy = path.with_extension(format!("db.v{current}.bak"));
@@ -111,9 +120,9 @@ fn backup_before_migrating(conn: &Connection, path: &Path) -> StorageResult<()> 
 }
 
 /// Applies the migrations the database has not seen yet, each in its own transaction.
-fn migrate(conn: &mut Connection) -> StorageResult<()> {
+fn migrate(conn: &mut Connection, migrations: &[&str]) -> StorageResult<()> {
     let current: i64 = conn.query_row("PRAGMA user_version", [], |row| row.get(0))?;
-    let latest = MIGRATIONS.len() as i64;
+    let latest = migrations.len() as i64;
     if current < 0 || current > latest {
         return Err(StorageError(format!(
             "this library was made by a newer version of ProFlo (schema {current}, \
@@ -123,7 +132,7 @@ fn migrate(conn: &mut Connection) -> StorageResult<()> {
     // Rebuilding a table needs foreign keys off, and that cannot change inside a transaction
     conn.execute_batch("PRAGMA foreign_keys = OFF")?;
     let applied = (|| -> StorageResult<()> {
-        for (index, sql) in MIGRATIONS.iter().enumerate().skip(current as usize) {
+        for (index, sql) in migrations.iter().enumerate().skip(current as usize) {
             let tx = conn.transaction()?;
             tx.execute_batch(sql)?;
             tx.execute_batch(&format!("PRAGMA user_version = {}", index + 1))?;
@@ -631,12 +640,14 @@ impl Storage for SqliteStorage {
         &mut self,
         objects: Vec<Object>,
         placements: Vec<Placement>,
+        tags: Vec<Tag>,
+        tag_links: Vec<TagLink>,
         assets: Vec<Asset>,
         settings: Vec<(String, String)>,
     ) -> StorageResult<()> {
         self.begin()?;
         let result = (|| -> StorageResult<()> {
-            self.rewrite(&objects, &placements)?;
+            self.rewrite(&objects, &placements, &tags, &tag_links)?;
             for asset in &assets {
                 self.put_asset(asset)?;
             }
@@ -700,7 +711,7 @@ mod tests {
         let storage = SqliteStorage::open(&path).unwrap();
         assert_eq!(version_of(&storage), MIGRATIONS.len() as i64);
         // Nothing to upgrade, so nothing is copied aside
-        assert!(!dir.path().join("library.db.v2.bak").exists());
+        assert!(!dir.path().join("library.db.v1.bak").exists());
     }
 
     #[test]
@@ -717,60 +728,38 @@ mod tests {
     }
 
     #[test]
-    fn a_version_one_library_is_upgraded_and_kept_aside() {
+    fn an_older_library_is_upgraded_and_kept_aside() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("library.db");
+        let steps = [
+            "CREATE TABLE t (a INTEGER); INSERT INTO t VALUES (1);",
+            "ALTER TABLE t ADD COLUMN b INTEGER NOT NULL DEFAULT 7;",
+        ];
         {
-            // A library exactly as phase 3b left it
-            let conn = Connection::open(&path).unwrap();
-            conn.execute_batch(MIGRATIONS[0]).unwrap();
-            conn.execute_batch(
-                "INSERT INTO objects (id, kind, title, asset_id) VALUES
-                     (1, 'space', 'Home', NULL),
-                     (2, 'image', 'pic', 'pic.jpg');
-                 INSERT INTO placements (id, space_id, object_id, x, y, width, height, group_id)
-                     VALUES (3, 1, 2, 1.0, 2.0, 30.0, 20.0, NULL);
-                 UPDATE meta SET value = 4 WHERE key = 'next_id';
-                 PRAGMA user_version = 1;",
-            )
-            .unwrap();
+            // A library as the first release left it
+            let mut conn = Connection::open(&path).unwrap();
+            migrate(&mut conn, &steps[..1]).unwrap();
         }
-
-        let storage = SqliteStorage::open(&path).unwrap();
-        assert_eq!(version_of(&storage), MIGRATIONS.len() as i64);
-
-        let objects = storage.all_objects().unwrap();
-        assert_eq!(objects.len(), 2);
-        assert_eq!(objects[0].title, "Home");
-        assert_eq!(objects[0].background, None);
-        assert_eq!(objects[0].border, None);
-        assert_eq!(
-            objects[1].kind,
-            ObjectKind::Image {
-                asset_id: "pic.jpg".into()
-            }
-        );
-        let placements = storage.all_placements().unwrap();
-        assert_eq!(placements.len(), 1);
-        assert_eq!(
-            placements[0].rect,
-            Rect {
-                x: 1.0,
-                y: 2.0,
-                width: 30.0,
-                height: 20.0
-            }
-        );
-        assert_eq!(storage.setting("session").unwrap(), None);
-
-        // The old library was copied aside before the upgrade
-        let backup = dir.path().join("library.db.v1.bak");
-        assert!(backup.exists());
-        let old = Connection::open(&backup).unwrap();
-        let count: i64 = old
-            .query_row("SELECT COUNT(*) FROM objects", [], |row| row.get(0))
+        {
+            let mut conn = Connection::open(&path).unwrap();
+            backup_before_migrating(&conn, &path, steps.len()).unwrap();
+            migrate(&mut conn, &steps).unwrap();
+            let b: i64 = conn
+                .query_row("SELECT b FROM t", [], |row| row.get(0))
+                .unwrap();
+            assert_eq!(b, 7);
+            let version: i64 = conn
+                .query_row("PRAGMA user_version", [], |row| row.get(0))
+                .unwrap();
+            assert_eq!(version, 2);
+        }
+        // The copy is the library as it was: it has the row, and not the new column
+        let old = Connection::open(dir.path().join("library.db.v1.bak")).unwrap();
+        let a: i64 = old
+            .query_row("SELECT a FROM t", [], |row| row.get(0))
             .unwrap();
-        assert_eq!(count, 2);
+        assert_eq!(a, 1);
+        assert!(old.prepare("SELECT b FROM t").is_err());
     }
 
     #[test]
@@ -976,5 +965,35 @@ mod tests {
         let home = Object::new(1, ObjectKind::Space, "Replaced");
         assert!(storage.replace_all(vec![home], vec![bad]).is_err());
         assert_eq!(storage.object(1).unwrap().unwrap().title, "Home");
+    }
+
+    #[test]
+    fn a_restore_keeps_the_tags() {
+        let mut storage = SqliteStorage::in_memory().unwrap();
+        let home = Object::new(1, ObjectKind::Space, "Home");
+        let board = Object::new(2, ObjectKind::Space, "Board");
+        let tag = Tag {
+            id: 3,
+            name: "Moodboard".into(),
+            parent: None,
+            project: None,
+        };
+        storage
+            .replace_all_with(
+                vec![home, board],
+                Vec::new(),
+                vec![tag.clone()],
+                vec![TagLink { tag: 3, object: 2 }],
+                Vec::new(),
+                Vec::new(),
+            )
+            .unwrap();
+        assert_eq!(storage.all_tags().unwrap(), vec![tag]);
+        assert_eq!(
+            storage.all_tag_links().unwrap(),
+            vec![TagLink { tag: 3, object: 2 }]
+        );
+        // New ids stay above the tag's
+        assert!(storage.next_id().unwrap() > 3);
     }
 }

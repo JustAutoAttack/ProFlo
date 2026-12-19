@@ -1,7 +1,7 @@
 //! Close to tray, the tray menu, quitting, and bringing the window forward.
 
 use crate::autobackup;
-use crate::ipc::backup::{app_settings, backup_into_folder};
+use crate::ipc::backup::app_settings;
 use crate::ipc::library::SharedLibrary;
 use serde_json::Value;
 use tauri::menu::{MenuBuilder, MenuItemBuilder};
@@ -190,12 +190,12 @@ fn back_up_from_tray(app: &AppHandle) {
     let app = app.clone();
     std::thread::spawn(move || {
         let _running = autobackup::running();
-        match backup_into_folder(&app) {
+        match crate::vault::run::backup(&app, crate::vault::Kind::Manual) {
             Ok(_) => {
                 let _ = app.emit("backup-done", ());
             }
             Err(message) => {
-                let _ = app.emit("backup-error", format!("Backup failed: {message}"));
+                let _ = app.emit("backup-error", format!("Auto-save failed: {message}"));
             }
         }
     });
@@ -204,7 +204,7 @@ fn back_up_from_tray(app: &AppHandle) {
 pub fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
     let open = MenuItemBuilder::with_id("open", "Open ProFlo").build(app)?;
     let new_win = MenuItemBuilder::with_id("new_window", "New window").build(app)?;
-    let backup = MenuItemBuilder::with_id("backup", "Back up now").build(app)?;
+    let backup = MenuItemBuilder::with_id("backup", "Save now").build(app)?;
     let updates = MenuItemBuilder::with_id("updates", "Check for updates").build(app)?;
     let quit_item = MenuItemBuilder::with_id("quit", "Quit ProFlo").build(app)?;
     let menu = MenuBuilder::new(app)

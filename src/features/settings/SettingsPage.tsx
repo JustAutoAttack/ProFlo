@@ -56,7 +56,7 @@ function updateText(status: string, version: string | null): string {
     case "available":
       return `Version ${version} is available.`;
     case "backingUp":
-      return "Saving a backup first…";
+      return "Auto-saving first…";
     case "downloading":
       return "Downloading the update…";
     case "ready":
@@ -94,10 +94,27 @@ export default function SettingsPage({ version }: { version: string }) {
   const pending = status === "available" || status === "ready";
   const statusText = updateText(status, found);
   const close = () => useSettingsPage.getState().setOpen(false);
+  const section = useSettingsPage((state) => state.section);
 
   useEffect(() => {
     page.current?.focus();
   }, []);
+
+  // Opened on a particular section, from elsewhere in the app
+  useEffect(() => {
+    if (!section) return;
+    const frame = requestAnimationFrame(() => {
+      const element = sectionRefs.current[section];
+      if (element && element.offsetParent !== null) {
+        setActive(section);
+        scroller.current?.scrollTo({
+          top: Math.max(0, element.offsetTop - 24),
+        });
+      }
+      useSettingsPage.getState().setSection(null);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [section]);
 
   // A new search starts from the top
   useEffect(() => {

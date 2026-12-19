@@ -3,7 +3,9 @@ import * as ipc from "../ipc/settings";
 import {
   DEFAULT_SETTINGS,
   THEMES,
+  joinSettings,
   parseSettings,
+  splitSettings,
   type Settings,
   type ThemeChoice,
 } from "../model/settings";
@@ -30,6 +32,13 @@ function rememberTheme(theme: ThemeChoice) {
   }
 }
 
+function persist(settings: Settings): Promise<void> {
+  const { portable, machineLocal } = splitSettings(settings);
+  return ipc
+    .saveSettings(JSON.stringify(portable), JSON.stringify(machineLocal))
+    .catch((error) => console.error("Could not save the settings", error));
+}
+
 type SettingsStore = {
   loaded: boolean;
   settings: Settings;
@@ -38,32 +47,47 @@ type SettingsStore = {
   reload: () => Promise<void>;
   /** Changes some settings and saves them at once. */
   update: (patch: Partial<Settings>) => void;
+  /** Like `update`, and resolves once the change is saved, so Rust can be asked about it. */
+  updateAndSave: (patch: Partial<Settings>) => Promise<void>;
 };
 
-export const useSettingsStore = create<SettingsStore>()((set, get) => ({
-  loaded: false,
-  settings: { ...DEFAULT_SETTINGS, theme: cachedTheme() },
-  load: async () => {
-    if (get().loaded) return;
-    let settings = DEFAULT_SETTINGS;
-    try {
-      settings = parseSettings(await ipc.loadSettings());
-    } catch (error) {
-      console.error("Could not read the saved settings", error);
-    }
-    rememberTheme(settings.theme);
-    set({ loaded: true, settings });
-  },
-  reload: async () => {
-    set({ loaded: false });
-    await get().load();
-  },
-  update: (patch) => {
+export const useSettingsStore = create<SettingsStore>()((set, get) => {
+  function apply(patch: Partial<Settings>): Promise<void> {
     const settings = { ...get().settings, ...patch };
     rememberTheme(settings.theme);
     set({ settings });
-    ipc
-      .saveSettings(JSON.stringify(settings))
-      .catch((error) => console.error("Could not save the settings", error));
-  },
-}));
+    return persist(settings);
+  }
+
+  return {
+    loaded: false,
+    settings: { ...DEFAULT_SETTINGS, theme: cachedTheme() },
+    load: async () => {
+      if (get().loaded) return;
+      let settings = DEFAULT_SETTINGS;
+      try {
+        const saved = await ipc.loadSettings();
+        const hasNew = Boolean(saved.portable || saved.local);
+        if (hasNew) {
+          settings = parseSettings(joinSettings(saved.portable, saved.local));
+        } else if (saved.legacy) {
+          // Settings saved by an older build: copy them into the two parts, once
+          settings = parseSettings(saved.legacy);
+          void persist(settings);
+        }
+      } catch (error) {
+        console.error("Could not read the saved settings", error);
+      }
+      rememberTheme(settings.theme);
+      set({ loaded: true, settings });
+    },
+    reload: async () => {
+      set({ loaded: false });
+      await get().load();
+    },
+    update: (patch) => {
+      void apply(patch);
+    },
+    updateAndSave: apply,
+  };
+});

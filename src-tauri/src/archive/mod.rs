@@ -17,8 +17,6 @@ pub const MANIFEST: &str = "manifest.json";
 pub const ASSETS_DIR: &str = "assets/";
 /// A guard against a damaged or hostile archive claiming an enormous entry.
 const MAX_ENTRY_BYTES: u64 = 512 * 1024 * 1024;
-/// Plain zip backups from early builds had no `format` field. They were all backups.
-const LEGACY_FORMAT: &str = "proflo-backup";
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct ArchiveError(pub String);
@@ -33,10 +31,6 @@ impl std::error::Error for ArchiveError {}
 
 pub fn fail(error: impl Display) -> ArchiveError {
     ArchiveError(error.to_string())
-}
-
-fn legacy_format() -> String {
-    LEGACY_FORMAT.to_string()
 }
 
 /// What a file holds, for the dialog that asks before opening it.
@@ -58,7 +52,6 @@ pub struct Counts {
 pub struct Manifest {
     /// `proflo-backup` or `proflo-project`. It decides how a file is treated, whatever its
     /// extension says.
-    #[serde(default = "legacy_format")]
     pub format: String,
     pub format_version: u32,
     pub app_version: String,
@@ -193,26 +186,19 @@ pub fn open<R: Read + Seek>(
 }
 
 impl<R: Read + Seek> Opened<R> {
-    /// A data entry's bytes. If the manifest holds a checksum for it, the bytes must match.
-    /// With `required`, a missing checksum is an error too.
-    pub fn entry(&mut self, name: &str, required: bool) -> Result<Vec<u8>, ArchiveError> {
+    /// A data entry's bytes. The manifest must hold a checksum for it, and the bytes must
+    /// match.
+    pub fn entry(&mut self, name: &str) -> Result<Vec<u8>, ArchiveError> {
         let bytes = read_raw(&mut self.zip, name)?;
         match self.manifest.checksums.get(name) {
-            Some(expected) => {
-                if sha256_hex(&bytes) != *expected {
-                    return Err(ArchiveError(format!(
-                        "{name} does not match its checksum: the file was changed or damaged"
-                    )));
-                }
-            }
-            None if required => {
-                return Err(ArchiveError(format!(
-                    "the manifest has no checksum for {name}"
-                )));
-            }
-            None => {}
+            Some(expected) if sha256_hex(&bytes) == *expected => Ok(bytes),
+            Some(_) => Err(ArchiveError(format!(
+                "{name} does not match its checksum: the file was changed or damaged"
+            ))),
+            None => Err(ArchiveError(format!(
+                "the manifest has no checksum for {name}"
+            ))),
         }
-        Ok(bytes)
     }
 }
 
@@ -339,7 +325,7 @@ mod tests {
 
         let mut file = open(Cursor::new(bytes), "proflo-backup", 1, "backup").unwrap();
         assert_eq!(file.manifest.created_at, 7);
-        assert_eq!(file.entry("a.json", true).unwrap(), b"{}".to_vec());
+        assert_eq!(file.entry("a.json").unwrap(), b"{}".to_vec());
     }
 
     #[test]
@@ -357,24 +343,39 @@ mod tests {
         let bytes = zip.finish().unwrap().into_inner();
 
         let mut file = open(Cursor::new(bytes), "proflo-backup", 1, "backup").unwrap();
-        let error = file.entry("a.json", true).unwrap_err();
+        let error = file.entry("a.json").unwrap_err();
         assert!(error.0.contains("checksum"), "{error}");
     }
 
     #[test]
-    fn a_missing_checksum_is_refused_only_when_required() {
+    fn an_entry_without_a_checksum_is_refused() {
         let options = SimpleFileOptions::default();
         let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
         zip.start_file(MANIFEST, options).unwrap();
-        zip.write_all(br#"{"formatVersion":1,"appVersion":"1","createdAt":0}"#)
-            .unwrap();
+        zip.write_all(
+            br#"{"format":"proflo-backup","formatVersion":1,"appVersion":"1","createdAt":0}"#,
+        )
+        .unwrap();
         zip.start_file("a.json", options).unwrap();
         zip.write_all(b"{}").unwrap();
         let bytes = zip.finish().unwrap().into_inner();
 
         let mut file = open(Cursor::new(bytes), "proflo-backup", 1, "backup").unwrap();
-        assert!(file.entry("a.json", false).is_ok());
-        assert!(file.entry("a.json", true).is_err());
+        let error = file.entry("a.json").unwrap_err();
+        assert!(error.0.contains("no checksum"), "{error}");
+    }
+
+    #[test]
+    fn a_manifest_without_a_format_is_refused() {
+        let options = SimpleFileOptions::default();
+        let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
+        zip.start_file(MANIFEST, options).unwrap();
+        zip.write_all(br#"{"formatVersion":1,"appVersion":"1","createdAt":0}"#)
+            .unwrap();
+        let bytes = zip.finish().unwrap().into_inner();
+        assert!(open(Cursor::new(bytes), "proflo-backup", 1, "backup")
+            .err()
+            .is_some());
     }
 
     #[test]

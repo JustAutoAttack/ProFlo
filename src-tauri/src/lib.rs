@@ -9,6 +9,7 @@ mod lifecycle;
 mod model;
 mod project;
 mod storage;
+mod vault;
 
 use edits::Library;
 use std::sync::Mutex;
@@ -131,6 +132,12 @@ pub fn run() {
             ipc::library::seed_sample,
             ipc::backup::export_library,
             ipc::backup::backup_now,
+            ipc::backup::backup_status,
+            ipc::backup::list_backups,
+            ipc::backup::pin_backup,
+            ipc::backup::delete_backup,
+            ipc::backup::verify_backup,
+            ipc::backup::reveal_backup,
             ipc::backup::pick_backup_file,
             ipc::backup::inspect_backup,
             ipc::backup::restore_backup,
@@ -144,7 +151,13 @@ pub fn run() {
             ipc::backup::inspect_project,
             ipc::backup::import_project,
             ipc::dashboard::library_footprint,
+            ipc::backup::unused_content,
+            ipc::backup::delete_all_content,
             ipc::dashboard::last_backup_time,
+            ipc::dashboard::clear_previews,
+            ipc::dashboard::clear_unused_content,
+            ipc::dashboard::clear_previews,
+            ipc::dashboard::clear_unused_content,
             ipc::session::load_session,
             ipc::session::save_session,
             ipc::settings::load_settings,
