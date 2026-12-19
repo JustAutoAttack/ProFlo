@@ -1,3 +1,4 @@
+import { clearSystemClipboard } from "../../ipc/assets";
 import {
   appearancesOf,
   placementsIn,
@@ -196,6 +197,7 @@ export function copySelection() {
   const ids = selectedPlacements().map((placement) => placement.id);
   if (ids.length === 0) return;
   useClipboardStore.getState().set(ids, "copy");
+  void clearSystemClipboard().catch(() => {});
   pushEvent(`Copied ${items(ids.length)}`);
 }
 
@@ -204,6 +206,7 @@ export function cutSelection() {
   const ids = selectedPlacements().map((placement) => placement.id);
   if (ids.length === 0) return;
   useClipboardStore.getState().set(ids, "cut");
+  void clearSystemClipboard().catch(() => {});
   pushEvent(`Cut ${items(ids.length)}`);
 }
 

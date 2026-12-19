@@ -18,6 +18,8 @@ import { screenToWorld, type Point } from "../camera/camera";
 import { currentSpace, validPath, type Nav } from "../camera/nav";
 import type { Size } from "../camera/rebase";
 import { hitItem } from "./items";
+import { cursor } from "../../stores/cursor";
+import { setImagePaste } from "./imagePaste";
 
 const VIEW_SHARE = 0.25; // an imported image's longest side, as a share of the view
 
@@ -85,6 +87,22 @@ export function useImageImport(
     ui.setProgress(null);
     setNotice(failed.length > 0 ? summarize(failed) : null);
   }, []);
+
+  /** Where pasted images go: at the pointer if it is over this space, else the view's center. */
+  const pasteTarget = useCallback((): Target => {
+    const { path, camera } = navRef.current;
+    const space = currentSpace(store, validPath(store, path));
+    const { width, height } = sizeRef.current;
+    const pointer = cursor.space === Number(space.id) ? cursor.world : null;
+    const at =
+      pointer ?? screenToWorld(camera, { x: width / 2, y: height / 2 });
+    return { parent: space.id, at, size: (width / camera.zoom) * VIEW_SHARE };
+  }, [store, navRef, sizeRef]);
+
+  useEffect(() => {
+    setImagePaste((paths) => run(paths, pasteTarget()));
+    return () => setImagePaste(null);
+  }, [run, pasteTarget]);
 
   /** Dropped files import at once. A dropped folder is only imported after it is confirmed. */
   const importDrop = useCallback(

@@ -7,6 +7,8 @@ import {
 import type { ShortcutId } from "@/features/shortcuts/registry";
 import { idForEvent, idForMouseEvent } from "@/features/shortcuts/store";
 import { useClipboardStore } from "@/stores/clipboard";
+import { pasteImagePaths } from "@/canvas/interaction/imagePaste";
+import { readClipboardImages } from "@/ipc/assets";
 import { useSelectionStore } from "@/stores/selection";
 import {
   copySelection,
@@ -26,11 +28,25 @@ const CLIPBOARD: ShortcutId[] = [
   "clip.duplicateLink",
 ];
 
+/** Pastes images from the system clipboard if there are any, otherwise copied objects. */
+async function paste() {
+  const paths = await readClipboardImages().catch(() => [] as string[]);
+  if (paths.length > 0 && (await pasteImagePaths(paths))) {
+    useClipboardStore.getState().clear();
+    return;
+  }
+  if (useClipboardStore.getState().mode) await pasteClipboard();
+}
+
 /** Runs one clipboard shortcut. Returns false when there was nothing for it to do. */
 function perform(id: ShortcutId): boolean {
-  if (id === "clip.paste" || id === "clip.pasteLink") {
+  if (id === "clip.paste") {
+    void paste();
+    return true;
+  }
+  if (id === "clip.pasteLink") {
     if (!useClipboardStore.getState().mode) return false;
-    void (id === "clip.pasteLink" ? pasteAsLink() : pasteClipboard());
+    void pasteAsLink();
     return true;
   }
   if (useSelectionStore.getState().selected.length === 0) return false;

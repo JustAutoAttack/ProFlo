@@ -97,6 +97,8 @@ pub fn run() {
             ipc::assets::expand_drop,
             ipc::assets::import_url,
             ipc::assets::stage_drop,
+            ipc::assets::read_clipboard_images,
+            ipc::assets::clear_clipboard,
             ipc::library::set_placement_rotation,
             ipc::library::set_placement_crop,
             ipc::library::load_snapshot,

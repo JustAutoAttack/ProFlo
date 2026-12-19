@@ -117,3 +117,12 @@ export async function importUrl(
   }>("import_url", { parent, url, at, size });
   return { ...result, assets: result.assets.map(toAsset) };
 }
+
+/** Image files or a copied picture on the system clipboard, as paths for importImages. */
+export function readClipboardImages(): Promise<string[]> {
+  return invoke<string[]>("read_clipboard_images");
+}
+
+export function clearSystemClipboard(): Promise<void> {
+  return invoke<void>("clear_clipboard");
+}
