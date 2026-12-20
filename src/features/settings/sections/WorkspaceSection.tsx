@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Switch } from "@/components/Switch";
 import { Button } from "@/components/ui/button";
 import { useFocusStore } from "@/features/focus/focus";
-import { resetDockLayout } from "@/features/panels/resetLayout";
+import { resetDockLayout } from "@/features/workspaces";
 import { pushEvent } from "@/stores/feed";
 import SavedLayouts from "../SavedLayouts";
 import SettingRow from "../SettingRow";

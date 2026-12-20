@@ -8,7 +8,7 @@ import UpdateDialog from "@/features/updates/UpdateDialog";
 import BackupManagerDialog from "@/features/backup/BackupManagerDialog";
 import ChangelogDialog from "@/features/settings/ChangelogDialog";
 import UpdateEvents from "@/features/updates/UpdateEvents";
-import PersistSync from "./PersistSync";
+import PersistSync from "./sync/PersistSync";
 import WindowSync from "@/features/window/WindowSync";
 
 export default function RootLayout({ children }: { children: ReactNode }) {

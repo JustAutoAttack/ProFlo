@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CoverImage } from "@/canvas/renderer/CoverImage";
+import { CoverImage } from "@/engine/renderer/CoverImage";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

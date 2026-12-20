@@ -1,8 +1,7 @@
 import { create } from "zustand";
 import { useFocusStore } from "@/features/focus/focus";
 import { rotateSelection, scaleSelection } from "@/features/organize/actions";
-import { currentDock } from "@/features/panels/dockAccess";
-import { useLayoutsStore } from "@/features/panels/layouts";
+import { currentDock, useLayoutsStore } from "@/features/workspaces";
 import { useChangelogDialog } from "@/features/settings/changelogStore";
 import { useSettingsPage } from "@/features/settings/pageStore";
 import { useBrushStore } from "./brush";

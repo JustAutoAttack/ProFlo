@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, Folder, LayoutTemplate } from "lucide-react";
 import { MenuSeparator } from "@/components/MenuSeparator";
-import { useLayoutsStore } from "@/features/panels/layouts";
+import { useLayoutsStore } from "@/features/workspaces";
 import { useBrushStore } from "@/stores/brush";
 import { useLibraryStore } from "@/stores/library";
 import {

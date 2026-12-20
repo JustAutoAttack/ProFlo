@@ -7,7 +7,7 @@ import {
 import type { ShortcutId } from "@/features/shortcuts/registry";
 import { idForEvent, idForMouseEvent } from "@/features/shortcuts/store";
 import { useClipboardStore } from "@/stores/clipboard";
-import { pasteImagePaths } from "@/canvas/interaction/imagePaste";
+import { pasteImagePaths } from "@/engine/interaction/imagePaste";
 import { readClipboardImages } from "@/ipc/assets";
 import { useSelectionStore } from "@/stores/selection";
 import {

@@ -1,4 +1,4 @@
-import { CoverImage } from "@/canvas/renderer/CoverImage";
+import { CoverImage } from "@/engine/renderer/CoverImage";
 import { Button } from "@/components/ui/button";
 import type { LibraryObject } from "@/model/library";
 import { parseThumbMode, type ThumbMode } from "@/model/thumbnailMode";

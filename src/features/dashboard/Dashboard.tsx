@@ -1,4 +1,4 @@
-import { enterNewProject } from "@/features/panels/newProject";
+import { enterNewProject } from "@/features/workspaces";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
@@ -12,7 +12,7 @@ import {
   Type,
   Upload,
 } from "lucide-react";
-import { CoverImage } from "@/canvas/renderer/CoverImage";
+import { CoverImage } from "@/engine/renderer/CoverImage";
 import { Button } from "@/components/ui/button";
 import StorageOverview from "@/features/storage/StorageOverview";
 import { useFootprint } from "@/features/storage/useFootprint";

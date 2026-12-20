@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { useLayoutsStore } from "@/features/panels/layouts";
+import { useLayoutsStore } from "@/features/workspaces";
 import {
   describeSlot,
   type DescribeContext,

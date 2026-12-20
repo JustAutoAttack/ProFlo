@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Star, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { MAX_NAME, useLayoutsStore } from "@/features/panels/layouts";
+import { MAX_NAME, useLayoutsStore } from "@/features/workspaces";
 import { useConfirmStore } from "@/stores/confirm";
 import { pushEvent } from "@/stores/feed";
 import SettingRow from "./SettingRow";

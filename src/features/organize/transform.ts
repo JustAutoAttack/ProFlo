@@ -1,4 +1,4 @@
-import { MIN_SIZE } from "@/canvas/interaction/items";
+import { MIN_SIZE } from "@/engine/interaction/items";
 import type { Placement } from "@/model/library";
 import type { Rect } from "@/model/space";
 import { useLibraryStore } from "@/stores/library";

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { Camera } from "../canvas/camera/camera";
+import type { Camera } from "../engine/camera/camera";
 import * as ipc from "../ipc/session";
 import {
   DEFAULT_SESSION,

@@ -11,7 +11,7 @@ import {
   pasteClipboard,
   requestDelete,
 } from "@/features/organize/actions";
-import { openInNewViewport, pathToSpace } from "@/features/panels/openViewport";
+import { openInNewViewport, pathToSpace } from "@/features/workspaces";
 import { askExportProject } from "@/features/projects/projectFiles";
 import {
   ROOT_ID,
