@@ -5,7 +5,7 @@ import { useDashboardStore } from "../../stores/dashboard";
 import { useLibraryStore } from "../../stores/library";
 import { useSessionStore } from "../../stores/session";
 import { useViewportStore } from "../../stores/viewport";
-import SpaceCanvas from "./SpaceCanvas";
+import SpaceCanvas from "@/engine/space/SpaceCanvas";
 
 // The library is loaded once, however many canvases there are
 let booting: Promise<void> | null = null;
