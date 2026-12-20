@@ -44,7 +44,7 @@ const NO_UP = above(
 );
 
 export default defineConfig([
-  globalIgnores(["dist", ".change_backup", "src-tauri"]),
+  globalIgnores(["dist", ".change_backup", "src-tauri", "scripts"]),
   js.configs.recommended,
   tseslint.configs.recommended,
   reactHooks.configs.flat.recommended,

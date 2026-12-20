@@ -1,6 +1,6 @@
 import { useLibraryStore } from "@/stores/library";
 import { useSelectionStore } from "@/stores/selection";
-import { ItemDetails } from "./ItemDetails";
+import { ItemDetails } from "./item/ItemDetails";
 import { MultiDetails } from "./MultiDetails";
 
 export default function DetailsPanel() {

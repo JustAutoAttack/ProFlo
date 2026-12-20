@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Copy, FolderOpen } from "lucide-react";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { Button } from "@/components/ui/button";
-import { Label } from "./Label";
+import { Label } from "@/components/Label";
 
 const isUrl = (text: string) => /^[a-z][a-z0-9+.-]*:\/\//i.test(text);
 

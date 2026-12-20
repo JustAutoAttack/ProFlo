@@ -1,71 +1,14 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Lock, RotateCcw, RotateCw, Unlock, Undo2 } from "lucide-react";
-import { MIN_SIZE } from "@/engine/geometry/items";
+import { Line } from "@/components/Line";
+import { NumField } from "@/components/NumField";
 import { Button } from "@/components/ui/button";
+import { MIN_SIZE } from "@/engine/geometry/items";
 import { minimumRect } from "@/features/organize/transform";
 import type { Placement } from "@/model/library";
 import type { Rect } from "@/model/space";
 import { useLibraryStore } from "@/stores/library";
-
-const show = (n: number) => String(Math.round(n * 10) / 10);
-
-/** A number you type into. The typed text is a draft that is dropped once the edit lands. */
-function NumField({
-  label,
-  tag,
-  value,
-  min,
-  onCommit,
-}: {
-  label: string;
-  tag?: string;
-  value: number;
-  min?: number;
-  onCommit: (value: number) => void | Promise<void>;
-}) {
-  const [draft, setDraft] = useState<string | null>(null);
-
-  function commit() {
-    if (draft === null) return;
-    const typed = Number(draft);
-    const bad =
-      draft.trim() === "" ||
-      !Number.isFinite(typed) ||
-      (min !== undefined && typed < min);
-    if (bad || show(typed) === show(value)) {
-      setDraft(null);
-      return;
-    }
-    void Promise.resolve(onCommit(typed)).then(() => setDraft(null));
-  }
-
-  return (
-    <label className="flex items-center gap-1 text-sm">
-      {tag && <span className="text-muted-foreground text-xs">{tag}</span>}
-      <input
-        aria-label={label}
-        inputMode="decimal"
-        value={draft ?? show(value)}
-        className="bg-background w-14 rounded border px-1.5 py-0.5 text-right text-sm"
-        onChange={(event) => setDraft(event.target.value)}
-        onBlur={commit}
-        onKeyDown={(event) => {
-          event.stopPropagation();
-          if (event.key === "Enter") event.currentTarget.blur();
-        }}
-      />
-    </label>
-  );
-}
-
-function Line({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-0.5">
-      <span className="text-muted-foreground text-xs">{label}</span>
-      <div className="flex items-center gap-1">{children}</div>
-    </div>
-  );
-}
+import { resizeAroundCenter } from "./resizeRect";
 
 /** Location, size and rotation of one item, for every kind of object. */
 export function TransformSection({ placement }: { placement: Placement }) {
@@ -78,16 +21,9 @@ export function TransformSection({ placement }: { placement: Placement }) {
     store().setRects([{ placement: placement.id, rect }]);
 
   function resize(axis: "w" | "h", typed: number) {
-    let nw = axis === "w" ? typed : width;
-    let nh = axis === "h" ? typed : height;
-    if (locked) {
-      if (axis === "w") nh = (typed * height) / width;
-      else nw = (typed * width) / height;
-    }
-    if (nw < MIN_SIZE || nh < MIN_SIZE) return;
-    const cx = x + width / 2;
-    const cy = y + height / 2;
-    return setRect({ x: cx - nw / 2, y: cy - nh / 2, width: nw, height: nh });
+    const next = resizeAroundCenter(placement.rect, axis, typed, locked);
+    if (!next) return;
+    return setRect(next);
   }
 
   const atMinimum = Math.min(width, height) <= MIN_SIZE + 0.01;
