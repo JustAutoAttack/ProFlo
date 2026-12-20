@@ -1,19 +1,23 @@
 import { useContext, type CSSProperties } from "react";
-import type { ChildSpaceItem, Rect } from "../../model/space";
+import type { ChildSpaceItem, Rect } from "@/model/space";
 import {
   applyAffine,
   lerpRect,
   realAffine,
   thumbAffine,
   unfoldAmount,
-} from "../camera/unfold";
-import { useLookStore } from "../../stores/look";
-import { useSettingsStore } from "../../stores/settings";
+} from "@/engine/camera/unfold";
+import { useLookStore } from "@/stores/look";
+import { useSettingsStore } from "@/stores/settings";
 import { CoverImage } from "./CoverImage";
-import { ImageNamesContext } from "./imageNamesContext";
+import { ImageNamesContext } from "@/engine/scene/objects/image/imageNamesContext";
 import { Mosaic } from "./Mosaic";
-import { isOffScreen, toScreen, type RenderContext } from "./renderContext";
-import { SpaceItems } from "./SpaceItems";
+import {
+  isOffScreen,
+  toScreen,
+  type RenderContext,
+} from "@/engine/scene/renderContext";
+import { SpaceItems } from "@/engine/scene/objects/SpaceItems";
 import {
   GRID_CELL,
   gridScale,
@@ -21,8 +25,8 @@ import {
   frameBorderColor,
   gridColor,
   titleColor,
-} from "./spaceStyle";
-import { FrameGrid, gridSteps } from "./GridLines";
+} from "@/engine/scene/spaceStyle";
+import { FrameGrid, gridSteps } from "@/engine/scene/background/GridLines";
 
 /** Frames smaller than this on screen are drawn as flat boxes. */
 const MIN_DETAIL_PX = 40;

@@ -1,7 +1,7 @@
-import type { TextData } from "../../model/annotations";
-import type { Rect } from "../../model/space";
+import type { TextData } from "@/model/annotations";
+import type { Rect } from "@/model/space";
 import { fitFontSize } from "./fitText";
-import { useDefaultColors } from "./defaultColors";
+import { useDefaultColors } from "@/engine/scene/defaultColors";
 
 export default function TextObject({
   rect,

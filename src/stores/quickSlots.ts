@@ -12,7 +12,7 @@ import { pushEvent } from "./feed";
 import { useLibraryStore } from "./library";
 import { loadJson, saveJson } from "./persisted";
 import { openTrash } from "./trashUi";
-import { setCanvasTool, useViewportStore } from "./viewport";
+import { setCanvasTool, useCanvasStore } from "./canvas";
 
 export const QUICK_SLOTS = 10;
 const KEY = "ui.quick-slots";
@@ -154,7 +154,7 @@ function openTarget(target: OpenTarget) {
 export function runQuickSlot(n: number, origin?: { x: number; y: number }) {
   const action = useQuickSlots.getState().slots[n - 1];
   if (!action) return;
-  const active = useViewportStore.getState().active;
+  const active = useCanvasStore.getState().active;
   switch (action.type) {
     case "brush": {
       const brush = useBrushStore.getState();

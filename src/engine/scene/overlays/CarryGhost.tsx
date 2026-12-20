@@ -1,9 +1,9 @@
 import type { Camera } from "@/engine/camera/camera";
 import type { Size } from "@/engine/camera/rebase";
-import { SpaceItems } from "@/engine/renderer/SpaceItems";
+import { SpaceItems } from "@/engine/scene/objects/SpaceItems";
 import type { Rect, SpaceStore } from "@/model/space";
-import { gradientBorder } from "../gradientBorder";
-import type { Carry } from "../hooks/useInteractionState";
+import { gradientBorder } from "./gradientBorder";
+import type { Carry } from "@/engine/scene/carry";
 
 interface Props {
   store: SpaceStore;

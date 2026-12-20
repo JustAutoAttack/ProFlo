@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { imageVariant } from "../../ipc/assets";
-import type { ImageAsset, ImageVariant } from "../../model/space";
+import { imageVariant } from "@/ipc/assets";
+import type { ImageAsset, ImageVariant } from "@/model/space";
 
 // Smaller copies of an image are made by Rust on demand, a few at a time, and kept on disk, so
 // they are made once ever. They are served as files, so nothing here holds image data in memory.

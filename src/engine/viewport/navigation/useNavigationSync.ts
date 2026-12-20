@@ -6,21 +6,21 @@ import {
   validChain,
   validPath,
 } from "@/engine/camera/nav";
-import { findItem } from "@/engine/interaction/items";
 import { useNavigationStore } from "@/stores/navigation";
 import { useSelectionStore } from "@/stores/selection";
 import { useSessionStore } from "@/stores/session";
-import { useViewportStore } from "@/stores/viewport";
-import type { CanvasBase } from "../baseTypes";
+import { useCanvasStore } from "@/stores/canvas";
+import type { ViewportBase } from "@/engine/viewport/baseTypes";
+import { findItem } from "@/engine/scene/itemQueries";
 
 /**
  * Keeps the canvas and the rest of the app agreeing on where we are: answers navigation
  * requests, steps back after an undo, reports the path, and saves the view.
  */
-export function useNavigationSync(base: CanvasBase) {
+export function useNavigationSync(base: ViewportBase) {
   const {
     store,
-    viewportId,
+    canvasId,
     size,
     sizeRef,
     nav,
@@ -30,14 +30,14 @@ export function useNavigationSync(base: CanvasBase) {
     select,
     dragRef,
   } = base;
-  const active = useViewportStore((state) => state.active === viewportId);
+  const active = useCanvasStore((state) => state.active === canvasId);
 
   // The tree, breadcrumbs and buttons ask the canvas to go somewhere through the navigation store
   useEffect(() => {
     return useNavigationStore.subscribe((state, previous) => {
       const target = state.target;
       if (!target || target === previous.target) return;
-      if (useViewportStore.getState().active !== viewportId) return;
+      if (useCanvasStore.getState().active !== canvasId) return;
       const viewport = sizeRef.current;
       if (viewport.width === 0) return;
       cancelGlide();
@@ -75,7 +75,7 @@ export function useNavigationSync(base: CanvasBase) {
         select([item.id]);
       }
     });
-  }, [store, cancelGlide, commit, select, viewportId, sizeRef]);
+  }, [store, cancelGlide, commit, select, canvasId, sizeRef]);
 
   // An undo can remove the space you are standing in: step back to the nearest one that remains
   useEffect(() => {
@@ -103,9 +103,9 @@ export function useNavigationSync(base: CanvasBase) {
   // Tell the breadcrumbs where we are
   useEffect(() => {
     const ids = pathKey.split("/").map(Number);
-    useViewportStore.getState().setPath(viewportId, ids);
+    useCanvasStore.getState().setPath(canvasId, ids);
     if (active) useNavigationStore.getState().setPath(ids);
-  }, [pathKey, active, viewportId]);
+  }, [pathKey, active, canvasId]);
 
   // Remember where we are, so the next launch picks up here. Waits for the first measure,
   // because before that the camera is a placeholder and would overwrite the saved view.
@@ -114,6 +114,6 @@ export function useNavigationSync(base: CanvasBase) {
     if (!measured) return;
     useSessionStore
       .getState()
-      .setNav(viewportId, validPath(store, nav.path).map(Number), nav.camera);
-  }, [measured, nav, store, viewportId]);
+      .setNav(canvasId, validPath(store, nav.path).map(Number), nav.camera);
+  }, [measured, nav, store, canvasId]);
 }

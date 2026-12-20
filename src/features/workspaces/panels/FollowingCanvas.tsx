@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { DockviewApi } from "dockview-react";
-import { useViewportStore } from "@/stores/viewport";
+import { useCanvasStore } from "@/stores/canvas";
 import { PANELS } from "./panelDefs";
 
 /** Names the canvas that the Library and Details are following right now. */
@@ -11,7 +11,7 @@ export default function FollowingCanvas({
   api: DockviewApi;
   className?: string;
 }) {
-  const active = useViewportStore((state) => state.active);
+  const active = useCanvasStore((state) => state.active);
   const [, bump] = useState(0);
   useEffect(() => {
     const panel = api.getPanel(active);

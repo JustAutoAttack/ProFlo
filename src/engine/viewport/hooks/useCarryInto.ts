@@ -3,10 +3,10 @@ import { screenToWorld } from "@/engine/camera/camera";
 import { coverRect, rebaseIn } from "@/engine/camera/rebase";
 import { realAffine } from "@/engine/camera/unfold";
 import type { ChildSpaceItem, Rect } from "@/model/space";
-import type { CanvasBase } from "../baseTypes";
+import type { ViewportBase } from "@/engine/viewport/baseTypes";
 
 /** Glide into the hovered space, then carry the dragged items in with the pointer. */
-export function useCarryInto(base: CanvasBase) {
+export function useCarryInto(base: ViewportBase) {
   const {
     store,
     navRef,

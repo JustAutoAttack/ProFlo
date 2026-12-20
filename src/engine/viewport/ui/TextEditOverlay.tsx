@@ -1,5 +1,5 @@
 import type { Camera } from "@/engine/camera/camera";
-import { TextEditor } from "@/engine/renderer/TextEditor";
+import { TextEditor } from "@/engine/scene/objects/text/TextEditor";
 import type { Space } from "@/model/space";
 
 interface Props {

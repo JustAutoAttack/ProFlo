@@ -1,20 +1,16 @@
 import { useEffect, useMemo } from "react";
-import { deriveSpaceStore } from "../../model/deriveSpaceStore";
-import { useAssetStore } from "../../stores/assets";
-import { useDashboardStore } from "../../stores/dashboard";
-import { useLibraryStore } from "../../stores/library";
-import { useSessionStore } from "../../stores/session";
-import { useViewportStore } from "../../stores/viewport";
-import SpaceCanvas from "@/engine/space/SpaceCanvas";
+import { deriveSpaceStore } from "@/model/deriveSpaceStore";
+import { useAssetStore } from "@/stores/assets";
+import { useDashboardStore } from "@/stores/dashboard";
+import { useLibraryStore } from "@/stores/library";
+import { useSessionStore } from "@/stores/session";
+import { useCanvasStore } from "@/stores/canvas";
+import Viewport from "@/engine/viewport/Viewport";
 
 // The library is loaded once, however many canvases there are
 let booting: Promise<void> | null = null;
 
-export default function Canvas({
-  viewportId = "canvas",
-}: {
-  viewportId?: string;
-}) {
+export default function Canvas({ canvasId = "canvas" }: { canvasId?: string }) {
   const ready = useLibraryStore((state) => state.ready);
   const library = useLibraryStore((state) => state.library);
   const error = useLibraryStore((state) => state.error);
@@ -32,9 +28,9 @@ export default function Canvas({
   }, []);
 
   useEffect(() => {
-    useViewportStore.getState().register(viewportId);
-    return () => useViewportStore.getState().unregister(viewportId);
-  }, [viewportId]);
+    useCanvasStore.getState().register(canvasId);
+    return () => useCanvasStore.getState().unregister(canvasId);
+  }, [canvasId]);
 
   // The canvas shows one project: its root space is the project itself
   const store = useMemo(
@@ -53,5 +49,5 @@ export default function Canvas({
       </div>
     );
   }
-  return <SpaceCanvas key={project} store={store} viewportId={viewportId} />;
+  return <Viewport key={project} store={store} canvasId={canvasId} />;
 }

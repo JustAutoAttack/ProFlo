@@ -1,16 +1,20 @@
 import type { ReactNode } from "react";
-import type { Rect, Space, SpaceItem } from "../../model/space";
-import { parseDrawing, parseText } from "../../model/annotations";
-import { useFiltered } from "../../stores/filter";
-import { useErasingStore } from "../../stores/erasing";
-import { useLibraryStore } from "../../stores/library";
-import DrawingObject from "./DrawingObject";
-import ImageObject from "./ImageObject";
+import type { Rect, Space, SpaceItem } from "@/model/space";
+import { parseDrawing, parseText } from "@/model/annotations";
+import { useFiltered } from "@/stores/filter";
+import { useErasingStore } from "@/stores/erasing";
+import { useLibraryStore } from "@/stores/library";
+import DrawingObject from "./drawing/DrawingObject";
+import ImageObject from "./image/ImageObject";
 import { ObjectName } from "./ObjectName";
-import { isOffScreen, toScreen, type RenderContext } from "./renderContext";
-import { SpaceFrame } from "./SpaceFrame";
-import TextObject from "./TextObject";
-import { titleColor } from "./spaceStyle";
+import {
+  isOffScreen,
+  toScreen,
+  type RenderContext,
+} from "@/engine/scene/renderContext";
+import { SpaceFrame } from "./space/SpaceFrame";
+import TextObject from "./text/TextObject";
+import { titleColor } from "@/engine/scene/spaceStyle";
 
 /** How faint an item the search and filter bar has flagged is drawn. */
 const FLAGGED_OPACITY = 0.15;

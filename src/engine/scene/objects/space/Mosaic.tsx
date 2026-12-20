@@ -1,5 +1,5 @@
-import type { ImageAsset } from "../../model/space";
-import { squareMosaic } from "../../model/thumbnailMode";
+import type { ImageAsset } from "@/model/space";
+import { squareMosaic } from "@/model/thumbnailMode";
 import { CoverImage } from "./CoverImage";
 
 type Props = {

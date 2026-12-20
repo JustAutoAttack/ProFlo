@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import { Box, ChevronRight, Folder, Home } from "lucide-react";
 import { useLibraryStore } from "@/stores/library";
 import { useNavigationStore } from "@/stores/navigation";
-import { EMPTY_PATH, useViewportStore } from "@/stores/viewport";
+import { EMPTY_PATH, useCanvasStore } from "@/stores/canvas";
 
 /** Past this many levels the middle collapses to an ellipsis. */
 const MAX_SHOWN = 8;
@@ -10,10 +10,8 @@ const MAX_SHOWN = 8;
 type Crumb = { id: number; index: number } | "gap";
 
 /** The path you took, from Home to where you are. Click a level to go back to it. */
-export default function Breadcrumbs({ viewportId }: { viewportId: string }) {
-  const path = useViewportStore(
-    (state) => state.paths[viewportId] ?? EMPTY_PATH,
-  );
+export default function Breadcrumbs({ canvasId }: { canvasId: string }) {
+  const path = useCanvasStore((state) => state.paths[canvasId] ?? EMPTY_PATH);
   const objects = useLibraryStore((state) => state.library.objects);
 
   const crumbs = path
@@ -62,7 +60,7 @@ export default function Breadcrumbs({ viewportId }: { viewportId: string }) {
                 }`}
                 onClick={() => {
                   // Navigation goes to the active canvas, so make this one active first
-                  useViewportStore.getState().setActive(viewportId);
+                  useCanvasStore.getState().setActive(canvasId);
                   useNavigationStore
                     .getState()
                     .goToPath(path.slice(0, crumb.index + 1));

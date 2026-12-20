@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SpaceItem } from "@/model/space";
-import { hitRotateKnob, itemCenter, unturn } from "./geometry";
+import { hitRotateKnob, itemCenter, unturn } from "./rotate";
 
 const item = (rotation?: number) =>
   ({

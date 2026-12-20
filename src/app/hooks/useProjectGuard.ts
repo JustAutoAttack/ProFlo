@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useDashboardStore } from "@/stores/dashboard";
 import { useLibraryStore } from "@/stores/library";
 import { useNavigationStore } from "@/stores/navigation";
-import { EMPTY_PATH, useViewportStore } from "@/stores/viewport";
+import { EMPTY_PATH, useCanvasStore } from "@/stores/canvas";
 
 /** Keeps the open project valid: a deleted project closes, and the canvas never leaves it. */
 export function useProjectGuard() {
@@ -12,7 +12,7 @@ export function useProjectGuard() {
   const projectPlaced = useLibraryStore((state) =>
     project === null ? false : Boolean(state.library.objects[project]),
   );
-  const activePath = useViewportStore(
+  const activePath = useCanvasStore(
     (state) => state.paths[state.active] ?? EMPTY_PATH,
   );
 

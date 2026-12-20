@@ -1,6 +1,6 @@
 import { useContext } from "react";
-import type { Rect } from "../../model/space";
-import { ImageNamesContext } from "./imageNamesContext";
+import type { Rect } from "@/model/space";
+import { ImageNamesContext } from "./image/imageNamesContext";
 
 /** Sizes on screen, whatever the zoom. */
 const NAME_SIZE = 11;

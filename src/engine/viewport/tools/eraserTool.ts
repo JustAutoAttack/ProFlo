@@ -1,12 +1,12 @@
 import type { Point } from "@/engine/camera/camera";
 import { currentSpace, validPath } from "@/engine/camera/nav";
-import { drawingHit } from "@/engine/interaction/eraser";
+import { drawingHit } from "@/engine/geometry/drawing";
 import { useEraserStore } from "@/stores/eraser";
 import { useErasingStore } from "@/stores/erasing";
-import type { CanvasController } from "../controller";
+import type { ViewportController } from "@/engine/viewport/controller";
 
 /** Marks the drawing under `world`, if any, for deletion. */
-export function eraseAt(c: CanvasController, world: Point) {
+export function eraseAt(c: ViewportController, world: Point) {
   const { store, navRef, eraseRef, lastEraseRef, setErasing } = c;
   const marked = eraseRef.current;
   if (!marked) return;

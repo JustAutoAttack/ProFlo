@@ -1,6 +1,6 @@
-import { DashedRect } from "@/engine/renderer/DashedRect";
+import { DashedRect } from "@/engine/scene/overlays/DashedRect";
 import { unionRect, type Rect } from "@/model/space";
-import { GROUP_COLOR } from "../constants";
+import { GROUP_COLOR } from "./constants";
 
 interface Props {
   groupRects: Map<number, Rect[]>;

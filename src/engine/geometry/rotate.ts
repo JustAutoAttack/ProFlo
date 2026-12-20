@@ -1,20 +1,11 @@
 import type { Point } from "@/engine/camera/camera";
 import type { SpaceItem } from "@/model/space";
 import { ROTATE_KNOB_PX, ROTATE_STEM_PX } from "./constants";
+import { toItemFrame } from "./items";
 
 /** A point turned back by the item's rotation, so it can be tested against the unturned rect. */
 export function unturn(point: Point, item: SpaceItem): Point {
-  const turn = item.rotation ?? 0;
-  if (!turn) return point;
-  const cx = item.home.x + item.home.width / 2;
-  const cy = item.home.y + item.home.height / 2;
-  const r = (-turn * Math.PI) / 180;
-  const dx = point.x - cx;
-  const dy = point.y - cy;
-  return {
-    x: cx + dx * Math.cos(r) - dy * Math.sin(r),
-    y: cy + dx * Math.sin(r) + dy * Math.cos(r),
-  };
+  return toItemFrame(point, item.home, item.rotation ?? 0);
 }
 
 /** The middle of an item's unrotated frame. */

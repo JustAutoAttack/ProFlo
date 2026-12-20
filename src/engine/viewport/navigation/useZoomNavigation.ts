@@ -27,21 +27,24 @@ import {
   zoomBaseFor,
   zoomFloorFor,
 } from "@/engine/camera/zoomLimits";
-import { hitItem } from "@/engine/interaction/items";
+import { hitItem } from "@/engine/geometry/items";
 import { findChildItem, unionRect, type ChildSpaceItem } from "@/model/space";
 import { useSettingsStore } from "@/stores/settings";
-import type { CanvasBase } from "../baseTypes";
+import type { ViewportBase } from "@/engine/viewport/baseTypes";
 import {
   EXIT_PADDING,
   EXIT_PRESSURE,
   PRESSURE_RESET_MS,
   TRANSITION_LOCK_MS,
-} from "../constants";
+} from "@/engine/viewport/constants";
 
 type Mods = { alt: boolean; ctrl: boolean; meta: boolean };
 
 /** Zooming, fitting, entering and leaving spaces, and the pressure that unlocks leaving. */
-export function useZoomNavigation(base: CanvasBase, modsHeld: RefObject<Mods>) {
+export function useZoomNavigation(
+  base: ViewportBase,
+  modsHeld: RefObject<Mods>,
+) {
   const {
     store,
     navRef,

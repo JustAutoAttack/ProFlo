@@ -1,11 +1,11 @@
-import { sameRect } from "@/engine/interaction/items";
+import { sameRect } from "@/engine/geometry/items";
 import { useErasingStore } from "@/stores/erasing";
 import { useLibraryStore } from "@/stores/library";
-import type { CanvasController } from "../controller";
-import { finishStroke } from "../tools/brushTool";
+import type { ViewportController } from "@/engine/viewport/controller";
+import { finishStroke } from "@/engine/viewport/tools/brushTool";
 
 /** Release or cancel: finishes whatever the pointer was doing and saves the result. */
-export function endPointer(c: CanvasController) {
+export function endPointer(c: ViewportController) {
   const {
     eraseRef,
     lastEraseRef,

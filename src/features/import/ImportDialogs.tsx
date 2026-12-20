@@ -1,4 +1,4 @@
-import { usePreviewProgress } from "@/engine/renderer/imageLibrary";
+import { usePreviewProgress } from "@/engine/scene/objects/image/imageLibrary";
 import { MAX_EVENTS, useFeedStore } from "@/stores/feed";
 import { useImportUiStore } from "@/stores/importUi";
 

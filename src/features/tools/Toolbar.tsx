@@ -17,11 +17,7 @@ import { useBrushStore } from "@/stores/brush";
 import { MAX_ERASER, MIN_ERASER, useEraserStore } from "@/stores/eraser";
 import { useSettingsStore } from "@/stores/settings";
 import { type Tool } from "@/stores/tool";
-import {
-  setCanvasTool,
-  useCanvasTool,
-  useViewportStore,
-} from "@/stores/viewport";
+import { setCanvasTool, useCanvasTool, useCanvasStore } from "@/stores/canvas";
 import ArrangePanel from "./ArrangePanel";
 import StepPanel from "./StepPanel";
 import { formatCombo } from "@/features/shortcuts/registry";
@@ -334,15 +330,15 @@ function EraserOptions() {
 }
 
 /** The tool palette at the left of the canvas. */
-export default function Toolbar({ viewportId }: { viewportId: string }) {
-  const tool = useCanvasTool(viewportId);
+export default function Toolbar({ canvasId }: { canvasId: string }) {
+  const tool = useCanvasTool(canvasId);
   useEffect(() => {
     void useEraserStore.getState().load();
   }, []);
   // Choosing a tool here is for this canvas, and makes it the active one
   const setTool = (next: Tool) => {
-    setCanvasTool(viewportId, next);
-    useViewportStore.getState().setActive(viewportId);
+    setCanvasTool(canvasId, next);
+    useCanvasStore.getState().setActive(canvasId);
   };
   const bindings = useShortcutStore((state) => state.bindings);
   const showNames = useSettingsStore((state) => state.settings.showNames);

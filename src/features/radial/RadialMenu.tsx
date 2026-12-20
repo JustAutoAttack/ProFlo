@@ -19,7 +19,7 @@ import {
   pointer,
   useRadialStore,
 } from "@/stores/radial";
-import { useViewportStore } from "@/stores/viewport";
+import { useCanvasStore } from "@/stores/canvas";
 
 /** Releasing this close to the centre chooses nothing. */
 const DEAD = 28;
@@ -47,7 +47,7 @@ function positionAt(dx: number, dy: number, count: number): number | null {
  * Shortcuts > View), move toward a slot and let go to run it. It shows only while the shortcut
  * is held. Overshooting still picks the nearest slot.
  */
-export default function RadialMenu({ viewportId }: { viewportId: string }) {
+export default function RadialMenu({ canvasId }: { canvasId: string }) {
   const at = useRadialStore((state) => state.at);
   const trigger = useRadialStore((state) => state.trigger);
   const hideEmpty = useRadialStore((state) => state.hideEmpty);
@@ -57,14 +57,14 @@ export default function RadialMenu({ viewportId }: { viewportId: string }) {
   const layouts = useLayoutsStore((state) => state.layouts);
   const objects = useLibraryStore((state) => state.library.objects);
   const [hover, setHover] = useState<number | null>(null);
-  const mine = at !== null && at.viewportId === viewportId;
+  const mine = at !== null && at.canvasId === canvasId;
 
   useEffect(() => {
     void useRadialStore.getState().load();
   }, []);
 
   useEffect(() => {
-    if (!at || !trigger || at.viewportId !== viewportId) return;
+    if (!at || !trigger || at.canvasId !== canvasId) return;
 
     void useQuickSlots.getState().load();
     void useLayoutsStore.getState().load();
@@ -89,7 +89,7 @@ export default function RadialMenu({ viewportId }: { viewportId: string }) {
       const index = shownSlots[position];
 
       if (useQuickSlots.getState().slots[index]) {
-        useViewportStore.getState().setActive(viewportId);
+        useCanvasStore.getState().setActive(canvasId);
         runQuickSlot(index + 1, { x, y });
       }
     };
@@ -142,7 +142,7 @@ export default function RadialMenu({ viewportId }: { viewportId: string }) {
       window.removeEventListener("blur", close);
       setHover(null);
     };
-  }, [at, trigger, viewportId]);
+  }, [at, trigger, canvasId]);
 
   if (!mine || !at) return null;
 

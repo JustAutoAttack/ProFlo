@@ -1,5 +1,5 @@
-import type { Rect, SpaceItem, SpaceStore } from "../../model/space";
-import type { Point } from "../camera/camera";
+import type { Rect, SpaceItem } from "@/model/space";
+import type { Point } from "@/engine/camera/camera";
 
 export const HANDLE_PX = 10; // resize handle size on screen
 export const MIN_SIZE = 20; // smallest width or height, in the space's own units
@@ -9,30 +9,6 @@ export type HandleId = "nw" | "ne" | "se" | "sw" | "n" | "e" | "s" | "w";
 
 /** Corners first, so they win where handles overlap on a small item. */
 export const HANDLES: HandleId[] = ["nw", "ne", "se", "sw", "n", "e", "s", "w"];
-
-export type DragState = {
-  mode: "move" | "resize";
-  /** Which handle a resize started from. */
-  handle?: HandleId;
-  start: Point;
-  origins: Record<string, Rect>;
-  rects: Record<string, Rect>;
-  /** The space the drag started in, the one it is in now, and the items being carried. */
-  fromSpace: string;
-  space: string;
-  carried: SpaceItem[];
-  /** Last pointer position on screen. */
-  screen: Point;
-  /** True while the view glides into a space, when the drag waits. */
-  suspended: boolean;
-};
-export type Menu = {
-  x: number;
-  y: number;
-  world: Point;
-  target: SpaceItem | null;
-};
-export type Renaming = { object: number; title: string; x: number; y: number };
 
 /**
  * A world point turned back by an item's rotation, around the center of its rect, so it can be
@@ -192,40 +168,4 @@ export function rectFromPoints(a: Point, b: Point): Rect {
     width: Math.abs(a.x - b.x),
     height: Math.abs(a.y - b.y),
   };
-}
-
-/** Adds the rest of every group that any of the ids belongs to, so a group is always selected whole. */
-export function withGroups(items: SpaceItem[], ids: string[]): string[] {
-  const groups = new Set<number>();
-  for (const item of items) {
-    if (ids.includes(item.id) && item.group != null) groups.add(item.group);
-  }
-  return items
-    .filter(
-      (item) =>
-        ids.includes(item.id) || (item.group != null && groups.has(item.group)),
-    )
-    .map((item) => item.id);
-}
-
-/** The space path down to the space holding an item, and the item itself. */
-export function findItem(
-  store: SpaceStore,
-  itemId: string,
-): { path: string[]; item: SpaceItem } | null {
-  const seen = new Set<string>();
-  function visit(path: string[]): { path: string[]; item: SpaceItem } | null {
-    const id = path[path.length - 1];
-    if (seen.has(id)) return null;
-    seen.add(id);
-    for (const item of store.spaces[id].items) {
-      if (item.id === itemId) return { path, item };
-      if (item.kind === "space") {
-        const found = visit([...path, item.spaceId]);
-        if (found) return found;
-      }
-    }
-    return null;
-  }
-  return visit([store.rootId]);
 }

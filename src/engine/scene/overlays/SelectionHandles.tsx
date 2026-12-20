@@ -2,9 +2,9 @@ import {
   HANDLE_PX,
   handlePoint,
   visibleHandles,
-} from "@/engine/interaction/items";
+} from "@/engine/geometry/items";
 import type { Rect } from "@/model/space";
-import { ROTATE_KNOB_PX, ROTATE_STEM_PX } from "../constants";
+import { ROTATE_KNOB_PX, ROTATE_STEM_PX } from "@/engine/geometry/constants";
 
 interface Props {
   rect: Rect;

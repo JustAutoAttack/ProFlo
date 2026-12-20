@@ -1,4 +1,4 @@
-import DrawingHighlight from "@/engine/renderer/DrawingHighlight";
+import DrawingHighlight from "@/engine/scene/overlays/DrawingHighlight";
 import type { Rect, SpaceItem } from "@/model/space";
 
 interface Props {

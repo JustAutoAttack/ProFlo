@@ -4,20 +4,20 @@ import { screenToWorld } from "@/engine/camera/camera";
 import type { ShortcutId } from "@/features/shortcuts/registry";
 import { useRadialStore } from "@/stores/radial";
 import { useSettingsStore } from "@/stores/settings";
-import type { CanvasController } from "../controller";
-import { ZOOM_STEP } from "../constants";
+import type { ViewportController } from "@/engine/viewport/controller";
+import { ZOOM_STEP } from "@/engine/viewport/constants";
 
 /** Runs the action bound to a mouse button. Returns false if the shortcut is not one we handle. */
 export function executeMouseShortcut(
-  c: CanvasController,
+  c: ViewportController,
   id: ShortcutId,
   event: PointerEvent<HTMLDivElement>,
 ): boolean {
-  const { viewportId, ref, navRef, setBlur, zoom, actions } = c;
+  const { canvasId, ref, navRef, setBlur, zoom, actions } = c;
 
   switch (id) {
     case "view.radialMenu":
-      useRadialStore.getState().open(viewportId, event.clientX, event.clientY);
+      useRadialStore.getState().open(canvasId, event.clientX, event.clientY);
       return true;
 
     case "view.blur":

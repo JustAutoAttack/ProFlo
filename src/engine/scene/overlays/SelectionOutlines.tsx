@@ -1,5 +1,5 @@
 import type { Rect, SpaceItem } from "@/model/space";
-import { gradientBorder } from "../gradientBorder";
+import { gradientBorder } from "./gradientBorder";
 
 interface Props {
   items: SpaceItem[];

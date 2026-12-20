@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { CoverImage } from "@/engine/renderer/CoverImage";
+import { CoverImage } from "@/engine/scene/objects/space/CoverImage";
 import { useAssetStore } from "@/stores/assets";
 import { useLibraryStore } from "@/stores/library";
 import { Label } from "./Label";

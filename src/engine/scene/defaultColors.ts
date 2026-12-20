@@ -1,6 +1,6 @@
-import { DEFAULT_TEXT } from "../../model/annotations";
-import { usePlainColorsStore } from "../../stores/plainColors";
-import { useSettingsStore } from "../../stores/settings";
+import { DEFAULT_TEXT } from "@/model/annotations";
+import { usePlainColorsStore } from "@/stores/plainColors";
+import { useSettingsStore } from "@/stores/settings";
 
 const BUILT_IN_STROKE = "#111827";
 

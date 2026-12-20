@@ -6,7 +6,7 @@ import {
   Italic,
   Maximize2,
 } from "lucide-react";
-import { fitFontSize } from "@/engine/renderer/fitText";
+import { fitFontSize } from "@/engine/scene/objects/text/fitText";
 import { ACTIVE } from "@/components/active";
 import { Button } from "@/components/ui/button";
 import { parseDrawing, parseText, type TextData } from "@/model/annotations";

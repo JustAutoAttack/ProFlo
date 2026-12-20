@@ -1,7 +1,7 @@
-import { gridOn, textOn } from "../../model/color";
-import type { Space } from "../../model/space";
-import { GRID_LEVEL_DEFAULT } from "../../model/settings";
-import { useLookStore } from "../../stores/look";
+import { gridOn, textOn } from "@/model/color";
+import type { Space } from "@/model/space";
+import { GRID_LEVEL_DEFAULT } from "@/model/settings";
+import { useLookStore } from "@/stores/look";
 
 /** Grid cell on a space's canvas, in its own units. */
 export const GRID_CELL = 200;

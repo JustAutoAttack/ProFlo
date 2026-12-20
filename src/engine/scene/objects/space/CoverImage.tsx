@@ -1,6 +1,6 @@
-import type { ImageAsset } from "../../model/space";
-import { useImageVariants } from "./imageLibrary";
-import { pickVariant } from "./imageVariants";
+import type { ImageAsset } from "@/model/space";
+import { useImageVariants } from "@/engine/scene/objects/image/imageLibrary";
+import { pickVariant } from "@/engine/scene/objects/image/imageVariants";
 
 type Props = {
   asset: ImageAsset;

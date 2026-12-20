@@ -1,7 +1,7 @@
 import { Link2 } from "lucide-react";
-import { DashedRect } from "@/engine/renderer/DashedRect";
+import { DashedRect } from "@/engine/scene/overlays/DashedRect";
 import type { Rect, SpaceItem } from "@/model/space";
-import { LINK_COLOR } from "../constants";
+import { LINK_COLOR } from "./constants";
 
 interface Props {
   items: SpaceItem[];

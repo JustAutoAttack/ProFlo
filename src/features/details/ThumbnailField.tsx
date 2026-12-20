@@ -1,4 +1,4 @@
-import { CoverImage } from "@/engine/renderer/CoverImage";
+import { CoverImage } from "@/engine/scene/objects/space/CoverImage";
 import { Button } from "@/components/ui/button";
 import type { LibraryObject } from "@/model/library";
 import { parseThumbMode, type ThumbMode } from "@/model/thumbnailMode";

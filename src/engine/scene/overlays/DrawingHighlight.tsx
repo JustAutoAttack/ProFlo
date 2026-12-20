@@ -1,6 +1,6 @@
-import type { DrawingData } from "../../model/annotations";
-import { strokePath } from "../../model/annotations";
-import type { Rect } from "../../model/space";
+import type { DrawingData } from "@/model/annotations";
+import { strokePath } from "@/model/annotations";
+import type { Rect } from "@/model/space";
 
 /** The stroke itself, glowing, where the eraser is about to remove it. */
 export default function DrawingHighlight({

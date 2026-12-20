@@ -1,10 +1,12 @@
-import type { useCanvasSelection } from "./hooks/useCanvasSelection";
-import type { useCanvasView } from "./hooks/useCanvasView";
+import type { useViewportSelection } from "./hooks/useViewportSelection";
+import type { useViewport } from "./useViewport";
 import type { useInteractionState } from "./hooks/useInteractionState";
 
-export type CanvasCore = ReturnType<typeof useCanvasView>;
-export type CanvasSelection = ReturnType<typeof useCanvasSelection>;
-export type CanvasInteraction = ReturnType<typeof useInteractionState>;
+export type ViewportCore = ReturnType<typeof useViewport>;
+export type ViewportSelection = ReturnType<typeof useViewportSelection>;
+export type ViewportInteraction = ReturnType<typeof useInteractionState>;
 
 /** Camera, selection and pointer state: what every other canvas hook builds on. */
-export type CanvasBase = CanvasCore & CanvasSelection & CanvasInteraction;
+export type ViewportBase = ViewportCore &
+  ViewportSelection &
+  ViewportInteraction;

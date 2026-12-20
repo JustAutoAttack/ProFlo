@@ -12,7 +12,7 @@ import {
   Type,
   Upload,
 } from "lucide-react";
-import { CoverImage } from "@/engine/renderer/CoverImage";
+import { CoverImage } from "@/engine/scene/objects/space/CoverImage";
 import { Button } from "@/components/ui/button";
 import StorageOverview from "@/features/storage/StorageOverview";
 import { useFootprint } from "@/features/storage/useFootprint";

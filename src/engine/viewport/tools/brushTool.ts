@@ -2,10 +2,10 @@ import type { Point } from "@/engine/camera/camera";
 import { validPath } from "@/engine/camera/nav";
 import type { DrawingData } from "@/model/annotations";
 import { useLibraryStore } from "@/stores/library";
-import type { CanvasController } from "../controller";
+import type { ViewportController } from "@/engine/viewport/controller";
 
 /** Turns a finished brush stroke into a drawing object in the current space. */
-export function finishStroke(c: CanvasController, points: Point[]) {
+export function finishStroke(c: ViewportController, points: Point[]) {
   const { store, navRef, brush, setLive } = c;
   const zoom = navRef.current.camera.zoom;
   const width = brush.size / zoom;

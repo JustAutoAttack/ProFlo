@@ -1,12 +1,12 @@
 import { useEffect } from "react";
 import { pan, type Point } from "@/engine/camera/camera";
-import type { CanvasBase } from "../baseTypes";
-import { ZOOM_STEP } from "../constants";
-import { fromOverlay } from "../fromOverlay";
+import type { ViewportBase } from "@/engine/viewport/baseTypes";
+import { ZOOM_STEP } from "@/engine/viewport/constants";
+import { fromOverlay } from "@/engine/viewport/pointer/fromOverlay";
 
 /** Mouse wheel zooms, pinch zooms smoothly, two-finger scroll pans. */
 export function useWheel(
-  base: CanvasBase,
+  base: ViewportBase,
   applyZoom: (anchor: Point, factor: number) => void,
 ) {
   const { ref, navRef, transitioningRef, dragRef, cancelGlide, commit } = base;

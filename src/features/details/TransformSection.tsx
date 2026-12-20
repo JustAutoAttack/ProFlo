@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Lock, RotateCcw, RotateCw, Unlock, Undo2 } from "lucide-react";
-import { MIN_SIZE } from "@/engine/interaction/items";
+import { MIN_SIZE } from "@/engine/geometry/items";
 import { Button } from "@/components/ui/button";
 import { minimumRect } from "@/features/organize/transform";
 import type { Placement } from "@/model/library";

@@ -20,7 +20,7 @@ import { useNavigationStore } from "@/stores/navigation";
 import { beginDragWatch, holds, useTreeDragStore } from "./dragFeedback";
 import { useFiltered } from "@/stores/filter";
 import { useSelectionStore } from "@/stores/selection";
-import { EMPTY_PATH, useViewportStore } from "@/stores/viewport";
+import { EMPTY_PATH, useCanvasStore } from "@/stores/canvas";
 import { TreeRenameInput } from "./TreeRenameInput";
 import type { TreeControls } from "./types";
 
@@ -93,7 +93,7 @@ export function TreeNode({
   const drag = useTreeDragStore((state) => (state.active ? state : null));
   // On the path of the canvas that was used last: the branch being viewed
   const objectId = library.placements[placementId]?.object;
-  const onBranch = useViewportStore(
+  const onBranch = useCanvasStore(
     (state) =>
       objectId !== undefined &&
       (state.paths[state.active] ?? EMPTY_PATH).includes(objectId),

@@ -4,7 +4,7 @@ import { useToolStore, type Tool } from "./tool";
 
 export const EMPTY_PATH: number[] = [];
 
-type ViewportStore = {
+type CanvasStore = {
   /** The canvas that was last clicked. Shortcuts, navigation, the Library and Details follow it. */
   active: string;
   ids: string[];
@@ -23,7 +23,7 @@ type ViewportStore = {
   takeOpening: (id: string) => number[] | null;
 };
 
-export const useViewportStore = create<ViewportStore>()((set, get) => ({
+export const useCanvasStore = create<CanvasStore>()((set, get) => ({
   active: "canvas",
   ids: [],
   tools: {},
@@ -93,23 +93,23 @@ function startTool(): Tool {
  * and keeps it as its own, so a tool picked in another canvas never changes it.
  */
 export function useCanvasTool(id: string): Tool {
-  const own = useViewportStore((state) => state.tools[id]);
+  const own = useCanvasStore((state) => state.tools[id]);
   const [seed] = useState(startTool);
   useEffect(() => {
     if (own === undefined) {
-      useViewportStore.getState().setTool(id, seed);
+      useCanvasStore.getState().setTool(id, seed);
     }
   }, [id, own, seed]);
   return own ?? seed;
 }
 
 export function getCanvasTool(id: string): Tool {
-  const own = useViewportStore.getState().tools[id];
+  const own = useCanvasStore.getState().tools[id];
   return own ?? startTool();
 }
 
 export function setCanvasTool(id: string, tool: Tool) {
-  useViewportStore.getState().setTool(id, tool);
+  useCanvasStore.getState().setTool(id, tool);
   // Remembered as the last tool, so the next launch and new canvases start with it
   useToolStore.getState().setTool(tool);
 }

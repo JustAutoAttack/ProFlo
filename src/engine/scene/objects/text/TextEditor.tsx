@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import type { TextItem } from "../../model/space";
-import { useLibraryStore } from "../../stores/library";
-import type { Camera } from "../camera/camera";
+import type { TextItem } from "@/model/space";
+import { useLibraryStore } from "@/stores/library";
+import type { Camera } from "@/engine/camera/camera";
 import { fitFontSize } from "./fitText";
-import { useDefaultColors } from "./defaultColors";
+import { useDefaultColors } from "@/engine/scene/defaultColors";
 
 type Props = {
   item: TextItem;

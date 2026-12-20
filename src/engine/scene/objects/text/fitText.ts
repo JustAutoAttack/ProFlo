@@ -1,4 +1,4 @@
-import type { TextData } from "../../model/annotations";
+import type { TextData } from "@/model/annotations";
 
 let probe: HTMLDivElement | null = null;
 const cache = new Map<string, number>();

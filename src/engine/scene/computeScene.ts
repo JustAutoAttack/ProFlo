@@ -13,7 +13,7 @@ import type { useLibraryStore } from "@/stores/library";
 
 type Library = ReturnType<typeof useLibraryStore.getState>["library"];
 
-export interface SpaceViewInput {
+export interface SceneInput {
   store: SpaceStore;
   nav: Nav;
   size: Size;
@@ -27,7 +27,7 @@ export interface SpaceViewInput {
 }
 
 /** Everything the canvas needs to draw one frame, worked out from state. */
-export function computeSpaceView(input: SpaceViewInput) {
+export function computeScene(input: SceneInput) {
   const {
     store,
     nav,
@@ -110,4 +110,4 @@ export function computeSpaceView(input: SpaceViewInput) {
   };
 }
 
-export type SpaceView = ReturnType<typeof computeSpaceView>;
+export type Scene = ReturnType<typeof computeScene>;

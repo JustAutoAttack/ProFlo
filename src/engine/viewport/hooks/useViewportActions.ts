@@ -5,14 +5,14 @@ import { currentSpace, validPath } from "@/engine/camera/nav";
 import type { Point } from "@/engine/camera/camera";
 import { useBatchRenameStore } from "@/stores/batchRename";
 import { useLibraryStore } from "@/stores/library";
-import { setCanvasTool } from "@/stores/viewport";
-import type { CanvasBase } from "../baseTypes";
+import { setCanvasTool } from "@/stores/canvas";
+import type { ViewportBase } from "@/engine/viewport/baseTypes";
 
 /** Things the canvas does to the library on the person's behalf: new space, new text, rename. */
-export function useCanvasActions(base: CanvasBase) {
+export function useViewportActions(base: ViewportBase) {
   const {
     store,
-    viewportId,
+    canvasId,
     navRef,
     sizeRef,
     selectedRef,
@@ -120,7 +120,7 @@ export function useCanvasActions(base: CanvasBase) {
         { x: at.x, y: at.y, width: size * 10, height: size * 1.9 },
       );
     if (placement !== null) {
-      setCanvasTool(viewportId, "select");
+      setCanvasTool(canvasId, "select");
       startTextEdit(String(placement), true);
     }
   }

@@ -1,14 +1,15 @@
 import type { MouseEvent } from "react";
 import { screenToWorld } from "@/engine/camera/camera";
 import { currentSpace, validPath } from "@/engine/camera/nav";
-import { hitItem, withGroups } from "@/engine/interaction/items";
+import { hitItem } from "@/engine/geometry/items";
 import { isLinkPlacement } from "@/model/library";
-import type { CanvasController } from "../controller";
-import { fromOverlay } from "../fromOverlay";
+import type { ViewportController } from "@/engine/viewport/controller";
+import { fromOverlay } from "./fromOverlay";
+import { withGroups } from "@/engine/scene/itemQueries";
 
 /** Double-click: edits a text object, or enters a space. */
 export function onDoubleClick(
-  c: CanvasController,
+  c: ViewportController,
   event: MouseEvent<HTMLDivElement>,
 ) {
   const { store, navRef, transitioningRef, dragRef, library, zoom, actions } =
@@ -40,7 +41,7 @@ export function onDoubleClick(
 
 /** Right-click: selects what is under the pointer and opens the context menu. */
 export function onContextMenu(
-  c: CanvasController,
+  c: ViewportController,
   event: MouseEvent<HTMLDivElement>,
 ) {
   const { store, navRef, selectedRef, select, cancelGlide, setMenu } = c;

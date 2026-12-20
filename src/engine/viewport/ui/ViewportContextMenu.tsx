@@ -6,8 +6,8 @@ import {
   type ReactNode,
 } from "react";
 import { ChevronRight } from "lucide-react";
-import { MenuItem } from "../../components/MenuItem";
-import { MenuSeparator } from "../../components/MenuSeparator";
+import { MenuItem } from "@/components/MenuItem";
+import { MenuSeparator } from "@/components/MenuSeparator";
 import {
   canRemoveFromSpace,
   copySelection,
@@ -21,22 +21,19 @@ import {
   pasteClipboard,
   removeFromSpace,
   requestDelete,
-} from "../../features/organize/actions";
+} from "@/features/organize/actions";
 import { openInNewViewport } from "@/features/workspaces";
-import { askExportProject } from "../../features/projects/projectFiles";
-import {
-  formatCombo,
-  type ShortcutId,
-} from "../../features/shortcuts/registry";
-import { useShortcutStore } from "../../features/shortcuts/store";
-import { isLinkPlacement, placementsIn } from "../../model/library";
-import type { SpaceItem, SpaceStore } from "../../model/space";
-import { useClipboardStore } from "../../stores/clipboard";
-import { useLibraryStore } from "../../stores/library";
-import { useSelectionStore } from "../../stores/selection";
-import type { Camera, Point } from "../camera/camera";
-import type { Size } from "../camera/rebase";
-import type { Menu } from "../interaction/items";
+import { askExportProject } from "@/features/projects/projectFiles";
+import { formatCombo, type ShortcutId } from "@/features/shortcuts/registry";
+import { useShortcutStore } from "@/features/shortcuts/store";
+import { isLinkPlacement, placementsIn } from "@/model/library";
+import type { SpaceItem, SpaceStore } from "@/model/space";
+import { useClipboardStore } from "@/stores/clipboard";
+import { useLibraryStore } from "@/stores/library";
+import { useSelectionStore } from "@/stores/selection";
+import type { Camera, Point } from "@/engine/camera/camera";
+import type { Size } from "@/engine/camera/rebase";
+import type { Menu } from "@/engine/viewport/interactionTypes";
 
 type Props = {
   menu: Menu;
@@ -118,7 +115,7 @@ function Flyout({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-export function CanvasContextMenu({
+export function ViewportContextMenu({
   menu,
   store,
   camera,

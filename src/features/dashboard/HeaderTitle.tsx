@@ -1,15 +1,15 @@
 import { useSettingsPage } from "@/features/settings/pageStore";
 import { useDashboardStore } from "@/stores/dashboard";
 import { useLibraryStore } from "@/stores/library";
-import { EMPTY_PATH, useViewportStore } from "@/stores/viewport";
+import { EMPTY_PATH, useCanvasStore } from "@/stores/canvas";
 
 /** The page or project name, with the space you are in under it. Never catches the pointer. */
 export default function HeaderTitle() {
   const dashboard = useDashboardStore((state) => state.open);
   const project = useDashboardStore((state) => state.project);
   const settingsOpen = useSettingsPage((state) => state.open);
-  const active = useViewportStore((state) => state.active);
-  const path = useViewportStore((state) => state.paths[active] ?? EMPTY_PATH);
+  const active = useCanvasStore((state) => state.active);
+  const path = useCanvasStore((state) => state.paths[active] ?? EMPTY_PATH);
   const objects = useLibraryStore((state) => state.library.objects);
 
   const showProject = !dashboard && project !== null && !settingsOpen;

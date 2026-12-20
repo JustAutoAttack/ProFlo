@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { forgetImages } from "../engine/renderer/imageLibrary";
+import { forgetImages } from "@/engine/scene/objects/image/imageLibrary";
 import { listAssets } from "../ipc/assets";
 import type { ImageAsset } from "../model/space";
 import { setDefaultThumbnail } from "../model/thumbnailMode";

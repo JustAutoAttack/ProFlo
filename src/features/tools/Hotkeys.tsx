@@ -14,7 +14,7 @@ import { useNavigationStore } from "@/stores/navigation";
 import { useFilterStore } from "@/stores/filter";
 import { useSelectionStore } from "@/stores/selection";
 import type { Tool } from "@/stores/tool";
-import { setCanvasTool, useViewportStore } from "@/stores/viewport";
+import { setCanvasTool, useCanvasStore } from "@/stores/canvas";
 
 function selectedIds(): number[] {
   return useSelectionStore.getState().selected.map(Number);
@@ -53,7 +53,7 @@ export default function Hotkeys() {
 
   useEffect(() => {
     const setTool = (tool: Tool) =>
-      setCanvasTool(useViewportStore.getState().active, tool);
+      setCanvasTool(useCanvasStore.getState().active, tool);
 
     const actions: Partial<Record<ShortcutId, () => void>> = {
       "tool.select": () => setTool("select"),

@@ -19,11 +19,11 @@ type SessionStore = {
   current: Session;
   load: () => Promise<void>;
   /** The view a canvas should open at: its own saved view, or the old single one for the first canvas. */
-  viewFor: (viewportId: string) => SavedNav | null;
+  viewportFor: (canvasId: string) => SavedNav | null;
   /** Remembers where one canvas is. */
-  setNav: (viewportId: string, path: number[], camera: Camera) => void;
+  setNav: (canvasId: string, path: number[], camera: Camera) => void;
   /** Forgets a canvas that was closed. */
-  dropView: (viewportId: string) => void;
+  dropViewport: (canvasId: string) => void;
   setPanels: (
     panels: Partial<Pick<Session, "treeOpen" | "detailsOpen">>,
   ) => void;
@@ -71,39 +71,39 @@ export const useSessionStore = create<SessionStore>()((set, get) => {
       }
       set({ loaded: true, initial: session, current: session });
     },
-    viewFor: (viewportId) => {
+    viewportFor: (canvasId) => {
       const { current, initial } = get();
       return (
-        current.views[viewportId] ??
-        initial.views[viewportId] ??
-        (viewportId === "canvas" ? initial.nav : null)
+        current.views[canvasId] ??
+        initial.views[canvasId] ??
+        (canvasId === "canvas" ? initial.nav : null)
       );
     },
-    setNav: (viewportId, path, camera) => {
+    setNav: (canvasId, path, camera) => {
       set((state) => ({
         current: {
           ...state.current,
           // Once the first canvas has its own view, the old single one is not needed
-          nav: viewportId === "canvas" ? null : state.current.nav,
+          nav: canvasId === "canvas" ? null : state.current.nav,
           views: {
             ...state.current.views,
-            [viewportId]: { path, camera: { ...camera } },
+            [canvasId]: { path, camera: { ...camera } },
           },
         },
       }));
       schedule();
     },
-    dropView: (viewportId) => {
+    dropViewport: (canvasId) => {
       set((state) => ({
         initial: {
           ...state.initial,
-          nav: viewportId === "canvas" ? null : state.initial.nav,
-          views: without(state.initial.views, viewportId),
+          nav: canvasId === "canvas" ? null : state.initial.nav,
+          views: without(state.initial.views, canvasId),
         },
         current: {
           ...state.current,
-          nav: viewportId === "canvas" ? null : state.current.nav,
-          views: without(state.current.views, viewportId),
+          nav: canvasId === "canvas" ? null : state.current.nav,
+          views: without(state.current.views, canvasId),
         },
       }));
       schedule();

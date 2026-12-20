@@ -5,81 +5,81 @@ import { cursor } from "@/stores/cursor";
 import { useLibraryStore } from "@/stores/library";
 import { useLookStore } from "@/stores/look";
 import { useSettingsStore } from "@/stores/settings";
-import { useCanvasTool } from "@/stores/viewport";
-import { useImageImport } from "@/engine/interaction/useImageImport";
-import { CanvasContextMenu } from "@/engine/renderer/CanvasContextMenu";
-import { useDefaultColors } from "@/engine/renderer/defaultColors";
-import { ScreenGrid, gridSteps } from "@/engine/renderer/GridLines";
-import { ImageNamesContext } from "@/engine/renderer/imageNamesContext";
-import { RenameInput } from "@/engine/renderer/RenameInput";
-import { SpaceItems } from "@/engine/renderer/SpaceItems";
+import { useCanvasTool } from "@/stores/canvas";
+import { useImageImport } from "@/engine/viewport/import/useImageImport";
+import { ViewportContextMenu } from "@/engine/viewport/ui/ViewportContextMenu";
+import { useDefaultColors } from "@/engine/scene/defaultColors";
+import { ScreenGrid, gridSteps } from "@/engine/scene/background/GridLines";
+import { ImageNamesContext } from "@/engine/scene/objects/image/imageNamesContext";
+import { RenameInput } from "@/engine/viewport/ui/RenameInput";
+import { SpaceItems } from "@/engine/scene/objects/SpaceItems";
 import {
   GRID_CELL,
   canvasColor,
   gridColor,
   gridScale,
-} from "@/engine/renderer/spaceStyle";
-import ZoomPanel from "@/engine/renderer/ZoomPanel";
-import EraserCursor from "@/engine/renderer/EraserCursor";
+} from "@/engine/scene/spaceStyle";
+import ZoomPanel from "@/engine/viewport/ui/ZoomPanel";
+import EraserCursor from "@/engine/viewport/ui/EraserCursor";
 // VIOLATION: engine imports features. The canvas panel host should render the radial menu.
 import RadialMenu from "@/features/radial/RadialMenu";
-import type { CanvasBase } from "./baseTypes";
+import type { ViewportBase } from "./baseTypes";
 import { ZOOM_STEP } from "./constants";
-import type { CanvasController } from "./controller";
-import { useCanvasActions } from "./hooks/useCanvasActions";
+import type { ViewportController } from "./controller";
+import { useViewportActions } from "./hooks/useViewportActions";
 import { useCanvasHandle } from "./hooks/useCanvasHandle";
-import { useCanvasKeys } from "./hooks/useCanvasKeys";
-import { useCanvasSelection } from "./hooks/useCanvasSelection";
-import { useCanvasView } from "./hooks/useCanvasView";
+import { useViewportKeys } from "./hooks/useViewportKeys";
+import { useViewportSelection } from "./hooks/useViewportSelection";
+import { useViewport } from "./useViewport";
 import { useCarryInto } from "./hooks/useCarryInto";
 import { useInteractionState } from "./hooks/useInteractionState";
 import { useModifierKeys } from "./hooks/useModifierKeys";
-import { useNavigationSync } from "./hooks/useNavigationSync";
+import { useNavigationSync } from "./navigation/useNavigationSync";
 import { useSelectionColor } from "./hooks/useSelectionColor";
-import { useWheel } from "./hooks/useWheel";
-import { useZoomNavigation } from "./hooks/useZoomNavigation";
-import { CarryGhost } from "./overlays/CarryGhost";
-import { EraseHighlights } from "./overlays/EraseHighlights";
-import { GroupOutlines } from "./overlays/GroupOutlines";
-import { HoverHighlight } from "./overlays/HoverHighlight";
-import { LinkBadges } from "./overlays/LinkBadges";
-import { LiveStroke } from "./overlays/LiveStroke";
-import { MarqueeRect } from "./overlays/MarqueeRect";
-import { SelectionHandles } from "./overlays/SelectionHandles";
-import { SelectionOutlines } from "./overlays/SelectionOutlines";
-import { TextEditOverlay } from "./overlays/TextEditOverlay";
+import { useWheel } from "./navigation/useWheel";
+import { useZoomNavigation } from "./navigation/useZoomNavigation";
+import { CarryGhost } from "@/engine/scene/overlays/CarryGhost";
+import { EraseHighlights } from "@/engine/scene/overlays/EraseHighlights";
+import { GroupOutlines } from "@/engine/scene/overlays/GroupOutlines";
+import { HoverHighlight } from "@/engine/scene/overlays/HoverHighlight";
+import { LinkBadges } from "@/engine/scene/overlays/LinkBadges";
+import { LiveStroke } from "@/engine/scene/overlays/LiveStroke";
+import { MarqueeRect } from "./ui/MarqueeRect";
+import { SelectionHandles } from "@/engine/scene/overlays/SelectionHandles";
+import { SelectionOutlines } from "@/engine/scene/overlays/SelectionOutlines";
+import { TextEditOverlay } from "./ui/TextEditOverlay";
 import { onContextMenu, onDoubleClick } from "./pointer/clickHandlers";
 import { endPointer } from "./pointer/endPointer";
 import { onPointerDown } from "./pointer/onPointerDown";
 import { onPointerMove } from "./pointer/onPointerMove";
-import { computeSpaceView } from "./spaceView";
+import { computeScene } from "@/engine/scene/computeScene";
 
-export default function SpaceCanvas({
+export default function Viewport({
   store,
-  viewportId,
+  canvasId,
 }: {
   store: SpaceStore;
-  viewportId: string;
+  canvasId: string;
 }) {
-  const core = useCanvasView(store, viewportId);
+  const core = useViewport(store, canvasId);
   // Destructured right at the hook boundary so the refs/state split is explicit:
   // refs (canvasRef, navRef, sizeRef) are only handed to hooks that read them in
   // handlers and effects; nav, size and gliding are plain state used for rendering.
   const { ref: canvasRef, navRef, sizeRef, nav, size, gliding } = core;
-  const selection = useCanvasSelection();
+  const selection = useViewportSelection();
   const interaction = useInteractionState();
-  const base: CanvasBase = { ...core, ...selection, ...interaction };
+  const base: ViewportBase = { ...core, ...selection, ...interaction };
 
   useNavigationSync(base);
   const modsHeld = useModifierKeys();
   const zoom = useZoomNavigation(base, modsHeld);
   useWheel(base, zoom.applyZoom);
-  const actions = useCanvasActions(base);
+  const actions = useViewportActions(base);
   const carryInto = useCarryInto(base);
   const brush = useBrushStore();
   const library = useLibraryStore((state) => state.library);
 
-  const c: CanvasController = {
+  const c: ViewportController = {
     ...base,
     zoom,
     actions,
@@ -87,11 +87,11 @@ export default function SpaceCanvas({
     brush,
     library,
   };
-  useCanvasKeys(c);
+  useViewportKeys(c);
   useCanvasHandle(c);
 
   const images = useImageImport(store, canvasRef, navRef, sizeRef);
-  const tool = useCanvasTool(viewportId);
+  const tool = useCanvasTool(canvasId);
   const colors = useDefaultColors();
   // Redraw the current space when a space color or Plain colors changes
   useLookStore((state) => state.version);
@@ -122,7 +122,7 @@ export default function SpaceCanvas({
     rotPreview,
   } = interaction;
 
-  const view = computeSpaceView({
+  const view = computeScene({
     store,
     nav,
     size,
@@ -265,7 +265,7 @@ export default function SpaceCanvas({
 
       {tool === "eraser" && <EraserCursor />}
 
-      <RadialMenu viewportId={viewportId} />
+      <RadialMenu canvasId={canvasId} />
 
       <ZoomPanel
         percent={Math.max(0, (camera.zoom / zoomFloor - 1) * 100)}
@@ -280,7 +280,7 @@ export default function SpaceCanvas({
       />
 
       {menu && (
-        <CanvasContextMenu
+        <ViewportContextMenu
           menu={menu}
           store={store}
           camera={camera}

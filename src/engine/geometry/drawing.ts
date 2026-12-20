@@ -1,6 +1,6 @@
-import type { DrawingData } from "../../model/annotations";
-import type { Rect } from "../../model/space";
-import type { Point } from "../camera/camera";
+import type { DrawingData } from "@/model/annotations";
+import type { Rect } from "@/model/space";
+import type { Point } from "@/engine/camera/camera";
 
 function distToSegment(p: Point, a: Point, b: Point): number {
   const dx = b.x - a.x;

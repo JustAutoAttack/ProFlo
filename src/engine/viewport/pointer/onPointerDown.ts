@@ -1,25 +1,26 @@
 import type { PointerEvent } from "react";
 import { screenToWorld } from "@/engine/camera/camera";
 import { currentSpace, validPath } from "@/engine/camera/nav";
-import { hitHandle, hitItem, withGroups } from "@/engine/interaction/items";
+import { hitHandle, hitItem } from "@/engine/geometry/items";
 import type { Rect } from "@/model/space";
 // VIOLATION: engine imports features. Move the shortcuts store to stores/.
 import { idForMouseEvent } from "@/features/shortcuts/store";
-import { getCanvasTool } from "@/stores/viewport";
-import type { CanvasController } from "../controller";
-import { fromOverlay } from "../fromOverlay";
-import { hitRotateKnob, itemCenter, unturn } from "../geometry";
-import { eraseAt } from "../tools/eraserTool";
-import { executeMouseShortcut } from "../tools/mouseShortcuts";
+import { getCanvasTool } from "@/stores/canvas";
+import type { ViewportController } from "@/engine/viewport/controller";
+import { fromOverlay } from "./fromOverlay";
+import { hitRotateKnob, itemCenter, unturn } from "@/engine/geometry/rotate";
+import { eraseAt } from "@/engine/viewport/tools/eraserTool";
+import { executeMouseShortcut } from "@/engine/viewport/tools/mouseShortcuts";
+import { withGroups } from "@/engine/scene/itemQueries";
 
 /** Press: runs mouse shortcuts, starts panning, strokes, erasing, rotate, resize, move or a marquee. */
 export function onPointerDown(
-  c: CanvasController,
+  c: ViewportController,
   event: PointerEvent<HTMLDivElement>,
 ) {
   const {
     store,
-    viewportId,
+    canvasId,
     navRef,
     selectedRef,
     select,
@@ -62,7 +63,7 @@ export function onPointerDown(
   event.currentTarget.setPointerCapture(event.pointerId);
 
   // Left button while Space is held, or with the Pan tool, pans
-  if (spaceHeld.current || getCanvasTool(viewportId) === "pan") {
+  if (spaceHeld.current || getCanvasTool(canvasId) === "pan") {
     lastPointer.current = { x: event.clientX, y: event.clientY };
     setGrabbing(true);
     return;
@@ -75,7 +76,7 @@ export function onPointerDown(
   };
   const current = navRef.current;
   const world = screenToWorld(current.camera, screen);
-  const activeTool = getCanvasTool(viewportId);
+  const activeTool = getCanvasTool(canvasId);
   if (activeTool === "brush") {
     const first = world;
     brushRef.current = { points: [first] };

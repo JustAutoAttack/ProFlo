@@ -7,23 +7,19 @@ import {
 import { useLibraryStore } from "@/stores/library";
 import { useRadialStore } from "@/stores/radial";
 import { useSettingsStore } from "@/stores/settings";
-import {
-  getCanvasTool,
-  setCanvasTool,
-  useViewportStore,
-} from "@/stores/viewport";
-import type { CanvasController } from "../controller";
-import { ZOOM_STEP } from "../constants";
+import { getCanvasTool, setCanvasTool, useCanvasStore } from "@/stores/canvas";
+import type { ViewportController } from "@/engine/viewport/controller";
+import { ZOOM_STEP } from "@/engine/viewport/constants";
 
 /**
  * Hold Space to pan, Ctrl/Cmd+Z undoes, Ctrl/Cmd+Shift+Z or Ctrl+Y redoes, B toggles blur
  * while gliding, I toggles image labels, Escape closes the menu or leaves the current space,
  * N creates a space in the middle of the view, R renames.
  */
-export function useCanvasKeys(c: CanvasController) {
+export function useViewportKeys(c: ViewportController) {
   const {
     store,
-    viewportId,
+    canvasId,
     ref,
     navRef,
     sizeRef,
@@ -45,7 +41,7 @@ export function useCanvasKeys(c: CanvasController) {
     }
 
     function onKeyDown(event: KeyboardEvent) {
-      if (useViewportStore.getState().active !== viewportId) return;
+      if (useCanvasStore.getState().active !== canvasId) return;
       const target = event.target as HTMLElement;
       if (target.tagName === "INPUT" || target.tagName === "TEXTAREA") return;
       if (document.querySelector('[role="dialog"]')) return;
@@ -82,7 +78,7 @@ export function useCanvasKeys(c: CanvasController) {
           useRadialStore
             .getState()
             .open(
-              viewportId,
+              canvasId,
               bounds.left + bounds.width / 2,
               bounds.top + bounds.height / 2,
             );
@@ -107,8 +103,8 @@ export function useCanvasKeys(c: CanvasController) {
       }
       if (event.key === "Escape") {
         if (menu) setMenu(null);
-        else if (getCanvasTool(viewportId) !== "select") {
-          setCanvasTool(viewportId, "select");
+        else if (getCanvasTool(canvasId) !== "select") {
+          setCanvasTool(canvasId, "select");
         } else exitSpace();
       }
 
@@ -150,7 +146,7 @@ export function useCanvasKeys(c: CanvasController) {
     menu,
     renameSelection,
     store,
-    viewportId,
+    canvasId,
     zoomBy,
     ref,
     navRef,

@@ -4,11 +4,11 @@ import {
   registerCanvasHandle,
   type CanvasHandle,
 } from "@/stores/canvasHandles";
-import type { CanvasController } from "../controller";
+import type { ViewportController } from "@/engine/viewport/controller";
 
 /** Lets quick slots create objects and set the zoom on this canvas. */
-export function useCanvasHandle(c: CanvasController) {
-  const { ref, navRef, viewportId, zoom, actions } = c;
+export function useCanvasHandle(c: ViewportController) {
+  const { ref, navRef, canvasId, zoom, actions } = c;
   const handleRef = useRef<CanvasHandle | null>(null);
 
   useEffect(() => {
@@ -29,10 +29,10 @@ export function useCanvasHandle(c: CanvasController) {
 
   useEffect(
     () =>
-      registerCanvasHandle(viewportId, {
+      registerCanvasHandle(canvasId, {
         createAt: (kind, client) => handleRef.current?.createAt(kind, client),
         setZoomPercent: (percent) => handleRef.current?.setZoomPercent(percent),
       }),
-    [viewportId],
+    [canvasId],
   );
 }

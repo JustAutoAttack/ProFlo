@@ -1,7 +1,7 @@
-import type { Rect } from "../../model/space";
-import type { Camera } from "../camera/camera";
-import type { Size } from "../camera/rebase";
-import { MIN_GRID_PX } from "./spaceStyle";
+import type { Rect } from "@/model/space";
+import type { Camera } from "@/engine/camera/camera";
+import type { Size } from "@/engine/camera/rebase";
+import { MIN_GRID_PX } from "@/engine/scene/spaceStyle";
 
 /**
  * How a grid is drawn at one zoom. `cell` is the on-screen spacing in pixels. Lines are

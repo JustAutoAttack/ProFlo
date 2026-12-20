@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DockviewApi, DockviewReadyEvent } from "dockview-react";
 import { useSessionStore } from "@/stores/session";
-import { useViewportStore } from "@/stores/viewport";
+import { useCanvasStore } from "@/stores/canvas";
 import { layoutState } from "../layouts/layoutState";
 import { useLayoutsStore } from "../layouts/layoutsStore";
 import { setResetHandler } from "../layouts/resetLayout";
@@ -105,7 +105,7 @@ export function useAppDock() {
     dock.onDidRemovePanel((panel) => {
       if (layoutState.switching) return;
       if (panel.id === "canvas" || panel.id.startsWith("canvas-")) {
-        useSessionStore.getState().dropView(panel.id);
+        useSessionStore.getState().dropViewport(panel.id);
       }
     });
     dock.onDidLayoutChange(() => {
@@ -132,8 +132,8 @@ export function useAppDock() {
       const dock = dockRef.current;
       if (!dock) return;
       const id = openCanvas(dock);
-      useViewportStore.getState().openAt(id, path);
-      useViewportStore.getState().setActive(id);
+      useCanvasStore.getState().openAt(id, path);
+      useCanvasStore.getState().setActive(id);
     });
     return () => setOpenViewportHandler(null);
   }, []);
@@ -141,7 +141,7 @@ export function useAppDock() {
   const newCanvas = useCallback(() => {
     const dock = dockRef.current;
     if (!dock) return;
-    useViewportStore.getState().setActive(openCanvas(dock));
+    useCanvasStore.getState().setActive(openCanvas(dock));
   }, []);
 
   const newPanel = useCallback((kind: NewPanelKind) => {

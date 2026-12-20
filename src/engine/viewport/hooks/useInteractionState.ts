@@ -1,10 +1,12 @@
 import { useRef, useState } from "react";
 import type { Point } from "@/engine/camera/camera";
-import type { DragState, Menu, Renaming } from "@/engine/interaction/items";
-import type { Rect, SpaceItem } from "@/model/space";
-
-/** Items being carried into another space (or linked copies following the pointer). */
-export type Carry = { items: SpaceItem[]; from: string } | null;
+import type { Carry } from "@/engine/scene/carry";
+import type {
+  DragState,
+  Menu,
+  Renaming,
+} from "@/engine/viewport/interactionTypes";
+import type { Rect } from "@/model/space";
 
 /** All the pointer-driven state: drags, marquee, strokes, erasing, rotation, menus. */
 export function useInteractionState() {

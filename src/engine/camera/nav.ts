@@ -1,5 +1,5 @@
-import type { SavedNav } from "../../model/session";
-import { findChildItem, type SpaceStore } from "../../model/space";
+import type { SavedNav } from "@/model/session";
+import { findChildItem, type SpaceStore } from "@/model/space";
 import type { Camera } from "./camera";
 import type { Size } from "./rebase";
 import { homeCamera } from "./unfold";

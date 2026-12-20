@@ -1,6 +1,6 @@
-import type { Rect, SpaceStore } from "../../model/space";
-import type { Camera } from "../camera/camera";
-import type { Size } from "../camera/rebase";
+import type { Rect, SpaceStore } from "@/model/space";
+import type { Camera } from "@/engine/camera/camera";
+import type { Size } from "@/engine/camera/rebase";
 
 export type RenderContext = {
   store: SpaceStore;

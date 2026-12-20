@@ -6,18 +6,19 @@ import {
   overlaps,
   rectFromPoints,
   resizeRect,
-  withGroups,
-} from "@/engine/interaction/items";
+} from "@/engine/geometry/items";
 import type { Rect } from "@/model/space";
 import { cursor } from "@/stores/cursor";
 import { useStepStore } from "@/stores/steps";
-import type { CanvasController } from "../controller";
-import { HOVER_ENTER_MS, MIN_ITEM, ROTATE_SNAP } from "../constants";
-import { eraseAt } from "../tools/eraserTool";
+import type { ViewportController } from "@/engine/viewport/controller";
+import { HOVER_ENTER_MS } from "@/engine/viewport/constants";
+import { eraseAt } from "@/engine/viewport/tools/eraserTool";
+import { MIN_ITEM, ROTATE_SNAP } from "@/engine/geometry/constants";
+import { withGroups } from "@/engine/scene/itemQueries";
 
 /** Move: extends a stroke, erases, rotates, drags or resizes, grows the marquee, or pans. */
 export function onPointerMove(
-  c: CanvasController,
+  c: ViewportController,
   event: PointerEvent<HTMLDivElement>,
 ) {
   const {
