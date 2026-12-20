@@ -187,7 +187,7 @@
 
 /* The icon and custom accents are written at runtime (IconAccentSync). */
 
-/* Call to action: the icon's gradient, over the solid colour until the icon is sampled */
+/* Call to action: the icon's gradient, over the solid color until the icon is sampled */
 .bg-cta {
   background-image: var(--cta-gradient, none);
 }
@@ -405,7 +405,7 @@ button[data-variant="destructive"]:hover:not(:disabled) {
   }
 }
 
-/* scrollbars: quiet at rest, the accent colour while the pointer is over them */
+/* scrollbars: quiet at rest, the accent color while the pointer is over them */
 * {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--foreground) 22%, transparent)

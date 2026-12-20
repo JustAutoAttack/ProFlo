@@ -3,7 +3,7 @@ import { AppWindow, Plus } from "lucide-react";
 import { invoke, listen } from "@/ipc";
 import { WINDOW_LABEL } from "@/ipc/windowLabel";
 
-/** Footer: one icon per open window, this one in the accent colour. Click to go to one. */
+/** Footer: one icon per open window, this one in the accent color. Click to go to one. */
 export default function WindowSwitcher() {
   const [labels, setLabels] = useState<string[]>([]);
 

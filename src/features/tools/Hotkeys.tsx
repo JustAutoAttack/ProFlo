@@ -1,13 +1,14 @@
 import { useEffect, useRef } from "react";
 import { newWindow } from "@/ipc/window";
-import type { ShortcutId } from "@/features/shortcuts/registry";
+import type { ShortcutId } from "@/model/shortcuts/registry";
 import {
   dialogOpen,
   isTyping,
   mouseShortcutBlocked,
-} from "@/features/shortcuts/guards";
-import { idForEvent, idForMouseEvent } from "@/features/shortcuts/store";
-import { QUICK_SLOTS, runQuickSlot, useQuickSlots } from "@/stores/quickSlots";
+} from "@/model/shortcuts/guards";
+import { idForEvent, idForMouseEvent } from "@/stores/shortcuts";
+import { QUICK_SLOTS, useQuickSlots } from "@/stores/quickSlots";
+import { runQuickSlot } from "@/features/radial/runQuickSlot";
 import { useLibraryStore } from "@/stores/library";
 import { usePlainColorsStore } from "@/stores/plainColors";
 import { useNavigationStore } from "@/stores/navigation";

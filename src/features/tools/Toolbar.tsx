@@ -20,8 +20,8 @@ import { type Tool } from "@/stores/tool";
 import { setCanvasTool, useCanvasTool, useCanvasStore } from "@/stores/canvas";
 import ArrangePanel from "./ArrangePanel";
 import StepPanel from "./StepPanel";
-import { formatCombo } from "@/features/shortcuts/registry";
-import { useShortcutStore } from "@/features/shortcuts/store";
+import { formatCombo } from "@/model/shortcuts/registry";
+import { useShortcutStore } from "@/stores/shortcuts";
 
 const TOOLS: { id: Tool; label: string; key: string; icon: React.ReactNode }[] =
   [

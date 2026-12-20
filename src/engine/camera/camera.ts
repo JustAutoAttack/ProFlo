@@ -1,7 +1,7 @@
-export type Point = { x: number; y: number };
+import type { Camera, Point } from "@/model/geometry";
 
-/** screen = world * zoom + (x, y) */
-export type Camera = { x: number; y: number; zoom: number };
+// Re-exported so every engine importer keeps working unchanged.
+export type { Camera, Point };
 
 export const MIN_ZOOM = 0.05;
 export const MAX_ZOOM = 50;

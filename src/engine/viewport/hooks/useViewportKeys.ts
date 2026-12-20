@@ -3,7 +3,7 @@ import { screenToWorld } from "@/engine/camera/camera";
 import {
   // VIOLATION: engine imports features. Move shortcuts store/registry to stores/ and domain/.
   matches,
-} from "@/features/shortcuts/store";
+} from "@/stores/shortcuts";
 import { useLibraryStore } from "@/stores/library";
 import { useRadialStore } from "@/stores/radial";
 import { useSettingsStore } from "@/stores/settings";

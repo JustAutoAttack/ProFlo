@@ -17,7 +17,7 @@ const ICONS: Record<StorageKind, LucideIcon> = {
   trash: Trash2,
 };
 
-/** One icon per kind of stored thing, on its colour. */
+/** One icon per kind of stored thing, on its color. */
 export default function StorageSwatch({
   kind,
   size = "md",

@@ -1,7 +1,7 @@
 import { Switch } from "@/components/Switch";
 import { Button } from "@/components/ui/button";
 import ColorCircle from "@/components/ColorCircle";
-import { useShortcutLabel } from "@/features/shortcuts/store";
+import { useShortcutLabel } from "@/stores/shortcuts";
 import {
   CLOCK_FORMATS,
   GRID_LEVEL_DEFAULT,

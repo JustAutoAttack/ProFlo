@@ -1,4 +1,4 @@
-import { DEFINITIONS, FIXED, formatCombo } from "../shortcuts/registry";
+﻿import { DEFINITIONS, FIXED, formatCombo } from "@/model/shortcuts/registry";
 
 /** The default shortcuts, as plain text. Settings shows the live, editable list instead. */
 export const SHORTCUTS: { keys: string; action: string }[] = [
@@ -15,5 +15,5 @@ export const SHORTCUTS: { keys: string; action: string }[] = [
 ];
 
 export function modifierName(): string {
-  return /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
+  return /Mac|iPhone|iPad/.test(navigator.platform) ? "âŒ˜" : "Ctrl";
 }

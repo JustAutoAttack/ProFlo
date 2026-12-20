@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Switch } from "@/components/Switch";
 import { Button } from "@/components/ui/button";
-import { useFocusStore } from "@/features/focus/focus";
+import { useFocusStore } from "@/stores/focus";
 import { resetDockLayout } from "@/features/workspaces";
 import { pushEvent } from "@/stores/feed";
 import SavedLayouts from "../SavedLayouts";
@@ -63,8 +63,8 @@ export default function WorkspaceSection() {
           />
         </SettingRow>
         <SettingRow
-          title="Selection colour"
-          description="The colour selections use while focus mode or Plain colors has the accent off. System uses your computer's accent colour."
+          title="Selection color"
+          description="The color selections use while focus mode or Plain colors has the accent off. System uses your computer's accent color."
           keywords="focus plain colors selection outline border blue system"
         >
           <div className="flex gap-1">
@@ -100,8 +100,8 @@ export default function WorkspaceSection() {
       </Subsection>
       <Subsection title="Plain colors">
         <SettingRow
-          title="Selection colour"
-          description="The colour selections use while Plain colors is on. System uses your computer's accent colour."
+          title="Selection color"
+          description="The color selections use while Plain colors is on. System uses your computer's accent color."
           keywords="plain colors selection outline border blue system"
         >
           <div className="flex gap-1">

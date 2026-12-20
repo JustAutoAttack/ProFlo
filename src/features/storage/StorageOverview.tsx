@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { formatBytes } from "@/features/dashboard/format";
+import { formatBytes } from "@/lib/format";
 import type { Footprint } from "@/ipc/dashboard";
 import StorageBar from "./StorageBar";
 import { StorageList } from "./StorageSummary";

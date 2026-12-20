@@ -24,33 +24,13 @@ import {
 } from "@/features/organize/actions";
 import { openInNewViewport } from "@/features/workspaces";
 import { askExportProject } from "@/features/projects/projectFiles";
-import { formatCombo, type ShortcutId } from "@/features/shortcuts/registry";
-import { useShortcutStore } from "@/features/shortcuts/store";
+import { formatCombo, type ShortcutId } from "@/model/shortcuts/registry";
+import { useShortcutStore } from "@/stores/shortcuts";
 import { isLinkPlacement, placementsIn } from "@/model/library";
-import type { SpaceItem, SpaceStore } from "@/model/space";
 import { useClipboardStore } from "@/stores/clipboard";
 import { useLibraryStore } from "@/stores/library";
 import { useSelectionStore } from "@/stores/selection";
-import type { Camera, Point } from "@/engine/camera/camera";
-import type { Size } from "@/engine/camera/rebase";
-import type { Menu } from "@/engine/viewport/interactionTypes";
-
-type Props = {
-  menu: Menu;
-  store: SpaceStore;
-  camera: Camera;
-  viewport: Size;
-  selectedItems: SpaceItem[];
-  /** The canvas's chain of space ids, outermost first. */
-  path: string[];
-  onClose: () => void;
-  onNewSpace: (at: Point) => void;
-  onNewText: (at: Point) => void;
-  onRename: (object: number, title: string, x: number, y: number) => void;
-  onImportFiles: (screen: Point) => void;
-  onImportFolder: (screen: Point) => void;
-  onImportUrl: (screen: Point) => void;
-};
+import type { ContextMenuProps } from "@/engine/viewport/slots";
 
 function Heading({ children }: { children: ReactNode }) {
   return (
@@ -129,7 +109,7 @@ export function ViewportContextMenu({
   onImportFiles,
   onImportFolder,
   onImportUrl,
-}: Props) {
+}: ContextMenuProps) {
   const library = useLibraryStore((state) => state.library);
   const bindings = useShortcutStore((state) => state.bindings);
   const key = (id: ShortcutId) => formatCombo(bindings[id]);

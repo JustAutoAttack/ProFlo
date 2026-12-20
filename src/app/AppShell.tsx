@@ -2,7 +2,7 @@ import SearchBar from "@/features/search/SearchBar";
 import Dashboard from "@/features/dashboard/Dashboard";
 import { SettingsPage, useSettingsPage } from "@/features/settings";
 import { useAppDock } from "@/features/workspaces";
-import { AppDock } from "@/features/workspaces/ui";
+import AppDock from "./workspace/AppDock";
 import { useDashboardStore } from "@/stores/dashboard";
 import GlobalOverlays from "./GlobalOverlays";
 import AppHeader from "./header/AppHeader";

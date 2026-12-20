@@ -1,9 +1,15 @@
 import type { IDockviewPanelProps } from "dockview-react";
 import Canvas from "@/engine/canvas/Canvas";
+import type { ViewportSlots } from "@/engine/viewport/slots";
+import { ViewportContextMenu } from "@/features/contextmenu/ViewportContextMenu";
 import Breadcrumbs from "@/features/navigation/Breadcrumbs";
+import RadialMenu from "@/features/radial/RadialMenu";
 import Toolbar from "@/features/tools/Toolbar";
+import { useGroupCollapsed } from "@/features/workspaces";
 import { useCanvasStore } from "@/stores/canvas";
-import { useGroupCollapsed } from "../dock/collapse/useGroupCollapsed";
+
+// Module-level, so the slot components keep one identity and never remount between renders.
+const SLOTS: ViewportSlots = { ContextMenu: ViewportContextMenu };
 
 export default function CanvasPanel(props: IDockviewPanelProps) {
   const canvasId = props.api.id;
@@ -16,7 +22,8 @@ export default function CanvasPanel(props: IDockviewPanelProps) {
       // Only a click makes a canvas the active one. Hovering over it changes nothing, so the
       // Library and Details keep following the canvas you last worked in.
     >
-      <Canvas canvasId={canvasId} />
+      <Canvas canvasId={canvasId} slots={SLOTS} />
+      <RadialMenu canvasId={canvasId} />
       <div className="absolute top-3 left-3 z-10 max-w-[calc(100%-1.5rem)]">
         <Breadcrumbs canvasId={canvasId} />
       </div>

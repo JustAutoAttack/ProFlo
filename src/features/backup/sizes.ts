@@ -1,4 +1,4 @@
-import { formatBytes } from "@/features/dashboard/format";
+import { formatBytes } from "@/lib/format";
 
 /** "3 GB" rather than "3.0 GB". */
 export function compactBytes(bytes: number): string {

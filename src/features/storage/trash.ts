@@ -1,4 +1,4 @@
-import { tally, type Described } from "@/features/dashboard/stats";
+import { tally, type Described } from "@/model/stats";
 import {
   placementsIn,
   trashId,

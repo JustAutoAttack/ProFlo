@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { imageVariant } from "@/ipc/assets";
 import type { ImageAsset, ImageVariant } from "@/model/space";
+import { useAssetStore } from "@/stores/assets";
 
 // Smaller copies of an image are made by Rust on demand, a few at a time, and kept on disk, so
 // they are made once ever. They are served as files, so nothing here holds image data in memory.
@@ -125,6 +126,14 @@ export function useImageVariants(
 }
 
 /** Forgets the previews of images that were deleted. */
-export function forgetImages(ids: string[]) {
+function forgetImages(ids: string[]) {
   for (const id of ids) ready.delete(id);
 }
+
+// The asset store drops deleted images; their previews go with them.
+useAssetStore.subscribe((state, previous) => {
+  const gone = Object.keys(previous.assets).filter(
+    (id) => !(id in state.assets),
+  );
+  if (gone.length > 0) forgetImages(gone);
+});

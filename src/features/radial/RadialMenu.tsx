@@ -9,10 +9,10 @@ import { useBrushStore } from "@/stores/brush";
 import { useLibraryStore } from "@/stores/library";
 import {
   QUICK_SLOTS,
-  runQuickSlot,
   useQuickSlots,
   type SlotAction,
 } from "@/stores/quickSlots";
+import { runQuickSlot } from "./runQuickSlot";
 import {
   RADIAL_SIZES,
   buttonMask,

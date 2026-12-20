@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { blockedReason } from "./blocked";
+import { blockedReason } from "@/model/shortcuts/blocked";
 import {
   DEFINITIONS,
   conflictFor,
@@ -19,8 +19,8 @@ import {
   modifierLabel,
   modifiersOf,
   type ShortcutId,
-} from "./registry";
-import { useShortcutStore } from "./store";
+} from "@/model/shortcuts/registry";
+import { useShortcutStore } from "@/stores/shortcuts";
 
 function Capture({ id, onClose }: { id: ShortcutId; onClose: () => void }) {
   const label = DEFINITIONS.find((def) => def.id === id)?.label ?? id;

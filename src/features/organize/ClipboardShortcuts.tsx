@@ -3,9 +3,9 @@ import {
   dialogOpen,
   isTyping,
   mouseShortcutBlocked,
-} from "@/features/shortcuts/guards";
-import type { ShortcutId } from "@/features/shortcuts/registry";
-import { idForEvent, idForMouseEvent } from "@/features/shortcuts/store";
+} from "@/model/shortcuts/guards";
+import type { ShortcutId } from "@/model/shortcuts/registry";
+import { idForEvent, idForMouseEvent } from "@/stores/shortcuts";
 import { useClipboardStore } from "@/stores/clipboard";
 import { pasteImagePaths } from "@/engine/viewport/import/imagePaste";
 import { readClipboardImages } from "@/ipc/assets";

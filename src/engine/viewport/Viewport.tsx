@@ -7,7 +7,6 @@ import { useLookStore } from "@/stores/look";
 import { useSettingsStore } from "@/stores/settings";
 import { useCanvasTool } from "@/stores/canvas";
 import { useImageImport } from "@/engine/viewport/import/useImageImport";
-import { ViewportContextMenu } from "@/engine/viewport/ui/ViewportContextMenu";
 import { useDefaultColors } from "@/engine/scene/defaultColors";
 import { ScreenGrid, gridSteps } from "@/engine/scene/background/GridLines";
 import { ImageNamesContext } from "@/engine/scene/objects/image/imageNamesContext";
@@ -21,8 +20,6 @@ import {
 } from "@/engine/scene/spaceStyle";
 import ZoomPanel from "@/engine/viewport/ui/ZoomPanel";
 import EraserCursor from "@/engine/viewport/ui/EraserCursor";
-// VIOLATION: engine imports features. The canvas panel host should render the radial menu.
-import RadialMenu from "@/features/radial/RadialMenu";
 import type { ViewportBase } from "./baseTypes";
 import { ZOOM_STEP } from "./constants";
 import type { ViewportController } from "./controller";
@@ -30,6 +27,7 @@ import { useViewportActions } from "./hooks/useViewportActions";
 import { useCanvasHandle } from "./hooks/useCanvasHandle";
 import { useViewportKeys } from "./hooks/useViewportKeys";
 import { useViewportSelection } from "./hooks/useViewportSelection";
+import type { ViewportSlots } from "./slots";
 import { useViewport } from "./useViewport";
 import { useCarryInto } from "./hooks/useCarryInto";
 import { useInteractionState } from "./hooks/useInteractionState";
@@ -57,9 +55,11 @@ import { computeScene } from "@/engine/scene/computeScene";
 export default function Viewport({
   store,
   canvasId,
+  slots,
 }: {
   store: SpaceStore;
   canvasId: string;
+  slots?: ViewportSlots;
 }) {
   const core = useViewport(store, canvasId);
   // Destructured right at the hook boundary so the refs/state split is explicit:
@@ -265,8 +265,6 @@ export default function Viewport({
 
       {tool === "eraser" && <EraserCursor />}
 
-      <RadialMenu canvasId={canvasId} />
-
       <ZoomPanel
         percent={Math.max(0, (camera.zoom / zoomFloor - 1) * 100)}
         pressure={zoom.pressureShown}
@@ -279,8 +277,8 @@ export default function Viewport({
         onSetPercent={zoom.setZoomPercent}
       />
 
-      {menu && (
-        <ViewportContextMenu
+      {menu && slots?.ContextMenu && (
+        <slots.ContextMenu
           menu={menu}
           store={store}
           camera={camera}

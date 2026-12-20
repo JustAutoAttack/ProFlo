@@ -24,7 +24,7 @@
   --dv-active-sash-transition-duration: 0.12s;
   --dv-active-sash-transition-delay: 0s;
 
-  /* Where a dragged panel will land. Dockview positions it; only the colours are ours. */
+  /* Where a dragged panel will land. Dockview positions it; only the colors are ours. */
   --dv-drag-over-background-color: color-mix(
     in srgb,
     var(--dock-accent) 30%,
@@ -33,7 +33,7 @@
   --dv-drag-over-border-color: var(--dock-accent);
 }
 
-/* Fill the gaps and the root with one colour */
+/* Fill the gaps and the root with one color */
 .dockview-theme-proflo,
 .dockview-theme-proflo .dv-dockview,
 .dockview-theme-proflo .dv-grid-view,
@@ -89,7 +89,7 @@
   overflow: hidden;
 }
 
-/* A dock that fills the window is temporary: outline it in the accent colour */
+/* A dock that fills the window is temporary: outline it in the accent color */
 .dockview-theme-proflo .dv-groupview[data-maximized] {
   border-color: var(--dock-accent);
   outline: 1px solid var(--dock-accent);

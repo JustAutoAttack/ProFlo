@@ -1,14 +1,14 @@
 import { useEffect } from "react";
 import { Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useFocusStore } from "./focus";
+import { useFocusStore } from "@/stores/focus";
 
 /** The header's focus mode toggle. Always available. Its options are in Settings > Workspace. */
 export default function FocusButton() {
   const on = useFocusStore((state) => state.on);
   const neutral = useFocusStore((state) => state.on && state.disableAccent);
 
-  // The CTA colour is set by a style the icon sampler injects, so focus mode marks the root
+  // The CTA color is set by a style the icon sampler injects, so focus mode marks the root
   // and a CSS rule with higher specificity turns the CTA neutral
   useEffect(() => {
     const root = document.documentElement;

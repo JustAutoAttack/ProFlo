@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useFocusStore } from "@/features/focus/focus";
+import { useFocusStore } from "@/stores/focus";
 import { ctaCss, customAccentCss } from "@/model/iconAccent";
 import { useIconPaletteStore } from "@/stores/iconPalette";
 import { usePlainColorsStore } from "@/stores/plainColors";

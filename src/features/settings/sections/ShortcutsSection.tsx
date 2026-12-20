@@ -8,8 +8,8 @@ import {
   FIXED,
   formatCombo,
   type ShortcutId,
-} from "@/features/shortcuts/registry";
-import { useShortcutStore } from "@/features/shortcuts/store";
+} from "@/model/shortcuts/registry";
+import { useShortcutStore } from "@/stores/shortcuts";
 import { UNLOCK_KEYS, unlockKeyName, type UnlockKey } from "@/model/settings";
 import { useSettingsStore } from "@/stores/settings";
 import QuickSlotPicker from "../QuickSlotPicker";

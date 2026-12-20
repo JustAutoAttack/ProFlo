@@ -6,11 +6,18 @@ import { useLibraryStore } from "@/stores/library";
 import { useSessionStore } from "@/stores/session";
 import { useCanvasStore } from "@/stores/canvas";
 import Viewport from "@/engine/viewport/Viewport";
+import type { ViewportSlots } from "@/engine/viewport/slots";
 
 // The library is loaded once, however many canvases there are
 let booting: Promise<void> | null = null;
 
-export default function Canvas({ canvasId = "canvas" }: { canvasId?: string }) {
+export default function Canvas({
+  canvasId = "canvas",
+  slots,
+}: {
+  canvasId?: string;
+  slots?: ViewportSlots;
+}) {
   const ready = useLibraryStore((state) => state.ready);
   const library = useLibraryStore((state) => state.library);
   const error = useLibraryStore((state) => state.error);
@@ -49,5 +56,7 @@ export default function Canvas({ canvasId = "canvas" }: { canvasId?: string }) {
       </div>
     );
   }
-  return <Viewport key={project} store={store} canvasId={canvasId} />;
+  return (
+    <Viewport key={project} store={store} canvasId={canvasId} slots={slots} />
+  );
 }

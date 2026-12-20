@@ -3,8 +3,8 @@ import {
   dialogOpen,
   isTyping,
   mouseShortcutBlocked,
-} from "@/features/shortcuts/guards";
-import { idForEvent, idForMouseEvent } from "@/features/shortcuts/store";
+} from "@/model/shortcuts/guards";
+import { idForEvent, idForMouseEvent } from "@/stores/shortcuts";
 import { useSelectionStore } from "@/stores/selection";
 import { requestDelete } from "./actions";
 

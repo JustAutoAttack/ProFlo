@@ -1,19 +1,19 @@
 import { create } from "zustand";
-import { loadJson, saveJson } from "../../stores/persisted";
+import { loadJson, saveJson } from "./persisted";
 
 const KEY = "ui.focus";
 
 export type SelectionColor = "blue" | "system";
 
-/** The flat colour selections use while the gradient accent is off. */
+/** The flat color selections use while the gradient accent is off. */
 export function selectionCss(choice: SelectionColor): string {
   return choice === "system" ? "AccentColor" : "hsl(215 90% 55%)";
 }
 
 type Options = {
-  /** The colour of selections while focus mode or Plain colors has the accent off. */
+  /** The color of selections while focus mode or Plain colors has the accent off. */
   selectionColor: SelectionColor;
-  /** The colour of selections while Plain colors is on. */
+  /** The color of selections while Plain colors is on. */
   plainSelectionColor: SelectionColor;
   /** While focus mode is on, the custom accent is switched off. */
   disableAccent: boolean;

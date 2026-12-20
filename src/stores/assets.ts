@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import { forgetImages } from "@/engine/scene/objects/image/imageLibrary";
 import { listAssets } from "../ipc/assets";
 import type { ImageAsset } from "../model/space";
 import { setDefaultThumbnail } from "../model/thumbnailMode";
@@ -27,8 +26,7 @@ export const useAssetStore = create<AssetStore>()((set, get) => ({
     const kept = new Set((await listAssets()).map((asset) => asset.id));
     const gone = Object.keys(get().assets).filter((id) => !kept.has(id));
     if (gone.length === 0) return;
-    // Their previews are deleted too, so a later import must make them again
-    forgetImages(gone);
+    // The canvas forgets their previews by watching this store, so a later import makes them again
     set((state) => ({
       assets: Object.fromEntries(
         Object.entries(state.assets).filter(([id]) => kept.has(id)),

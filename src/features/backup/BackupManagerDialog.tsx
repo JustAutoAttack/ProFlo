@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { formatBytes, plural } from "@/features/dashboard/format";
+import { formatBytes, plural } from "@/lib/format";
 import { STORAGE_LABEL } from "@/features/storage/kinds";
 import StorageSummary from "@/features/storage/StorageSummary";
 import StorageSwatch from "@/features/storage/StorageSwatch";

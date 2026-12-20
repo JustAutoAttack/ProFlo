@@ -30,13 +30,13 @@ import { useDashboardBgStore } from "@/stores/dashboardBg";
 import { useLibraryStore } from "@/stores/library";
 import { useSettingsStore } from "@/stores/settings";
 import BackgroundMenu from "./BackgroundMenu";
-import { formatBytes } from "./format";
+import { formatBytes } from "@/lib/format";
 import ProjectEditor from "./ProjectEditor";
 import {
   askExportProject,
   askImportProject,
 } from "@/features/projects/projectFiles";
-import { tally, type Counts, type Described } from "./stats";
+import { tally, type Counts, type Described } from "@/model/stats";
 
 const NO_SIZES: Record<string, number> = {};
 

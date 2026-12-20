@@ -8,7 +8,7 @@ export const STORAGE_LABEL: Record<StorageKind, string> = {
   trash: "Trash",
 };
 
-/** The colour of each kind in the bar. */
+/** The color of each kind in the bar. */
 export const STORAGE_BAR: Record<StorageKind, string> = {
   content: "bg-sky-500",
   previews: "bg-violet-500",

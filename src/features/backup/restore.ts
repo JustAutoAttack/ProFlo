@@ -1,4 +1,4 @@
-import { formatBytes, plural } from "@/features/dashboard/format";
+import { formatBytes, plural } from "@/lib/format";
 import {
   inspectBackup,
   pickBackupFile,

@@ -1,12 +1,12 @@
 import { create } from "zustand";
-import type { Camera } from "../engine/camera/camera";
-import * as ipc from "../ipc/session";
+import type { Camera } from "@/model/geometry";
+import * as ipc from "@/ipc/session";
 import {
   DEFAULT_SESSION,
   parseSession,
   type SavedNav,
   type Session,
-} from "../model/session";
+} from "@/model/session";
 
 /** How long to wait after the last change before writing. Not undo steps, just a bookmark. */
 const SAVE_DELAY_MS = 500;

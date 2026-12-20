@@ -4,7 +4,7 @@ import { currentSpace, validPath } from "@/engine/camera/nav";
 import { hitHandle, hitItem } from "@/engine/geometry/items";
 import type { Rect } from "@/model/space";
 // VIOLATION: engine imports features. Move the shortcuts store to stores/.
-import { idForMouseEvent } from "@/features/shortcuts/store";
+import { idForMouseEvent } from "@/stores/shortcuts";
 import { getCanvasTool } from "@/stores/canvas";
 import type { ViewportController } from "@/engine/viewport/controller";
 import { fromOverlay } from "./fromOverlay";

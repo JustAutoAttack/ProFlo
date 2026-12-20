@@ -1,4 +1,4 @@
-import { formatBytes } from "@/features/dashboard/format";
+import { formatBytes } from "@/lib/format";
 import { STORAGE_KINDS } from "@/model/storage";
 import { STORAGE_LABEL } from "./kinds";
 import StorageBar from "./StorageBar";

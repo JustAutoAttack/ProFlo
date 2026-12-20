@@ -3,10 +3,10 @@ import {
   // VIOLATION: engine imports features. Move the focus store to stores/focus.ts.
   selectionCss,
   useFocusStore,
-} from "@/features/focus/focus";
+} from "@/stores/focus";
 import { usePlainColorsStore } from "@/stores/plainColors";
 
-/** The colour of selection outlines and handles, and the flat override if there is one. */
+/** The color of selection outlines and handles, and the flat override if there is one. */
 export function useSelectionColor() {
   const selectionChoice = useFocusStore((state) => state.selectionColor);
   const focusNeutral = useFocusStore(

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { useShortcutStore } from "@/features/shortcuts/store";
+import { useShortcutStore } from "@/stores/shortcuts";
 import { loadJson, saveJson } from "./persisted";
 
 const KEY = "ui.radial-options";
