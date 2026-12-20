@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { X } from "lucide-react";
-import type { LibraryObject } from "@/model/library"; 
+import type { LibraryObject } from "@/model/library";
 import { allTags, findTagByName, tagsOf, usageCount } from "@/model/tags";
 import { useLibraryStore } from "@/stores/library";
 import { suggestTags } from "./suggestTags";

@@ -1,7 +1,7 @@
 import type { IDockviewPanelProps } from "dockview-react";
 import Canvas from "@/engine/canvas/Canvas";
 import type { ViewportSlots } from "@/engine/viewport/slots";
-import { ViewportContextMenu } from "@/features/contextmenu/ViewportContextMenu";
+import { ViewportContextMenu } from "@/features/context-menu/ViewportContextMenu";
 import Breadcrumbs from "@/features/navigation/Breadcrumbs";
 import RadialMenu from "@/features/radial/RadialMenu";
 import Toolbar from "@/features/tools/Toolbar";

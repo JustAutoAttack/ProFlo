@@ -8,8 +8,8 @@ import {
   pasteClipboard,
   requestDelete,
 } from "@/features/organize/actions";
-import { Heading } from "./Heading";
-import type { MenuContext } from "./menuModel";
+import { Heading } from "../Heading";
+import type { MenuContext } from "../menuModel";
 
 export function EditSection({ c }: { c: MenuContext }) {
   const { menu, store, camera, onRename } = c.props;

@@ -1,7 +1,7 @@
 import { MenuItem } from "@/components/MenuItem";
-import { Flyout } from "./Flyout";
-import { Heading } from "./Heading";
-import type { MenuContext } from "./menuModel";
+import { Flyout } from "../Flyout";
+import { Heading } from "../Heading";
+import type { MenuContext } from "../menuModel";
 
 export function AddSection({ c }: { c: MenuContext }) {
   const {

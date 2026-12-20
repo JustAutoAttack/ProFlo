@@ -1,7 +1,7 @@
 import { MenuItem } from "@/components/MenuItem";
 import { useLibraryStore } from "@/stores/library";
-import { Heading } from "./Heading";
-import type { MenuContext } from "./menuModel";
+import { Heading } from "../Heading";
+import type { MenuContext } from "../menuModel";
 
 export function ArrangeSection({ c }: { c: MenuContext }) {
   const { model, shortcut, run } = c;

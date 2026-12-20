@@ -7,8 +7,8 @@ import {
 import { askExportProject } from "@/features/projects/projectFiles";
 import { openInNewViewport } from "@/features/workspaces";
 import { useLibraryStore } from "@/stores/library";
-import { Heading } from "./Heading";
-import type { MenuContext } from "./menuModel";
+import { Heading } from "../Heading";
+import type { MenuContext } from "../menuModel";
 
 export function SpacesSection({ c }: { c: MenuContext }) {
   const { shortcut, run, model } = c;

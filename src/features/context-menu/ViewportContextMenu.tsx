@@ -6,11 +6,11 @@ import { useLibraryStore } from "@/stores/library";
 import { useSelectionStore } from "@/stores/selection";
 import { useShortcutStore } from "@/stores/shortcuts";
 import type { ContextMenuProps } from "@/engine/viewport/slots";
-import { AddSection } from "./AddSection";
-import { ArrangeSection } from "./ArrangeSection";
-import { EditSection } from "./EditSection";
+import { AddSection } from "./sections/AddSection";
+import { ArrangeSection } from "./sections/ArrangeSection";
+import { EditSection } from "./sections/EditSection";
 import { describeMenu, type MenuContext } from "./menuModel";
-import { SpacesSection } from "./SpacesSection";
+import { SpacesSection } from "./sections/SpacesSection";
 
 export function ViewportContextMenu(props: ContextMenuProps) {
   const { menu, viewport, selectedItems, path, onClose } = props;
