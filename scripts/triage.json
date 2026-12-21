@@ -1,0 +1,111 @@
+{
+  "src/components/ui/": {
+    "triage": "Keep",
+    "exempt": true,
+    "note": "shadcn, vendored. Never hand-edit (R3). Nothing imports cn from lib/utils, so check whether these were edited."
+  },
+  "src/components/ui/resizable.tsx": {
+    "triage": "Cut",
+    "note": "Orphan. Dockview owns panel layout. Re-add from shadcn if R3 needs it."
+  },
+  "src/features/settings/shortcuts.ts": {
+    "triage": "Cut",
+    "note": "Orphan (0 importers). Shortcuts live in model/shortcuts/registry.ts and stores/shortcuts.ts."
+  },
+  "src/lib/utils.ts": {
+    "triage": "Keep",
+    "note": "Orphan until R3 (cn). See the ui/ note."
+  },
+  "src/features/details/index.ts": {
+    "triage": "Keep",
+    "note": "Unused barrel. DetailsPanelHost should import from it (R2)."
+  },
+  "src/features/tools/StepPanel.tsx": {
+    "triage": "Fence",
+    "note": "Not in the Product Doc."
+  },
+  "src/stores/steps.ts": {
+    "triage": "Fence",
+    "note": "Goes with StepPanel."
+  },
+  "src/features/import/UrlImportDialog.tsx": {
+    "triage": "Fence",
+    "note": "URL import is not in the Product Doc."
+  },
+  "src/stores/urlImport.ts": {
+    "triage": "Fence",
+    "note": "Goes with UrlImportDialog."
+  },
+  "src/features/window/WindowSwitcher.tsx": {
+    "triage": "Fence",
+    "note": "Separate OS windows are After 1.0 (section 7)."
+  },
+  "src/features/window/WindowSync.tsx": {
+    "triage": "Review",
+    "note": "Multi-window plumbing. Decide together with WindowSwitcher."
+  },
+  "src/features/organize/BatchRenameDialog.tsx": {
+    "triage": "Fence",
+    "note": "Not in the Product Doc."
+  },
+  "src/stores/batchRename.ts": {
+    "triage": "Fence",
+    "note": "Goes with BatchRenameDialog."
+  },
+  "src/features/details/Developer.tsx": {
+    "triage": "Fence",
+    "note": "Imported by ItemDetails. Move as-is."
+  },
+  "src/features/details/developerRows.ts": {
+    "triage": "Fence",
+    "note": "Goes with Developer."
+  },
+  "src/features/details/sections/HideInTreeToggle.tsx": {
+    "triage": "Fence",
+    "note": "Not in the Product Doc. Rust set_hide_in_tree is live."
+  },
+  "src/model/hideInTree.test.ts": {
+    "triage": "Fence",
+    "note": "Goes with HideInTreeToggle."
+  },
+  "src/features/dashboard/BackgroundMenu.tsx": {
+    "triage": "Fence",
+    "note": "Dashboard backgrounds are not in the Product Doc."
+  },
+  "src/stores/dashboardBg.ts": {
+    "triage": "Fence",
+    "note": "Goes with BackgroundMenu."
+  },
+  "src/model/planToLibrary.ts": {
+    "triage": "Fence",
+    "note": "Example project (section 5.11). Orphan because nothing calls it yet, not because it is dead."
+  },
+  "src/model/samplePlan.ts": {
+    "triage": "Fence",
+    "note": "Example project. See planToLibrary."
+  },
+  "src/model/samplePlan.test.ts": {
+    "triage": "Fence",
+    "note": "Example project."
+  },
+  "src/model/backupLimits.ts": {
+    "triage": "Fence",
+    "note": "Orphan. Size-limit feature looks half-removed (Rust prune.rs still plans by size; autobackup ignores a saved limit). Decide before R2."
+  },
+  "src/model/backupLimits.test.ts": {
+    "triage": "Fence",
+    "note": "Goes with backupLimits."
+  },
+  "src/model/changelog.ts": {
+    "triage": "Review",
+    "note": "Orphan, tested. ChangelogView probably parses on its own. Reconcile or remove."
+  },
+  "src/model/changelog.test.ts": {
+    "triage": "Review",
+    "note": "Goes with changelog.ts."
+  },
+  "src/features/settings/ChangelogView.tsx": {
+    "triage": "Review",
+    "note": "Check for inline parsing that duplicates model/changelog.ts."
+  }
+}

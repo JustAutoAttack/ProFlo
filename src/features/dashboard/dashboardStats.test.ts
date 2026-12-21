@@ -1,0 +1,23 @@
+import { describe, expect, it } from "vitest";
+import type { Counts } from "@/model/stats";
+import { totalBytes, totalCount } from "./dashboardStats";
+
+const counts: Counts = {
+  spaces: 2,
+  images: 3,
+  texts: 4,
+  drawings: 5,
+  bytes: 1000,
+  textBytes: 20,
+  drawingBytes: 300,
+};
+
+describe("project totals", () => {
+  it("counts every kind of item", () => {
+    expect(totalCount(counts)).toBe(14);
+  });
+
+  it("adds image, text and drawing bytes", () => {
+    expect(totalBytes(counts)).toBe(1320);
+  });
+});
