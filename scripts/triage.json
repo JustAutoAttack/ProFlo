@@ -20,7 +20,7 @@
     "triage": "Keep",
     "note": "Unused barrel. DetailsPanelHost should import from it (R2)."
   },
-  "src/features/tools/StepPanel.tsx": {
+  "src/features/canvas/steps/StepPanel.tsx": {
     "triage": "Fence",
     "note": "Not in the Product Doc."
   },

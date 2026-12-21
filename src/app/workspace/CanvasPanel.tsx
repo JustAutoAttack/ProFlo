@@ -1,10 +1,10 @@
 import type { IDockviewPanelProps } from "dockview-react";
 import Canvas from "@/engine/canvas/Canvas";
 import type { ViewportSlots } from "@/engine/viewport/slots";
-import { ViewportContextMenu } from "@/features/context-menu/ViewportContextMenu";
+import { ViewportContextMenu } from "@/features/canvas/context-menu/ViewportContextMenu";
 import Breadcrumbs from "@/features/navigation/breadcrumbs/Breadcrumbs";
 import RadialMenu from "@/features/personalization/quick-actions/RadialMenu";
-import Toolbar from "@/features/tools/Toolbar";
+import Toolbar from "@/features/canvas/toolbar/Toolbar";
 import { useGroupCollapsed } from "@/features/workspaces";
 import { useCanvasStore } from "@/stores/canvas";
 

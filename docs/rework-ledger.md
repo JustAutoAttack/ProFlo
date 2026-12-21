@@ -1,6 +1,6 @@
 # Rework Ledger (Frontend)
 
-_Generated 2026-12-21T11:28:43.465Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
+_Generated 2026-12-21T11:29:32.938Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
 
 Limits: .tsx 250 lines, other TS and Rust (non-test lines) 400. Tests are exempt. A second component under 40 lines may stay in its host file.
 Importers count non-test files only. Cross-layer counts importers in a different top-level layer.
@@ -132,14 +132,17 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/app-behavior/window/WindowControls.tsx` | 42 | 42 | ipc | 2 | 2 | Keep |  |
 | `src/features/app-behavior/window/WindowSwitcher.tsx` | 64 | 64 | ipc | 1 | 1 | Fence | Separate OS windows are After 1.0 (section 7). |
 | `src/features/app-behavior/window/WindowSync.tsx` | 29 | 29 | no-jsx; ipc | 1 | 1 | Review | Multi-window plumbing. Decide together with WindowSwitcher. |
-| `src/features/context-menu/Flyout.tsx` | 64 | 64 | - | 1 | 0 | Keep |  |
-| `src/features/context-menu/Heading.tsx` | 10 | 10 | - | 4 | 0 | Keep |  |
-| `src/features/context-menu/ViewportContextMenu.tsx` | 86 | 86 | - | 1 | 1 | Keep |  |
-| `src/features/context-menu/menuModel.ts` | 102 | 102 | - | 5 | 0 | Keep |  |
-| `src/features/context-menu/sections/AddSection.tsx` | 48 | 48 | - | 1 | 0 | Keep |  |
-| `src/features/context-menu/sections/ArrangeSection.tsx` | 43 | 43 | - | 1 | 0 | Keep |  |
-| `src/features/context-menu/sections/EditSection.tsx` | 88 | 88 | - | 1 | 0 | Keep |  |
-| `src/features/context-menu/sections/SpacesSection.tsx` | 87 | 87 | - | 1 | 0 | Keep |  |
+| `src/features/canvas/context-menu/Flyout.tsx` | 64 | 64 | - | 1 | 0 | Keep |  |
+| `src/features/canvas/context-menu/Heading.tsx` | 10 | 10 | - | 4 | 0 | Keep |  |
+| `src/features/canvas/context-menu/ViewportContextMenu.tsx` | 86 | 86 | - | 1 | 1 | Keep |  |
+| `src/features/canvas/context-menu/menuModel.ts` | 102 | 102 | - | 5 | 0 | Keep |  |
+| `src/features/canvas/context-menu/sections/AddSection.tsx` | 48 | 48 | - | 1 | 0 | Keep |  |
+| `src/features/canvas/context-menu/sections/ArrangeSection.tsx` | 43 | 43 | - | 1 | 0 | Keep |  |
+| `src/features/canvas/context-menu/sections/EditSection.tsx` | 88 | 88 | - | 1 | 0 | Keep |  |
+| `src/features/canvas/context-menu/sections/SpacesSection.tsx` | 87 | 87 | - | 1 | 0 | Keep |  |
+| `src/features/canvas/steps/StepPanel.tsx` | 245 | 245 | split: Snap(97) | 1 | 0 | Fence | Not in the Product Doc. |
+| `src/features/canvas/toolbar/Hotkeys.tsx` | 156 | 156 | no-jsx; ipc | 1 | 1 | Keep |  |
+| `src/features/canvas/toolbar/Toolbar.tsx` | 409 | 409 | over 250; split: BrushPresets(68), BrushOptions(112), EraserOptions(56) | 1 | 1 | Keep |  |
 | `src/features/details/DetailsPanel.tsx` | 36 | 36 | - | 2 | 1 | Keep |  |
 | `src/features/details/Developer.tsx` | 34 | 34 | - | 2 | 0 | Fence | Imported by ItemDetails. Move as-is. |
 | `src/features/details/MultiDetails.tsx` | 81 | 81 | - | 1 | 0 | Keep |  |
@@ -281,9 +284,6 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/safety/trash/TrashButton.tsx` | 27 | 27 | - | 1 | 1 | Keep |  |
 | `src/features/safety/trash/TrashDialog.tsx` | 133 | 133 | - | 1 | 1 | Keep |  |
 | `src/features/safety/trash/deleteActions.ts` | 98 | 98 | - | 1 | 1 | Keep |  |
-| `src/features/tools/Hotkeys.tsx` | 156 | 156 | no-jsx; ipc | 1 | 1 | Keep |  |
-| `src/features/tools/StepPanel.tsx` | 245 | 245 | split: Snap(97) | 1 | 0 | Fence | Not in the Product Doc. |
-| `src/features/tools/Toolbar.tsx` | 409 | 409 | over 250; split: BrushPresets(68), BrushOptions(112), EraserOptions(56) | 1 | 1 | Keep |  |
 | `src/features/workspaces/dock/AddToDock.tsx` | 121 | 121 | - | 1 | 0 | Keep |  |
 | `src/features/workspaces/dock/TabOverflow.tsx` | 98 | 98 | - | 1 | 0 | Keep |  |
 | `src/features/workspaces/dock/collapse/applyCollapse.ts` | 69 | 69 | - | 4 | 0 | Keep |  |

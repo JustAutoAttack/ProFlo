@@ -18,8 +18,8 @@ import { MAX_ERASER, MIN_ERASER, useEraserStore } from "@/stores/eraser";
 import { useSettingsStore } from "@/stores/settings";
 import { type Tool } from "@/stores/tool";
 import { setCanvasTool, useCanvasTool, useCanvasStore } from "@/stores/canvas";
-import ArrangePanel from "../organization/auto-layout/ArrangePanel";
-import StepPanel from "./StepPanel";
+import ArrangePanel from "../../organization/auto-layout/ArrangePanel";
+import StepPanel from "../steps/StepPanel";
 import { formatCombo } from "@/model/shortcuts/registry";
 import { useShortcutStore } from "@/stores/shortcuts";
 

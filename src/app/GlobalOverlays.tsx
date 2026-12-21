@@ -7,7 +7,7 @@ import BatchRenameDialog from "@/features/editing/batch-rename/BatchRenameDialog
 import ClipboardShortcuts from "@/features/editing/clipboard/ClipboardShortcuts";
 import DeleteShortcut from "@/features/safety/trash/DeleteShortcut";
 import TrashDialog from "@/features/safety/trash/TrashDialog";
-import Hotkeys from "@/features/tools/Hotkeys";
+import Hotkeys from "@/features/canvas/toolbar/Hotkeys";
 
 /** Dialogs and keyboard listeners that live above every page. */
 export default function GlobalOverlays() {
