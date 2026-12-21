@@ -1,6 +1,6 @@
 # Rework Ledger (Frontend)
 
-_Generated 2026-12-21T10:38:44.271Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
+_Generated 2026-12-21T11:21:57.954Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
 
 Limits: .tsx 250 lines, other TS and Rust (non-test lines) 400. Tests are exempt. A second component under 40 lines may stay in its host file.
 Importers count non-test files only. Cross-layer counts importers in a different top-level layer.
@@ -14,6 +14,7 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/app/GlobalOverlays.tsx` | 29 | 29 | - | 1 | 0 | Keep |  |
 | `src/app/RootLayout.tsx` | 32 | 32 | - | 1 | 0 | Keep |  |
 | `src/app/header/AppHeader.tsx` | 126 | 126 | - | 1 | 0 | Keep |  |
+| `src/app/header/HeaderTitle.tsx` | 37 | 37 | - | 1 | 0 | Keep |  |
 | `src/app/hooks/useProjectGuard.ts` | 34 | 34 | - | 1 | 0 | Keep |  |
 | `src/app/platform.ts` | 3 | 3 | - | 1 | 0 | Keep |  |
 | `src/app/status/StatusBar.tsx` | 20 | 20 | - | 1 | 0 | Keep |  |
@@ -40,7 +41,7 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/components/Section.tsx` | 42 | 42 | - | 4 | 4 | Keep |  |
 | `src/components/Switch.tsx` | 32 | 32 | - | 8 | 8 | Keep |  |
 | `src/components/active.ts` | 4 | 4 | - | 2 | 2 | Keep |  |
-| `src/components/ui/button.tsx` | 59 | 59 | - | 51 | 49 | Keep | shadcn, vendored. Never hand-edit (R3). Nothing imports cn from lib/utils, so check whether these were edited. |
+| `src/components/ui/button.tsx` | 59 | 59 | - | 52 | 50 | Keep | shadcn, vendored. Never hand-edit (R3). Nothing imports cn from lib/utils, so check whether these were edited. |
 | `src/components/ui/dialog.tsx` | 158 | 158 | - | 9 | 8 | Keep | shadcn, vendored. Never hand-edit (R3). Nothing imports cn from lib/utils, so check whether these were edited. |
 | `src/components/ui/resizable.tsx` | 48 | 48 | - | 0 | 0 | Cut | Orphan. Dockview owns panel layout. Re-add from shadcn if R3 needs it. |
 | `src/components/ui/tooltip.tsx` | 66 | 66 | - | 1 | 1 | Keep | shadcn, vendored. Never hand-edit (R3). Nothing imports cn from lib/utils, so check whether these were edited. |
@@ -72,7 +73,7 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/engine/scene/objects/image/imageNamesContext.ts` | 5 | 5 | - | 4 | 1 | Keep |  |
 | `src/engine/scene/objects/image/imageVariants.test.ts` | 24 | 24 | - | 0 | 0 | Keep |  |
 | `src/engine/scene/objects/image/imageVariants.ts` | 18 | 18 | - | 2 | 0 | Keep |  |
-| `src/engine/scene/objects/space/CoverImage.tsx` | 39 | 39 | - | 7 | 5 | Keep |  |
+| `src/engine/scene/objects/space/CoverImage.tsx` | 39 | 39 | - | 8 | 6 | Keep |  |
 | `src/engine/scene/objects/space/Mosaic.tsx` | 47 | 47 | - | 1 | 0 | Keep |  |
 | `src/engine/scene/objects/space/SpaceFrame.tsx` | 177 | 177 | - | 1 | 0 | Keep |  |
 | `src/engine/scene/objects/text/TextEditor.tsx` | 113 | 113 | - | 1 | 1 | Keep |  |
@@ -139,10 +140,6 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/context-menu/sections/ArrangeSection.tsx` | 43 | 43 | - | 1 | 0 | Keep |  |
 | `src/features/context-menu/sections/EditSection.tsx` | 88 | 88 | - | 1 | 0 | Keep |  |
 | `src/features/context-menu/sections/SpacesSection.tsx` | 87 | 87 | - | 1 | 0 | Keep |  |
-| `src/features/dashboard/BackgroundMenu.tsx` | 126 | 126 | - | 1 | 0 | Fence | Dashboard backgrounds are not in the Product Doc. |
-| `src/features/dashboard/Dashboard.tsx` | 458 | 458 | over 250 | 1 | 1 | Keep |  |
-| `src/features/dashboard/HeaderTitle.tsx` | 37 | 37 | - | 1 | 1 | Keep |  |
-| `src/features/dashboard/ProjectEditor.tsx` | 118 | 118 | - | 1 | 0 | Keep |  |
 | `src/features/details/DetailsPanel.tsx` | 36 | 36 | - | 2 | 1 | Keep |  |
 | `src/features/details/Developer.tsx` | 34 | 34 | - | 2 | 0 | Fence | Imported by ItemDetails. Move as-is. |
 | `src/features/details/MultiDetails.tsx` | 81 | 81 | - | 1 | 0 | Keep |  |
@@ -190,13 +187,27 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/details/sections/suggestTags.test.ts` | 22 | 22 | - | 0 | 0 | Keep |  |
 | `src/features/details/sections/suggestTags.ts` | 18 | 18 | - | 1 | 0 | Keep |  |
 | `src/features/details/sections/tagStyles.ts` | 3 | 3 | - | 2 | 0 | Keep |  |
+| `src/features/first-use/dashboard/BackgroundMenu.tsx` | 126 | 126 | - | 1 | 0 | Fence | Dashboard backgrounds are not in the Product Doc. |
+| `src/features/first-use/dashboard/Dashboard.tsx` | 59 | 59 | - | 1 | 1 | Keep |  |
+| `src/features/first-use/dashboard/DashboardBackdrop.tsx` | 55 | 55 | - | 1 | 0 | Keep |  |
+| `src/features/first-use/dashboard/KindIcon.tsx` | 25 | 25 | - | 2 | 0 | Keep |  |
+| `src/features/first-use/dashboard/NewProjectDialog.tsx` | 64 | 64 | - | 1 | 0 | Keep |  |
+| `src/features/first-use/dashboard/ProjectCard.tsx` | 105 | 105 | - | 1 | 0 | Keep |  |
+| `src/features/first-use/dashboard/ProjectEditor.tsx` | 118 | 118 | - | 1 | 0 | Keep |  |
+| `src/features/first-use/dashboard/ProjectStatLine.tsx` | 25 | 25 | - | 1 | 0 | Keep |  |
+| `src/features/first-use/dashboard/ProjectsSection.tsx` | 87 | 87 | - | 1 | 0 | Keep |  |
+| `src/features/first-use/dashboard/dashboardStats.test.ts` | 24 | 24 | - | 0 | 0 | Keep |  |
+| `src/features/first-use/dashboard/dashboardStats.ts` | 77 | 77 | - | 5 | 0 | Keep |  |
+| `src/features/first-use/dashboard/projectActions.ts` | 17 | 17 | - | 1 | 0 | Keep |  |
+| `src/features/first-use/dashboard/useDashboardEscape.ts` | 18 | 18 | - | 1 | 0 | Keep |  |
+| `src/features/first-use/dashboard/useProjectSummaries.ts` | 10 | 10 | - | 1 | 0 | Keep |  |
+| `src/features/first-use/wizard/FirstRunSetup.tsx` | 452 | 452 | over 250; split: Progress(48), Welcome(325); ipc | 1 | 1 | Keep |  |
 | `src/features/focus/FocusButton.tsx` | 38 | 38 | - | 1 | 1 | Keep |  |
 | `src/features/images/ImagePicker.tsx` | 141 | 141 | split: Picker(119); ipc | 1 | 1 | Keep |  |
 | `src/features/import/ImportDialogs.tsx` | 74 | 74 | - | 1 | 1 | Keep |  |
 | `src/features/import/UrlImportDialog.tsx` | 70 | 70 | split: UrlForm(60) | 1 | 1 | Fence | URL import is not in the Product Doc. |
-| `src/features/lifecycle/FirstRunSetup.tsx` | 452 | 452 | over 250; split: Progress(48), Welcome(325); ipc | 1 | 1 | Keep |  |
 | `src/features/lifecycle/LifecycleEvents.tsx` | 123 | 123 | ipc | 1 | 1 | Keep |  |
-| `src/features/lifecycle/actions.ts` | 36 | 36 | - | 4 | 2 | Keep |  |
+| `src/features/lifecycle/actions.ts` | 36 | 36 | - | 4 | 3 | Keep |  |
 | `src/features/navigation/Breadcrumbs.tsx` | 89 | 89 | - | 1 | 1 | Keep |  |
 | `src/features/notices/Notices.tsx` | 63 | 63 | - | 2 | 2 | Keep |  |
 | `src/features/organize/BatchRenameDialog.tsx` | 133 | 133 | split: Body(92) | 1 | 1 | Fence | Not in the Product Doc. |
@@ -247,7 +258,6 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/settings/sections/ShortcutsSection.tsx` | 193 | 193 | - | 1 | 0 | Keep |  |
 | `src/features/settings/sections/TagManagerSection.tsx` | 197 | 197 | split: CreateTag(47), TagRow(100) | 1 | 0 | Keep |  |
 | `src/features/settings/sections/WorkspaceSection.tsx` | 132 | 132 | - | 1 | 0 | Keep |  |
-| `src/features/settings/shortcuts.ts` | 20 | 20 | - | 0 | 0 | Cut | Orphan (0 importers). Shortcuts live in model/shortcuts/registry.ts and stores/shortcuts.ts. |
 | `src/features/settings/types.ts` | 3 | 3 | - | 2 | 0 | Keep |  |
 | `src/features/shortcuts/ShortcutCaptureDialog.tsx` | 228 | 228 | split: Capture(173) | 1 | 1 | Keep |  |
 | `src/features/storage/StorageBar.tsx` | 32 | 32 | - | 2 | 0 | Keep |  |
@@ -256,7 +266,7 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/storage/StorageSwatch.tsx` | 40 | 40 | - | 2 | 1 | Keep |  |
 | `src/features/storage/kinds.ts` | 28 | 28 | - | 4 | 1 | Keep |  |
 | `src/features/storage/trash.ts` | 38 | 38 | - | 1 | 0 | Keep |  |
-| `src/features/storage/useFootprint.ts` | 32 | 32 | - | 2 | 2 | Keep |  |
+| `src/features/storage/useFootprint.ts` | 32 | 32 | - | 3 | 3 | Keep |  |
 | `src/features/storage/useStorage.ts` | 68 | 68 | - | 3 | 1 | Keep |  |
 | `src/features/storage/useUnused.ts` | 29 | 29 | - | 1 | 1 | Keep |  |
 | `src/features/tools/ArrangePanel.tsx` | 40 | 40 | - | 1 | 0 | Keep |  |
@@ -363,7 +373,7 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/model/iconAccent.test.ts` | 84 | 84 | - | 0 | 0 | Keep |  |
 | `src/model/iconAccent.ts` | 307 | 307 | - | 2 | 2 | Keep |  |
 | `src/model/library.test.ts` | 86 | 86 | - | 0 | 0 | Keep |  |
-| `src/model/library.ts` | 338 | 338 | - | 59 | 54 | Keep |  |
+| `src/model/library.ts` | 338 | 338 | - | 63 | 58 | Keep |  |
 | `src/model/libraryColors.test.ts` | 66 | 66 | - | 0 | 0 | Keep |  |
 | `src/model/notices.test.ts` | 25 | 25 | - | 0 | 0 | Keep |  |
 | `src/model/notices.ts` | 66 | 66 | - | 4 | 3 | Keep |  |
@@ -378,7 +388,7 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/model/settingsSplit.test.ts` | 103 | 103 | - | 0 | 0 | Keep |  |
 | `src/model/shortcuts/blocked.ts` | 90 | 90 | - | 2 | 2 | Keep |  |
 | `src/model/shortcuts/guards.ts` | 26 | 26 | - | 3 | 3 | Keep |  |
-| `src/model/shortcuts/registry.ts` | 393 | 393 | - | 11 | 11 | Keep |  |
+| `src/model/shortcuts/registry.ts` | 393 | 393 | - | 10 | 10 | Keep |  |
 | `src/model/space.ts` | 115 | 115 | - | 62 | 56 | Keep |  |
 | `src/model/stats.test.ts` | 49 | 49 | - | 0 | 0 | Keep |  |
 | `src/model/stats.ts` | 71 | 71 | - | 2 | 2 | Keep |  |
@@ -391,7 +401,7 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/model/thumbnailMode.test.ts` | 41 | 41 | - | 0 | 0 | Keep |  |
 | `src/model/thumbnailMode.ts` | 116 | 116 | - | 9 | 6 | Keep |  |
 | `src/model/trash.test.ts` | 80 | 80 | - | 0 | 0 | Keep |  |
-| `src/stores/assets.ts` | 44 | 44 | - | 11 | 9 | Keep |  |
+| `src/stores/assets.ts` | 44 | 44 | - | 12 | 10 | Keep |  |
 | `src/stores/backupUi.test.ts` | 116 | 116 | - | 0 | 0 | Keep |  |
 | `src/stores/backupUi.ts` | 96 | 96 | - | 8 | 8 | Keep |  |
 | `src/stores/batchRename.ts` | 17 | 17 | - | 2 | 2 | Fence | Goes with BatchRenameDialog. |
@@ -401,7 +411,7 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/stores/clipboard.ts` | 18 | 18 | - | 5 | 5 | Keep |  |
 | `src/stores/confirm.ts` | 25 | 25 | - | 10 | 10 | Keep |  |
 | `src/stores/cursor.ts` | 6 | 6 | - | 4 | 4 | Keep |  |
-| `src/stores/dashboard.ts` | 65 | 65 | - | 20 | 20 | Keep |  |
+| `src/stores/dashboard.ts` | 65 | 65 | - | 22 | 22 | Keep |  |
 | `src/stores/dashboardBg.ts` | 49 | 49 | - | 2 | 2 | Fence | Goes with BackgroundMenu. |
 | `src/stores/eraser.ts` | 36 | 36 | - | 4 | 4 | Keep |  |
 | `src/stores/erasing.ts` | 8 | 8 | - | 3 | 3 | Keep |  |
@@ -412,7 +422,7 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/stores/imagePicker.ts` | 31 | 31 | - | 3 | 2 | Keep |  |
 | `src/stores/importUi.ts` | 12 | 12 | - | 2 | 2 | Keep |  |
 | `src/stores/library.test.ts` | 115 | 115 | - | 0 | 0 | Keep |  |
-| `src/stores/library.ts` | 314 | 314 | - | 62 | 61 | Keep |  |
+| `src/stores/library.ts` | 314 | 314 | - | 65 | 64 | Keep |  |
 | `src/stores/libraryQueue.ts` | 29 | 29 | - | 2 | 0 | Keep |  |
 | `src/stores/libraryRunner.ts` | 122 | 122 | - | 1 | 0 | Keep |  |
 | `src/stores/libraryTypes.ts` | 130 | 130 | - | 2 | 0 | Keep |  |

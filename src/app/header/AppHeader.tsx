@@ -3,7 +3,7 @@ import { Search } from "lucide-react";
 import appIcon from "@/assets/icon.png";
 import { Button } from "@/components/ui/button";
 import BackupMeter from "@/features/backup/BackupMeter";
-import HeaderTitle from "@/features/dashboard/HeaderTitle";
+import HeaderTitle from "@/app/header/HeaderTitle";
 import FocusButton from "@/features/focus/FocusButton";
 import TrashButton from "@/features/organize/TrashButton";
 import {

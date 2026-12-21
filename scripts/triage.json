@@ -68,7 +68,7 @@
     "triage": "Fence",
     "note": "Goes with HideInTreeToggle."
   },
-  "src/features/dashboard/BackgroundMenu.tsx": {
+  "src/features/first-use/dashboard/BackgroundMenu.tsx": {
     "triage": "Fence",
     "note": "Dashboard backgrounds are not in the Product Doc."
   },

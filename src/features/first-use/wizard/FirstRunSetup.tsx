@@ -10,7 +10,7 @@ import { AUTO_BACKUP_MINUTES, MAX_PROFILE_NAME } from "@/model/settings";
 import { useDashboardStore } from "@/stores/dashboard";
 import { pushEvent } from "@/stores/feed";
 import { useSettingsStore } from "@/stores/settings";
-import { applyRunOnStartup } from "./actions";
+import { applyRunOnStartup } from "../../lifecycle/actions";
 import appIcon from "@/assets/icon.png";
 
 const isMac =
