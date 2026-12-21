@@ -3,8 +3,8 @@ import { Button } from "@/components/ui/button";
 import {
   askExportProject,
   askImportProject,
-} from "@/features/projects/projectFiles";
-import type { useFootprint } from "@/features/storage/useFootprint";
+} from "@/features/safety/project-files/projectFiles";
+import type { useFootprint } from "@/features/safety/storage/useFootprint";
 import { formatBytes } from "@/lib/format";
 import type { Id } from "@/model/library";
 import { useAssetStore } from "@/stores/assets";

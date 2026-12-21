@@ -4,7 +4,7 @@ import {
   moveContentsOut,
   removeFromSpace,
 } from "@/features/organize/actions";
-import { askExportProject } from "@/features/projects/projectFiles";
+import { askExportProject } from "@/features/safety/project-files/projectFiles";
 import { openInNewViewport } from "@/features/workspaces";
 import { useLibraryStore } from "@/stores/library";
 import { Heading } from "../Heading";

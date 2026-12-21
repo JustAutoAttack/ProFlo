@@ -12,7 +12,7 @@ import { useConfirmStore } from "@/stores/confirm";
 import { useLibraryStore } from "@/stores/library";
 import { useSelectionStore } from "@/stores/selection";
 import { useTrashUiStore } from "@/stores/trashUi";
-import { countContents } from "./actions";
+import { countContents } from "../../organize/actions";
 
 type Row = { id: Id; title: string; detail: string };
 

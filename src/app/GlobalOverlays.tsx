@@ -5,8 +5,8 @@ import UrlImportDialog from "@/features/import/UrlImportDialog";
 import Notices from "@/features/personalization/notices/Notices";
 import BatchRenameDialog from "@/features/organize/BatchRenameDialog";
 import ClipboardShortcuts from "@/features/organize/ClipboardShortcuts";
-import DeleteShortcut from "@/features/organize/DeleteShortcut";
-import TrashDialog from "@/features/organize/TrashDialog";
+import DeleteShortcut from "@/features/safety/trash/DeleteShortcut";
+import TrashDialog from "@/features/safety/trash/TrashDialog";
 import Hotkeys from "@/features/tools/Hotkeys";
 
 /** Dialogs and keyboard listeners that live above every page. */

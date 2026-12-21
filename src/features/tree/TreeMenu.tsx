@@ -12,7 +12,7 @@ import {
   requestDelete,
 } from "@/features/organize/actions";
 import { openInNewViewport, pathToSpace } from "@/features/workspaces";
-import { askExportProject } from "@/features/projects/projectFiles";
+import { askExportProject } from "@/features/safety/project-files/projectFiles";
 import {
   ROOT_ID,
   placementsIn,

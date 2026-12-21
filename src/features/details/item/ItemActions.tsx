@@ -6,7 +6,7 @@ import {
   removeFromSpace,
   requestDelete,
 } from "@/features/organize/actions";
-import { askExportProject } from "@/features/projects/projectFiles";
+import { askExportProject } from "@/features/safety/project-files/projectFiles";
 import {
   placementsIn,
   type LibraryObject,

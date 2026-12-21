@@ -20,7 +20,7 @@ vi.mock("@/features/organize/actions", () => ({
   removeFromSpace: vi.fn(),
   requestDelete: vi.fn(),
 }));
-vi.mock("@/features/projects/projectFiles", () => ({
+vi.mock("@/features/safety/project-files/projectFiles", () => ({
   askExportProject: vi.fn(),
 }));
 

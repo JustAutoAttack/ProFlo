@@ -1,4 +1,4 @@
-export { countContents, moveContentsOut, requestDelete } from "./deleteActions";
+export { countContents, moveContentsOut, requestDelete } from "../safety/trash/deleteActions";
 export {
   copySelection,
   cutSelection,

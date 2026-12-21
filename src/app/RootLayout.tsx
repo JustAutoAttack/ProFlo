@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { IconAccentSync, LookSync, SettingsSync } from "@/features/personalization/settings";
-import BackupEvents from "@/features/backup/BackupEvents";
+import BackupEvents from "@/features/safety/backup/BackupEvents";
 import FirstRunSetup from "@/features/first-use/wizard/FirstRunSetup";
 import LifecycleEvents from "@/features/app-behavior/lifecycle/LifecycleEvents";
 import UpdateDialog from "@/features/app-behavior/updates/UpdateDialog";
-import BackupManagerDialog from "@/features/backup/BackupManagerDialog";
+import BackupManagerDialog from "@/features/safety/backup/BackupManagerDialog";
 import ChangelogDialog from "@/features/personalization/changelog/ChangelogDialog";
 import UpdateEvents from "@/features/app-behavior/updates/UpdateEvents";
 import PersistSync from "./sync/PersistSync";

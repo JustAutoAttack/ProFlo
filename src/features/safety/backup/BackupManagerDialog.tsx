@@ -8,12 +8,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { formatBytes, plural } from "@/lib/format";
-import { STORAGE_LABEL } from "@/features/storage/kinds";
-import StorageSummary from "@/features/storage/StorageSummary";
-import StorageSwatch from "@/features/storage/StorageSwatch";
-import { useFootprint } from "@/features/storage/useFootprint";
-import { useStorage } from "@/features/storage/useStorage";
-import { useUnused } from "@/features/storage/useUnused";
+import { STORAGE_LABEL } from "@/features/safety/storage/kinds";
+import StorageSummary from "@/features/safety/storage/StorageSummary";
+import StorageSwatch from "@/features/safety/storage/StorageSwatch";
+import { useFootprint } from "@/features/safety/storage/useFootprint";
+import { useStorage } from "@/features/safety/storage/useStorage";
+import { useUnused } from "@/features/safety/storage/useUnused";
 import {
   deleteBackup,
   pinBackup,

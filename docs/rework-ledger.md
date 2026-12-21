@@ -1,6 +1,6 @@
 # Rework Ledger (Frontend)
 
-_Generated 2026-12-21T11:24:56.511Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
+_Generated 2026-12-21T11:26:01.902Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
 
 Limits: .tsx 250 lines, other TS and Rust (non-test lines) 400. Tests are exempt. A second component under 40 lines may stay in its host file.
 Importers count non-test files only. Cross-layer counts importers in a different top-level layer.
@@ -132,12 +132,6 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/app-behavior/window/WindowControls.tsx` | 42 | 42 | ipc | 2 | 2 | Keep |  |
 | `src/features/app-behavior/window/WindowSwitcher.tsx` | 64 | 64 | ipc | 1 | 1 | Fence | Separate OS windows are After 1.0 (section 7). |
 | `src/features/app-behavior/window/WindowSync.tsx` | 29 | 29 | no-jsx; ipc | 1 | 1 | Review | Multi-window plumbing. Decide together with WindowSwitcher. |
-| `src/features/backup/BackupEvents.tsx` | 81 | 81 | no-jsx; ipc | 1 | 1 | Keep |  |
-| `src/features/backup/BackupLimits.tsx` | 47 | 47 | - | 1 | 0 | Keep |  |
-| `src/features/backup/BackupManagerDialog.tsx` | 606 | 606 | over 250; ipc | 1 | 1 | Keep |  |
-| `src/features/backup/BackupMeter.tsx` | 38 | 38 | - | 1 | 1 | Keep |  |
-| `src/features/backup/restore.ts` | 126 | 126 | - | 2 | 0 | Keep |  |
-| `src/features/backup/sizes.ts` | 7 | 7 | - | 1 | 0 | Keep |  |
 | `src/features/context-menu/Flyout.tsx` | 64 | 64 | - | 1 | 0 | Keep |  |
 | `src/features/context-menu/Heading.tsx` | 10 | 10 | - | 4 | 0 | Keep |  |
 | `src/features/context-menu/ViewportContextMenu.tsx` | 86 | 86 | - | 1 | 1 | Keep |  |
@@ -215,13 +209,9 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/navigation/Breadcrumbs.tsx` | 89 | 89 | - | 1 | 1 | Keep |  |
 | `src/features/organize/BatchRenameDialog.tsx` | 133 | 133 | split: Body(92) | 1 | 1 | Fence | Not in the Product Doc. |
 | `src/features/organize/ClipboardShortcuts.tsx` | 97 | 97 | no-jsx; ipc | 1 | 1 | Keep |  |
-| `src/features/organize/DeleteShortcut.tsx` | 59 | 59 | no-jsx | 1 | 1 | Keep |  |
-| `src/features/organize/TrashButton.tsx` | 27 | 27 | - | 1 | 1 | Keep |  |
-| `src/features/organize/TrashDialog.tsx` | 133 | 133 | - | 1 | 1 | Keep |  |
-| `src/features/organize/actionHelpers.ts` | 29 | 29 | - | 4 | 0 | Keep |  |
-| `src/features/organize/actions.ts` | 18 | 18 | - | 13 | 10 | Keep |  |
+| `src/features/organize/actionHelpers.ts` | 29 | 29 | - | 4 | 1 | Keep |  |
+| `src/features/organize/actions.ts` | 18 | 18 | - | 13 | 12 | Keep |  |
 | `src/features/organize/clipboardActions.ts` | 183 | 183 | - | 1 | 0 | Keep |  |
-| `src/features/organize/deleteActions.ts` | 98 | 98 | - | 1 | 0 | Keep |  |
 | `src/features/organize/navigateActions.ts` | 55 | 55 | - | 1 | 0 | Keep |  |
 | `src/features/organize/pasteLayout.ts` | 39 | 39 | - | 1 | 0 | Keep |  |
 | `src/features/organize/spaceActions.ts` | 100 | 100 | - | 1 | 0 | Keep |  |
@@ -261,17 +251,27 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/personalization/settings/sections/WorkspaceSection.tsx` | 132 | 132 | - | 1 | 0 | Keep |  |
 | `src/features/personalization/settings/types.ts` | 3 | 3 | - | 2 | 0 | Keep |  |
 | `src/features/personalization/shortcuts/ShortcutCaptureDialog.tsx` | 228 | 228 | split: Capture(173) | 1 | 0 | Keep |  |
-| `src/features/projects/projectFiles.ts` | 88 | 88 | - | 5 | 5 | Keep |  |
+| `src/features/safety/backup/BackupEvents.tsx` | 81 | 81 | no-jsx; ipc | 1 | 1 | Keep |  |
+| `src/features/safety/backup/BackupLimits.tsx` | 47 | 47 | - | 1 | 0 | Keep |  |
+| `src/features/safety/backup/BackupManagerDialog.tsx` | 606 | 606 | over 250; ipc | 1 | 1 | Keep |  |
+| `src/features/safety/backup/BackupMeter.tsx` | 38 | 38 | - | 1 | 1 | Keep |  |
+| `src/features/safety/backup/restore.ts` | 126 | 126 | - | 2 | 0 | Keep |  |
+| `src/features/safety/backup/sizes.ts` | 7 | 7 | - | 1 | 0 | Keep |  |
+| `src/features/safety/project-files/projectFiles.ts` | 88 | 88 | - | 5 | 4 | Keep |  |
+| `src/features/safety/storage/StorageBar.tsx` | 32 | 32 | - | 2 | 0 | Keep |  |
+| `src/features/safety/storage/StorageOverview.tsx` | 39 | 39 | ipc | 1 | 1 | Keep |  |
+| `src/features/safety/storage/StorageSummary.tsx` | 44 | 44 | split: StorageList(20) | 2 | 0 | Keep |  |
+| `src/features/safety/storage/StorageSwatch.tsx` | 40 | 40 | - | 2 | 0 | Keep |  |
+| `src/features/safety/storage/kinds.ts` | 28 | 28 | - | 4 | 0 | Keep |  |
+| `src/features/safety/storage/trash.ts` | 38 | 38 | - | 1 | 0 | Keep |  |
+| `src/features/safety/storage/useFootprint.ts` | 32 | 32 | - | 3 | 2 | Keep |  |
+| `src/features/safety/storage/useStorage.ts` | 68 | 68 | - | 3 | 0 | Keep |  |
+| `src/features/safety/storage/useUnused.ts` | 29 | 29 | - | 1 | 0 | Keep |  |
+| `src/features/safety/trash/DeleteShortcut.tsx` | 59 | 59 | no-jsx | 1 | 1 | Keep |  |
+| `src/features/safety/trash/TrashButton.tsx` | 27 | 27 | - | 1 | 1 | Keep |  |
+| `src/features/safety/trash/TrashDialog.tsx` | 133 | 133 | - | 1 | 1 | Keep |  |
+| `src/features/safety/trash/deleteActions.ts` | 98 | 98 | - | 1 | 1 | Keep |  |
 | `src/features/search/SearchBar.tsx` | 140 | 140 | - | 1 | 1 | Keep |  |
-| `src/features/storage/StorageBar.tsx` | 32 | 32 | - | 2 | 0 | Keep |  |
-| `src/features/storage/StorageOverview.tsx` | 39 | 39 | ipc | 1 | 1 | Keep |  |
-| `src/features/storage/StorageSummary.tsx` | 44 | 44 | split: StorageList(20) | 2 | 1 | Keep |  |
-| `src/features/storage/StorageSwatch.tsx` | 40 | 40 | - | 2 | 1 | Keep |  |
-| `src/features/storage/kinds.ts` | 28 | 28 | - | 4 | 1 | Keep |  |
-| `src/features/storage/trash.ts` | 38 | 38 | - | 1 | 0 | Keep |  |
-| `src/features/storage/useFootprint.ts` | 32 | 32 | - | 3 | 3 | Keep |  |
-| `src/features/storage/useStorage.ts` | 68 | 68 | - | 3 | 1 | Keep |  |
-| `src/features/storage/useUnused.ts` | 29 | 29 | - | 1 | 1 | Keep |  |
 | `src/features/tools/ArrangePanel.tsx` | 40 | 40 | - | 1 | 0 | Keep |  |
 | `src/features/tools/Hotkeys.tsx` | 156 | 156 | no-jsx; ipc | 1 | 1 | Keep |  |
 | `src/features/tools/StepPanel.tsx` | 245 | 245 | split: Snap(97) | 1 | 0 | Fence | Not in the Product Doc. |

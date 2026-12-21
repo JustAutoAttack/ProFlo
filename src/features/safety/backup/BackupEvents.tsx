@@ -14,7 +14,7 @@ import { pushEvent } from "@/stores/feed";
 import {
   askImportProject,
   isProjectFile,
-} from "@/features/projects/projectFiles";
+} from "@/features/safety/project-files/projectFiles";
 import { askRestore, showAfterReload } from "./restore";
 
 /**

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import StorageOverview from "@/features/storage/StorageOverview";
-import { useFootprint } from "@/features/storage/useFootprint";
+import StorageOverview from "@/features/safety/storage/StorageOverview";
+import { useFootprint } from "@/features/safety/storage/useFootprint";
 import type { Id } from "@/model/library";
 import { openBackupManager } from "@/stores/backupUi";
 import { useSettingsStore } from "@/stores/settings";
