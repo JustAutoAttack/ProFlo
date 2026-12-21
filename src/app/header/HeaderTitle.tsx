@@ -1,4 +1,4 @@
-import { useSettingsPage } from "@/features/personalization/settings/pageStore";
+import { useSettingsPage } from "@/modules/personalization/settings/pageStore";
 import { useDashboardStore } from "@/stores/dashboard";
 import { useLibraryStore } from "@/stores/library";
 import { EMPTY_PATH, useCanvasStore } from "@/stores/canvas";

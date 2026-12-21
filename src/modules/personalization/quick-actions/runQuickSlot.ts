@@ -1,0 +1,84 @@
+import { useBrushStore } from "@/stores/brush";
+import { setCanvasTool, useCanvasStore } from "@/stores/canvas";
+import { getCanvasHandle } from "@/stores/canvasHandles";
+import { useDashboardStore } from "@/stores/dashboard";
+import { useEraserStore } from "@/stores/eraser";
+import { pushEvent } from "@/stores/feed";
+import { useFocusStore } from "@/stores/focus";
+import { useLibraryStore } from "@/stores/library";
+import { useQuickSlots, type OpenTarget } from "@/stores/quickSlots";
+import { openTrash } from "@/stores/trashUi";
+import { rotateSelection, scaleSelection } from "@/modules/editing/actions";
+import { useChangelogDialog } from "@/modules/personalization/changelog/changelogStore";
+import { useSettingsPage } from "@/modules/personalization/settings/pageStore";
+import { currentDock, useLayoutsStore } from "@/modules/workspaces";
+
+function openTarget(target: OpenTarget) {
+  switch (target) {
+    case "settings":
+      useSettingsPage.getState().setOpen(true);
+      return;
+    case "dashboard":
+      useDashboardStore.getState().show();
+      return;
+    case "focus":
+      useFocusStore.getState().toggle();
+      return;
+    case "trash":
+      openTrash();
+      return;
+    case "changelog":
+      useChangelogDialog.getState().show();
+      return;
+  }
+}
+
+/**
+ * Runs what slot `n` (1 to 10) is set to. Does nothing for an empty slot. `origin` is the
+ * screen point the radial menu was opened at; new objects are placed there.
+ */
+export function runQuickSlot(n: number, origin?: { x: number; y: number }) {
+  const action = useQuickSlots.getState().slots[n - 1];
+  if (!action) return;
+  const active = useCanvasStore.getState().active;
+  switch (action.type) {
+    case "brush": {
+      const brush = useBrushStore.getState();
+      if (!brush.presets.some((p) => p.name === action.name)) return;
+      brush.applyPreset(action.name);
+      setCanvasTool(active, "brush");
+      return;
+    }
+    case "eraser":
+      useEraserStore.getState().setSize(action.size);
+      setCanvasTool(active, "eraser");
+      return;
+    case "layout": {
+      const dock = currentDock();
+      if (dock && useLayoutsStore.getState().apply(action.name, dock)) {
+        pushEvent(`Switched to layout “${action.name}”`);
+      }
+      return;
+    }
+    case "project":
+      if (useLibraryStore.getState().library.objects[action.id]) {
+        useDashboardStore.getState().enter(action.id);
+      }
+      return;
+    case "open":
+      openTarget(action.target);
+      return;
+    case "create":
+      getCanvasHandle(active)?.createAt(action.kind, origin ?? null);
+      return;
+    case "rotate":
+      void rotateSelection(action.degrees);
+      return;
+    case "scale":
+      void scaleSelection(action.factor);
+      return;
+    case "zoom":
+      getCanvasHandle(active)?.setZoomPercent(action.percent);
+      return;
+  }
+}

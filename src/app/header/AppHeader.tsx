@@ -2,20 +2,20 @@ import type { DockviewApi } from "dockview-react";
 import { Search } from "lucide-react";
 import appIcon from "@/assets/icon.png";
 import { Button } from "@/components/ui/button";
-import BackupMeter from "@/features/safety/backup/BackupMeter";
+import BackupMeter from "@/modules/safety/backup/BackupMeter";
 import HeaderTitle from "@/app/header/HeaderTitle";
-import FocusButton from "@/features/workspaces/focus/FocusButton";
-import TrashButton from "@/features/safety/trash/TrashButton";
+import FocusButton from "@/modules/workspaces/focus/FocusButton";
+import TrashButton from "@/modules/safety/trash/TrashButton";
 import {
   PlainColorsIndicator,
   SettingsButton,
   SettingsSearch,
   useSettingsPage,
-} from "@/features/personalization/settings";
-import { useChangelogDialog } from "@/features/personalization/changelog/changelogStore";
-import WindowControls from "@/features/app-behavior/window/WindowControls";
-import type { NewPanelKind } from "@/features/workspaces";
-import { LayoutsMenu, PanelsMenu } from "@/features/workspaces/ui";
+} from "@/modules/personalization/settings";
+import { useChangelogDialog } from "@/modules/personalization/changelog/changelogStore";
+import WindowControls from "@/modules/app-behavior/window/WindowControls";
+import type { NewPanelKind } from "@/modules/workspaces";
+import { LayoutsMenu, PanelsMenu } from "@/modules/workspaces/ui";
 import { useDashboardStore } from "@/stores/dashboard";
 import { useFilterStore } from "@/stores/filter";
 import { isMac } from "../platform";

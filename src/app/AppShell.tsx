@@ -1,10 +1,10 @@
-import SearchBar from "@/features/organization/search/SearchBar";
-import Dashboard from "@/features/first-use/dashboard/Dashboard";
+import SearchBar from "@/modules/organization/search/SearchBar";
+import Dashboard from "@/modules/first-use/dashboard/Dashboard";
 import {
   SettingsPage,
   useSettingsPage,
-} from "@/features/personalization/settings";
-import { useAppDock } from "@/features/workspaces";
+} from "@/modules/personalization/settings";
+import { useAppDock } from "@/modules/workspaces";
 import AppDock from "./workspace/AppDock";
 import { useDashboardStore } from "@/stores/dashboard";
 import GlobalOverlays from "./GlobalOverlays";

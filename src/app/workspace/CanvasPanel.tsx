@@ -1,11 +1,11 @@
 import type { IDockviewPanelProps } from "dockview-react";
 import Canvas from "@/engine/canvas/Canvas";
 import type { ViewportSlots } from "@/engine/viewport/slots";
-import { ViewportContextMenu } from "@/features/canvas/context-menu/ViewportContextMenu";
-import Breadcrumbs from "@/features/navigation/breadcrumbs/Breadcrumbs";
-import RadialMenu from "@/features/personalization/quick-actions/RadialMenu";
-import Toolbar from "@/features/canvas/toolbar/Toolbar";
-import { useGroupCollapsed } from "@/features/workspaces";
+import { ViewportContextMenu } from "@/modules/canvas/context-menu/ViewportContextMenu";
+import Breadcrumbs from "@/modules/navigation/breadcrumbs/Breadcrumbs";
+import RadialMenu from "@/modules/personalization/quick-actions/RadialMenu";
+import Toolbar from "@/modules/canvas/toolbar/Toolbar";
+import { useGroupCollapsed } from "@/modules/workspaces";
 import { useCanvasStore } from "@/stores/canvas";
 
 // Module-level, so the slot components keep one identity and never remount between renders.

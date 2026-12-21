@@ -1,13 +1,13 @@
 import ConfirmDialog from "@/components/ConfirmDialog";
-import ImagePicker from "@/features/content/library/ImagePicker";
-import ImportDialogs from "@/features/content/import/ImportDialogs";
-import UrlImportDialog from "@/features/content/import/UrlImportDialog";
-import Notices from "@/features/personalization/notices/Notices";
-import BatchRenameDialog from "@/features/editing/batch-rename/BatchRenameDialog";
-import ClipboardShortcuts from "@/features/editing/clipboard/ClipboardShortcuts";
-import DeleteShortcut from "@/features/safety/trash/DeleteShortcut";
-import TrashDialog from "@/features/safety/trash/TrashDialog";
-import Hotkeys from "@/features/canvas/toolbar/Hotkeys";
+import ImagePicker from "@/modules/content/library/ImagePicker";
+import ImportDialogs from "@/modules/content/import/ImportDialogs";
+import UrlImportDialog from "@/modules/content/import/UrlImportDialog";
+import Notices from "@/modules/personalization/notices/Notices";
+import BatchRenameDialog from "@/modules/editing/batch-rename/BatchRenameDialog";
+import ClipboardShortcuts from "@/modules/editing/clipboard/ClipboardShortcuts";
+import DeleteShortcut from "@/modules/safety/trash/DeleteShortcut";
+import TrashDialog from "@/modules/safety/trash/TrashDialog";
+import Hotkeys from "@/modules/canvas/toolbar/Hotkeys";
 
 /** Dialogs and keyboard listeners that live above every page. */
 export default function GlobalOverlays() {

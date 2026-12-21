@@ -1,4 +1,4 @@
-import { PanelTab } from "@/features/workspaces/ui";
+import { PanelTab } from "@/modules/workspaces/ui";
 import CanvasPanel from "./CanvasPanel";
 import DetailsPanelHost from "./DetailsPanelHost";
 import LibraryPanel from "./LibraryPanel";

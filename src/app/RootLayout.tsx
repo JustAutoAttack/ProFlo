@@ -4,16 +4,16 @@ import {
   IconAccentSync,
   LookSync,
   SettingsSync,
-} from "@/features/personalization/settings";
-import BackupEvents from "@/features/safety/backup/BackupEvents";
-import FirstRunSetup from "@/features/first-use/wizard/FirstRunSetup";
-import LifecycleEvents from "@/features/app-behavior/lifecycle/LifecycleEvents";
-import UpdateDialog from "@/features/app-behavior/updates/UpdateDialog";
-import BackupManagerDialog from "@/features/safety/backup/BackupManagerDialog";
-import ChangelogDialog from "@/features/personalization/changelog/ChangelogDialog";
-import UpdateEvents from "@/features/app-behavior/updates/UpdateEvents";
+} from "@/modules/personalization/settings";
+import BackupEvents from "@/modules/safety/backup/BackupEvents";
+import FirstRunSetup from "@/modules/first-use/wizard/FirstRunSetup";
+import LifecycleEvents from "@/modules/app-behavior/lifecycle/LifecycleEvents";
+import UpdateDialog from "@/modules/app-behavior/updates/UpdateDialog";
+import BackupManagerDialog from "@/modules/safety/backup/BackupManagerDialog";
+import ChangelogDialog from "@/modules/personalization/changelog/ChangelogDialog";
+import UpdateEvents from "@/modules/app-behavior/updates/UpdateEvents";
 import PersistSync from "./sync/PersistSync";
-import WindowSync from "@/features/app-behavior/window/WindowSync";
+import WindowSync from "@/modules/app-behavior/window/WindowSync";
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

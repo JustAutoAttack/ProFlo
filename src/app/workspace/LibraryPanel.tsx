@@ -1,7 +1,7 @@
 import type { IDockviewPanelProps } from "dockview-react";
-import ExpandToSelection from "@/features/navigation/tree/ExpandToSelection";
-import TreePanel from "@/features/navigation/tree/TreePanel";
-import { FollowingCanvas } from "@/features/workspaces/ui";
+import ExpandToSelection from "@/modules/navigation/tree/ExpandToSelection";
+import TreePanel from "@/modules/navigation/tree/TreePanel";
+import { FollowingCanvas } from "@/modules/workspaces/ui";
 
 export default function LibraryPanel(props: IDockviewPanelProps) {
   return (

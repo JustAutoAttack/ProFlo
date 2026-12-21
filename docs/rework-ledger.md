@@ -1,6 +1,6 @@
 # Rework Ledger (Frontend)
 
-_Generated 2026-12-21T11:43:19.929Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
+_Generated 2026-12-21T11:50:49.983Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
 
 Limits: .tsx 250 lines, other TS and Rust (non-test lines) 400. Tests are exempt. A second component under 40 lines may stay in its host file.
 Importers count non-test files only. Cross-layer counts importers in a different top-level layer.
@@ -125,205 +125,6 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/engine/viewport/ui/TextEditOverlay.tsx` | 28 | 28 | - | 1 | 0 | Keep |  |
 | `src/engine/viewport/ui/ZoomPanel.tsx` | 139 | 139 | - | 1 | 0 | Keep |  |
 | `src/engine/viewport/useViewport.ts` | 127 | 127 | - | 2 | 0 | Keep |  |
-| `src/features/app-behavior/lifecycle/LifecycleEvents.tsx` | 123 | 123 | ipc | 1 | 1 | Keep |  |
-| `src/features/app-behavior/lifecycle/actions.ts` | 36 | 36 | - | 4 | 3 | Keep |  |
-| `src/features/app-behavior/updates/UpdateDialog.tsx` | 131 | 131 | - | 1 | 1 | Keep |  |
-| `src/features/app-behavior/updates/UpdateEvents.tsx` | 34 | 34 | no-jsx | 1 | 1 | Keep |  |
-| `src/features/app-behavior/window/WindowControls.tsx` | 42 | 42 | ipc | 2 | 2 | Keep |  |
-| `src/features/app-behavior/window/WindowSwitcher.tsx` | 64 | 64 | ipc | 1 | 1 | Fence | Separate OS windows are After 1.0 (section 7). |
-| `src/features/app-behavior/window/WindowSync.tsx` | 29 | 29 | no-jsx; ipc | 1 | 1 | Review | Multi-window plumbing. Decide together with WindowSwitcher. |
-| `src/features/canvas/context-menu/Flyout.tsx` | 64 | 64 | - | 1 | 0 | Keep |  |
-| `src/features/canvas/context-menu/Heading.tsx` | 10 | 10 | - | 4 | 0 | Keep |  |
-| `src/features/canvas/context-menu/ViewportContextMenu.tsx` | 86 | 86 | - | 1 | 1 | Keep |  |
-| `src/features/canvas/context-menu/menuModel.ts` | 102 | 102 | - | 5 | 0 | Keep |  |
-| `src/features/canvas/context-menu/sections/AddSection.tsx` | 48 | 48 | - | 1 | 0 | Keep |  |
-| `src/features/canvas/context-menu/sections/ArrangeSection.tsx` | 43 | 43 | - | 1 | 0 | Keep |  |
-| `src/features/canvas/context-menu/sections/EditSection.tsx` | 88 | 88 | - | 1 | 0 | Keep |  |
-| `src/features/canvas/context-menu/sections/SpacesSection.tsx` | 87 | 87 | - | 1 | 0 | Keep |  |
-| `src/features/canvas/steps/StepPanel.tsx` | 245 | 245 | split: Snap(97) | 1 | 0 | Fence | Not in the Product Doc. |
-| `src/features/canvas/toolbar/Hotkeys.tsx` | 156 | 156 | no-jsx; ipc | 1 | 1 | Keep |  |
-| `src/features/canvas/toolbar/Toolbar.tsx` | 409 | 409 | over 250; split: BrushPresets(68), BrushOptions(112), EraserOptions(56) | 1 | 1 | Keep |  |
-| `src/features/content/import/ImportDialogs.tsx` | 74 | 74 | - | 1 | 1 | Keep |  |
-| `src/features/content/import/UrlImportDialog.tsx` | 70 | 70 | split: UrlForm(60) | 1 | 1 | Fence | URL import is not in the Product Doc. |
-| `src/features/content/library/ImagePicker.tsx` | 141 | 141 | split: Picker(119); ipc | 1 | 1 | Keep |  |
-| `src/features/editing/actions.ts` | 28 | 28 | - | 13 | 12 | Keep |  |
-| `src/features/editing/batch-rename/BatchRenameDialog.tsx` | 133 | 133 | split: Body(92) | 1 | 1 | Fence | Not in the Product Doc. |
-| `src/features/editing/clipboard/ClipboardShortcuts.tsx` | 97 | 97 | no-jsx; ipc | 1 | 1 | Keep |  |
-| `src/features/editing/clipboard/clipboardActions.ts` | 183 | 183 | - | 1 | 0 | Keep |  |
-| `src/features/editing/clipboard/pasteLayout.ts` | 39 | 39 | - | 1 | 0 | Keep |  |
-| `src/features/editing/selection/actionHelpers.ts` | 29 | 29 | - | 4 | 2 | Keep |  |
-| `src/features/editing/transform/transform.ts` | 66 | 66 | - | 2 | 2 | Keep |  |
-| `src/features/first-use/dashboard/BackgroundMenu.tsx` | 126 | 126 | - | 1 | 0 | Fence | Dashboard backgrounds are not in the Product Doc. |
-| `src/features/first-use/dashboard/Dashboard.tsx` | 59 | 59 | - | 1 | 1 | Keep |  |
-| `src/features/first-use/dashboard/DashboardBackdrop.tsx` | 55 | 55 | - | 1 | 0 | Keep |  |
-| `src/features/first-use/dashboard/KindIcon.tsx` | 25 | 25 | - | 2 | 0 | Keep |  |
-| `src/features/first-use/dashboard/NewProjectDialog.tsx` | 64 | 64 | - | 1 | 0 | Keep |  |
-| `src/features/first-use/dashboard/ProjectCard.tsx` | 105 | 105 | - | 1 | 0 | Keep |  |
-| `src/features/first-use/dashboard/ProjectEditor.tsx` | 118 | 118 | - | 1 | 0 | Keep |  |
-| `src/features/first-use/dashboard/ProjectStatLine.tsx` | 25 | 25 | - | 1 | 0 | Keep |  |
-| `src/features/first-use/dashboard/ProjectsSection.tsx` | 87 | 87 | - | 1 | 0 | Keep |  |
-| `src/features/first-use/dashboard/dashboardStats.test.ts` | 24 | 24 | - | 0 | 0 | Keep |  |
-| `src/features/first-use/dashboard/dashboardStats.ts` | 77 | 77 | - | 5 | 0 | Keep |  |
-| `src/features/first-use/dashboard/projectActions.ts` | 17 | 17 | - | 1 | 0 | Keep |  |
-| `src/features/first-use/dashboard/useDashboardEscape.ts` | 18 | 18 | - | 1 | 0 | Keep |  |
-| `src/features/first-use/dashboard/useProjectSummaries.ts` | 10 | 10 | - | 1 | 0 | Keep |  |
-| `src/features/first-use/wizard/FirstRunSetup.tsx` | 452 | 452 | over 250; split: Progress(48), Welcome(325); ipc | 1 | 1 | Keep |  |
-| `src/features/navigation/breadcrumbs/Breadcrumbs.tsx` | 89 | 89 | - | 1 | 1 | Keep |  |
-| `src/features/navigation/linked/navigateActions.ts` | 55 | 55 | - | 1 | 1 | Keep |  |
-| `src/features/navigation/tree/ExpandToSelection.tsx` | 21 | 21 | - | 1 | 1 | Keep |  |
-| `src/features/navigation/tree/TreeMenu.tsx` | 212 | 212 | - | 1 | 0 | Keep |  |
-| `src/features/navigation/tree/TreeNode.tsx` | 236 | 236 | - | 1 | 0 | Keep |  |
-| `src/features/navigation/tree/TreePanel.tsx` | 207 | 207 | - | 1 | 1 | Keep |  |
-| `src/features/navigation/tree/TreeRenameInput.tsx` | 33 | 33 | - | 1 | 0 | Keep |  |
-| `src/features/navigation/tree/dragFeedback.ts` | 84 | 84 | - | 1 | 0 | Keep |  |
-| `src/features/navigation/tree/treeActions.ts` | 136 | 136 | - | 2 | 0 | Keep |  |
-| `src/features/navigation/tree/types.ts` | 15 | 15 | - | 3 | 0 | Keep |  |
-| `src/features/organization/auto-layout/ArrangePanel.tsx` | 40 | 40 | - | 1 | 1 | Keep |  |
-| `src/features/organization/search/SearchBar.tsx` | 140 | 140 | - | 1 | 1 | Keep |  |
-| `src/features/organization/spaces/spaceActions.ts` | 105 | 105 | - | 1 | 1 | Keep |  |
-| `src/features/organization/spaces/spaceRules.test.ts` | 26 | 26 | - | 0 | 0 | Keep |  |
-| `src/features/organization/spaces/spaceRules.ts` | 41 | 41 | - | 2 | 1 | Keep |  |
-| `src/features/personalization/appearance/IconAccentSync.tsx` | 49 | 49 | no-jsx | 1 | 0 | Keep |  |
-| `src/features/personalization/appearance/LookSync.tsx` | 24 | 24 | no-jsx | 1 | 0 | Keep |  |
-| `src/features/personalization/appearance/PlainColorsIndicator.tsx` | 23 | 23 | - | 1 | 0 | Keep |  |
-| `src/features/personalization/changelog/ChangelogDialog.tsx` | 31 | 31 | - | 1 | 1 | Keep |  |
-| `src/features/personalization/changelog/ChangelogView.tsx` | 137 | 137 | - | 1 | 0 | Review | Check for inline parsing that duplicates model/changelog.ts. |
-| `src/features/personalization/changelog/changelogStore.ts` | 15 | 15 | - | 4 | 1 | Keep |  |
-| `src/features/personalization/notices/Notices.tsx` | 63 | 63 | - | 2 | 2 | Keep |  |
-| `src/features/personalization/quick-actions/QuickSlotPicker.tsx` | 360 | 360 | over 250 | 1 | 0 | Keep |  |
-| `src/features/personalization/quick-actions/RadialMenu.tsx` | 247 | 247 | - | 1 | 1 | Keep |  |
-| `src/features/personalization/quick-actions/RadialOptions.tsx` | 79 | 79 | - | 1 | 0 | Keep |  |
-| `src/features/personalization/quick-actions/quickSlotModel.tsx` | 199 | 199 | - | 2 | 0 | Keep |  |
-| `src/features/personalization/quick-actions/runQuickSlot.ts` | 85 | 85 | - | 2 | 1 | Keep |  |
-| `src/features/personalization/settings/SettingRow.tsx` | 35 | 35 | - | 10 | 1 | Keep |  |
-| `src/features/personalization/settings/SettingsButton.tsx` | 37 | 37 | - | 1 | 0 | Keep |  |
-| `src/features/personalization/settings/SettingsPage.tsx` | 257 | 257 | over 250 | 1 | 0 | Keep |  |
-| `src/features/personalization/settings/SettingsSearch.tsx` | 46 | 46 | - | 1 | 0 | Keep |  |
-| `src/features/personalization/settings/SettingsSync.tsx` | 34 | 34 | no-jsx | 1 | 0 | Keep |  |
-| `src/features/personalization/settings/Subsection.tsx` | 20 | 20 | - | 9 | 0 | Keep |  |
-| `src/features/personalization/settings/index.ts` | 9 | 9 | - | 3 | 3 | Keep |  |
-| `src/features/personalization/settings/matching.ts` | 26 | 26 | - | 3 | 0 | Keep |  |
-| `src/features/personalization/settings/pageStore.ts` | 27 | 27 | - | 9 | 1 | Keep |  |
-| `src/features/personalization/settings/sections/AboutSection.tsx` | 37 | 37 | - | 1 | 0 | Keep |  |
-| `src/features/personalization/settings/sections/AppearanceSection.tsx` | 357 | 357 | over 250 | 1 | 0 | Keep |  |
-| `src/features/personalization/settings/sections/DiagnosticsSection.tsx` | 43 | 43 | - | 1 | 0 | Keep |  |
-| `src/features/personalization/settings/sections/GeneralSection.tsx` | 115 | 115 | ipc | 1 | 0 | Keep |  |
-| `src/features/personalization/settings/sections/LibrarySection.tsx` | 128 | 128 | ipc | 1 | 0 | Keep |  |
-| `src/features/personalization/settings/sections/NoticesSection.tsx` | 59 | 59 | - | 1 | 0 | Keep |  |
-| `src/features/personalization/settings/sections/ProfileSection.tsx` | 46 | 46 | - | 1 | 0 | Keep |  |
-| `src/features/personalization/settings/sections/ShortcutsSection.tsx` | 193 | 193 | - | 1 | 0 | Keep |  |
-| `src/features/personalization/settings/sections/TagManagerSection.tsx` | 197 | 197 | split: CreateTag(47), TagRow(100) | 1 | 0 | Keep |  |
-| `src/features/personalization/settings/sections/WorkspaceSection.tsx` | 132 | 132 | - | 1 | 0 | Keep |  |
-| `src/features/personalization/settings/types.ts` | 3 | 3 | - | 2 | 0 | Keep |  |
-| `src/features/personalization/shortcuts/ShortcutCaptureDialog.tsx` | 228 | 228 | split: Capture(173) | 1 | 0 | Keep |  |
-| `src/features/safety/backup/BackupEvents.tsx` | 81 | 81 | no-jsx; ipc | 1 | 1 | Keep |  |
-| `src/features/safety/backup/BackupLimits.tsx` | 47 | 47 | - | 1 | 0 | Keep |  |
-| `src/features/safety/backup/BackupManagerDialog.tsx` | 606 | 606 | over 250; ipc | 1 | 1 | Keep |  |
-| `src/features/safety/backup/BackupMeter.tsx` | 38 | 38 | - | 1 | 1 | Keep |  |
-| `src/features/safety/backup/restore.ts` | 126 | 126 | - | 2 | 0 | Keep |  |
-| `src/features/safety/backup/sizes.ts` | 7 | 7 | - | 1 | 0 | Keep |  |
-| `src/features/safety/project-files/projectFiles.ts` | 88 | 88 | - | 5 | 4 | Keep |  |
-| `src/features/safety/storage/StorageBar.tsx` | 32 | 32 | - | 2 | 0 | Keep |  |
-| `src/features/safety/storage/StorageOverview.tsx` | 39 | 39 | ipc | 1 | 1 | Keep |  |
-| `src/features/safety/storage/StorageSummary.tsx` | 44 | 44 | split: StorageList(20) | 2 | 0 | Keep |  |
-| `src/features/safety/storage/StorageSwatch.tsx` | 40 | 40 | - | 2 | 0 | Keep |  |
-| `src/features/safety/storage/kinds.ts` | 28 | 28 | - | 4 | 0 | Keep |  |
-| `src/features/safety/storage/trash.ts` | 38 | 38 | - | 1 | 0 | Keep |  |
-| `src/features/safety/storage/useFootprint.ts` | 32 | 32 | - | 3 | 2 | Keep |  |
-| `src/features/safety/storage/useStorage.ts` | 68 | 68 | - | 3 | 0 | Keep |  |
-| `src/features/safety/storage/useUnused.ts` | 29 | 29 | - | 1 | 0 | Keep |  |
-| `src/features/safety/trash/DeleteShortcut.tsx` | 59 | 59 | no-jsx | 1 | 1 | Keep |  |
-| `src/features/safety/trash/TrashButton.tsx` | 27 | 27 | - | 1 | 1 | Keep |  |
-| `src/features/safety/trash/TrashDialog.tsx` | 133 | 133 | - | 1 | 1 | Keep |  |
-| `src/features/safety/trash/deleteActions.ts` | 98 | 98 | - | 1 | 1 | Keep |  |
-| `src/features/workspaces/details/DetailsPanel.tsx` | 36 | 36 | - | 2 | 1 | Keep |  |
-| `src/features/workspaces/details/Developer.tsx` | 34 | 34 | - | 2 | 0 | Fence | Imported by ItemDetails. Move as-is. |
-| `src/features/workspaces/details/MultiDetails.tsx` | 81 | 81 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/annotation/DrawingFields.tsx` | 51 | 51 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/annotation/TextBoxSection.tsx` | 45 | 45 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/annotation/TextFields.tsx` | 40 | 40 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/annotation/TypographySection.tsx` | 139 | 139 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/annotation/annotationEdits.test.ts` | 45 | 45 | - | 0 | 0 | Keep |  |
-| `src/features/workspaces/details/annotation/annotationEdits.ts` | 25 | 25 | - | 2 | 0 | Keep |  |
-| `src/features/workspaces/details/annotation/annotationShared.ts` | 8 | 8 | - | 4 | 0 | Keep |  |
-| `src/features/workspaces/details/developerRows.ts` | 61 | 61 | - | 1 | 0 | Fence | Goes with Developer. |
-| `src/features/workspaces/details/fields/ColorField.tsx` | 58 | 58 | - | 4 | 0 | Keep |  |
-| `src/features/workspaces/details/fields/ColorPicker.tsx` | 38 | 38 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/fields/CoverField.tsx` | 61 | 61 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/fields/HexInput.tsx` | 44 | 44 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/fields/ThumbnailField.tsx` | 106 | 106 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/fields/TitleField.tsx` | 30 | 30 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/fields/colorPresets.ts` | 13 | 13 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/fields/hexEdit.test.ts` | 30 | 30 | - | 0 | 0 | Keep |  |
-| `src/features/workspaces/details/fields/hexEdit.ts` | 15 | 15 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/fields/useCommitOnRelease.test.ts` | 29 | 29 | - | 0 | 0 | Keep |  |
-| `src/features/workspaces/details/fields/useCommitOnRelease.ts` | 41 | 41 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/index.ts` | 2 | 2 | - | 0 | 0 | Keep | Unused barrel. DetailsPanelHost should import from it (R2). |
-| `src/features/workspaces/details/item/ItemActions.tsx` | 117 | 117 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/item/ItemDetails.test.tsx` | 142 | 142 | - | 0 | 0 | Keep |  |
-| `src/features/workspaces/details/item/ItemDetails.tsx` | 143 | 143 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/item/ItemInfo.tsx` | 58 | 58 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/item/KindHeader.tsx` | 30 | 30 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/item/LinkedNotice.tsx` | 72 | 72 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/item/itemKind.test.ts` | 16 | 16 | - | 0 | 0 | Keep |  |
-| `src/features/workspaces/details/item/itemKind.ts` | 20 | 20 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/item/itemTypes.ts` | 7 | 7 | - | 6 | 0 | Keep |  |
-| `src/features/workspaces/details/sections/HideInTreeToggle.tsx` | 23 | 23 | - | 1 | 0 | Fence | Not in the Product Doc. Rust set_hide_in_tree is live. |
-| `src/features/workspaces/details/sections/ImageAdjust.tsx` | 77 | 77 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/sections/ImportedFrom.tsx` | 73 | 73 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/sections/NumberField.tsx` | 54 | 54 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/sections/SpaceAppearance.tsx` | 45 | 45 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/sections/TagRow.tsx` | 57 | 57 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/sections/TagsSection.tsx` | 113 | 113 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/sections/TransformSection.tsx` | 133 | 133 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/sections/cropMath.test.ts` | 37 | 37 | - | 0 | 0 | Keep |  |
-| `src/features/workspaces/details/sections/cropMath.ts` | 52 | 52 | - | 2 | 0 | Keep |  |
-| `src/features/workspaces/details/sections/resizeRect.test.ts` | 28 | 28 | - | 0 | 0 | Keep |  |
-| `src/features/workspaces/details/sections/resizeRect.ts` | 23 | 23 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/sections/suggestTags.test.ts` | 22 | 22 | - | 0 | 0 | Keep |  |
-| `src/features/workspaces/details/sections/suggestTags.ts` | 18 | 18 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/details/sections/tagStyles.ts` | 3 | 3 | - | 2 | 0 | Keep |  |
-| `src/features/workspaces/dock/AddToDock.tsx` | 121 | 121 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/dock/TabOverflow.tsx` | 98 | 98 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/dock/collapse/applyCollapse.ts` | 69 | 69 | - | 4 | 0 | Keep |  |
-| `src/features/workspaces/dock/collapse/collapseConstants.ts` | 9 | 9 | - | 3 | 0 | Keep |  |
-| `src/features/workspaces/dock/collapse/collapseStore.ts` | 67 | 67 | - | 9 | 0 | Keep |  |
-| `src/features/workspaces/dock/collapse/gridPlan.test.ts` | 67 | 67 | - | 0 | 0 | Keep |  |
-| `src/features/workspaces/dock/collapse/gridPlan.ts` | 67 | 67 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/dock/collapse/useGroupCollapsed.ts` | 14 | 14 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/dock/defaultLayout.ts` | 25 | 25 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/dock/dockAccess.ts` | 13 | 13 | - | 2 | 0 | Keep |  |
-| `src/features/workspaces/dock/dockConfig.ts` | 15 | 15 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/dock/useAppDock.ts` | 156 | 156 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/dock/useDockMaximize.ts` | 37 | 37 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/dock/useHiddenTabs.ts` | 57 | 57 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/focus/FocusButton.tsx` | 38 | 38 | - | 1 | 1 | Keep |  |
-| `src/features/workspaces/index.ts` | 37 | 37 | - | 12 | 11 | Keep |  |
-| `src/features/workspaces/layouts/LayoutRow.tsx` | 80 | 80 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/layouts/LayoutsMenu.tsx` | 169 | 169 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/layouts/SaveLayoutForm.tsx` | 46 | 46 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/layouts/SavedLayouts.tsx` | 120 | 120 | split: LayoutRow(87) | 1 | 1 | Keep |  |
-| `src/features/workspaces/layouts/layoutSignature.ts` | 10 | 10 | - | 2 | 0 | Keep |  |
-| `src/features/workspaces/layouts/layoutState.ts` | 6 | 6 | - | 3 | 0 | Keep |  |
-| `src/features/workspaces/layouts/layoutsStore.ts` | 180 | 180 | - | 6 | 0 | Keep |  |
-| `src/features/workspaces/layouts/normalizeLayout.test.ts` | 31 | 31 | - | 0 | 0 | Keep |  |
-| `src/features/workspaces/layouts/normalizeLayout.ts` | 21 | 21 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/layouts/parseLayouts.ts` | 62 | 62 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/layouts/resetLayout.ts` | 14 | 14 | - | 3 | 0 | Keep |  |
-| `src/features/workspaces/layouts/types.ts` | 9 | 9 | - | 3 | 0 | Keep |  |
-| `src/features/workspaces/panels/FollowingCanvas.tsx` | 33 | 33 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/panels/HeaderActions.tsx` | 114 | 114 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/panels/PanelTab.tsx` | 63 | 63 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/panels/PanelsMenu.tsx` | 137 | 137 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/panels/layoutPersistence.ts` | 17 | 17 | - | 2 | 0 | Keep |  |
-| `src/features/workspaces/panels/panelActions.test.ts` | 15 | 15 | - | 0 | 0 | Keep |  |
-| `src/features/workspaces/panels/panelActions.tsx` | 119 | 119 | no-jsx | 5 | 0 | Keep |  |
-| `src/features/workspaces/panels/panelDefs.tsx` | 43 | 43 | - | 8 | 0 | Keep |  |
-| `src/features/workspaces/ui.ts` | 6 | 6 | - | 4 | 4 | Keep |  |
-| `src/features/workspaces/viewports/newProject.ts` | 10 | 10 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/viewports/openViewport.ts` | 14 | 14 | - | 2 | 0 | Keep |  |
-| `src/features/workspaces/viewports/pathToSpace.test.ts` | 24 | 24 | - | 0 | 0 | Keep |  |
-| `src/features/workspaces/viewports/pathToSpace.ts` | 20 | 20 | - | 1 | 0 | Keep |  |
 | `src/ipc/app.ts` | 19 | 19 | - | 3 | 3 | Keep |  |
 | `src/ipc/assets.ts` | 129 | 129 | - | 7 | 7 | Keep |  |
 | `src/ipc/backup.ts` | 135 | 135 | - | 8 | 8 | Keep |  |
@@ -400,6 +201,205 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/model/thumbnailMode.test.ts` | 41 | 41 | - | 0 | 0 | Keep |  |
 | `src/model/thumbnailMode.ts` | 116 | 116 | - | 9 | 6 | Keep |  |
 | `src/model/trash.test.ts` | 80 | 80 | - | 0 | 0 | Keep |  |
+| `src/modules/app-behavior/lifecycle/LifecycleEvents.tsx` | 123 | 123 | ipc | 1 | 1 | Keep |  |
+| `src/modules/app-behavior/lifecycle/actions.ts` | 36 | 36 | - | 4 | 0 | Keep |  |
+| `src/modules/app-behavior/updates/UpdateDialog.tsx` | 131 | 131 | - | 1 | 1 | Keep |  |
+| `src/modules/app-behavior/updates/UpdateEvents.tsx` | 34 | 34 | no-jsx | 1 | 1 | Keep |  |
+| `src/modules/app-behavior/window/WindowControls.tsx` | 42 | 42 | ipc | 2 | 1 | Keep |  |
+| `src/modules/app-behavior/window/WindowSwitcher.tsx` | 64 | 64 | ipc | 1 | 1 | Fence | Separate OS windows are After 1.0 (section 7). |
+| `src/modules/app-behavior/window/WindowSync.tsx` | 29 | 29 | no-jsx; ipc | 1 | 1 | Review | Multi-window plumbing. Decide together with WindowSwitcher. |
+| `src/modules/canvas/context-menu/Flyout.tsx` | 64 | 64 | - | 1 | 0 | Keep |  |
+| `src/modules/canvas/context-menu/Heading.tsx` | 10 | 10 | - | 4 | 0 | Keep |  |
+| `src/modules/canvas/context-menu/ViewportContextMenu.tsx` | 86 | 86 | - | 1 | 1 | Keep |  |
+| `src/modules/canvas/context-menu/menuModel.ts` | 102 | 102 | - | 5 | 0 | Keep |  |
+| `src/modules/canvas/context-menu/sections/AddSection.tsx` | 48 | 48 | - | 1 | 0 | Keep |  |
+| `src/modules/canvas/context-menu/sections/ArrangeSection.tsx` | 43 | 43 | - | 1 | 0 | Keep |  |
+| `src/modules/canvas/context-menu/sections/EditSection.tsx` | 88 | 88 | - | 1 | 0 | Keep |  |
+| `src/modules/canvas/context-menu/sections/SpacesSection.tsx` | 87 | 87 | - | 1 | 0 | Keep |  |
+| `src/modules/canvas/steps/StepPanel.tsx` | 245 | 245 | split: Snap(97) | 1 | 0 | Fence | Not in the Product Doc. |
+| `src/modules/canvas/toolbar/Hotkeys.tsx` | 156 | 156 | no-jsx; ipc | 1 | 1 | Keep |  |
+| `src/modules/canvas/toolbar/Toolbar.tsx` | 409 | 409 | over 250; split: BrushPresets(68), BrushOptions(112), EraserOptions(56) | 1 | 1 | Keep |  |
+| `src/modules/content/import/ImportDialogs.tsx` | 74 | 74 | - | 1 | 1 | Keep |  |
+| `src/modules/content/import/UrlImportDialog.tsx` | 70 | 70 | split: UrlForm(60) | 1 | 1 | Fence | URL import is not in the Product Doc. |
+| `src/modules/content/library/ImagePicker.tsx` | 141 | 141 | split: Picker(119); ipc | 1 | 1 | Keep |  |
+| `src/modules/editing/actions.ts` | 28 | 28 | - | 13 | 0 | Keep |  |
+| `src/modules/editing/batch-rename/BatchRenameDialog.tsx` | 133 | 133 | split: Body(92) | 1 | 1 | Fence | Not in the Product Doc. |
+| `src/modules/editing/clipboard/ClipboardShortcuts.tsx` | 97 | 97 | no-jsx; ipc | 1 | 1 | Keep |  |
+| `src/modules/editing/clipboard/clipboardActions.ts` | 183 | 183 | - | 1 | 0 | Keep |  |
+| `src/modules/editing/clipboard/pasteLayout.ts` | 39 | 39 | - | 1 | 0 | Keep |  |
+| `src/modules/editing/selection/actionHelpers.ts` | 29 | 29 | - | 4 | 0 | Keep |  |
+| `src/modules/editing/transform/transform.ts` | 66 | 66 | - | 2 | 0 | Keep |  |
+| `src/modules/first-use/dashboard/BackgroundMenu.tsx` | 126 | 126 | - | 1 | 0 | Fence | Dashboard backgrounds are not in the Product Doc. |
+| `src/modules/first-use/dashboard/Dashboard.tsx` | 59 | 59 | - | 1 | 1 | Keep |  |
+| `src/modules/first-use/dashboard/DashboardBackdrop.tsx` | 55 | 55 | - | 1 | 0 | Keep |  |
+| `src/modules/first-use/dashboard/KindIcon.tsx` | 25 | 25 | - | 2 | 0 | Keep |  |
+| `src/modules/first-use/dashboard/NewProjectDialog.tsx` | 64 | 64 | - | 1 | 0 | Keep |  |
+| `src/modules/first-use/dashboard/ProjectCard.tsx` | 105 | 105 | - | 1 | 0 | Keep |  |
+| `src/modules/first-use/dashboard/ProjectEditor.tsx` | 118 | 118 | - | 1 | 0 | Keep |  |
+| `src/modules/first-use/dashboard/ProjectStatLine.tsx` | 25 | 25 | - | 1 | 0 | Keep |  |
+| `src/modules/first-use/dashboard/ProjectsSection.tsx` | 87 | 87 | - | 1 | 0 | Keep |  |
+| `src/modules/first-use/dashboard/dashboardStats.test.ts` | 24 | 24 | - | 0 | 0 | Keep |  |
+| `src/modules/first-use/dashboard/dashboardStats.ts` | 77 | 77 | - | 5 | 0 | Keep |  |
+| `src/modules/first-use/dashboard/projectActions.ts` | 17 | 17 | - | 1 | 0 | Keep |  |
+| `src/modules/first-use/dashboard/useDashboardEscape.ts` | 18 | 18 | - | 1 | 0 | Keep |  |
+| `src/modules/first-use/dashboard/useProjectSummaries.ts` | 10 | 10 | - | 1 | 0 | Keep |  |
+| `src/modules/first-use/wizard/FirstRunSetup.tsx` | 452 | 452 | over 250; split: Progress(48), Welcome(325); ipc | 1 | 1 | Keep |  |
+| `src/modules/navigation/breadcrumbs/Breadcrumbs.tsx` | 89 | 89 | - | 1 | 1 | Keep |  |
+| `src/modules/navigation/linked/navigateActions.ts` | 55 | 55 | - | 1 | 0 | Keep |  |
+| `src/modules/navigation/tree/ExpandToSelection.tsx` | 21 | 21 | - | 1 | 1 | Keep |  |
+| `src/modules/navigation/tree/TreeMenu.tsx` | 212 | 212 | - | 1 | 0 | Keep |  |
+| `src/modules/navigation/tree/TreeNode.tsx` | 236 | 236 | - | 1 | 0 | Keep |  |
+| `src/modules/navigation/tree/TreePanel.tsx` | 207 | 207 | - | 1 | 1 | Keep |  |
+| `src/modules/navigation/tree/TreeRenameInput.tsx` | 33 | 33 | - | 1 | 0 | Keep |  |
+| `src/modules/navigation/tree/dragFeedback.ts` | 84 | 84 | - | 1 | 0 | Keep |  |
+| `src/modules/navigation/tree/treeActions.ts` | 136 | 136 | - | 2 | 0 | Keep |  |
+| `src/modules/navigation/tree/types.ts` | 15 | 15 | - | 3 | 0 | Keep |  |
+| `src/modules/organization/auto-layout/ArrangePanel.tsx` | 40 | 40 | - | 1 | 0 | Keep |  |
+| `src/modules/organization/search/SearchBar.tsx` | 140 | 140 | - | 1 | 1 | Keep |  |
+| `src/modules/organization/spaces/spaceActions.ts` | 105 | 105 | - | 1 | 0 | Keep |  |
+| `src/modules/organization/spaces/spaceRules.test.ts` | 26 | 26 | - | 0 | 0 | Keep |  |
+| `src/modules/organization/spaces/spaceRules.ts` | 41 | 41 | - | 2 | 0 | Keep |  |
+| `src/modules/personalization/appearance/IconAccentSync.tsx` | 49 | 49 | no-jsx | 1 | 0 | Keep |  |
+| `src/modules/personalization/appearance/LookSync.tsx` | 24 | 24 | no-jsx | 1 | 0 | Keep |  |
+| `src/modules/personalization/appearance/PlainColorsIndicator.tsx` | 23 | 23 | - | 1 | 0 | Keep |  |
+| `src/modules/personalization/changelog/ChangelogDialog.tsx` | 31 | 31 | - | 1 | 1 | Keep |  |
+| `src/modules/personalization/changelog/ChangelogView.tsx` | 137 | 137 | - | 1 | 0 | Review | Check for inline parsing that duplicates model/changelog.ts. |
+| `src/modules/personalization/changelog/changelogStore.ts` | 15 | 15 | - | 4 | 1 | Keep |  |
+| `src/modules/personalization/notices/Notices.tsx` | 63 | 63 | - | 2 | 1 | Keep |  |
+| `src/modules/personalization/quick-actions/QuickSlotPicker.tsx` | 360 | 360 | over 250 | 1 | 0 | Keep |  |
+| `src/modules/personalization/quick-actions/RadialMenu.tsx` | 247 | 247 | - | 1 | 1 | Keep |  |
+| `src/modules/personalization/quick-actions/RadialOptions.tsx` | 79 | 79 | - | 1 | 0 | Keep |  |
+| `src/modules/personalization/quick-actions/quickSlotModel.tsx` | 199 | 199 | - | 2 | 0 | Keep |  |
+| `src/modules/personalization/quick-actions/runQuickSlot.ts` | 85 | 85 | - | 2 | 0 | Keep |  |
+| `src/modules/personalization/settings/SettingRow.tsx` | 35 | 35 | - | 10 | 0 | Keep |  |
+| `src/modules/personalization/settings/SettingsButton.tsx` | 37 | 37 | - | 1 | 0 | Keep |  |
+| `src/modules/personalization/settings/SettingsPage.tsx` | 257 | 257 | over 250 | 1 | 0 | Keep |  |
+| `src/modules/personalization/settings/SettingsSearch.tsx` | 46 | 46 | - | 1 | 0 | Keep |  |
+| `src/modules/personalization/settings/SettingsSync.tsx` | 34 | 34 | no-jsx | 1 | 0 | Keep |  |
+| `src/modules/personalization/settings/Subsection.tsx` | 20 | 20 | - | 9 | 0 | Keep |  |
+| `src/modules/personalization/settings/index.ts` | 9 | 9 | - | 3 | 3 | Keep |  |
+| `src/modules/personalization/settings/matching.ts` | 26 | 26 | - | 3 | 0 | Keep |  |
+| `src/modules/personalization/settings/pageStore.ts` | 27 | 27 | - | 9 | 1 | Keep |  |
+| `src/modules/personalization/settings/sections/AboutSection.tsx` | 37 | 37 | - | 1 | 0 | Keep |  |
+| `src/modules/personalization/settings/sections/AppearanceSection.tsx` | 357 | 357 | over 250 | 1 | 0 | Keep |  |
+| `src/modules/personalization/settings/sections/DiagnosticsSection.tsx` | 43 | 43 | - | 1 | 0 | Keep |  |
+| `src/modules/personalization/settings/sections/GeneralSection.tsx` | 115 | 115 | ipc | 1 | 0 | Keep |  |
+| `src/modules/personalization/settings/sections/LibrarySection.tsx` | 128 | 128 | ipc | 1 | 0 | Keep |  |
+| `src/modules/personalization/settings/sections/NoticesSection.tsx` | 59 | 59 | - | 1 | 0 | Keep |  |
+| `src/modules/personalization/settings/sections/ProfileSection.tsx` | 46 | 46 | - | 1 | 0 | Keep |  |
+| `src/modules/personalization/settings/sections/ShortcutsSection.tsx` | 193 | 193 | - | 1 | 0 | Keep |  |
+| `src/modules/personalization/settings/sections/TagManagerSection.tsx` | 197 | 197 | split: CreateTag(47), TagRow(100) | 1 | 0 | Keep |  |
+| `src/modules/personalization/settings/sections/WorkspaceSection.tsx` | 132 | 132 | - | 1 | 0 | Keep |  |
+| `src/modules/personalization/settings/types.ts` | 3 | 3 | - | 2 | 0 | Keep |  |
+| `src/modules/personalization/shortcuts/ShortcutCaptureDialog.tsx` | 228 | 228 | split: Capture(173) | 1 | 0 | Keep |  |
+| `src/modules/safety/backup/BackupEvents.tsx` | 81 | 81 | no-jsx; ipc | 1 | 1 | Keep |  |
+| `src/modules/safety/backup/BackupLimits.tsx` | 47 | 47 | - | 1 | 0 | Keep |  |
+| `src/modules/safety/backup/BackupManagerDialog.tsx` | 606 | 606 | over 250; ipc | 1 | 1 | Keep |  |
+| `src/modules/safety/backup/BackupMeter.tsx` | 38 | 38 | - | 1 | 1 | Keep |  |
+| `src/modules/safety/backup/restore.ts` | 126 | 126 | - | 2 | 0 | Keep |  |
+| `src/modules/safety/backup/sizes.ts` | 7 | 7 | - | 1 | 0 | Keep |  |
+| `src/modules/safety/project-files/projectFiles.ts` | 88 | 88 | - | 5 | 0 | Keep |  |
+| `src/modules/safety/storage/StorageBar.tsx` | 32 | 32 | - | 2 | 0 | Keep |  |
+| `src/modules/safety/storage/StorageOverview.tsx` | 39 | 39 | ipc | 1 | 0 | Keep |  |
+| `src/modules/safety/storage/StorageSummary.tsx` | 44 | 44 | split: StorageList(20) | 2 | 0 | Keep |  |
+| `src/modules/safety/storage/StorageSwatch.tsx` | 40 | 40 | - | 2 | 0 | Keep |  |
+| `src/modules/safety/storage/kinds.ts` | 28 | 28 | - | 4 | 0 | Keep |  |
+| `src/modules/safety/storage/trash.ts` | 38 | 38 | - | 1 | 0 | Keep |  |
+| `src/modules/safety/storage/useFootprint.ts` | 32 | 32 | - | 3 | 0 | Keep |  |
+| `src/modules/safety/storage/useStorage.ts` | 68 | 68 | - | 3 | 0 | Keep |  |
+| `src/modules/safety/storage/useUnused.ts` | 29 | 29 | - | 1 | 0 | Keep |  |
+| `src/modules/safety/trash/DeleteShortcut.tsx` | 59 | 59 | no-jsx | 1 | 1 | Keep |  |
+| `src/modules/safety/trash/TrashButton.tsx` | 27 | 27 | - | 1 | 1 | Keep |  |
+| `src/modules/safety/trash/TrashDialog.tsx` | 133 | 133 | - | 1 | 1 | Keep |  |
+| `src/modules/safety/trash/deleteActions.ts` | 98 | 98 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/DetailsPanel.tsx` | 36 | 36 | - | 2 | 1 | Keep |  |
+| `src/modules/workspaces/details/Developer.tsx` | 34 | 34 | - | 2 | 0 | Fence | Imported by ItemDetails. Move as-is. |
+| `src/modules/workspaces/details/MultiDetails.tsx` | 81 | 81 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/annotation/DrawingFields.tsx` | 51 | 51 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/annotation/TextBoxSection.tsx` | 45 | 45 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/annotation/TextFields.tsx` | 40 | 40 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/annotation/TypographySection.tsx` | 139 | 139 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/annotation/annotationEdits.test.ts` | 45 | 45 | - | 0 | 0 | Keep |  |
+| `src/modules/workspaces/details/annotation/annotationEdits.ts` | 25 | 25 | - | 2 | 0 | Keep |  |
+| `src/modules/workspaces/details/annotation/annotationShared.ts` | 8 | 8 | - | 4 | 0 | Keep |  |
+| `src/modules/workspaces/details/developerRows.ts` | 61 | 61 | - | 1 | 0 | Fence | Goes with Developer. |
+| `src/modules/workspaces/details/fields/ColorField.tsx` | 58 | 58 | - | 4 | 0 | Keep |  |
+| `src/modules/workspaces/details/fields/ColorPicker.tsx` | 38 | 38 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/fields/CoverField.tsx` | 61 | 61 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/fields/HexInput.tsx` | 44 | 44 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/fields/ThumbnailField.tsx` | 106 | 106 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/fields/TitleField.tsx` | 30 | 30 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/fields/colorPresets.ts` | 13 | 13 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/fields/hexEdit.test.ts` | 30 | 30 | - | 0 | 0 | Keep |  |
+| `src/modules/workspaces/details/fields/hexEdit.ts` | 15 | 15 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/fields/useCommitOnRelease.test.ts` | 29 | 29 | - | 0 | 0 | Keep |  |
+| `src/modules/workspaces/details/fields/useCommitOnRelease.ts` | 41 | 41 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/index.ts` | 2 | 2 | - | 0 | 0 | Keep | Unused barrel. DetailsPanelHost should import from it (R2). |
+| `src/modules/workspaces/details/item/ItemActions.tsx` | 117 | 117 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/item/ItemDetails.test.tsx` | 142 | 142 | - | 0 | 0 | Keep |  |
+| `src/modules/workspaces/details/item/ItemDetails.tsx` | 143 | 143 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/item/ItemInfo.tsx` | 58 | 58 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/item/KindHeader.tsx` | 30 | 30 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/item/LinkedNotice.tsx` | 72 | 72 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/item/itemKind.test.ts` | 16 | 16 | - | 0 | 0 | Keep |  |
+| `src/modules/workspaces/details/item/itemKind.ts` | 20 | 20 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/item/itemTypes.ts` | 7 | 7 | - | 6 | 0 | Keep |  |
+| `src/modules/workspaces/details/sections/HideInTreeToggle.tsx` | 23 | 23 | - | 1 | 0 | Fence | Not in the Product Doc. Rust set_hide_in_tree is live. |
+| `src/modules/workspaces/details/sections/ImageAdjust.tsx` | 77 | 77 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/sections/ImportedFrom.tsx` | 73 | 73 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/sections/NumberField.tsx` | 54 | 54 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/sections/SpaceAppearance.tsx` | 45 | 45 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/sections/TagRow.tsx` | 57 | 57 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/sections/TagsSection.tsx` | 113 | 113 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/sections/TransformSection.tsx` | 133 | 133 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/sections/cropMath.test.ts` | 37 | 37 | - | 0 | 0 | Keep |  |
+| `src/modules/workspaces/details/sections/cropMath.ts` | 52 | 52 | - | 2 | 0 | Keep |  |
+| `src/modules/workspaces/details/sections/resizeRect.test.ts` | 28 | 28 | - | 0 | 0 | Keep |  |
+| `src/modules/workspaces/details/sections/resizeRect.ts` | 23 | 23 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/sections/suggestTags.test.ts` | 22 | 22 | - | 0 | 0 | Keep |  |
+| `src/modules/workspaces/details/sections/suggestTags.ts` | 18 | 18 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/details/sections/tagStyles.ts` | 3 | 3 | - | 2 | 0 | Keep |  |
+| `src/modules/workspaces/dock/AddToDock.tsx` | 121 | 121 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/dock/TabOverflow.tsx` | 98 | 98 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/dock/collapse/applyCollapse.ts` | 69 | 69 | - | 4 | 0 | Keep |  |
+| `src/modules/workspaces/dock/collapse/collapseConstants.ts` | 9 | 9 | - | 3 | 0 | Keep |  |
+| `src/modules/workspaces/dock/collapse/collapseStore.ts` | 67 | 67 | - | 9 | 0 | Keep |  |
+| `src/modules/workspaces/dock/collapse/gridPlan.test.ts` | 67 | 67 | - | 0 | 0 | Keep |  |
+| `src/modules/workspaces/dock/collapse/gridPlan.ts` | 67 | 67 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/dock/collapse/useGroupCollapsed.ts` | 14 | 14 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/dock/defaultLayout.ts` | 25 | 25 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/dock/dockAccess.ts` | 13 | 13 | - | 2 | 0 | Keep |  |
+| `src/modules/workspaces/dock/dockConfig.ts` | 15 | 15 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/dock/useAppDock.ts` | 156 | 156 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/dock/useDockMaximize.ts` | 37 | 37 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/dock/useHiddenTabs.ts` | 57 | 57 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/focus/FocusButton.tsx` | 38 | 38 | - | 1 | 1 | Keep |  |
+| `src/modules/workspaces/index.ts` | 37 | 37 | - | 12 | 4 | Keep |  |
+| `src/modules/workspaces/layouts/LayoutRow.tsx` | 80 | 80 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/layouts/LayoutsMenu.tsx` | 169 | 169 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/layouts/SaveLayoutForm.tsx` | 46 | 46 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/layouts/SavedLayouts.tsx` | 120 | 120 | split: LayoutRow(87) | 1 | 0 | Keep |  |
+| `src/modules/workspaces/layouts/layoutSignature.ts` | 10 | 10 | - | 2 | 0 | Keep |  |
+| `src/modules/workspaces/layouts/layoutState.ts` | 6 | 6 | - | 3 | 0 | Keep |  |
+| `src/modules/workspaces/layouts/layoutsStore.ts` | 180 | 180 | - | 6 | 0 | Keep |  |
+| `src/modules/workspaces/layouts/normalizeLayout.test.ts` | 31 | 31 | - | 0 | 0 | Keep |  |
+| `src/modules/workspaces/layouts/normalizeLayout.ts` | 21 | 21 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/layouts/parseLayouts.ts` | 62 | 62 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/layouts/resetLayout.ts` | 14 | 14 | - | 3 | 0 | Keep |  |
+| `src/modules/workspaces/layouts/types.ts` | 9 | 9 | - | 3 | 0 | Keep |  |
+| `src/modules/workspaces/panels/FollowingCanvas.tsx` | 33 | 33 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/panels/HeaderActions.tsx` | 114 | 114 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/panels/PanelTab.tsx` | 63 | 63 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/panels/PanelsMenu.tsx` | 137 | 137 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/panels/layoutPersistence.ts` | 17 | 17 | - | 2 | 0 | Keep |  |
+| `src/modules/workspaces/panels/panelActions.test.ts` | 15 | 15 | - | 0 | 0 | Keep |  |
+| `src/modules/workspaces/panels/panelActions.tsx` | 119 | 119 | no-jsx | 5 | 0 | Keep |  |
+| `src/modules/workspaces/panels/panelDefs.tsx` | 43 | 43 | - | 8 | 0 | Keep |  |
+| `src/modules/workspaces/ui.ts` | 6 | 6 | - | 4 | 4 | Keep |  |
+| `src/modules/workspaces/viewports/newProject.ts` | 10 | 10 | - | 1 | 0 | Keep |  |
+| `src/modules/workspaces/viewports/openViewport.ts` | 14 | 14 | - | 2 | 0 | Keep |  |
+| `src/modules/workspaces/viewports/pathToSpace.test.ts` | 24 | 24 | - | 0 | 0 | Keep |  |
+| `src/modules/workspaces/viewports/pathToSpace.ts` | 20 | 20 | - | 1 | 0 | Keep |  |
 | `src/stores/assets.ts` | 44 | 44 | - | 12 | 10 | Keep |  |
 | `src/stores/backupUi.test.ts` | 116 | 116 | - | 0 | 0 | Keep |  |
 | `src/stores/backupUi.ts` | 96 | 96 | - | 8 | 8 | Keep |  |

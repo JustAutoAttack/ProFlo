@@ -16,11 +16,11 @@
     "triage": "Keep",
     "note": "Orphan until R3 (cn). See the ui/ note."
   },
-  "src/features/workspaces/details/index.ts": {
+  "src/modules/workspaces/details/index.ts": {
     "triage": "Keep",
     "note": "Unused barrel. DetailsPanelHost should import from it (R2)."
   },
-  "src/features/canvas/steps/StepPanel.tsx": {
+  "src/modules/canvas/steps/StepPanel.tsx": {
     "triage": "Fence",
     "note": "Not in the Product Doc."
   },
@@ -28,7 +28,7 @@
     "triage": "Fence",
     "note": "Goes with StepPanel."
   },
-  "src/features/content/import/UrlImportDialog.tsx": {
+  "src/modules/content/import/UrlImportDialog.tsx": {
     "triage": "Fence",
     "note": "URL import is not in the Product Doc."
   },
@@ -36,15 +36,15 @@
     "triage": "Fence",
     "note": "Goes with UrlImportDialog."
   },
-  "src/features/app-behavior/window/WindowSwitcher.tsx": {
+  "src/modules/app-behavior/window/WindowSwitcher.tsx": {
     "triage": "Fence",
     "note": "Separate OS windows are After 1.0 (section 7)."
   },
-  "src/features/app-behavior/window/WindowSync.tsx": {
+  "src/modules/app-behavior/window/WindowSync.tsx": {
     "triage": "Review",
     "note": "Multi-window plumbing. Decide together with WindowSwitcher."
   },
-  "src/features/editing/batch-rename/BatchRenameDialog.tsx": {
+  "src/modules/editing/batch-rename/BatchRenameDialog.tsx": {
     "triage": "Fence",
     "note": "Not in the Product Doc."
   },
@@ -52,15 +52,15 @@
     "triage": "Fence",
     "note": "Goes with BatchRenameDialog."
   },
-  "src/features/workspaces/details/Developer.tsx": {
+  "src/modules/workspaces/details/Developer.tsx": {
     "triage": "Fence",
     "note": "Imported by ItemDetails. Move as-is."
   },
-  "src/features/workspaces/details/developerRows.ts": {
+  "src/modules/workspaces/details/developerRows.ts": {
     "triage": "Fence",
     "note": "Goes with Developer."
   },
-  "src/features/workspaces/details/sections/HideInTreeToggle.tsx": {
+  "src/modules/workspaces/details/sections/HideInTreeToggle.tsx": {
     "triage": "Fence",
     "note": "Not in the Product Doc. Rust set_hide_in_tree is live."
   },
@@ -68,7 +68,7 @@
     "triage": "Fence",
     "note": "Goes with HideInTreeToggle."
   },
-  "src/features/first-use/dashboard/BackgroundMenu.tsx": {
+  "src/modules/first-use/dashboard/BackgroundMenu.tsx": {
     "triage": "Fence",
     "note": "Dashboard backgrounds are not in the Product Doc."
   },
@@ -104,7 +104,7 @@
     "triage": "Review",
     "note": "Goes with changelog.ts."
   },
-  "src/features/personalization/changelog/ChangelogView.tsx": {
+  "src/modules/personalization/changelog/ChangelogView.tsx": {
     "triage": "Review",
     "note": "Check for inline parsing that duplicates model/changelog.ts."
   }
