@@ -1,0 +1,28 @@
+import type { Id, Placement } from "@/model/library";
+import { useLibraryStore } from "@/stores/library";
+import { useSelectionStore } from "@/stores/selection";
+
+export type Point = { x: number; y: number };
+
+export const items = (count: number) =>
+  `${count} item${count === 1 ? "" : "s"}`;
+
+/** Placements in drawing order, bottom first, so copies keep their stacking. */
+export function byStacking(placements: Placement[]): Placement[] {
+  const stack = (placement: Placement) => placement.order || placement.id;
+  return [...placements].sort((a, b) => stack(a) - stack(b) || a.id - b.id);
+}
+
+export function selectedPlacements(): Placement[] {
+  const { library } = useLibraryStore.getState();
+  return byStacking(
+    useSelectionStore
+      .getState()
+      .selected.map((id) => library.placements[Number(id)])
+      .filter((placement): placement is Placement => Boolean(placement)),
+  );
+}
+
+export function select(ids: Id[]) {
+  useSelectionStore.getState().setSelected(ids.map(String));
+}

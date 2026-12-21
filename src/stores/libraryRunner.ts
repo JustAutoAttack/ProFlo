@@ -1,0 +1,121 @@
+import type { StoreApi } from "zustand";
+import * as ipc from "../ipc/library";
+import { announceLibraryChanged } from "../ipc/sync";
+import { WINDOW_LABEL } from "../ipc/windowLabel";
+import {
+  reconcile,
+  recordAction,
+  stepBack,
+  stepForward,
+} from "../model/history";
+import {
+  applyEdits,
+  createdPlacementIds,
+  fromSnapshot,
+  type Applied,
+} from "../model/library";
+import { noticeKindFor } from "../model/notices";
+import { applyTagEdits, tagsFromSnapshot } from "../model/tags";
+import { useAssetStore } from "./assets";
+import { pushEvent } from "./feed";
+import { enqueue, takeNote } from "./libraryQueue";
+import type { LibraryStore } from "./libraryTypes";
+
+let historySeq = 0;
+
+export type RunOptions = {
+  /** What the call is. Undo and redo move along the history instead of adding to it. */
+  kind?: "do" | "undo" | "redo";
+  /** Words for the notice, instead of Rust's label. */
+  note?: string;
+  /** Skips the notice, for a call that is one step of a longer jump. */
+  quiet?: boolean;
+};
+
+/** The plumbing every library action goes through: queue it, apply Rust's edits, tell the user. */
+export function createRunner(set: StoreApi<LibraryStore>["setState"]) {
+  async function fetchSnapshot(keepError = false) {
+    try {
+      const snapshot = await ipc.loadSnapshot();
+      set((state) => ({
+        ready: true,
+        library: fromSnapshot(snapshot),
+        canUndo: snapshot.canUndo,
+        canRedo: snapshot.canRedo,
+        history: reconcile(state.history, snapshot.canUndo, snapshot.canRedo),
+        tags: tagsFromSnapshot(snapshot),
+        error: keepError ? state.error : null,
+      }));
+    } catch (error) {
+      set({ error: String(error) });
+    }
+  }
+
+  function describe(applied: Applied, prefix: string): string {
+    if (!prefix && applied.label === "Import images") {
+      const count = createdPlacementIds(applied).length;
+      return `Imported ${count} image${count === 1 ? "" : "s"}`;
+    }
+    return prefix + applied.label;
+  }
+
+  function run(
+    call: () => Promise<Applied | null>,
+    options: RunOptions = {},
+  ): Promise<Applied | null> {
+    // Taken now, before anything is awaited, so it belongs to the action that asked for it
+    const queuedNote = takeNote();
+    const note = options.note ?? queuedNote;
+    const kind = options.kind ?? "do";
+    return enqueue(async () => {
+      const applied = await call().catch((error) => {
+        set({ error: String(error) }); // Rust refused it and changed nothing
+        pushEvent(String(error), "error");
+        return null;
+      });
+      if (!applied) return null;
+      const prefix =
+        kind === "undo" ? "Undo: " : kind === "redo" ? "Redo: " : "";
+      const label = note ?? describe(applied, prefix);
+      try {
+        set((state) => {
+          let history = state.history;
+          if (kind === "undo") history = stepBack(history);
+          else if (kind === "redo") history = stepForward(history);
+          else if (applied.edits.length > 0) {
+            history = recordAction(history, { id: ++historySeq, label });
+          }
+          return {
+            library: applyEdits(state.library, applied.edits),
+            tags: applyTagEdits(state.tags, applied.edits),
+            canUndo: applied.canUndo,
+            canRedo: applied.canRedo,
+            history: reconcile(history, applied.canUndo, applied.canRedo),
+            error: null,
+          };
+        });
+      } catch (error) {
+        set({ error: String(error) });
+        await fetchSnapshot(true); // out of sync: take Rust's version
+      }
+      if (applied.edits.length > 0) {
+        void announceLibraryChanged(WINDOW_LABEL).catch(() => undefined);
+      }
+      if (applied.edits.length > 0 && !options.quiet) {
+        pushEvent(label, "info", noticeKindFor(label, "organize"));
+      }
+      return applied;
+    });
+  }
+
+  /** After a permanent delete, forgets the images that went with it. */
+  async function purge(call: () => Promise<Applied>) {
+    await run(call);
+    await useAssetStore
+      .getState()
+      .sync()
+      .catch((error) => console.warn("Could not refresh images", error));
+  }
+
+  return { fetchSnapshot, run, purge };
+}

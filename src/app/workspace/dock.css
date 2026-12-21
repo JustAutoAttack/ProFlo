@@ -1,0 +1,188 @@
+.dockview-theme-proflo {
+  --dv-font-size: 12px;
+  --dv-border-radius: 10px;
+  --dv-tabs-and-actions-container-height: 30px;
+  --dv-tabs-and-actions-container-font-size: 12px;
+
+  /* The surface behind the cards matches the header and footer */
+  --dv-background-color: var(--dock-backdrop);
+  --dv-group-view-background-color: var(--card);
+  --dv-tabs-and-actions-container-background-color: var(--sidebar);
+
+  --dv-activegroup-visiblepanel-tab-background-color: var(--sidebar);
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--sidebar);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--sidebar);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--sidebar);
+  --dv-activegroup-visiblepanel-tab-color: var(--foreground);
+  --dv-activegroup-hiddenpanel-tab-color: var(--muted-foreground);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--foreground);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--muted-foreground);
+  --dv-tab-divider-color: transparent;
+  --dv-separator-border: transparent;
+  --dv-paneview-header-border-color: transparent;
+  --dv-active-sash-color: var(--dock-accent);
+  --dv-active-sash-transition-duration: 0.12s;
+  --dv-active-sash-transition-delay: 0s;
+
+  /* Where a dragged panel will land. Dockview positions it; only the colors are ours. */
+  --dv-drag-over-background-color: color-mix(
+    in srgb,
+    var(--dock-accent) 30%,
+    transparent
+  );
+  --dv-drag-over-border-color: var(--dock-accent);
+}
+
+/* Fill the gaps and the root with one color */
+.dockview-theme-proflo,
+.dockview-theme-proflo .dv-dockview,
+.dockview-theme-proflo .dv-grid-view,
+.dockview-theme-proflo .dv-branch-node,
+.dockview-theme-proflo .dv-split-view-container,
+.dockview-theme-proflo .dv-view {
+  background-color: var(--dock-backdrop);
+}
+
+.dockview-theme-proflo .dv-sash {
+  background-color: transparent;
+}
+
+/* Each dock is a rounded card */
+.dockview-theme-proflo .dv-groupview {
+  border: 1px solid var(--border);
+  border-radius: var(--dv-border-radius);
+  overflow: hidden;
+  background-color: var(--card);
+}
+
+.dockview-theme-proflo .dv-tabs-and-actions-container {
+  border-bottom: 1px solid var(--border);
+  user-select: none;
+}
+
+/* Tabs keep their natural width; the buttons at the right never grow */
+.dockview-theme-proflo .dv-tab {
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: 220px;
+  padding: 0;
+  border-radius: 0;
+}
+
+.dockview-theme-proflo .dv-tab .dv-default-tab {
+  width: auto;
+}
+
+.dockview-theme-proflo .dv-tab.dv-active-tab {
+  box-shadow: inset 0 -2px 0 var(--dock-accent);
+}
+
+.dockview-theme-proflo .dv-right-actions-container,
+.dockview-theme-proflo .dv-left-actions-container {
+  flex: 0 0 auto;
+}
+
+/* A canvas is always rendered in Dockview's overlay layer, outside the card, so it needs its own bottom corners */
+.dockview-theme-proflo .dv-render-overlay {
+  border-radius: 0 0 calc(var(--dv-border-radius) - 1px)
+    calc(var(--dv-border-radius) - 1px);
+  overflow: hidden;
+}
+
+/* A dock that fills the window is temporary: outline it in the accent color */
+.dockview-theme-proflo .dv-groupview[data-maximized] {
+  border-color: var(--dock-accent);
+  outline: 1px solid var(--dock-accent);
+  outline-offset: -2px;
+}
+
+.dockview-theme-proflo
+  .dv-groupview[data-maximized]
+  .dv-tabs-and-actions-container {
+  border-bottom-color: var(--dock-accent);
+}
+
+/* Dockview's own overflow indicator is replaced by the TabOverflow dropdown */
+.dockview-theme-proflo .dv-tabs-overflow-dropdown-root {
+  display: none;
+}
+
+/* The divider: a rounded accent bar that lights up under the pointer and glows while you drag */
+.dockview-theme-proflo .dv-sash {
+  z-index: 2;
+  border-radius: 999px;
+  transition:
+    background-color 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.dockview-theme-proflo .dv-sash:hover {
+  background-color: color-mix(
+    in srgb,
+    var(--dock-accent) 55%,
+    transparent
+  ) !important;
+}
+
+.dockview-theme-proflo .dv-sash:active,
+.dockview-theme-proflo .dv-sash.dv-active {
+  background-color: var(--dock-accent) !important;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--dock-accent) 60%, transparent);
+}
+
+/* Where a dragged panel will land: rounded like the docks themselves */
+.dockview-theme-proflo .dv-drop-target-selection,
+.dockview-theme-proflo .dv-drop-target-anchor {
+  box-sizing: border-box;
+  border-radius: var(--dv-border-radius);
+}
+
+/* A bigger target for the dividers: the visible bar stays thin, the grab area does not */
+.dockview-theme-proflo .dv-sash::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+
+/* A collapsed dock: the card is covered by one button with the dock's icon */
+.dockview-theme-proflo .dv-groupview {
+  position: relative;
+}
+
+.dockview-theme-proflo .dock-collapsed-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: inherit;
+  background-color: var(--card);
+  color: var(--muted-foreground);
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
+}
+
+.dockview-theme-proflo .dock-collapsed-cover:hover {
+  background-color: var(--accent);
+  color: var(--foreground);
+}
+
+.dockview-theme-proflo .dock-collapsed-cover svg {
+  width: 18px;
+  height: 18px;
+}
+
+/*
+ * Dockview moves focus to a dock's content area when the dock becomes active. That area is
+ * not a control, but after a key press the global :focus-visible ring (index.css) drew
+ * around the whole dock, which looked like the full-screen outline. Controls inside a
+ * dock (buttons, inputs, the tree) keep their own rings.
+ */
+.dockview-theme-proflo .dv-groupview:focus-visible,
+.dockview-theme-proflo .dv-content-container:focus-visible,
+.dockview-theme-proflo .dv-render-overlay:focus-visible {
+  outline: none;
+}

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { useShortcutStore } from "@/features/shortcuts/store";
+import { useShortcutStore } from "@/stores/shortcuts";
 import { loadJson, saveJson } from "./persisted";
 
 const KEY = "ui.radial-options";
@@ -75,7 +75,7 @@ type Options = { hideEmpty: boolean; size: RadialSize };
 
 type RadialStore = Options & {
   /** Where the radial menu was opened, and on which canvas. Null while it is closed. */
-  at: { viewportId: string; x: number; y: number } | null;
+  at: { canvasId: string; x: number; y: number } | null;
   /** What opened it. Null while it is closed. */
   trigger: RadialTrigger | null;
   loaded: boolean;
@@ -83,7 +83,7 @@ type RadialStore = Options & {
    * Opens the menu. The trigger comes from the current "Quick slots radial menu" shortcut.
    * A key opens it under the pointer, a mouse button at the point given.
    */
-  open: (viewportId: string, x: number, y: number) => void;
+  open: (canvasId: string, x: number, y: number) => void;
   /** `blockRepeat` is for Esc: the trigger key is still held and must not reopen it. */
   close: (blockRepeat?: boolean) => void;
   load: () => Promise<void>;
@@ -96,7 +96,7 @@ export const useRadialStore = create<RadialStore>()((set, get) => ({
   hideEmpty: false,
   size: "medium",
   loaded: false,
-  open: (viewportId, x, y) => {
+  open: (canvasId, x, y) => {
     if (get().at || blockedCode) return;
     const trigger = triggerOf(
       useShortcutStore.getState().bindings["view.radialMenu"],
@@ -105,7 +105,7 @@ export const useRadialStore = create<RadialStore>()((set, get) => ({
       trigger.kind === "key" && pointer.x !== null && pointer.y !== null
         ? { x: pointer.x, y: pointer.y }
         : { x, y };
-    set({ at: { viewportId, ...here }, trigger });
+    set({ at: { canvasId, ...here }, trigger });
   },
   close: (blockRepeat = false) => {
     const { trigger } = get();

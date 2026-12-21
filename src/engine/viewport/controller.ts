@@ -1,0 +1,15 @@
+import type { ChildSpaceItem } from "@/model/space";
+import type { useBrushStore } from "@/stores/brush";
+import type { useLibraryStore } from "@/stores/library";
+import type { ViewportBase } from "./baseTypes";
+import type { useViewportActions } from "./hooks/useViewportActions";
+import type { useZoomNavigation } from "./navigation/useZoomNavigation";
+
+/** Everything the pointer and key handlers need. Built once per render in Viewport. */
+export type ViewportController = ViewportBase & {
+  zoom: ReturnType<typeof useZoomNavigation>;
+  actions: ReturnType<typeof useViewportActions>;
+  carryInto: (item: ChildSpaceItem) => void;
+  brush: ReturnType<typeof useBrushStore.getState>;
+  library: ReturnType<typeof useLibraryStore.getState>["library"];
+};
