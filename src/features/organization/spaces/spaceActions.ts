@@ -3,7 +3,7 @@ import { autoLayout, type LayoutMode } from "@/model/autoLayout";
 import { unionRect } from "@/model/space";
 import { noteNext, useLibraryStore } from "@/stores/library";
 import { useSelectionStore } from "@/stores/selection";
-import { byStacking, items, select, selectedPlacements } from "./actionHelpers";
+import { byStacking, items, select, selectedPlacements } from "../../organize/actionHelpers";
 import { canRemoveFromSpace, frameIn } from "./spaceRules";
 
 const MIN_ITEM_SIZE = 20;

@@ -8,10 +8,10 @@ export {
   pasteClipboard,
 } from "./clipboardActions";
 export { goToOriginal, goToPlacement } from "../navigation/linked/navigateActions";
-export { canRemoveFromSpace, isOneGroup } from "./spaceRules";
+export { canRemoveFromSpace, isOneGroup } from "../organization/spaces/spaceRules";
 export {
   arrangeSelection,
   removeFromSpace,
   rotateSelection,
   scaleSelection,
-} from "./spaceActions";
+} from "../organization/spaces/spaceActions";

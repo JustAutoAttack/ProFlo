@@ -1,6 +1,6 @@
 # Rework Ledger (Frontend)
 
-_Generated 2026-12-21T11:26:56.339Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
+_Generated 2026-12-21T11:27:50.488Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
 
 Limits: .tsx 250 lines, other TS and Rust (non-test lines) 400. Tests are exempt. A second component under 40 lines may stay in its host file.
 Importers count non-test files only. Cross-layer counts importers in a different top-level layer.
@@ -216,15 +216,17 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/navigation/tree/dragFeedback.ts` | 84 | 84 | - | 1 | 0 | Keep |  |
 | `src/features/navigation/tree/treeActions.ts` | 136 | 136 | - | 2 | 0 | Keep |  |
 | `src/features/navigation/tree/types.ts` | 15 | 15 | - | 3 | 0 | Keep |  |
+| `src/features/organization/auto-layout/ArrangePanel.tsx` | 40 | 40 | - | 1 | 1 | Keep |  |
+| `src/features/organization/search/SearchBar.tsx` | 140 | 140 | - | 1 | 1 | Keep |  |
+| `src/features/organization/spaces/spaceActions.ts` | 100 | 100 | - | 1 | 1 | Keep |  |
+| `src/features/organization/spaces/spaceRules.test.ts` | 26 | 26 | - | 0 | 0 | Keep |  |
+| `src/features/organization/spaces/spaceRules.ts` | 41 | 41 | - | 2 | 1 | Keep |  |
 | `src/features/organize/BatchRenameDialog.tsx` | 133 | 133 | split: Body(92) | 1 | 1 | Fence | Not in the Product Doc. |
 | `src/features/organize/ClipboardShortcuts.tsx` | 97 | 97 | no-jsx; ipc | 1 | 1 | Keep |  |
-| `src/features/organize/actionHelpers.ts` | 29 | 29 | - | 4 | 1 | Keep |  |
+| `src/features/organize/actionHelpers.ts` | 29 | 29 | - | 4 | 2 | Keep |  |
 | `src/features/organize/actions.ts` | 18 | 18 | - | 13 | 12 | Keep |  |
 | `src/features/organize/clipboardActions.ts` | 183 | 183 | - | 1 | 0 | Keep |  |
 | `src/features/organize/pasteLayout.ts` | 39 | 39 | - | 1 | 0 | Keep |  |
-| `src/features/organize/spaceActions.ts` | 100 | 100 | - | 1 | 0 | Keep |  |
-| `src/features/organize/spaceRules.test.ts` | 26 | 26 | - | 0 | 0 | Keep |  |
-| `src/features/organize/spaceRules.ts` | 41 | 41 | - | 2 | 0 | Keep |  |
 | `src/features/organize/transform.ts` | 66 | 66 | - | 2 | 2 | Keep |  |
 | `src/features/personalization/appearance/IconAccentSync.tsx` | 49 | 49 | no-jsx | 1 | 0 | Keep |  |
 | `src/features/personalization/appearance/LookSync.tsx` | 24 | 24 | no-jsx | 1 | 0 | Keep |  |
@@ -279,8 +281,6 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/safety/trash/TrashButton.tsx` | 27 | 27 | - | 1 | 1 | Keep |  |
 | `src/features/safety/trash/TrashDialog.tsx` | 133 | 133 | - | 1 | 1 | Keep |  |
 | `src/features/safety/trash/deleteActions.ts` | 98 | 98 | - | 1 | 1 | Keep |  |
-| `src/features/search/SearchBar.tsx` | 140 | 140 | - | 1 | 1 | Keep |  |
-| `src/features/tools/ArrangePanel.tsx` | 40 | 40 | - | 1 | 0 | Keep |  |
 | `src/features/tools/Hotkeys.tsx` | 156 | 156 | no-jsx; ipc | 1 | 1 | Keep |  |
 | `src/features/tools/StepPanel.tsx` | 245 | 245 | split: Snap(97) | 1 | 0 | Fence | Not in the Product Doc. |
 | `src/features/tools/Toolbar.tsx` | 409 | 409 | over 250; split: BrushPresets(68), BrushOptions(112), EraserOptions(56) | 1 | 1 | Keep |  |
