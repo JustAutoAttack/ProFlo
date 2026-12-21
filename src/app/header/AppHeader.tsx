@@ -4,7 +4,7 @@ import appIcon from "@/assets/icon.png";
 import { Button } from "@/components/ui/button";
 import BackupMeter from "@/features/safety/backup/BackupMeter";
 import HeaderTitle from "@/app/header/HeaderTitle";
-import FocusButton from "@/features/focus/FocusButton";
+import FocusButton from "@/features/workspaces/focus/FocusButton";
 import TrashButton from "@/features/safety/trash/TrashButton";
 import {
   PlainColorsIndicator,

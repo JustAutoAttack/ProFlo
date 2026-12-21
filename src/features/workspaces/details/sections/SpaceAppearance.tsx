@@ -1,9 +1,9 @@
-import { CoverField } from "@/features/details/fields/CoverField";
-import ColorField from "@/features/details/fields/ColorField";
-import { ThumbnailField } from "@/features/details/fields/ThumbnailField";
+import { CoverField } from "@/features/workspaces/details/fields/CoverField";
+import ColorField from "@/features/workspaces/details/fields/ColorField";
+import { ThumbnailField } from "@/features/workspaces/details/fields/ThumbnailField";
 import { hslToHex } from "@/model/color";
 import { useLibraryStore } from "@/stores/library";
-import type { SpaceItem } from "@/features/details/item/itemTypes";
+import type { SpaceItem } from "@/features/workspaces/details/item/itemTypes";
 import { HideInTreeToggle } from "./HideInTreeToggle";
 
 /** The fields inside the Appearance section. The Section wrapper stays in ItemDetails. */

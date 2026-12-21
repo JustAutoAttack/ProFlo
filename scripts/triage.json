@@ -16,7 +16,7 @@
     "triage": "Keep",
     "note": "Orphan until R3 (cn). See the ui/ note."
   },
-  "src/features/details/index.ts": {
+  "src/features/workspaces/details/index.ts": {
     "triage": "Keep",
     "note": "Unused barrel. DetailsPanelHost should import from it (R2)."
   },
@@ -52,15 +52,15 @@
     "triage": "Fence",
     "note": "Goes with BatchRenameDialog."
   },
-  "src/features/details/Developer.tsx": {
+  "src/features/workspaces/details/Developer.tsx": {
     "triage": "Fence",
     "note": "Imported by ItemDetails. Move as-is."
   },
-  "src/features/details/developerRows.ts": {
+  "src/features/workspaces/details/developerRows.ts": {
     "triage": "Fence",
     "note": "Goes with Developer."
   },
-  "src/features/details/sections/HideInTreeToggle.tsx": {
+  "src/features/workspaces/details/sections/HideInTreeToggle.tsx": {
     "triage": "Fence",
     "note": "Not in the Product Doc. Rust set_hide_in_tree is live."
   },

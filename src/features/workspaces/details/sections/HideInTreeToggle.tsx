@@ -1,4 +1,4 @@
-import type { SpaceItem } from "@/features/details/item/itemTypes";
+import type { SpaceItem } from "@/features/workspaces/details/item/itemTypes";
 import { useLibraryStore } from "@/stores/library";
 
 export function HideInTreeToggle({ space }: { space: SpaceItem }) {

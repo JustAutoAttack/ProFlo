@@ -1,14 +1,14 @@
 import { Label } from "@/components/Label";
 import { Section } from "@/components/Section";
-import { DrawingFields } from "@/features/details/annotation/DrawingFields";
-import { TextFields } from "@/features/details/annotation/TextFields";
-import { Developer } from "@/features/details/Developer";
-import { developerRows } from "@/features/details/developerRows";
-import { TitleField } from "@/features/details/fields/TitleField";
-import { ImageAdjust } from "@/features/details/sections/ImageAdjust";
-import { SpaceAppearance } from "@/features/details/sections/SpaceAppearance";
-import { TagsSection } from "@/features/details/sections/TagsSection";
-import { TransformSection } from "@/features/details/sections/TransformSection";
+import { DrawingFields } from "@/features/workspaces/details/annotation/DrawingFields";
+import { TextFields } from "@/features/workspaces/details/annotation/TextFields";
+import { Developer } from "@/features/workspaces/details/Developer";
+import { developerRows } from "@/features/workspaces/details/developerRows";
+import { TitleField } from "@/features/workspaces/details/fields/TitleField";
+import { ImageAdjust } from "@/features/workspaces/details/sections/ImageAdjust";
+import { SpaceAppearance } from "@/features/workspaces/details/sections/SpaceAppearance";
+import { TagsSection } from "@/features/workspaces/details/sections/TagsSection";
+import { TransformSection } from "@/features/workspaces/details/sections/TransformSection";
 import { hueFor } from "@/model/deriveSpaceStore";
 import {
   appearancesOf,

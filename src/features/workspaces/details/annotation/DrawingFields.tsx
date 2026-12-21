@@ -1,6 +1,6 @@
 import { Label } from "@/components/Label";
 import { Section } from "@/components/Section";
-import ColorField from "@/features/details/fields/ColorField";
+import ColorField from "@/features/workspaces/details/fields/ColorField";
 import { parseDrawing } from "@/model/annotations";
 import { useLibraryStore } from "@/stores/library";
 import { patchStrokes } from "./annotationEdits";

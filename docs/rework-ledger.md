@@ -1,6 +1,6 @@
 # Rework Ledger (Frontend)
 
-_Generated 2026-12-21T11:30:35.110Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
+_Generated 2026-12-21T11:31:42.094Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
 
 Limits: .tsx 250 lines, other TS and Rust (non-test lines) 400. Tests are exempt. A second component under 40 lines may stay in its host file.
 Importers count non-test files only. Cross-layer counts importers in a different top-level layer.
@@ -146,53 +146,6 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/content/import/ImportDialogs.tsx` | 74 | 74 | - | 1 | 1 | Keep |  |
 | `src/features/content/import/UrlImportDialog.tsx` | 70 | 70 | split: UrlForm(60) | 1 | 1 | Fence | URL import is not in the Product Doc. |
 | `src/features/content/library/ImagePicker.tsx` | 141 | 141 | split: Picker(119); ipc | 1 | 1 | Keep |  |
-| `src/features/details/DetailsPanel.tsx` | 36 | 36 | - | 2 | 1 | Keep |  |
-| `src/features/details/Developer.tsx` | 34 | 34 | - | 2 | 0 | Fence | Imported by ItemDetails. Move as-is. |
-| `src/features/details/MultiDetails.tsx` | 81 | 81 | - | 1 | 0 | Keep |  |
-| `src/features/details/annotation/DrawingFields.tsx` | 51 | 51 | - | 1 | 0 | Keep |  |
-| `src/features/details/annotation/TextBoxSection.tsx` | 45 | 45 | - | 1 | 0 | Keep |  |
-| `src/features/details/annotation/TextFields.tsx` | 40 | 40 | - | 1 | 0 | Keep |  |
-| `src/features/details/annotation/TypographySection.tsx` | 139 | 139 | - | 1 | 0 | Keep |  |
-| `src/features/details/annotation/annotationEdits.test.ts` | 45 | 45 | - | 0 | 0 | Keep |  |
-| `src/features/details/annotation/annotationEdits.ts` | 25 | 25 | - | 2 | 0 | Keep |  |
-| `src/features/details/annotation/annotationShared.ts` | 8 | 8 | - | 4 | 0 | Keep |  |
-| `src/features/details/developerRows.ts` | 61 | 61 | - | 1 | 0 | Fence | Goes with Developer. |
-| `src/features/details/fields/ColorField.tsx` | 58 | 58 | - | 4 | 0 | Keep |  |
-| `src/features/details/fields/ColorPicker.tsx` | 38 | 38 | - | 1 | 0 | Keep |  |
-| `src/features/details/fields/CoverField.tsx` | 61 | 61 | - | 1 | 0 | Keep |  |
-| `src/features/details/fields/HexInput.tsx` | 44 | 44 | - | 1 | 0 | Keep |  |
-| `src/features/details/fields/ThumbnailField.tsx` | 106 | 106 | - | 1 | 0 | Keep |  |
-| `src/features/details/fields/TitleField.tsx` | 30 | 30 | - | 1 | 0 | Keep |  |
-| `src/features/details/fields/colorPresets.ts` | 13 | 13 | - | 1 | 0 | Keep |  |
-| `src/features/details/fields/hexEdit.test.ts` | 30 | 30 | - | 0 | 0 | Keep |  |
-| `src/features/details/fields/hexEdit.ts` | 15 | 15 | - | 1 | 0 | Keep |  |
-| `src/features/details/fields/useCommitOnRelease.test.ts` | 29 | 29 | - | 0 | 0 | Keep |  |
-| `src/features/details/fields/useCommitOnRelease.ts` | 41 | 41 | - | 1 | 0 | Keep |  |
-| `src/features/details/index.ts` | 2 | 2 | - | 0 | 0 | Keep | Unused barrel. DetailsPanelHost should import from it (R2). |
-| `src/features/details/item/ItemActions.tsx` | 117 | 117 | - | 1 | 0 | Keep |  |
-| `src/features/details/item/ItemDetails.test.tsx` | 142 | 142 | - | 0 | 0 | Keep |  |
-| `src/features/details/item/ItemDetails.tsx` | 143 | 143 | - | 1 | 0 | Keep |  |
-| `src/features/details/item/ItemInfo.tsx` | 58 | 58 | - | 1 | 0 | Keep |  |
-| `src/features/details/item/KindHeader.tsx` | 30 | 30 | - | 1 | 0 | Keep |  |
-| `src/features/details/item/LinkedNotice.tsx` | 72 | 72 | - | 1 | 0 | Keep |  |
-| `src/features/details/item/itemKind.test.ts` | 16 | 16 | - | 0 | 0 | Keep |  |
-| `src/features/details/item/itemKind.ts` | 20 | 20 | - | 1 | 0 | Keep |  |
-| `src/features/details/item/itemTypes.ts` | 7 | 7 | - | 6 | 0 | Keep |  |
-| `src/features/details/sections/HideInTreeToggle.tsx` | 23 | 23 | - | 1 | 0 | Fence | Not in the Product Doc. Rust set_hide_in_tree is live. |
-| `src/features/details/sections/ImageAdjust.tsx` | 77 | 77 | - | 1 | 0 | Keep |  |
-| `src/features/details/sections/ImportedFrom.tsx` | 73 | 73 | - | 1 | 0 | Keep |  |
-| `src/features/details/sections/NumberField.tsx` | 54 | 54 | - | 1 | 0 | Keep |  |
-| `src/features/details/sections/SpaceAppearance.tsx` | 45 | 45 | - | 1 | 0 | Keep |  |
-| `src/features/details/sections/TagRow.tsx` | 57 | 57 | - | 1 | 0 | Keep |  |
-| `src/features/details/sections/TagsSection.tsx` | 113 | 113 | - | 1 | 0 | Keep |  |
-| `src/features/details/sections/TransformSection.tsx` | 133 | 133 | - | 1 | 0 | Keep |  |
-| `src/features/details/sections/cropMath.test.ts` | 37 | 37 | - | 0 | 0 | Keep |  |
-| `src/features/details/sections/cropMath.ts` | 52 | 52 | - | 2 | 0 | Keep |  |
-| `src/features/details/sections/resizeRect.test.ts` | 28 | 28 | - | 0 | 0 | Keep |  |
-| `src/features/details/sections/resizeRect.ts` | 23 | 23 | - | 1 | 0 | Keep |  |
-| `src/features/details/sections/suggestTags.test.ts` | 22 | 22 | - | 0 | 0 | Keep |  |
-| `src/features/details/sections/suggestTags.ts` | 18 | 18 | - | 1 | 0 | Keep |  |
-| `src/features/details/sections/tagStyles.ts` | 3 | 3 | - | 2 | 0 | Keep |  |
 | `src/features/editing/actions.ts` | 18 | 18 | - | 13 | 12 | Keep |  |
 | `src/features/editing/batch-rename/BatchRenameDialog.tsx` | 133 | 133 | split: Body(92) | 1 | 1 | Fence | Not in the Product Doc. |
 | `src/features/editing/clipboard/ClipboardShortcuts.tsx` | 97 | 97 | no-jsx; ipc | 1 | 1 | Keep |  |
@@ -215,7 +168,6 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/first-use/dashboard/useDashboardEscape.ts` | 18 | 18 | - | 1 | 0 | Keep |  |
 | `src/features/first-use/dashboard/useProjectSummaries.ts` | 10 | 10 | - | 1 | 0 | Keep |  |
 | `src/features/first-use/wizard/FirstRunSetup.tsx` | 452 | 452 | over 250; split: Progress(48), Welcome(325); ipc | 1 | 1 | Keep |  |
-| `src/features/focus/FocusButton.tsx` | 38 | 38 | - | 1 | 1 | Keep |  |
 | `src/features/navigation/breadcrumbs/Breadcrumbs.tsx` | 89 | 89 | - | 1 | 1 | Keep |  |
 | `src/features/navigation/linked/navigateActions.ts` | 55 | 55 | - | 1 | 1 | Keep |  |
 | `src/features/navigation/tree/ExpandToSelection.tsx` | 21 | 21 | - | 1 | 1 | Keep |  |
@@ -284,6 +236,53 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/safety/trash/TrashButton.tsx` | 27 | 27 | - | 1 | 1 | Keep |  |
 | `src/features/safety/trash/TrashDialog.tsx` | 133 | 133 | - | 1 | 1 | Keep |  |
 | `src/features/safety/trash/deleteActions.ts` | 98 | 98 | - | 1 | 1 | Keep |  |
+| `src/features/workspaces/details/DetailsPanel.tsx` | 36 | 36 | - | 2 | 1 | Keep |  |
+| `src/features/workspaces/details/Developer.tsx` | 34 | 34 | - | 2 | 0 | Fence | Imported by ItemDetails. Move as-is. |
+| `src/features/workspaces/details/MultiDetails.tsx` | 81 | 81 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/annotation/DrawingFields.tsx` | 51 | 51 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/annotation/TextBoxSection.tsx` | 45 | 45 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/annotation/TextFields.tsx` | 40 | 40 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/annotation/TypographySection.tsx` | 139 | 139 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/annotation/annotationEdits.test.ts` | 45 | 45 | - | 0 | 0 | Keep |  |
+| `src/features/workspaces/details/annotation/annotationEdits.ts` | 25 | 25 | - | 2 | 0 | Keep |  |
+| `src/features/workspaces/details/annotation/annotationShared.ts` | 8 | 8 | - | 4 | 0 | Keep |  |
+| `src/features/workspaces/details/developerRows.ts` | 61 | 61 | - | 1 | 0 | Fence | Goes with Developer. |
+| `src/features/workspaces/details/fields/ColorField.tsx` | 58 | 58 | - | 4 | 0 | Keep |  |
+| `src/features/workspaces/details/fields/ColorPicker.tsx` | 38 | 38 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/fields/CoverField.tsx` | 61 | 61 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/fields/HexInput.tsx` | 44 | 44 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/fields/ThumbnailField.tsx` | 106 | 106 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/fields/TitleField.tsx` | 30 | 30 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/fields/colorPresets.ts` | 13 | 13 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/fields/hexEdit.test.ts` | 30 | 30 | - | 0 | 0 | Keep |  |
+| `src/features/workspaces/details/fields/hexEdit.ts` | 15 | 15 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/fields/useCommitOnRelease.test.ts` | 29 | 29 | - | 0 | 0 | Keep |  |
+| `src/features/workspaces/details/fields/useCommitOnRelease.ts` | 41 | 41 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/index.ts` | 2 | 2 | - | 0 | 0 | Keep | Unused barrel. DetailsPanelHost should import from it (R2). |
+| `src/features/workspaces/details/item/ItemActions.tsx` | 117 | 117 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/item/ItemDetails.test.tsx` | 142 | 142 | - | 0 | 0 | Keep |  |
+| `src/features/workspaces/details/item/ItemDetails.tsx` | 143 | 143 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/item/ItemInfo.tsx` | 58 | 58 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/item/KindHeader.tsx` | 30 | 30 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/item/LinkedNotice.tsx` | 72 | 72 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/item/itemKind.test.ts` | 16 | 16 | - | 0 | 0 | Keep |  |
+| `src/features/workspaces/details/item/itemKind.ts` | 20 | 20 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/item/itemTypes.ts` | 7 | 7 | - | 6 | 0 | Keep |  |
+| `src/features/workspaces/details/sections/HideInTreeToggle.tsx` | 23 | 23 | - | 1 | 0 | Fence | Not in the Product Doc. Rust set_hide_in_tree is live. |
+| `src/features/workspaces/details/sections/ImageAdjust.tsx` | 77 | 77 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/sections/ImportedFrom.tsx` | 73 | 73 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/sections/NumberField.tsx` | 54 | 54 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/sections/SpaceAppearance.tsx` | 45 | 45 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/sections/TagRow.tsx` | 57 | 57 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/sections/TagsSection.tsx` | 113 | 113 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/sections/TransformSection.tsx` | 133 | 133 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/sections/cropMath.test.ts` | 37 | 37 | - | 0 | 0 | Keep |  |
+| `src/features/workspaces/details/sections/cropMath.ts` | 52 | 52 | - | 2 | 0 | Keep |  |
+| `src/features/workspaces/details/sections/resizeRect.test.ts` | 28 | 28 | - | 0 | 0 | Keep |  |
+| `src/features/workspaces/details/sections/resizeRect.ts` | 23 | 23 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/sections/suggestTags.test.ts` | 22 | 22 | - | 0 | 0 | Keep |  |
+| `src/features/workspaces/details/sections/suggestTags.ts` | 18 | 18 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/details/sections/tagStyles.ts` | 3 | 3 | - | 2 | 0 | Keep |  |
 | `src/features/workspaces/dock/AddToDock.tsx` | 121 | 121 | - | 1 | 0 | Keep |  |
 | `src/features/workspaces/dock/TabOverflow.tsx` | 98 | 98 | - | 1 | 0 | Keep |  |
 | `src/features/workspaces/dock/collapse/applyCollapse.ts` | 69 | 69 | - | 4 | 0 | Keep |  |
@@ -298,6 +297,7 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/workspaces/dock/useAppDock.ts` | 156 | 156 | - | 1 | 0 | Keep |  |
 | `src/features/workspaces/dock/useDockMaximize.ts` | 37 | 37 | - | 1 | 0 | Keep |  |
 | `src/features/workspaces/dock/useHiddenTabs.ts` | 57 | 57 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/focus/FocusButton.tsx` | 38 | 38 | - | 1 | 1 | Keep |  |
 | `src/features/workspaces/index.ts` | 37 | 37 | - | 12 | 11 | Keep |  |
 | `src/features/workspaces/layouts/LayoutRow.tsx` | 80 | 80 | - | 1 | 0 | Keep |  |
 | `src/features/workspaces/layouts/LayoutsMenu.tsx` | 169 | 169 | - | 1 | 0 | Keep |  |

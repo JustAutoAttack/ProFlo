@@ -3,7 +3,7 @@ import {
   type LibraryObject,
   type Placement,
 } from "@/model/library";
-import type { Library } from "@/features/details/item/itemTypes";
+import type { Library } from "@/features/workspaces/details/item/itemTypes";
 
 /** The key/value pairs shown in the Developer panel for one item. */
 export function developerRows({

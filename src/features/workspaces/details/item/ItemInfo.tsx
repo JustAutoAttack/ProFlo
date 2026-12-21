@@ -1,5 +1,5 @@
 import { Row } from "@/components/Row";
-import { ImportedFrom } from "@/features/details/sections/ImportedFrom";
+import { ImportedFrom } from "@/features/workspaces/details/sections/ImportedFrom";
 import {
   placementsIn,
   type LibraryObject,
