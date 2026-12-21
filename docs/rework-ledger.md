@@ -1,6 +1,6 @@
 # Rework Ledger (Frontend)
 
-_Generated 2026-12-21T11:29:32.938Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
+_Generated 2026-12-21T11:30:35.110Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
 
 Limits: .tsx 250 lines, other TS and Rust (non-test lines) 400. Tests are exempt. A second component under 40 lines may stay in its host file.
 Importers count non-test files only. Cross-layer counts importers in a different top-level layer.
@@ -143,6 +143,9 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/canvas/steps/StepPanel.tsx` | 245 | 245 | split: Snap(97) | 1 | 0 | Fence | Not in the Product Doc. |
 | `src/features/canvas/toolbar/Hotkeys.tsx` | 156 | 156 | no-jsx; ipc | 1 | 1 | Keep |  |
 | `src/features/canvas/toolbar/Toolbar.tsx` | 409 | 409 | over 250; split: BrushPresets(68), BrushOptions(112), EraserOptions(56) | 1 | 1 | Keep |  |
+| `src/features/content/import/ImportDialogs.tsx` | 74 | 74 | - | 1 | 1 | Keep |  |
+| `src/features/content/import/UrlImportDialog.tsx` | 70 | 70 | split: UrlForm(60) | 1 | 1 | Fence | URL import is not in the Product Doc. |
+| `src/features/content/library/ImagePicker.tsx` | 141 | 141 | split: Picker(119); ipc | 1 | 1 | Keep |  |
 | `src/features/details/DetailsPanel.tsx` | 36 | 36 | - | 2 | 1 | Keep |  |
 | `src/features/details/Developer.tsx` | 34 | 34 | - | 2 | 0 | Fence | Imported by ItemDetails. Move as-is. |
 | `src/features/details/MultiDetails.tsx` | 81 | 81 | - | 1 | 0 | Keep |  |
@@ -213,9 +216,6 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/first-use/dashboard/useProjectSummaries.ts` | 10 | 10 | - | 1 | 0 | Keep |  |
 | `src/features/first-use/wizard/FirstRunSetup.tsx` | 452 | 452 | over 250; split: Progress(48), Welcome(325); ipc | 1 | 1 | Keep |  |
 | `src/features/focus/FocusButton.tsx` | 38 | 38 | - | 1 | 1 | Keep |  |
-| `src/features/images/ImagePicker.tsx` | 141 | 141 | split: Picker(119); ipc | 1 | 1 | Keep |  |
-| `src/features/import/ImportDialogs.tsx` | 74 | 74 | - | 1 | 1 | Keep |  |
-| `src/features/import/UrlImportDialog.tsx` | 70 | 70 | split: UrlForm(60) | 1 | 1 | Fence | URL import is not in the Product Doc. |
 | `src/features/navigation/breadcrumbs/Breadcrumbs.tsx` | 89 | 89 | - | 1 | 1 | Keep |  |
 | `src/features/navigation/linked/navigateActions.ts` | 55 | 55 | - | 1 | 1 | Keep |  |
 | `src/features/navigation/tree/ExpandToSelection.tsx` | 21 | 21 | - | 1 | 1 | Keep |  |

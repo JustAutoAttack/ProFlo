@@ -28,7 +28,7 @@
     "triage": "Fence",
     "note": "Goes with StepPanel."
   },
-  "src/features/import/UrlImportDialog.tsx": {
+  "src/features/content/import/UrlImportDialog.tsx": {
     "triage": "Fence",
     "note": "URL import is not in the Product Doc."
   },
