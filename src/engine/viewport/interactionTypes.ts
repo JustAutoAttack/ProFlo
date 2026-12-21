@@ -1,0 +1,29 @@
+import type { Point } from "@/engine/camera/camera";
+import type { HandleId } from "@/engine/geometry/items";
+import type { Rect, SpaceItem } from "@/model/space";
+
+export type DragState = {
+  mode: "move" | "resize";
+  /** Which handle a resize started from. */
+  handle?: HandleId;
+  /** The box around the selection, set when several items are resized together. */
+  box?: Rect;
+  start: Point;
+  origins: Record<string, Rect>;
+  rects: Record<string, Rect>;
+  /** The space the drag started in, the one it is in now, and the items being carried. */
+  fromSpace: string;
+  space: string;
+  carried: SpaceItem[];
+  /** Last pointer position on screen. */
+  screen: Point;
+  /** True while the view glides into a space, when the drag waits. */
+  suspended: boolean;
+};
+export type Menu = {
+  x: number;
+  y: number;
+  world: Point;
+  target: SpaceItem | null;
+};
+export type Renaming = { object: number; title: string; x: number; y: number };

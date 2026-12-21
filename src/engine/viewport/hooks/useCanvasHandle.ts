@@ -1,0 +1,38 @@
+import { useEffect, useRef } from "react";
+import { screenToWorld } from "@/engine/camera/camera";
+import {
+  registerCanvasHandle,
+  type CanvasHandle,
+} from "@/stores/canvasHandles";
+import type { ViewportController } from "@/engine/viewport/controller";
+
+/** Lets quick slots create objects and set the zoom on this canvas. */
+export function useCanvasHandle(c: ViewportController) {
+  const { ref, navRef, canvasId, zoom, actions } = c;
+  const handleRef = useRef<CanvasHandle | null>(null);
+
+  useEffect(() => {
+    handleRef.current = {
+      createAt: (kind, client) => {
+        const box = ref.current?.getBoundingClientRect();
+        if (!box) return;
+        const screen = client
+          ? { x: client.x - box.left, y: client.y - box.top }
+          : { x: box.width / 2, y: box.height / 2 };
+        const world = screenToWorld(navRef.current.camera, screen);
+        if (kind === "text") void actions.createText(world);
+        else void actions.createSpaceAt(world);
+      },
+      setZoomPercent: zoom.setZoomPercent,
+    };
+  });
+
+  useEffect(
+    () =>
+      registerCanvasHandle(canvasId, {
+        createAt: (kind, client) => handleRef.current?.createAt(kind, client),
+        setZoomPercent: (percent) => handleRef.current?.setZoomPercent(percent),
+      }),
+    [canvasId],
+  );
+}

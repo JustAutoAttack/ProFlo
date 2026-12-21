@@ -1,19 +1,5 @@
 import { create } from "zustand";
-import { useFocusStore } from "@/features/focus/focus";
-import { rotateSelection, scaleSelection } from "@/features/organize/actions";
-import { currentDock } from "@/features/panels/dockAccess";
-import { useLayoutsStore } from "@/features/panels/layouts";
-import { useChangelogDialog } from "@/features/settings/changelogStore";
-import { useSettingsPage } from "@/features/settings/pageStore";
-import { useBrushStore } from "./brush";
-import { getCanvasHandle } from "./canvasHandles";
-import { useDashboardStore } from "./dashboard";
-import { useEraserStore } from "./eraser";
-import { pushEvent } from "./feed";
-import { useLibraryStore } from "./library";
 import { loadJson, saveJson } from "./persisted";
-import { openTrash } from "./trashUi";
-import { setCanvasTool, useViewportStore } from "./viewport";
 
 export const QUICK_SLOTS = 10;
 const KEY = "ui.quick-slots";
@@ -127,73 +113,3 @@ export const useQuickSlots = create<QuickStore>()((set, get) => ({
     saveJson(KEY, slots);
   },
 }));
-
-function openTarget(target: OpenTarget) {
-  switch (target) {
-    case "settings":
-      useSettingsPage.getState().setOpen(true);
-      return;
-    case "dashboard":
-      useDashboardStore.getState().show();
-      return;
-    case "focus":
-      useFocusStore.getState().toggle();
-      return;
-    case "trash":
-      openTrash();
-      return;
-    case "changelog":
-      useChangelogDialog.getState().show();
-      return;
-  }
-}
-
-/**
- * Runs what slot `n` (1 to 10) is set to. Does nothing for an empty slot. `origin` is the
- * screen point the radial menu was opened at; new objects are placed there.
- */
-export function runQuickSlot(n: number, origin?: { x: number; y: number }) {
-  const action = useQuickSlots.getState().slots[n - 1];
-  if (!action) return;
-  const active = useViewportStore.getState().active;
-  switch (action.type) {
-    case "brush": {
-      const brush = useBrushStore.getState();
-      if (!brush.presets.some((p) => p.name === action.name)) return;
-      brush.applyPreset(action.name);
-      setCanvasTool(active, "brush");
-      return;
-    }
-    case "eraser":
-      useEraserStore.getState().setSize(action.size);
-      setCanvasTool(active, "eraser");
-      return;
-    case "layout": {
-      const dock = currentDock();
-      if (dock && useLayoutsStore.getState().apply(action.name, dock)) {
-        pushEvent(`Switched to layout “${action.name}”`);
-      }
-      return;
-    }
-    case "project":
-      if (useLibraryStore.getState().library.objects[action.id]) {
-        useDashboardStore.getState().enter(action.id);
-      }
-      return;
-    case "open":
-      openTarget(action.target);
-      return;
-    case "create":
-      getCanvasHandle(active)?.createAt(action.kind, origin ?? null);
-      return;
-    case "rotate":
-      void rotateSelection(action.degrees);
-      return;
-    case "scale":
-      void scaleSelection(action.factor);
-      return;
-    case "zoom":
-      getCanvasHandle(active)?.setZoomPercent(action.percent);
-      return;
-  }
-}

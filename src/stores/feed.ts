@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { noticeKindFor, type NoticeKind } from "../model/notices";
-import { useFocusStore } from "../features/focus/focus";
+import { useFocusStore } from "@/stores/focus";
 import { useSettingsStore } from "./settings";
 
 export const MAX_EVENTS = 5;

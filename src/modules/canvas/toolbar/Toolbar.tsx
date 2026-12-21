@@ -1,0 +1,120 @@
+import { Pencil, Eraser, Hand, MousePointer2, Tag, Type } from "lucide-react";
+import { useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { useEraserStore } from "@/stores/eraser";
+import { useSettingsStore } from "@/stores/settings";
+import { type Tool } from "@/stores/tool";
+import { setCanvasTool, useCanvasTool, useCanvasStore } from "@/stores/canvas";
+import ArrangePanel from "../../organization/auto-layout/ArrangePanel";
+import StepPanel from "../steps/StepPanel";
+import { formatCombo } from "@/model/shortcuts/registry";
+import { useShortcutStore } from "@/stores/shortcuts";
+import BrushOptions from "./BrushOptions";
+import EraserOptions from "./EraserOptions";
+
+const TOOLS: { id: Tool; label: string; key: string; icon: React.ReactNode }[] =
+  [
+    {
+      id: "select",
+      label: "Select",
+      key: "V",
+      icon: <MousePointer2 className="size-4" />,
+    },
+    {
+      id: "pan",
+      label: "Pan",
+      key: "M",
+      icon: <Hand className="size-4" />,
+    },
+    {
+      id: "brush",
+      label: "Drawing",
+      key: "D",
+      icon: <Pencil className="size-4" />,
+    },
+    { id: "text", label: "Text", key: "T", icon: <Type className="size-4" /> },
+    {
+      id: "eraser",
+      label: "Eraser",
+      key: "E",
+      icon: <Eraser className="size-4" />,
+    },
+  ];
+
+/** The tool palette at the left of the canvas. */
+export default function Toolbar({ canvasId }: { canvasId: string }) {
+  const tool = useCanvasTool(canvasId);
+  useEffect(() => {
+    void useEraserStore.getState().load();
+  }, []);
+  // Choosing a tool here is for this canvas, and makes it the active one
+  const setTool = (next: Tool) => {
+    setCanvasTool(canvasId, next);
+    useCanvasStore.getState().setActive(canvasId);
+  };
+  const bindings = useShortcutStore((state) => state.bindings);
+  const showNames = useSettingsStore((state) => state.settings.showNames);
+  return (
+    <>
+      <StepPanel />
+      <div
+        data-tool
+        className="absolute top-14 left-3 z-10 flex items-start gap-2"
+        onPointerDown={(event) => event.stopPropagation()}
+        onWheel={(event) => event.stopPropagation()}
+        onDoubleClick={(event) => event.stopPropagation()}
+        onContextMenu={(event) => event.stopPropagation()}
+      >
+        <div className="flex flex-col items-start gap-2">
+          <div className="bg-popover flex flex-col gap-0.5 rounded-lg border p-0.5 shadow-sm">
+            {TOOLS.map((entry) => (
+              <Button
+                key={entry.id}
+                type="button"
+                variant={tool === entry.id ? "secondary" : "ghost"}
+                size="icon-sm"
+                aria-pressed={tool === entry.id}
+                aria-label={entry.label}
+                title={(() => {
+                  const combo =
+                    bindings[`tool.${entry.id}` as keyof typeof bindings];
+                  return combo
+                    ? `${entry.label} (${formatCombo(combo)})`
+                    : entry.label;
+                })()}
+                onClick={() => setTool(entry.id)}
+              >
+                {entry.icon}
+              </Button>
+            ))}
+          </div>
+          <ArrangePanel />
+        </div>
+        {tool === "brush" && <BrushOptions />}
+        {tool === "eraser" && <EraserOptions />}
+      </div>
+      <div
+        data-tool
+        data-names-toggle
+        className="bg-popover absolute bottom-3 left-3 z-10 rounded-lg border p-0.5 shadow-sm"
+        onPointerDown={(event) => event.stopPropagation()}
+        onDoubleClick={(event) => event.stopPropagation()}
+        onContextMenu={(event) => event.stopPropagation()}
+      >
+        <Button
+          type="button"
+          variant={showNames ? "secondary" : "ghost"}
+          size="sm"
+          aria-pressed={showNames}
+          title="Show or hide object names"
+          onClick={() =>
+            useSettingsStore.getState().update({ showNames: !showNames })
+          }
+        >
+          <Tag className="size-4" />
+          {showNames ? "Names on" : "Names off"}
+        </Button>
+      </div>
+    </>
+  );
+}
