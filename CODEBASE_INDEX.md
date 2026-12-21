@@ -53,12 +53,12 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
 ### `src/components`
 
 - **`active.ts`** (4 LOC)
-  - * Look of a toggled-on control: the accent color, quiet but unmistakable. */
+  - - Look of a toggled-on control: the accent color, quiet but unmistakable. */
   - exports: `ACTIVE`
 - **`Check.tsx`** (34 LOC)
   - exports: `Check`
 - **`ColorCircle.tsx`** (22 LOC)
-  - * The one color picker: a circle. Every color choice in the app uses this. */
+  - - The one color picker: a circle. Every color choice in the app uses this. */
 - **`ConfirmDialog.tsx`** (75 LOC)
 - **`Label.tsx`** (8 LOC)
   - exports: `Label`
@@ -75,7 +75,7 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
 - **`Section.tsx`** (42 LOC)
   - exports: `Section`
 - **`Switch.tsx`** (32 LOC)
-  - * An on/off switch. */
+  - - An on/off switch. */
   - exports: `Switch`
 
 ### `src/components/ui`
@@ -268,7 +268,7 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
 - **`endPointer.ts`** (134 LOC)
   - exports: `endPointer`
 - **`fromOverlay.ts`** (5 LOC)
-  - * True when the event started inside a panel drawn over the canvas. */
+  - - True when the event started inside a panel drawn over the canvas. */
   - exports: `fromOverlay`
 - **`onPointerDown.ts`** (174 LOC)
   - exports: `onPointerDown`
@@ -589,7 +589,7 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
   - exports: `SHORTCUTS`, `modifierName`
 - **`Subsection.tsx`** (20 LOC)
 - **`types.ts`** (3 LOC)
-  - * What every settings section is given. */
+  - - What every settings section is given. */
   - exports: `SectionProps`
 
 ### `src/features/settings/sections`
@@ -657,7 +657,7 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
 - **`applyCollapse.ts`** (69 LOC)
   - exports: `applyCollapse`, `toggleCollapse`
 - **`collapseConstants.ts`** (9 LOC)
-  - * How thick a collapsed dock is along the axis it collapses on. */
+  - - How thick a collapsed dock is along the axis it collapses on. */
   - exports: `COLLAPSED_SIZE`, `OPEN_MAX`, `OPEN_MIN`
 - **`collapseStore.ts`** (67 LOC)
   - exports: `CollapsedMap`, `SavedSize`, `useCollapseStore`
@@ -680,7 +680,7 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
   - exports: `layoutState`
 - **`normalizeLayout.test.ts`** (31 LOC)
 - **`normalizeLayout.ts`** (21 LOC)
-  - * Sizes are compared in steps of this many pixels, so a rounding jitter is not a
+  - - Sizes are compared in steps of this many pixels, so a rounding jitter is not a
   - exports: `SIZE_STEP`, `normalizeLayout`
 - **`parseLayouts.ts`** (62 LOC)
   - exports: `ParsedLayouts`, `parseLayoutsFile`, `readCollapsed`
@@ -712,7 +712,7 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
   - exports: `openInNewViewport`, `setOpenViewportHandler`
 - **`pathToSpace.test.ts`** (24 LOC)
 - **`pathToSpace.ts`** (20 LOC)
-  - * The shortest path of space ids from the root to a space, or null if it cannot 
+  - - The shortest path of space ids from the root to a space, or null if it cannot
   - exports: `pathToSpace`
 
 ## ipc (Tauri bridge) — 16 files, 744 LOC
@@ -758,11 +758,11 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
 
 - **`format.test.ts`** (30 LOC)
 - **`format.ts`** (34 LOC)
-  - * "1.5 KB", "250 MB". */
+  - - "1.5 KB", "250 MB". */
   - exports: `formatBytes`, `plural`, `timeAgo`
 - **`parseDraft.test.ts`** (21 LOC)
 - **`parseDraft.ts`** (21 LOC)
-  - * A number rounded to one decimal, as text. */
+  - - A number rounded to one decimal, as text. */
   - exports: `parseDraft`, `show`
 - **`utils.test.ts`** (7 LOC)
 - **`utils.ts`** (2 LOC)
@@ -782,19 +782,19 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
   - exports: `DEFAULT_TARGET_SHARE`, `GB`, `LIMIT_HEADROOM`, `MB`, `Outlook`, `RemovalInput`, `Scale`, `bytesToMb`, `limitOutlook`, `minLimitBytes`, `previewDeletions`, `roundUp`, `sliderFloor`, `sliderScale`, `targetFor`
 - **`backupRows.test.ts`** (18 LOC)
 - **`backupRows.ts`** (42 LOC)
-  - * What kind of history entry a row is. Safety copies are made before a restore o
+  - - What kind of history entry a row is. Safety copies are made before a restore o
   - exports: `BACKUP_KINDS`, `BackupKind`, `BackupRow`, `KIND_LABEL`, `isSafety`
 - **`backupSettings.test.ts`** (123 LOC)
 - **`backupStatus.test.ts`** (74 LOC)
 - **`backupStatus.ts`** (61 LOC)
-  - * What the Vault holds against its limits, as the backend reports it. */
+  - - What the Vault holds against its limits, as the backend reports it. */
   - exports: `BackupBlocked`, `BackupStatus`, `MeterState`, `NEAR_LIMIT`, `meterFraction`, `meterState`, `totalBytes`
 - **`changelog.test.ts`** (41 LOC)
 - **`changelog.ts`** (34 LOC)
   - exports: `ChangelogGroup`, `ChangelogRelease`, `parseChangelog`
 - **`color.test.ts`** (60 LOC)
 - **`color.ts`** (72 LOC)
-  - * Turns "#abc", "ABC" or "#AABBCC" into "#aabbcc". Null if it is not a hex color
+  - - Turns "#abc", "ABC" or "#AABBCC" into "#aabbcc". Null if it is not a hex color
   - exports: `gridOn`, `hexToRgb`, `hslToHex`, `isDark`, `luminance`, `mixHex`, `normalizeHex`, `rgbToHex`, `textOn`
 - **`derivedSpaceStore.test.ts`** (124 LOC)
 - **`deriveSpaceStore.ts`** (191 LOC)
@@ -807,11 +807,11 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
 - **`hideInTree.test.ts`** (39 LOC)
 - **`history.test.ts`** (54 LOC)
 - **`history.ts`** (52 LOC)
-  - * One edit made this session, as the History panel lists it. */
+  - - One edit made this session, as the History panel lists it. */
   - exports: `EMPTY_HISTORY`, `History`, `HistoryEntry`, `reconcile`, `recordAction`, `stepBack`, `stepForward`, `stepsTo`
 - **`iconAccent.test.ts`** (84 LOC)
 - **`iconAccent.ts`** (307 LOC)
-  - * The colors found in the app icon, and the CSS built from them. Pure: no DOM. *
+  - - The colors found in the app icon, and the CSS built from them. Pure: no DOM. *
   - exports: `IconPalette`, `ctaCss`, `customAccentCss`, `hslToRgb`, `samplePalette`, `toHsl`
 - **`library.test.ts`** (86 LOC)
 - **`library.ts`** (338 LOC)
@@ -819,7 +819,7 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
 - **`libraryColors.test.ts`** (66 LOC)
 - **`notices.test.ts`** (25 LOC)
 - **`notices.ts`** (66 LOC)
-  - * The kinds of notice that can be switched off one by one. */
+  - - The kinds of notice that can be switched off one by one. */
   - exports: `NOTICE_KINDS`, `NOTICE_LABELS`, `NoticeKind`, `ToggleNoticeKind`, `noticeKindFor`
 - **`planToLibrary.ts`** (42 LOC)
   - exports: `planToLibrary`
@@ -841,7 +841,7 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
   - exports: `Counts`, `Described`, `tally`
 - **`storage.test.ts`** (51 LOC)
 - **`storage.ts`** (66 LOC)
-  - * The kinds of thing ProFlo stores on disk, in the order they are drawn. */
+  - - The kinds of thing ProFlo stores on disk, in the order they are drawn. */
   - exports: `STORAGE_KINDS`, `StorageBreakdown`, `StorageBytes`, `StorageKind`, `StorageSlice`, `contentStats`, `imagesTotal`, `storageBreakdown`
 - **`tags.test.ts`** (74 LOC)
 - **`tags.ts`** (124 LOC)
@@ -860,7 +860,7 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
   - *
   - exports: `blockedReason`
 - **`guards.ts`** (26 LOC)
-  - * True when the target is somewhere text is typed. */
+  - - True when the target is somewhere text is typed. */
   - exports: `dialogOpen`, `isTyping`, `mouseShortcutBlocked`
 - **`registry.ts`** (393 LOC)
   - *
@@ -891,14 +891,14 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
 - **`canvas.ts`** (116 LOC)
   - exports: `EMPTY_PATH`, `getCanvasTool`, `setCanvasTool`, `useCanvasStore`, `useCanvasTool`
 - **`canvasHandles.ts`** (23 LOC)
-  - * What a canvas lets quick slots do on it. Each mounted canvas registers its own
+  - - What a canvas lets quick slots do on it. Each mounted canvas registers its own
   - exports: `CanvasHandle`, `getCanvasHandle`, `registerCanvasHandle`
 - **`clipboard.ts`** (18 LOC)
   - exports: `useClipboardStore`
 - **`confirm.ts`** (25 LOC)
   - exports: `ConfirmRequest`, `useConfirmStore`
 - **`cursor.ts`** (6 LOC)
-  - * Where the pointer is over the canvas, in the current space's coordinates. Not 
+  - - Where the pointer is over the canvas, in the current space's coordinates. Not
   - exports: `cursor`
 - **`dashboard.ts`** (65 LOC)
   - exports: `useDashboardStore`
@@ -1467,4 +1467,3 @@ _Candidates for dead-code review or entrypoints._
 - `src/vite-env.d.ts`
 
 ## Refactor hotspots (most-imported TS modules)
-

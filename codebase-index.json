@@ -79,11 +79,7 @@
       "domain": "tauri (Rust)",
       "loc": 174,
       "lang": "rs",
-      "exports": [
-        "import",
-        "remove",
-        "variant"
-      ],
+      "exports": ["import", "remove", "variant"],
       "items": [
         "SIZES",
         "a_missing_file_says_what_happened",
@@ -535,12 +531,7 @@
       "domain": "tauri (Rust)",
       "loc": 645,
       "lang": "rs",
-      "exports": [
-        "Edit",
-        "EditError",
-        "apply",
-        "inverse"
-      ],
+      "exports": ["Edit", "EditError", "apply", "inverse"],
       "items": [
         "Edit",
         "EditError",
@@ -561,9 +552,7 @@
         "std::fmt",
         "super::*"
       ],
-      "mods": [
-        "library"
-      ]
+      "mods": ["library"]
     },
     {
       "path": "src-tauri/src/ipc/app.rs",
@@ -915,20 +904,9 @@
       "domain": "tauri (Rust)",
       "loc": 39,
       "lang": "rs",
-      "exports": [
-        "load_kv",
-        "save_kv"
-      ],
-      "items": [
-        "MAX_BYTES",
-        "load_kv",
-        "save_kv",
-        "valid"
-      ],
-      "uses": [
-        "super::library::{SharedLibrary, run}",
-        "tauri::State"
-      ],
+      "exports": ["load_kv", "save_kv"],
+      "items": ["MAX_BYTES", "load_kv", "save_kv", "valid"],
+      "uses": ["super::library::{SharedLibrary, run}", "tauri::State"],
       "mods": []
     },
     {
@@ -1076,10 +1054,7 @@
       "domain": "tauri (Rust)",
       "loc": 48,
       "lang": "rs",
-      "exports": [
-        "load_session",
-        "save_session"
-      ],
+      "exports": ["load_session", "save_session"],
       "items": [
         "KEY",
         "MAX_BYTES",
@@ -1088,10 +1063,7 @@
         "save_session",
         "unavailable"
       ],
-      "uses": [
-        "crate::ipc::library::SharedLibrary",
-        "tauri::{State, Window}"
-      ],
+      "uses": ["crate::ipc::library::SharedLibrary", "tauri::{State, Window}"],
       "mods": []
     },
     {
@@ -1128,9 +1100,7 @@
       "domain": "tauri (Rust)",
       "loc": 203,
       "lang": "rs",
-      "exports": [
-        "run"
-      ],
+      "exports": ["run"],
       "items": [
         "archive",
         "assets",
@@ -1227,9 +1197,7 @@
       "loc": 7,
       "lang": "rs",
       "exports": [],
-      "items": [
-        "main"
-      ],
+      "items": ["main"],
       "uses": [],
       "mods": []
     },
@@ -1297,10 +1265,7 @@
         "stack",
         "tests"
       ],
-      "uses": [
-        "serde::{Deserialize, Serialize}",
-        "super::*"
-      ],
+      "uses": ["serde::{Deserialize, Serialize}", "super::*"],
       "mods": []
     },
     {
@@ -1363,10 +1328,7 @@
       "domain": "tauri (Rust)",
       "loc": 251,
       "lang": "rs",
-      "exports": [
-        "MemoryStorage",
-        "new"
-      ],
+      "exports": ["MemoryStorage", "new"],
       "items": [
         "MemoryStorage",
         "add_tag_link",
@@ -1418,12 +1380,7 @@
       "domain": "tauri (Rust)",
       "loc": 145,
       "lang": "rs",
-      "exports": [
-        "Storage",
-        "StorageError",
-        "StorageResult",
-        "highest_id"
-      ],
+      "exports": ["Storage", "StorageError", "StorageResult", "highest_id"],
       "items": [
         "Storage",
         "StorageError",
@@ -1474,10 +1431,7 @@
         "crate::model::{Asset, Id, Object, Placement, Tag, TagLink}",
         "std::fmt"
       ],
-      "mods": [
-        "memory",
-        "sqlite"
-      ]
+      "mods": ["memory", "sqlite"]
     },
     {
       "path": "src-tauri/src/storage/sqlite.rs",
@@ -1485,11 +1439,7 @@
       "domain": "tauri (Rust)",
       "loc": 1000,
       "lang": "rs",
-      "exports": [
-        "SqliteStorage",
-        "in_memory",
-        "open"
-      ],
+      "exports": ["SqliteStorage", "in_memory", "open"],
       "items": [
         "MIGRATIONS",
         "SELECT_OBJECT",
@@ -1627,18 +1577,8 @@
         "tests",
         "utc_stamp"
       ],
-      "uses": [
-        "std::collections::HashSet",
-        "super::*"
-      ],
-      "mods": [
-        "pool",
-        "prune",
-        "run",
-        "snapshot",
-        "status",
-        "store"
-      ]
+      "uses": ["std::collections::HashSet", "super::*"],
+      "mods": ["pool", "prune", "run", "snapshot", "status", "store"]
     },
     {
       "path": "src-tauri/src/vault/pool.rs",
@@ -1781,10 +1721,7 @@
       "domain": "tauri (Rust)",
       "loc": 291,
       "lang": "rs",
-      "exports": [
-        "backup",
-        "safety_copy"
-      ],
+      "exports": ["backup", "safety_copy"],
       "items": [
         "Blocked",
         "Failure",
@@ -1883,11 +1820,7 @@
       "domain": "tauri (Rust)",
       "loc": 221,
       "lang": "rs",
-      "exports": [
-        "Status",
-        "read",
-        "same_drive"
-      ],
+      "exports": ["Status", "read", "same_drive"],
       "items": [
         "MB",
         "Status",
@@ -2020,12 +1953,7 @@
       "loc": 21,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./AppShell",
-        "./RootLayout",
-        "@/ipc/app",
-        "react"
-      ],
+      "imports": ["./AppShell", "./RootLayout", "@/ipc/app", "react"],
       "reexports": [],
       "role": null
     },
@@ -2131,9 +2059,7 @@
       "domain": "app (shell/status)",
       "loc": 34,
       "lang": "ts",
-      "exports": [
-        "useProjectGuard"
-      ],
+      "exports": ["useProjectGuard"],
       "imports": [
         "@/stores/canvas",
         "@/stores/dashboard",
@@ -2150,9 +2076,7 @@
       "domain": "app (shell/status)",
       "loc": 3,
       "lang": "ts",
-      "exports": [
-        "isMac"
-      ],
+      "exports": ["isMac"],
       "imports": [],
       "reexports": [],
       "role": null
@@ -2195,9 +2119,7 @@
       "loc": 21,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "@/stores/updates"
-      ],
+      "imports": ["@/stores/updates"],
       "reexports": [],
       "role": null
     },
@@ -2208,10 +2130,7 @@
       "loc": 36,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./clockFormat",
-        "vitest"
-      ],
+      "imports": ["./clockFormat", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -2221,12 +2140,8 @@
       "domain": "app (shell/status)",
       "loc": 17,
       "lang": "ts",
-      "exports": [
-        "timeOptions"
-      ],
-      "imports": [
-        "@/model/settings"
-      ],
+      "exports": ["timeOptions"],
+      "imports": ["@/model/settings"],
       "reexports": [],
       "role": null
     },
@@ -2236,13 +2151,8 @@
       "domain": "app (shell/status)",
       "loc": 22,
       "lang": "ts",
-      "exports": [
-        "useSystemHour24"
-      ],
-      "imports": [
-        "@/ipc/app",
-        "react"
-      ],
+      "exports": ["useSystemHour24"],
+      "imports": ["@/ipc/app", "react"],
       "reexports": [],
       "role": null
     },
@@ -2307,9 +2217,7 @@
       "loc": 11,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "@/features/details/DetailsPanel"
-      ],
+      "imports": ["@/features/details/DetailsPanel"],
       "reexports": [],
       "role": null
     },
@@ -2335,11 +2243,7 @@
       "domain": "app (shell/status)",
       "loc": 15,
       "lang": "ts",
-      "exports": [
-        "COMPONENTS",
-        "DEFAULT_TAB",
-        "TAB_COMPONENTS"
-      ],
+      "exports": ["COMPONENTS", "DEFAULT_TAB", "TAB_COMPONENTS"],
       "imports": [
         "./CanvasPanel",
         "./DetailsPanelHost",
@@ -2355,12 +2259,8 @@
       "domain": "components (shared UI)",
       "loc": 34,
       "lang": "ts",
-      "exports": [
-        "Check"
-      ],
-      "imports": [
-        "lucide-react"
-      ],
+      "exports": ["Check"],
+      "imports": ["lucide-react"],
       "reexports": [],
       "role": null
     },
@@ -2397,9 +2297,7 @@
       "domain": "components (shared UI)",
       "loc": 8,
       "lang": "ts",
-      "exports": [
-        "Label"
-      ],
+      "exports": ["Label"],
       "imports": [],
       "reexports": [],
       "role": null
@@ -2410,12 +2308,8 @@
       "domain": "components (shared UI)",
       "loc": 17,
       "lang": "ts",
-      "exports": [
-        "Line"
-      ],
-      "imports": [
-        "react"
-      ],
+      "exports": ["Line"],
+      "imports": ["react"],
       "reexports": [],
       "role": null
     },
@@ -2425,9 +2319,7 @@
       "domain": "components (shared UI)",
       "loc": 30,
       "lang": "ts",
-      "exports": [
-        "MenuItem"
-      ],
+      "exports": ["MenuItem"],
       "imports": [],
       "reexports": [],
       "role": null
@@ -2438,9 +2330,7 @@
       "domain": "components (shared UI)",
       "loc": 4,
       "lang": "ts",
-      "exports": [
-        "MenuSeparator"
-      ],
+      "exports": ["MenuSeparator"],
       "imports": [],
       "reexports": [],
       "role": null
@@ -2451,13 +2341,8 @@
       "domain": "components (shared UI)",
       "loc": 48,
       "lang": "ts",
-      "exports": [
-        "NumField"
-      ],
-      "imports": [
-        "@/lib/parseDraft",
-        "react"
-      ],
+      "exports": ["NumField"],
+      "imports": ["@/lib/parseDraft", "react"],
       "reexports": [],
       "role": null
     },
@@ -2467,9 +2352,7 @@
       "domain": "components (shared UI)",
       "loc": 9,
       "lang": "ts",
-      "exports": [
-        "Row"
-      ],
+      "exports": ["Row"],
       "imports": [],
       "reexports": [],
       "role": null
@@ -2480,14 +2363,8 @@
       "domain": "components (shared UI)",
       "loc": 42,
       "lang": "ts",
-      "exports": [
-        "Section"
-      ],
-      "imports": [
-        "lucide-react",
-        "react",
-        "zustand"
-      ],
+      "exports": ["Section"],
+      "imports": ["lucide-react", "react", "zustand"],
       "reexports": [],
       "role": null
     },
@@ -2497,9 +2374,7 @@
       "domain": "components (shared UI)",
       "loc": 32,
       "lang": "ts",
-      "exports": [
-        "Switch"
-      ],
+      "exports": ["Switch"],
       "imports": [],
       "reexports": [],
       "role": "* An on/off switch. */"
@@ -2510,9 +2385,7 @@
       "domain": "components (shared UI)",
       "loc": 4,
       "lang": "ts",
-      "exports": [
-        "ACTIVE"
-      ],
+      "exports": ["ACTIVE"],
       "imports": [],
       "reexports": [],
       "role": "* Look of a toggled-on control: the accent color, quiet but unmistakable. */"
@@ -2523,15 +2396,8 @@
       "domain": "components (shared UI)",
       "loc": 59,
       "lang": "ts",
-      "exports": [
-        "Button",
-        "buttonVariants"
-      ],
-      "imports": [
-        "@base-ui/react/button",
-        "class-variance-authority",
-        "cn"
-      ],
+      "exports": ["Button", "buttonVariants"],
+      "imports": ["@base-ui/react/button", "class-variance-authority", "cn"],
       "reexports": [],
       "role": null
     },
@@ -2569,15 +2435,8 @@
       "domain": "components (shared UI)",
       "loc": 48,
       "lang": "ts",
-      "exports": [
-        "ResizableHandle",
-        "ResizablePanel",
-        "ResizablePanelGroup"
-      ],
-      "imports": [
-        "cn",
-        "react-resizable-panels"
-      ],
+      "exports": ["ResizableHandle", "ResizablePanel", "ResizablePanelGroup"],
+      "imports": ["cn", "react-resizable-panels"],
       "reexports": [],
       "role": null
     },
@@ -2593,10 +2452,7 @@
         "TooltipProvider",
         "TooltipTrigger"
       ],
-      "imports": [
-        "@base-ui/react/tooltip",
-        "cn"
-      ],
+      "imports": ["@base-ui/react/tooltip", "cn"],
       "reexports": [],
       "role": null
     },
@@ -2607,10 +2463,7 @@
       "loc": 25,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./camera",
-        "vitest"
-      ],
+      "imports": ["./camera", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -2628,9 +2481,7 @@
         "worldToScreen",
         "zoomAt"
       ],
-      "imports": [
-        "@/model/geometry"
-      ],
+      "imports": ["@/model/geometry"],
       "reexports": [],
       "role": null
     },
@@ -2640,14 +2491,8 @@
       "domain": "engine",
       "loc": 35,
       "lang": "ts",
-      "exports": [
-        "glide",
-        "glideDuration"
-      ],
-      "imports": [
-        "./camera",
-        "./rebase"
-      ],
+      "exports": ["glide", "glideDuration"],
+      "imports": ["./camera", "./rebase"],
       "reexports": [],
       "role": null
     },
@@ -2683,11 +2528,7 @@
       "loc": 96,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./camera",
-        "./rebase",
-        "vitest"
-      ],
+      "imports": ["./camera", "./rebase", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -2708,10 +2549,7 @@
         "rebaseIn",
         "rebaseOut"
       ],
-      "imports": [
-        "./camera",
-        "@/model/space"
-      ],
+      "imports": ["./camera", "@/model/space"],
       "reexports": [],
       "role": null
     },
@@ -2751,11 +2589,7 @@
         "unfoldAmount",
         "visibleRect"
       ],
-      "imports": [
-        "./camera",
-        "./rebase",
-        "@/model/space"
-      ],
+      "imports": ["./camera", "./rebase", "@/model/space"],
       "reexports": [],
       "role": null
     },
@@ -2772,11 +2606,7 @@
         "zoomBaseFor",
         "zoomFloorFor"
       ],
-      "imports": [
-        "./nav",
-        "./rebase",
-        "@/model/space"
-      ],
+      "imports": ["./nav", "./rebase", "@/model/space"],
       "reexports": [],
       "role": null
     },
@@ -2823,9 +2653,7 @@
       "domain": "engine",
       "loc": 61,
       "lang": "ts",
-      "exports": [
-        "drawingHit"
-      ],
+      "exports": ["drawingHit"],
       "imports": [
         "@/engine/camera/camera",
         "@/model/annotations",
@@ -2855,10 +2683,7 @@
         "toItemFrame",
         "visibleHandles"
       ],
-      "imports": [
-        "@/engine/camera/camera",
-        "@/model/space"
-      ],
+      "imports": ["@/engine/camera/camera", "@/model/space"],
       "reexports": [],
       "role": null
     },
@@ -2869,11 +2694,7 @@
       "loc": 44,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./rotate",
-        "@/model/space",
-        "vitest"
-      ],
+      "imports": ["./rotate", "@/model/space", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -2883,11 +2704,7 @@
       "domain": "engine",
       "loc": 35,
       "lang": "ts",
-      "exports": [
-        "hitRotateKnob",
-        "itemCenter",
-        "unturn"
-      ],
+      "exports": ["hitRotateKnob", "itemCenter", "unturn"],
       "imports": [
         "./constants",
         "./items",
@@ -2925,12 +2742,8 @@
       "domain": "engine",
       "loc": 5,
       "lang": "ts",
-      "exports": [
-        "Carry"
-      ],
-      "imports": [
-        "@/model/space"
-      ],
+      "exports": ["Carry"],
+      "imports": ["@/model/space"],
       "reexports": [],
       "role": null
     },
@@ -2940,11 +2753,7 @@
       "domain": "engine",
       "loc": 114,
       "lang": "ts",
-      "exports": [
-        "Scene",
-        "SceneInput",
-        "computeScene"
-      ],
+      "exports": ["Scene", "SceneInput", "computeScene"],
       "imports": [
         "@/engine/camera/camera",
         "@/engine/camera/nav",
@@ -2963,9 +2772,7 @@
       "domain": "engine",
       "loc": 26,
       "lang": "ts",
-      "exports": [
-        "useDefaultColors"
-      ],
+      "exports": ["useDefaultColors"],
       "imports": [
         "@/model/annotations",
         "@/stores/plainColors",
@@ -2980,13 +2787,8 @@
       "domain": "engine",
       "loc": 38,
       "lang": "ts",
-      "exports": [
-        "findItem",
-        "withGroups"
-      ],
-      "imports": [
-        "@/model/space"
-      ],
+      "exports": ["findItem", "withGroups"],
+      "imports": ["@/model/space"],
       "reexports": [],
       "role": null
     },
@@ -2996,14 +2798,8 @@
       "domain": "engine",
       "loc": 41,
       "lang": "ts",
-      "exports": [
-        "ObjectName"
-      ],
-      "imports": [
-        "./image/imageNamesContext",
-        "@/model/space",
-        "react"
-      ],
+      "exports": ["ObjectName"],
+      "imports": ["./image/imageNamesContext", "@/model/space", "react"],
       "reexports": [],
       "role": null
     },
@@ -3013,9 +2809,7 @@
       "domain": "engine",
       "loc": 119,
       "lang": "ts",
-      "exports": [
-        "SpaceItems"
-      ],
+      "exports": ["SpaceItems"],
       "imports": [
         "./ObjectName",
         "./drawing/DrawingObject",
@@ -3073,16 +2867,8 @@
       "domain": "engine",
       "loc": 140,
       "lang": "ts",
-      "exports": [
-        "useImageVariants",
-        "usePreviewProgress"
-      ],
-      "imports": [
-        "@/ipc/assets",
-        "@/model/space",
-        "@/stores/assets",
-        "react"
-      ],
+      "exports": ["useImageVariants", "usePreviewProgress"],
+      "imports": ["@/ipc/assets", "@/model/space", "@/stores/assets", "react"],
       "reexports": [],
       "role": null
     },
@@ -3092,12 +2878,8 @@
       "domain": "engine",
       "loc": 5,
       "lang": "ts",
-      "exports": [
-        "ImageNamesContext"
-      ],
-      "imports": [
-        "react"
-      ],
+      "exports": ["ImageNamesContext"],
+      "imports": ["react"],
       "reexports": [],
       "role": null
     },
@@ -3108,10 +2890,7 @@
       "loc": 24,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./imageVariants",
-        "vitest"
-      ],
+      "imports": ["./imageVariants", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -3121,12 +2900,8 @@
       "domain": "engine",
       "loc": 18,
       "lang": "ts",
-      "exports": [
-        "pickVariant"
-      ],
-      "imports": [
-        "@/model/space"
-      ],
+      "exports": ["pickVariant"],
+      "imports": ["@/model/space"],
       "reexports": [],
       "role": null
     },
@@ -3136,9 +2911,7 @@
       "domain": "engine",
       "loc": 39,
       "lang": "ts",
-      "exports": [
-        "CoverImage"
-      ],
+      "exports": ["CoverImage"],
       "imports": [
         "@/engine/scene/objects/image/imageLibrary",
         "@/engine/scene/objects/image/imageVariants",
@@ -3153,14 +2926,8 @@
       "domain": "engine",
       "loc": 47,
       "lang": "ts",
-      "exports": [
-        "Mosaic"
-      ],
-      "imports": [
-        "./CoverImage",
-        "@/model/space",
-        "@/model/thumbnailMode"
-      ],
+      "exports": ["Mosaic"],
+      "imports": ["./CoverImage", "@/model/space", "@/model/thumbnailMode"],
       "reexports": [],
       "role": null
     },
@@ -3170,9 +2937,7 @@
       "domain": "engine",
       "loc": 177,
       "lang": "ts",
-      "exports": [
-        "SpaceFrame"
-      ],
+      "exports": ["SpaceFrame"],
       "imports": [
         "./CoverImage",
         "./Mosaic",
@@ -3196,9 +2961,7 @@
       "domain": "engine",
       "loc": 113,
       "lang": "ts",
-      "exports": [
-        "TextEditor"
-      ],
+      "exports": ["TextEditor"],
       "imports": [
         "./fitText",
         "@/engine/camera/camera",
@@ -3232,12 +2995,8 @@
       "domain": "engine",
       "loc": 94,
       "lang": "ts",
-      "exports": [
-        "fitFontSize"
-      ],
-      "imports": [
-        "@/model/annotations"
-      ],
+      "exports": ["fitFontSize"],
+      "imports": ["@/model/annotations"],
       "reexports": [],
       "role": null
     },
@@ -3247,9 +3006,7 @@
       "domain": "engine",
       "loc": 46,
       "lang": "ts",
-      "exports": [
-        "CarryGhost"
-      ],
+      "exports": ["CarryGhost"],
       "imports": [
         "./gradientBorder",
         "@/engine/camera/camera",
@@ -3267,9 +3024,7 @@
       "domain": "engine",
       "loc": 51,
       "lang": "ts",
-      "exports": [
-        "DashedRect"
-      ],
+      "exports": ["DashedRect"],
       "imports": [],
       "reexports": [],
       "role": null
@@ -3281,10 +3036,7 @@
       "loc": 50,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "@/model/annotations",
-        "@/model/space"
-      ],
+      "imports": ["@/model/annotations", "@/model/space"],
       "reexports": [],
       "role": null
     },
@@ -3294,13 +3046,8 @@
       "domain": "engine",
       "loc": 43,
       "lang": "ts",
-      "exports": [
-        "EraseHighlights"
-      ],
-      "imports": [
-        "@/engine/scene/overlays/DrawingHighlight",
-        "@/model/space"
-      ],
+      "exports": ["EraseHighlights"],
+      "imports": ["@/engine/scene/overlays/DrawingHighlight", "@/model/space"],
       "reexports": [],
       "role": null
     },
@@ -3310,9 +3057,7 @@
       "domain": "engine",
       "loc": 43,
       "lang": "ts",
-      "exports": [
-        "GroupOutlines"
-      ],
+      "exports": ["GroupOutlines"],
       "imports": [
         "./constants",
         "@/engine/scene/overlays/DashedRect",
@@ -3327,12 +3072,8 @@
       "domain": "engine",
       "loc": 26,
       "lang": "ts",
-      "exports": [
-        "HoverHighlight"
-      ],
-      "imports": [
-        "@/model/space"
-      ],
+      "exports": ["HoverHighlight"],
+      "imports": ["@/model/space"],
       "reexports": [],
       "role": null
     },
@@ -3342,9 +3083,7 @@
       "domain": "engine",
       "loc": 59,
       "lang": "ts",
-      "exports": [
-        "LinkBadges"
-      ],
+      "exports": ["LinkBadges"],
       "imports": [
         "./constants",
         "@/engine/scene/overlays/DashedRect",
@@ -3360,13 +3099,8 @@
       "domain": "engine",
       "loc": 30,
       "lang": "ts",
-      "exports": [
-        "LiveStroke"
-      ],
-      "imports": [
-        "@/engine/camera/camera",
-        "@/model/annotations"
-      ],
+      "exports": ["LiveStroke"],
+      "imports": ["@/engine/camera/camera", "@/model/annotations"],
       "reexports": [],
       "role": null
     },
@@ -3376,9 +3110,7 @@
       "domain": "engine",
       "loc": 80,
       "lang": "ts",
-      "exports": [
-        "SelectionHandles"
-      ],
+      "exports": ["SelectionHandles"],
       "imports": [
         "@/engine/geometry/constants",
         "@/engine/geometry/items",
@@ -3393,13 +3125,8 @@
       "domain": "engine",
       "loc": 43,
       "lang": "ts",
-      "exports": [
-        "SelectionOutlines"
-      ],
-      "imports": [
-        "./gradientBorder",
-        "@/model/space"
-      ],
+      "exports": ["SelectionOutlines"],
+      "imports": ["./gradientBorder", "@/model/space"],
       "reexports": [],
       "role": null
     },
@@ -3409,11 +3136,7 @@
       "domain": "engine",
       "loc": 4,
       "lang": "ts",
-      "exports": [
-        "GROUP_COLOR",
-        "LINK_COLOR",
-        "SELECT_DEFAULT"
-      ],
+      "exports": ["GROUP_COLOR", "LINK_COLOR", "SELECT_DEFAULT"],
       "imports": [],
       "reexports": [],
       "role": null
@@ -3424,12 +3147,8 @@
       "domain": "engine",
       "loc": 21,
       "lang": "ts",
-      "exports": [
-        "gradientBorder"
-      ],
-      "imports": [
-        "react"
-      ],
+      "exports": ["gradientBorder"],
+      "imports": ["react"],
       "reexports": [],
       "role": null
     },
@@ -3439,11 +3158,7 @@
       "domain": "engine",
       "loc": 29,
       "lang": "ts",
-      "exports": [
-        "RenderContext",
-        "isOffScreen",
-        "toScreen"
-      ],
+      "exports": ["RenderContext", "isOffScreen", "toScreen"],
       "imports": [
         "@/engine/camera/camera",
         "@/engine/camera/rebase",
@@ -3583,9 +3298,7 @@
       "domain": "engine",
       "loc": 16,
       "lang": "ts",
-      "exports": [
-        "ViewportController"
-      ],
+      "exports": ["ViewportController"],
       "imports": [
         "./baseTypes",
         "./hooks/useViewportActions",
@@ -3603,9 +3316,7 @@
       "domain": "engine",
       "loc": 39,
       "lang": "ts",
-      "exports": [
-        "useCanvasHandle"
-      ],
+      "exports": ["useCanvasHandle"],
       "imports": [
         "@/engine/camera/camera",
         "@/engine/viewport/controller",
@@ -3621,9 +3332,7 @@
       "domain": "engine",
       "loc": 90,
       "lang": "ts",
-      "exports": [
-        "useCarryInto"
-      ],
+      "exports": ["useCarryInto"],
       "imports": [
         "@/engine/camera/camera",
         "@/engine/camera/rebase",
@@ -3641,9 +3350,7 @@
       "domain": "engine",
       "loc": 100,
       "lang": "ts",
-      "exports": [
-        "useInteractionState"
-      ],
+      "exports": ["useInteractionState"],
       "imports": [
         "@/engine/camera/camera",
         "@/engine/scene/carry",
@@ -3660,12 +3367,8 @@
       "domain": "engine",
       "loc": 35,
       "lang": "ts",
-      "exports": [
-        "useModifierKeys"
-      ],
-      "imports": [
-        "react"
-      ],
+      "exports": ["useModifierKeys"],
+      "imports": ["react"],
       "reexports": [],
       "role": null
     },
@@ -3675,9 +3378,7 @@
       "domain": "engine",
       "loc": 24,
       "lang": "ts",
-      "exports": [
-        "useSelectionColor"
-      ],
+      "exports": ["useSelectionColor"],
       "imports": [
         "@/engine/scene/overlays/constants",
         "@/stores/focus",
@@ -3692,9 +3393,7 @@
       "domain": "engine",
       "loc": 136,
       "lang": "ts",
-      "exports": [
-        "useViewportActions"
-      ],
+      "exports": ["useViewportActions"],
       "imports": [
         "@/engine/camera/camera",
         "@/engine/camera/nav",
@@ -3715,9 +3414,7 @@
       "domain": "engine",
       "loc": 160,
       "lang": "ts",
-      "exports": [
-        "useViewportKeys"
-      ],
+      "exports": ["useViewportKeys"],
       "imports": [
         "@/engine/camera/camera",
         "@/engine/viewport/constants",
@@ -3738,13 +3435,8 @@
       "domain": "engine",
       "loc": 20,
       "lang": "ts",
-      "exports": [
-        "useViewportSelection"
-      ],
-      "imports": [
-        "@/stores/selection",
-        "react"
-      ],
+      "exports": ["useViewportSelection"],
+      "imports": ["@/stores/selection", "react"],
       "reexports": [],
       "role": null
     },
@@ -3754,10 +3446,7 @@
       "domain": "engine",
       "loc": 15,
       "lang": "ts",
-      "exports": [
-        "pasteImagePaths",
-        "setImagePaste"
-      ],
+      "exports": ["pasteImagePaths", "setImagePaste"],
       "imports": [],
       "reexports": [],
       "role": null
@@ -3768,9 +3457,7 @@
       "domain": "engine",
       "loc": 343,
       "lang": "ts",
-      "exports": [
-        "useImageImport"
-      ],
+      "exports": ["useImageImport"],
       "imports": [
         "./imagePaste",
         "@/engine/camera/camera",
@@ -3797,11 +3484,7 @@
       "domain": "engine",
       "loc": 28,
       "lang": "ts",
-      "exports": [
-        "DragState",
-        "Menu",
-        "Renaming"
-      ],
+      "exports": ["DragState", "Menu", "Renaming"],
       "imports": [
         "@/engine/camera/camera",
         "@/engine/geometry/items",
@@ -3816,9 +3499,7 @@
       "domain": "engine",
       "loc": 120,
       "lang": "ts",
-      "exports": [
-        "useNavigationSync"
-      ],
+      "exports": ["useNavigationSync"],
       "imports": [
         "@/engine/camera/nav",
         "@/engine/camera/rebase",
@@ -3839,9 +3520,7 @@
       "domain": "engine",
       "loc": 49,
       "lang": "ts",
-      "exports": [
-        "useWheel"
-      ],
+      "exports": ["useWheel"],
       "imports": [
         "@/engine/camera/camera",
         "@/engine/viewport/baseTypes",
@@ -3858,9 +3537,7 @@
       "domain": "engine",
       "loc": 312,
       "lang": "ts",
-      "exports": [
-        "useZoomNavigation"
-      ],
+      "exports": ["useZoomNavigation"],
       "imports": [
         "@/engine/camera/camera",
         "@/engine/camera/nav",
@@ -3883,10 +3560,7 @@
       "domain": "engine",
       "loc": 65,
       "lang": "ts",
-      "exports": [
-        "onContextMenu",
-        "onDoubleClick"
-      ],
+      "exports": ["onContextMenu", "onDoubleClick"],
       "imports": [
         "./fromOverlay",
         "@/engine/camera/camera",
@@ -3906,9 +3580,7 @@
       "domain": "engine",
       "loc": 134,
       "lang": "ts",
-      "exports": [
-        "endPointer"
-      ],
+      "exports": ["endPointer"],
       "imports": [
         "@/engine/geometry/items",
         "@/engine/viewport/controller",
@@ -3925,9 +3597,7 @@
       "domain": "engine",
       "loc": 5,
       "lang": "ts",
-      "exports": [
-        "fromOverlay"
-      ],
+      "exports": ["fromOverlay"],
       "imports": [],
       "reexports": [],
       "role": "* True when the event started inside a panel drawn over the canvas. */"
@@ -3938,9 +3608,7 @@
       "domain": "engine",
       "loc": 174,
       "lang": "ts",
-      "exports": [
-        "onPointerDown"
-      ],
+      "exports": ["onPointerDown"],
       "imports": [
         "./fromOverlay",
         "@/engine/camera/camera",
@@ -3965,9 +3633,7 @@
       "domain": "engine",
       "loc": 172,
       "lang": "ts",
-      "exports": [
-        "onPointerMove"
-      ],
+      "exports": ["onPointerMove"],
       "imports": [
         "@/engine/camera/camera",
         "@/engine/camera/nav",
@@ -3991,10 +3657,7 @@
       "domain": "engine",
       "loc": 29,
       "lang": "ts",
-      "exports": [
-        "ContextMenuProps",
-        "ViewportSlots"
-      ],
+      "exports": ["ContextMenuProps", "ViewportSlots"],
       "imports": [
         "./interactionTypes",
         "@/engine/camera/camera",
@@ -4011,9 +3674,7 @@
       "domain": "engine",
       "loc": 48,
       "lang": "ts",
-      "exports": [
-        "finishStroke"
-      ],
+      "exports": ["finishStroke"],
       "imports": [
         "@/engine/camera/camera",
         "@/engine/camera/nav",
@@ -4030,9 +3691,7 @@
       "domain": "engine",
       "loc": 50,
       "lang": "ts",
-      "exports": [
-        "eraseAt"
-      ],
+      "exports": ["eraseAt"],
       "imports": [
         "@/engine/camera/camera",
         "@/engine/camera/nav",
@@ -4050,9 +3709,7 @@
       "domain": "engine",
       "loc": 71,
       "lang": "ts",
-      "exports": [
-        "executeMouseShortcut"
-      ],
+      "exports": ["executeMouseShortcut"],
       "imports": [
         "@/engine/camera/camera",
         "@/engine/viewport/constants",
@@ -4072,10 +3729,7 @@
       "loc": 48,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "@/stores/eraser",
-        "react"
-      ],
+      "imports": ["@/stores/eraser", "react"],
       "reexports": [],
       "role": null
     },
@@ -4085,12 +3739,8 @@
       "domain": "engine",
       "loc": 17,
       "lang": "ts",
-      "exports": [
-        "MarqueeRect"
-      ],
-      "imports": [
-        "@/model/space"
-      ],
+      "exports": ["MarqueeRect"],
+      "imports": ["@/model/space"],
       "reexports": [],
       "role": null
     },
@@ -4100,9 +3750,7 @@
       "domain": "engine",
       "loc": 44,
       "lang": "ts",
-      "exports": [
-        "RenameInput"
-      ],
+      "exports": ["RenameInput"],
       "imports": [
         "@/engine/viewport/interactionTypes",
         "@/stores/library",
@@ -4117,9 +3765,7 @@
       "domain": "engine",
       "loc": 28,
       "lang": "ts",
-      "exports": [
-        "TextEditOverlay"
-      ],
+      "exports": ["TextEditOverlay"],
       "imports": [
         "@/engine/camera/camera",
         "@/engine/scene/objects/text/TextEditor",
@@ -4151,9 +3797,7 @@
       "domain": "engine",
       "loc": 127,
       "lang": "ts",
-      "exports": [
-        "useViewport"
-      ],
+      "exports": ["useViewport"],
       "imports": [
         "@/engine/camera/camera",
         "@/engine/camera/glide",
@@ -4193,11 +3837,7 @@
       "loc": 47,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "@/stores/backupUi",
-        "@/stores/settings",
-        "react"
-      ],
+      "imports": ["@/stores/backupUi", "@/stores/settings", "react"],
       "reexports": [],
       "role": null
     },
@@ -4289,12 +3929,8 @@
       "domain": "feature: backup",
       "loc": 7,
       "lang": "ts",
-      "exports": [
-        "compactBytes"
-      ],
-      "imports": [
-        "@/lib/format"
-      ],
+      "exports": ["compactBytes"],
+      "imports": ["@/lib/format"],
       "reexports": [],
       "role": null
     },
@@ -4304,13 +3940,8 @@
       "domain": "feature: context menu",
       "loc": 64,
       "lang": "ts",
-      "exports": [
-        "Flyout"
-      ],
-      "imports": [
-        "lucide-react",
-        "react"
-      ],
+      "exports": ["Flyout"],
+      "imports": ["lucide-react", "react"],
       "reexports": [],
       "role": null
     },
@@ -4320,12 +3951,8 @@
       "domain": "feature: context menu",
       "loc": 10,
       "lang": "ts",
-      "exports": [
-        "Heading"
-      ],
-      "imports": [
-        "react"
-      ],
+      "exports": ["Heading"],
+      "imports": ["react"],
       "reexports": [],
       "role": null
     },
@@ -4335,9 +3962,7 @@
       "domain": "feature: context menu",
       "loc": 86,
       "lang": "ts",
-      "exports": [
-        "ViewportContextMenu"
-      ],
+      "exports": ["ViewportContextMenu"],
       "imports": [
         "./menuModel",
         "./sections/AddSection",
@@ -4362,11 +3987,7 @@
       "domain": "feature: context menu",
       "loc": 102,
       "lang": "ts",
-      "exports": [
-        "MenuContext",
-        "MenuModel",
-        "describeMenu"
-      ],
+      "exports": ["MenuContext", "MenuModel", "describeMenu"],
       "imports": [
         "@/engine/viewport/slots",
         "@/features/organize/actions",
@@ -4383,9 +4004,7 @@
       "domain": "feature: context menu",
       "loc": 48,
       "lang": "ts",
-      "exports": [
-        "AddSection"
-      ],
+      "exports": ["AddSection"],
       "imports": [
         "../Flyout",
         "../Heading",
@@ -4401,9 +4020,7 @@
       "domain": "feature: context menu",
       "loc": 43,
       "lang": "ts",
-      "exports": [
-        "ArrangeSection"
-      ],
+      "exports": ["ArrangeSection"],
       "imports": [
         "../Heading",
         "../menuModel",
@@ -4419,9 +4036,7 @@
       "domain": "feature: context menu",
       "loc": 88,
       "lang": "ts",
-      "exports": [
-        "EditSection"
-      ],
+      "exports": ["EditSection"],
       "imports": [
         "../Heading",
         "../menuModel",
@@ -4437,9 +4052,7 @@
       "domain": "feature: context menu",
       "loc": 87,
       "lang": "ts",
-      "exports": [
-        "SpacesSection"
-      ],
+      "exports": ["SpacesSection"],
       "imports": [
         "../Heading",
         "../menuModel",
@@ -4560,13 +4173,8 @@
       "domain": "feature: details panel",
       "loc": 34,
       "lang": "ts",
-      "exports": [
-        "Developer"
-      ],
-      "imports": [
-        "@/stores/session",
-        "lucide-react"
-      ],
+      "exports": ["Developer"],
+      "imports": ["@/stores/session", "lucide-react"],
       "reexports": [],
       "role": null
     },
@@ -4576,9 +4184,7 @@
       "domain": "feature: details panel",
       "loc": 81,
       "lang": "ts",
-      "exports": [
-        "MultiDetails"
-      ],
+      "exports": ["MultiDetails"],
       "imports": [
         "./Developer",
         "@/components/ui/button",
@@ -4596,9 +4202,7 @@
       "domain": "feature: details panel",
       "loc": 51,
       "lang": "ts",
-      "exports": [
-        "DrawingFields"
-      ],
+      "exports": ["DrawingFields"],
       "imports": [
         "./annotationEdits",
         "./annotationShared",
@@ -4617,9 +4221,7 @@
       "domain": "feature: details panel",
       "loc": 45,
       "lang": "ts",
-      "exports": [
-        "TextBoxSection"
-      ],
+      "exports": ["TextBoxSection"],
       "imports": [
         "./annotationShared",
         "@/components/Check",
@@ -4636,9 +4238,7 @@
       "domain": "feature: details panel",
       "loc": 40,
       "lang": "ts",
-      "exports": [
-        "TextFields"
-      ],
+      "exports": ["TextFields"],
       "imports": [
         "./TextBoxSection",
         "./TypographySection",
@@ -4657,9 +4257,7 @@
       "domain": "feature: details panel",
       "loc": 139,
       "lang": "ts",
-      "exports": [
-        "TypographySection"
-      ],
+      "exports": ["TypographySection"],
       "imports": [
         "./annotationShared",
         "@/components/Label",
@@ -4680,11 +4278,7 @@
       "loc": 45,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./annotationEdits",
-        "@/model/annotations",
-        "vitest"
-      ],
+      "imports": ["./annotationEdits", "@/model/annotations", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -4694,16 +4288,8 @@
       "domain": "feature: details panel",
       "loc": 25,
       "lang": "ts",
-      "exports": [
-        "DrawingData",
-        "patchStrokes",
-        "patchText",
-        "shownTextSize"
-      ],
-      "imports": [
-        "@/engine/scene/objects/text/fitText",
-        "@/model/annotations"
-      ],
+      "exports": ["DrawingData", "patchStrokes", "patchText", "shownTextSize"],
+      "imports": ["@/engine/scene/objects/text/fitText", "@/model/annotations"],
       "reexports": [],
       "role": null
     },
@@ -4713,15 +4299,8 @@
       "domain": "feature: details panel",
       "loc": 8,
       "lang": "ts",
-      "exports": [
-        "Annotation",
-        "ApplyText",
-        "FIELDSET"
-      ],
-      "imports": [
-        "@/model/annotations",
-        "@/model/library"
-      ],
+      "exports": ["Annotation", "ApplyText", "FIELDSET"],
+      "imports": ["@/model/annotations", "@/model/library"],
       "reexports": [],
       "role": null
     },
@@ -4731,13 +4310,8 @@
       "domain": "feature: details panel",
       "loc": 61,
       "lang": "ts",
-      "exports": [
-        "developerRows"
-      ],
-      "imports": [
-        "@/features/details/item/itemTypes",
-        "@/model/library"
-      ],
+      "exports": ["developerRows"],
+      "imports": ["@/features/details/item/itemTypes", "@/model/library"],
       "reexports": [],
       "role": null
     },
@@ -4764,14 +4338,8 @@
       "domain": "feature: details panel",
       "loc": 38,
       "lang": "ts",
-      "exports": [
-        "ColorPicker"
-      ],
-      "imports": [
-        "./colorPresets",
-        "./useCommitOnRelease",
-        "react-colorful"
-      ],
+      "exports": ["ColorPicker"],
+      "imports": ["./colorPresets", "./useCommitOnRelease", "react-colorful"],
       "reexports": [],
       "role": null
     },
@@ -4781,9 +4349,7 @@
       "domain": "feature: details panel",
       "loc": 61,
       "lang": "ts",
-      "exports": [
-        "CoverField"
-      ],
+      "exports": ["CoverField"],
       "imports": [
         "../../../components/Label",
         "@/components/ui/button",
@@ -4800,12 +4366,8 @@
       "domain": "feature: details panel",
       "loc": 44,
       "lang": "ts",
-      "exports": [
-        "HexInput"
-      ],
-      "imports": [
-        "./hexEdit"
-      ],
+      "exports": ["HexInput"],
+      "imports": ["./hexEdit"],
       "reexports": [],
       "role": null
     },
@@ -4815,9 +4377,7 @@
       "domain": "feature: details panel",
       "loc": 106,
       "lang": "ts",
-      "exports": [
-        "ThumbnailField"
-      ],
+      "exports": ["ThumbnailField"],
       "imports": [
         "../../../components/Label",
         "@/components/ui/button",
@@ -4837,12 +4397,8 @@
       "domain": "feature: details panel",
       "loc": 30,
       "lang": "ts",
-      "exports": [
-        "TitleField"
-      ],
-      "imports": [
-        "@/stores/library"
-      ],
+      "exports": ["TitleField"],
+      "imports": ["@/stores/library"],
       "reexports": [],
       "role": null
     },
@@ -4852,9 +4408,7 @@
       "domain": "feature: details panel",
       "loc": 13,
       "lang": "ts",
-      "exports": [
-        "PRESETS"
-      ],
+      "exports": ["PRESETS"],
       "imports": [],
       "reexports": [],
       "role": null
@@ -4866,11 +4420,7 @@
       "loc": 30,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./hexEdit",
-        "@/model/color",
-        "vitest"
-      ],
+      "imports": ["./hexEdit", "@/model/color", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -4880,13 +4430,8 @@
       "domain": "feature: details panel",
       "loc": 15,
       "lang": "ts",
-      "exports": [
-        "HexEdit",
-        "interpretHex"
-      ],
-      "imports": [
-        "@/model/color"
-      ],
+      "exports": ["HexEdit", "interpretHex"],
+      "imports": ["@/model/color"],
       "reexports": [],
       "role": null
     },
@@ -4897,11 +4442,7 @@
       "loc": 29,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./useCommitOnRelease",
-        "@testing-library/react",
-        "vitest"
-      ],
+      "imports": ["./useCommitOnRelease", "@testing-library/react", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -4911,12 +4452,8 @@
       "domain": "feature: details panel",
       "loc": 41,
       "lang": "ts",
-      "exports": [
-        "useCommitOnRelease"
-      ],
-      "imports": [
-        "react"
-      ],
+      "exports": ["useCommitOnRelease"],
+      "imports": ["react"],
       "reexports": [],
       "role": null
     },
@@ -4926,13 +4463,9 @@
       "domain": "feature: details panel",
       "loc": 2,
       "lang": "ts",
-      "exports": [
-        "default as DetailsPanel"
-      ],
+      "exports": ["default as DetailsPanel"],
       "imports": [],
-      "reexports": [
-        "./DetailsPanel"
-      ],
+      "reexports": ["./DetailsPanel"],
       "role": null
     },
     {
@@ -4941,9 +4474,7 @@
       "domain": "feature: details panel",
       "loc": 117,
       "lang": "ts",
-      "exports": [
-        "ItemActions"
-      ],
+      "exports": ["ItemActions"],
       "imports": [
         "./itemTypes",
         "@/components/ui/button",
@@ -4981,9 +4512,7 @@
       "domain": "feature: details panel",
       "loc": 143,
       "lang": "ts",
-      "exports": [
-        "ItemDetails"
-      ],
+      "exports": ["ItemDetails"],
       "imports": [
         "./ItemActions",
         "./ItemInfo",
@@ -5015,9 +4544,7 @@
       "domain": "feature: details panel",
       "loc": 58,
       "lang": "ts",
-      "exports": [
-        "ItemInfo"
-      ],
+      "exports": ["ItemInfo"],
       "imports": [
         "./itemTypes",
         "@/components/Row",
@@ -5033,14 +4560,8 @@
       "domain": "feature: details panel",
       "loc": 30,
       "lang": "ts",
-      "exports": [
-        "KindHeader"
-      ],
-      "imports": [
-        "./itemKind",
-        "@/model/library",
-        "lucide-react"
-      ],
+      "exports": ["KindHeader"],
+      "imports": ["./itemKind", "@/model/library", "lucide-react"],
       "reexports": [],
       "role": null
     },
@@ -5050,9 +4571,7 @@
       "domain": "feature: details panel",
       "loc": 72,
       "lang": "ts",
-      "exports": [
-        "LinkedNotice"
-      ],
+      "exports": ["LinkedNotice"],
       "imports": [
         "./itemTypes",
         "@/components/ui/button",
@@ -5070,11 +4589,7 @@
       "loc": 16,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./itemKind",
-        "@/model/library",
-        "vitest"
-      ],
+      "imports": ["./itemKind", "@/model/library", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -5084,14 +4599,8 @@
       "domain": "feature: details panel",
       "loc": 20,
       "lang": "ts",
-      "exports": [
-        "ItemKind",
-        "KIND_LABEL",
-        "itemKind"
-      ],
-      "imports": [
-        "@/model/library"
-      ],
+      "exports": ["ItemKind", "KIND_LABEL", "itemKind"],
+      "imports": ["@/model/library"],
       "reexports": [],
       "role": null
     },
@@ -5101,15 +4610,8 @@
       "domain": "feature: details panel",
       "loc": 7,
       "lang": "ts",
-      "exports": [
-        "Appearances",
-        "Library",
-        "SpaceItem"
-      ],
-      "imports": [
-        "@/model/library",
-        "@/stores/library"
-      ],
+      "exports": ["Appearances", "Library", "SpaceItem"],
+      "imports": ["@/model/library", "@/stores/library"],
       "reexports": [],
       "role": null
     },
@@ -5119,13 +4621,8 @@
       "domain": "feature: details panel",
       "loc": 23,
       "lang": "ts",
-      "exports": [
-        "HideInTreeToggle"
-      ],
-      "imports": [
-        "@/features/details/item/itemTypes",
-        "@/stores/library"
-      ],
+      "exports": ["HideInTreeToggle"],
+      "imports": ["@/features/details/item/itemTypes", "@/stores/library"],
       "reexports": [],
       "role": null
     },
@@ -5135,9 +4632,7 @@
       "domain": "feature: details panel",
       "loc": 77,
       "lang": "ts",
-      "exports": [
-        "ImageAdjust"
-      ],
+      "exports": ["ImageAdjust"],
       "imports": [
         "./NumberField",
         "./cropMath",
@@ -5154,9 +4649,7 @@
       "domain": "feature: details panel",
       "loc": 73,
       "lang": "ts",
-      "exports": [
-        "ImportedFrom"
-      ],
+      "exports": ["ImportedFrom"],
       "imports": [
         "@/components/Label",
         "@/components/ui/button",
@@ -5173,13 +4666,8 @@
       "domain": "feature: details panel",
       "loc": 54,
       "lang": "ts",
-      "exports": [
-        "NumberField"
-      ],
-      "imports": [
-        "./cropMath",
-        "react"
-      ],
+      "exports": ["NumberField"],
+      "imports": ["./cropMath", "react"],
       "reexports": [],
       "role": null
     },
@@ -5189,9 +4677,7 @@
       "domain": "feature: details panel",
       "loc": 45,
       "lang": "ts",
-      "exports": [
-        "SpaceAppearance"
-      ],
+      "exports": ["SpaceAppearance"],
       "imports": [
         "./HideInTreeToggle",
         "@/features/details/fields/ColorField",
@@ -5210,9 +4696,7 @@
       "domain": "feature: details panel",
       "loc": 57,
       "lang": "ts",
-      "exports": [
-        "TagRow"
-      ],
+      "exports": ["TagRow"],
       "imports": [
         "./tagStyles",
         "@/model/library",
@@ -5229,9 +4713,7 @@
       "domain": "feature: details panel",
       "loc": 113,
       "lang": "ts",
-      "exports": [
-        "TagsSection"
-      ],
+      "exports": ["TagsSection"],
       "imports": [
         "./TagRow",
         "./suggestTags",
@@ -5251,9 +4733,7 @@
       "domain": "feature: details panel",
       "loc": 133,
       "lang": "ts",
-      "exports": [
-        "TransformSection"
-      ],
+      "exports": ["TransformSection"],
       "imports": [
         "./resizeRect",
         "@/components/Line",
@@ -5277,10 +4757,7 @@
       "loc": 37,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./cropMath",
-        "vitest"
-      ],
+      "imports": ["./cropMath", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -5300,9 +4777,7 @@
         "room",
         "round"
       ],
-      "imports": [
-        "@/model/library"
-      ],
+      "imports": ["@/model/library"],
       "reexports": [],
       "role": null
     },
@@ -5313,11 +4788,7 @@
       "loc": 28,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./resizeRect",
-        "@/engine/geometry/items",
-        "vitest"
-      ],
+      "imports": ["./resizeRect", "@/engine/geometry/items", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -5327,13 +4798,8 @@
       "domain": "feature: details panel",
       "loc": 23,
       "lang": "ts",
-      "exports": [
-        "resizeAroundCenter"
-      ],
-      "imports": [
-        "@/engine/geometry/items",
-        "@/model/space"
-      ],
+      "exports": ["resizeAroundCenter"],
+      "imports": ["@/engine/geometry/items", "@/model/space"],
       "reexports": [],
       "role": null
     },
@@ -5344,11 +4810,7 @@
       "loc": 22,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./suggestTags",
-        "@/model/library",
-        "vitest"
-      ],
+      "imports": ["./suggestTags", "@/model/library", "vitest"],
       "reexports": [],
       "role": "suggestTags.test.ts"
     },
@@ -5358,12 +4820,8 @@
       "domain": "feature: details panel",
       "loc": 18,
       "lang": "ts",
-      "exports": [
-        "suggestTags"
-      ],
-      "imports": [
-        "@/model/library"
-      ],
+      "exports": ["suggestTags"],
+      "imports": ["@/model/library"],
       "reexports": [],
       "role": null
     },
@@ -5373,9 +4831,7 @@
       "domain": "feature: details panel",
       "loc": 3,
       "lang": "ts",
-      "exports": [
-        "INPUT"
-      ],
+      "exports": ["INPUT"],
       "imports": [],
       "reexports": [],
       "role": null
@@ -5438,11 +4894,7 @@
       "loc": 70,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "@/components/ui/button",
-        "@/stores/urlImport",
-        "react"
-      ],
+      "imports": ["@/components/ui/button", "@/stores/urlImport", "react"],
       "reexports": [],
       "role": null
     },
@@ -5497,15 +4949,8 @@
       "domain": "feature: other",
       "loc": 36,
       "lang": "ts",
-      "exports": [
-        "applyRunOnStartup",
-        "copyDiagnostics",
-        "showLogs"
-      ],
-      "imports": [
-        "@/ipc/lifecycle",
-        "@/stores/feed"
-      ],
+      "exports": ["applyRunOnStartup", "copyDiagnostics", "showLogs"],
+      "imports": ["@/ipc/lifecycle", "@/stores/feed"],
       "reexports": [],
       "role": null
     },
@@ -5533,10 +4978,7 @@
       "loc": 63,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "@/stores/feed",
-        "lucide-react"
-      ],
+      "imports": ["@/stores/feed", "lucide-react"],
       "reexports": [],
       "role": null
     },
@@ -5647,11 +5089,7 @@
         "select",
         "selectedPlacements"
       ],
-      "imports": [
-        "@/model/library",
-        "@/stores/library",
-        "@/stores/selection"
-      ],
+      "imports": ["@/model/library", "@/stores/library", "@/stores/selection"],
       "reexports": [],
       "role": null
     },
@@ -5724,11 +5162,7 @@
       "domain": "feature: organize",
       "loc": 98,
       "lang": "ts",
-      "exports": [
-        "countContents",
-        "moveContentsOut",
-        "requestDelete"
-      ],
+      "exports": ["countContents", "moveContentsOut", "requestDelete"],
       "imports": [
         "./actionHelpers",
         "@/model/library",
@@ -5746,10 +5180,7 @@
       "domain": "feature: organize",
       "loc": 55,
       "lang": "ts",
-      "exports": [
-        "goToOriginal",
-        "goToPlacement"
-      ],
+      "exports": ["goToOriginal", "goToPlacement"],
       "imports": [
         "@/model/library",
         "@/stores/library",
@@ -5765,14 +5196,8 @@
       "domain": "feature: organize",
       "loc": 39,
       "lang": "ts",
-      "exports": [
-        "layoutRight"
-      ],
-      "imports": [
-        "./actionHelpers",
-        "@/model/library",
-        "@/model/space"
-      ],
+      "exports": ["layoutRight"],
+      "imports": ["./actionHelpers", "@/model/library", "@/model/space"],
       "reexports": [],
       "role": null
     },
@@ -5807,10 +5232,7 @@
       "loc": 26,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./spaceRules",
-        "vitest"
-      ],
+      "imports": ["./spaceRules", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -5820,14 +5242,8 @@
       "domain": "feature: organize",
       "loc": 41,
       "lang": "ts",
-      "exports": [
-        "canRemoveFromSpace",
-        "frameIn",
-        "isOneGroup"
-      ],
-      "imports": [
-        "@/model/library"
-      ],
+      "exports": ["canRemoveFromSpace", "frameIn", "isOneGroup"],
+      "imports": ["@/model/library"],
       "reexports": [],
       "role": null
     },
@@ -5837,12 +5253,7 @@
       "domain": "feature: organize",
       "loc": 66,
       "lang": "ts",
-      "exports": [
-        "minimumRect",
-        "resetRotation",
-        "resetSize",
-        "stepRotation"
-      ],
+      "exports": ["minimumRect", "resetRotation", "resetSize", "stepRotation"],
       "imports": [
         "@/engine/geometry/items",
         "@/model/library",
@@ -5860,11 +5271,7 @@
       "domain": "feature: other",
       "loc": 88,
       "lang": "ts",
-      "exports": [
-        "askExportProject",
-        "askImportProject",
-        "isProjectFile"
-      ],
+      "exports": ["askExportProject", "askImportProject", "isProjectFile"],
       "imports": [
         "@/ipc/project",
         "@/lib/format",
@@ -5904,9 +5311,7 @@
       "domain": "feature: other",
       "loc": 85,
       "lang": "ts",
-      "exports": [
-        "runQuickSlot"
-      ],
+      "exports": ["runQuickSlot"],
       "imports": [
         "@/features/organize/actions",
         "@/features/settings/changelogStore",
@@ -5932,9 +5337,7 @@
       "domain": "feature: other",
       "loc": 140,
       "lang": "ts",
-      "exports": [
-        "SEARCH_INPUT_ID"
-      ],
+      "exports": ["SEARCH_INPUT_ID"],
       "imports": [
         "@/components/ui/button",
         "@/model/filter",
@@ -5968,10 +5371,7 @@
       "loc": 137,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "lucide-react",
-        "react"
-      ],
+      "imports": ["lucide-react", "react"],
       "reexports": [],
       "role": null
     },
@@ -6088,11 +5488,7 @@
       "loc": 35,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./matching",
-        "./pageStore",
-        "react"
-      ],
+      "imports": ["./matching", "./pageStore", "react"],
       "reexports": [],
       "role": null
     },
@@ -6147,10 +5543,7 @@
       "loc": 46,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./pageStore",
-        "lucide-react"
-      ],
+      "imports": ["./pageStore", "lucide-react"],
       "reexports": [],
       "role": null
     },
@@ -6161,10 +5554,7 @@
       "loc": 34,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "@/stores/settings",
-        "react"
-      ],
+      "imports": ["@/stores/settings", "react"],
       "reexports": [],
       "role": null
     },
@@ -6175,9 +5565,7 @@
       "loc": 20,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "react"
-      ],
+      "imports": ["react"],
       "reexports": [],
       "role": null
     },
@@ -6187,12 +5575,8 @@
       "domain": "feature: settings",
       "loc": 15,
       "lang": "ts",
-      "exports": [
-        "useChangelogDialog"
-      ],
-      "imports": [
-        "zustand"
-      ],
+      "exports": ["useChangelogDialog"],
+      "imports": ["zustand"],
       "reexports": [],
       "role": null
     },
@@ -6231,13 +5615,8 @@
       "domain": "feature: settings",
       "loc": 26,
       "lang": "ts",
-      "exports": [
-        "matches",
-        "settingProps"
-      ],
-      "imports": [
-        "react"
-      ],
+      "exports": ["matches", "settingProps"],
+      "imports": ["react"],
       "reexports": [],
       "role": null
     },
@@ -6247,12 +5626,8 @@
       "domain": "feature: settings",
       "loc": 27,
       "lang": "ts",
-      "exports": [
-        "useSettingsPage"
-      ],
-      "imports": [
-        "zustand"
-      ],
+      "exports": ["useSettingsPage"],
+      "imports": ["zustand"],
       "reexports": [],
       "role": null
     },
@@ -6417,9 +5792,7 @@
       "domain": "feature: settings",
       "loc": 193,
       "lang": "ts",
-      "exports": [
-        "ShortcutsSection"
-      ],
+      "exports": ["ShortcutsSection"],
       "imports": [
         "../QuickSlotPicker",
         "../RadialOptions",
@@ -6485,13 +5858,8 @@
       "domain": "feature: settings",
       "loc": 20,
       "lang": "ts",
-      "exports": [
-        "SHORTCUTS",
-        "modifierName"
-      ],
-      "imports": [
-        "@/model/shortcuts/registry"
-      ],
+      "exports": ["SHORTCUTS", "modifierName"],
+      "imports": ["@/model/shortcuts/registry"],
       "reexports": [],
       "role": null
     },
@@ -6501,9 +5869,7 @@
       "domain": "feature: settings",
       "loc": 3,
       "lang": "ts",
-      "exports": [
-        "SectionProps"
-      ],
+      "exports": ["SectionProps"],
       "imports": [],
       "reexports": [],
       "role": "* What every settings section is given. */"
@@ -6534,11 +5900,7 @@
       "loc": 32,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./kinds",
-        "@/lib/format",
-        "@/model/storage"
-      ],
+      "imports": ["./kinds", "@/lib/format", "@/model/storage"],
       "reexports": [],
       "role": null
     },
@@ -6566,9 +5928,7 @@
       "domain": "feature: other",
       "loc": 44,
       "lang": "ts",
-      "exports": [
-        "StorageList"
-      ],
+      "exports": ["StorageList"],
       "imports": [
         "./StorageBar",
         "./StorageSwatch",
@@ -6587,11 +5947,7 @@
       "loc": 40,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./kinds",
-        "@/model/storage",
-        "lucide-react"
-      ],
+      "imports": ["./kinds", "@/model/storage", "lucide-react"],
       "reexports": [],
       "role": null
     },
@@ -6601,14 +5957,8 @@
       "domain": "feature: other",
       "loc": 28,
       "lang": "ts",
-      "exports": [
-        "STORAGE_BAR",
-        "STORAGE_LABEL",
-        "STORAGE_SWATCH"
-      ],
-      "imports": [
-        "@/model/storage"
-      ],
+      "exports": ["STORAGE_BAR", "STORAGE_LABEL", "STORAGE_SWATCH"],
+      "imports": ["@/model/storage"],
       "reexports": [],
       "role": null
     },
@@ -6618,14 +5968,8 @@
       "domain": "feature: other",
       "loc": 38,
       "lang": "ts",
-      "exports": [
-        "TrashStats",
-        "trashStats"
-      ],
-      "imports": [
-        "@/model/library",
-        "@/model/stats"
-      ],
+      "exports": ["TrashStats", "trashStats"],
+      "imports": ["@/model/library", "@/model/stats"],
       "reexports": [],
       "role": null
     },
@@ -6635,9 +5979,7 @@
       "domain": "feature: other",
       "loc": 32,
       "lang": "ts",
-      "exports": [
-        "useFootprint"
-      ],
+      "exports": ["useFootprint"],
       "imports": [
         "@/ipc/dashboard",
         "@/stores/dashboard",
@@ -6653,10 +5995,7 @@
       "domain": "feature: other",
       "loc": 68,
       "lang": "ts",
-      "exports": [
-        "StorageView",
-        "useStorage"
-      ],
+      "exports": ["StorageView", "useStorage"],
       "imports": [
         "./trash",
         "@/ipc/dashboard",
@@ -6676,9 +6015,7 @@
       "domain": "feature: other",
       "loc": 29,
       "lang": "ts",
-      "exports": [
-        "useUnused"
-      ],
+      "exports": ["useUnused"],
       "imports": [
         "@/ipc/dashboard",
         "@/stores/dashboard",
@@ -6783,11 +6120,7 @@
       "loc": 21,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./treeActions",
-        "@/components/ui/button",
-        "lucide-react"
-      ],
+      "imports": ["./treeActions", "@/components/ui/button", "lucide-react"],
       "reexports": [],
       "role": null
     },
@@ -6797,9 +6130,7 @@
       "domain": "feature: tree",
       "loc": 212,
       "lang": "ts",
-      "exports": [
-        "TreeMenu"
-      ],
+      "exports": ["TreeMenu"],
       "imports": [
         "./types",
         "@/components/MenuItem",
@@ -6822,9 +6153,7 @@
       "domain": "feature: tree",
       "loc": 236,
       "lang": "ts",
-      "exports": [
-        "TreeNode"
-      ],
+      "exports": ["TreeNode"],
       "imports": [
         "./TreeRenameInput",
         "./dragFeedback",
@@ -6869,12 +6198,8 @@
       "domain": "feature: tree",
       "loc": 33,
       "lang": "ts",
-      "exports": [
-        "TreeRenameInput"
-      ],
-      "imports": [
-        "react"
-      ],
+      "exports": ["TreeRenameInput"],
+      "imports": ["react"],
       "reexports": [],
       "role": null
     },
@@ -6884,17 +6209,8 @@
       "domain": "feature: tree",
       "loc": 84,
       "lang": "ts",
-      "exports": [
-        "beginDragWatch",
-        "holds",
-        "useTreeDragStore"
-      ],
-      "imports": [
-        "@/model/library",
-        "@/stores/selection",
-        "react",
-        "zustand"
-      ],
+      "exports": ["beginDragWatch", "holds", "useTreeDragStore"],
+      "imports": ["@/model/library", "@/stores/selection", "react", "zustand"],
       "reexports": [],
       "role": null
     },
@@ -6928,14 +6244,8 @@
       "domain": "feature: tree",
       "loc": 15,
       "lang": "ts",
-      "exports": [
-        "MenuState",
-        "TreeControls"
-      ],
-      "imports": [
-        "@/model/library",
-        "react"
-      ],
+      "exports": ["MenuState", "TreeControls"],
+      "imports": ["@/model/library", "react"],
       "reexports": [],
       "role": null
     },
@@ -6962,11 +6272,7 @@
       "loc": 34,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "@/stores/settings",
-        "@/stores/updates",
-        "react"
-      ],
+      "imports": ["@/stores/settings", "@/stores/updates", "react"],
       "reexports": [],
       "role": null
     },
@@ -6977,10 +6283,7 @@
       "loc": 42,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "@/ipc/window",
-        "lucide-react"
-      ],
+      "imports": ["@/ipc/window", "lucide-react"],
       "reexports": [],
       "role": null
     },
@@ -6991,12 +6294,7 @@
       "loc": 64,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "@/ipc",
-        "@/ipc/windowLabel",
-        "lucide-react",
-        "react"
-      ],
+      "imports": ["@/ipc", "@/ipc/windowLabel", "lucide-react", "react"],
       "reexports": [],
       "role": null
     },
@@ -7058,10 +6356,7 @@
       "domain": "feature: workspaces",
       "loc": 69,
       "lang": "ts",
-      "exports": [
-        "applyCollapse",
-        "toggleCollapse"
-      ],
+      "exports": ["applyCollapse", "toggleCollapse"],
       "imports": [
         "./collapseConstants",
         "./collapseStore",
@@ -7077,11 +6372,7 @@
       "domain": "feature: workspaces",
       "loc": 9,
       "lang": "ts",
-      "exports": [
-        "COLLAPSED_SIZE",
-        "OPEN_MAX",
-        "OPEN_MIN"
-      ],
+      "exports": ["COLLAPSED_SIZE", "OPEN_MAX", "OPEN_MIN"],
       "imports": [],
       "reexports": [],
       "role": "* How thick a collapsed dock is along the axis it collapses on. */"
@@ -7092,15 +6383,8 @@
       "domain": "feature: workspaces",
       "loc": 67,
       "lang": "ts",
-      "exports": [
-        "CollapsedMap",
-        "SavedSize",
-        "useCollapseStore"
-      ],
-      "imports": [
-        "@/stores/persisted",
-        "zustand"
-      ],
+      "exports": ["CollapsedMap", "SavedSize", "useCollapseStore"],
+      "imports": ["@/stores/persisted", "zustand"],
       "reexports": [],
       "role": null
     },
@@ -7111,11 +6395,7 @@
       "loc": 67,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./collapseConstants",
-        "./gridPlan",
-        "vitest"
-      ],
+      "imports": ["./collapseConstants", "./gridPlan", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -7125,16 +6405,8 @@
       "domain": "feature: workspaces",
       "loc": 67,
       "lang": "ts",
-      "exports": [
-        "GridNode",
-        "Limits",
-        "leafIds",
-        "openLimits",
-        "planLimits"
-      ],
-      "imports": [
-        "./collapseConstants"
-      ],
+      "exports": ["GridNode", "Limits", "leafIds", "openLimits", "planLimits"],
+      "imports": ["./collapseConstants"],
       "reexports": [],
       "role": null
     },
@@ -7144,14 +6416,8 @@
       "domain": "feature: workspaces",
       "loc": 14,
       "lang": "ts",
-      "exports": [
-        "useGroupCollapsed"
-      ],
-      "imports": [
-        "./collapseStore",
-        "dockview-react",
-        "react"
-      ],
+      "exports": ["useGroupCollapsed"],
+      "imports": ["./collapseStore", "dockview-react", "react"],
       "reexports": [],
       "role": null
     },
@@ -7161,10 +6427,7 @@
       "domain": "feature: workspaces",
       "loc": 25,
       "lang": "ts",
-      "exports": [
-        "buildDefaultLayout",
-        "resetToDefaultLayout"
-      ],
+      "exports": ["buildDefaultLayout", "resetToDefaultLayout"],
       "imports": [
         "../layouts/layoutsStore",
         "../panels/panelActions",
@@ -7179,13 +6442,8 @@
       "domain": "feature: workspaces",
       "loc": 13,
       "lang": "ts",
-      "exports": [
-        "currentDock",
-        "setDockGetter"
-      ],
-      "imports": [
-        "dockview-react"
-      ],
+      "exports": ["currentDock", "setDockGetter"],
+      "imports": ["dockview-react"],
       "reexports": [],
       "role": null
     },
@@ -7195,13 +6453,8 @@
       "domain": "feature: workspaces",
       "loc": 15,
       "lang": "ts",
-      "exports": [
-        "DOCK_EDGES",
-        "PROFLO_THEME"
-      ],
-      "imports": [
-        "dockview-react"
-      ],
+      "exports": ["DOCK_EDGES", "PROFLO_THEME"],
+      "imports": ["dockview-react"],
       "reexports": [],
       "role": null
     },
@@ -7211,10 +6464,7 @@
       "domain": "feature: workspaces",
       "loc": 156,
       "lang": "ts",
-      "exports": [
-        "NewPanelKind",
-        "useAppDock"
-      ],
+      "exports": ["NewPanelKind", "useAppDock"],
       "imports": [
         "../layouts/layoutState",
         "../layouts/layoutsStore",
@@ -7242,13 +6492,8 @@
       "domain": "feature: workspaces",
       "loc": 37,
       "lang": "ts",
-      "exports": [
-        "useDockMaximize"
-      ],
-      "imports": [
-        "dockview-react",
-        "react"
-      ],
+      "exports": ["useDockMaximize"],
+      "imports": ["dockview-react", "react"],
       "reexports": [],
       "role": null
     },
@@ -7258,13 +6503,8 @@
       "domain": "feature: workspaces",
       "loc": 57,
       "lang": "ts",
-      "exports": [
-        "useHiddenTabs"
-      ],
-      "imports": [
-        "dockview-react",
-        "react"
-      ],
+      "exports": ["useHiddenTabs"],
+      "imports": ["dockview-react", "react"],
       "reexports": [],
       "role": null
     },
@@ -7340,9 +6580,7 @@
       "loc": 80,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "lucide-react"
-      ],
+      "imports": ["lucide-react"],
       "reexports": [],
       "role": null
     },
@@ -7374,10 +6612,7 @@
       "loc": 46,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./layoutsStore",
-        "@/components/ui/button"
-      ],
+      "imports": ["./layoutsStore", "@/components/ui/button"],
       "reexports": [],
       "role": null
     },
@@ -7387,9 +6622,7 @@
       "domain": "feature: workspaces",
       "loc": 10,
       "lang": "ts",
-      "exports": [
-        "layoutSignature"
-      ],
+      "exports": ["layoutSignature"],
       "imports": [
         "../dock/collapse/collapseStore",
         "./normalizeLayout",
@@ -7404,9 +6637,7 @@
       "domain": "feature: workspaces",
       "loc": 6,
       "lang": "ts",
-      "exports": [
-        "layoutState"
-      ],
+      "exports": ["layoutState"],
       "imports": [],
       "reexports": [],
       "role": "*"
@@ -7417,10 +6648,7 @@
       "domain": "feature: workspaces",
       "loc": 180,
       "lang": "ts",
-      "exports": [
-        "MAX_NAME",
-        "useLayoutsStore"
-      ],
+      "exports": ["MAX_NAME", "useLayoutsStore"],
       "imports": [
         "../dock/collapse/applyCollapse",
         "../dock/collapse/collapseStore",
@@ -7443,10 +6671,7 @@
       "loc": 31,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./normalizeLayout",
-        "vitest"
-      ],
+      "imports": ["./normalizeLayout", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -7456,10 +6681,7 @@
       "domain": "feature: workspaces",
       "loc": 21,
       "lang": "ts",
-      "exports": [
-        "SIZE_STEP",
-        "normalizeLayout"
-      ],
+      "exports": ["SIZE_STEP", "normalizeLayout"],
       "imports": [],
       "reexports": [],
       "role": "* Sizes are compared in steps of this many pixels, so a rounding jitter is not a"
@@ -7470,15 +6692,8 @@
       "domain": "feature: workspaces",
       "loc": 62,
       "lang": "ts",
-      "exports": [
-        "ParsedLayouts",
-        "parseLayoutsFile",
-        "readCollapsed"
-      ],
-      "imports": [
-        "../dock/collapse/collapseStore",
-        "./types"
-      ],
+      "exports": ["ParsedLayouts", "parseLayoutsFile", "readCollapsed"],
+      "imports": ["../dock/collapse/collapseStore", "./types"],
       "reexports": [],
       "role": null
     },
@@ -7488,10 +6703,7 @@
       "domain": "feature: workspaces",
       "loc": 14,
       "lang": "ts",
-      "exports": [
-        "resetDockLayout",
-        "setResetHandler"
-      ],
+      "exports": ["resetDockLayout", "setResetHandler"],
       "imports": [],
       "reexports": [],
       "role": null
@@ -7502,12 +6714,8 @@
       "domain": "feature: workspaces",
       "loc": 9,
       "lang": "ts",
-      "exports": [
-        "SavedLayout"
-      ],
-      "imports": [
-        "../dock/collapse/collapseStore"
-      ],
+      "exports": ["SavedLayout"],
+      "imports": ["../dock/collapse/collapseStore"],
       "reexports": [],
       "role": null
     },
@@ -7518,12 +6726,7 @@
       "loc": 33,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./panelDefs",
-        "@/stores/canvas",
-        "dockview-react",
-        "react"
-      ],
+      "imports": ["./panelDefs", "@/stores/canvas", "dockview-react", "react"],
       "reexports": [],
       "role": null
     },
@@ -7555,12 +6758,7 @@
       "loc": 63,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./panelDefs",
-        "dockview-react",
-        "lucide-react",
-        "react"
-      ],
+      "imports": ["./panelDefs", "dockview-react", "lucide-react", "react"],
       "reexports": [],
       "role": null
     },
@@ -7587,15 +6785,8 @@
       "domain": "feature: workspaces",
       "loc": 17,
       "lang": "ts",
-      "exports": [
-        "loadLayout",
-        "saveLayout"
-      ],
-      "imports": [
-        "@/ipc/windowLabel",
-        "@/stores/persisted",
-        "dockview-react"
-      ],
+      "exports": ["loadLayout", "saveLayout"],
+      "imports": ["@/ipc/windowLabel", "@/stores/persisted", "dockview-react"],
       "reexports": [],
       "role": null
     },
@@ -7606,10 +6797,7 @@
       "loc": 15,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./panelActions",
-        "vitest"
-      ],
+      "imports": ["./panelActions", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -7627,10 +6815,7 @@
         "openPanelIn",
         "widthWithin"
       ],
-      "imports": [
-        "./panelDefs",
-        "dockview-react"
-      ],
+      "imports": ["./panelDefs", "dockview-react"],
       "reexports": [],
       "role": null
     },
@@ -7640,17 +6825,8 @@
       "domain": "feature: workspaces",
       "loc": 43,
       "lang": "ts",
-      "exports": [
-        "PANELS",
-        "PANEL_IDS",
-        "PanelDef",
-        "PanelId",
-        "baseId"
-      ],
-      "imports": [
-        "lucide-react",
-        "react"
-      ],
+      "exports": ["PANELS", "PANEL_IDS", "PanelDef", "PanelId", "baseId"],
+      "imports": ["lucide-react", "react"],
       "reexports": [],
       "role": null
     },
@@ -7683,9 +6859,7 @@
       "domain": "feature: workspaces",
       "loc": 10,
       "lang": "ts",
-      "exports": [
-        "enterNewProject"
-      ],
+      "exports": ["enterNewProject"],
       "imports": [
         "../layouts/layoutsStore",
         "../layouts/resetLayout",
@@ -7700,10 +6874,7 @@
       "domain": "feature: workspaces",
       "loc": 14,
       "lang": "ts",
-      "exports": [
-        "openInNewViewport",
-        "setOpenViewportHandler"
-      ],
+      "exports": ["openInNewViewport", "setOpenViewportHandler"],
       "imports": [],
       "reexports": [],
       "role": null
@@ -7715,10 +6886,7 @@
       "loc": 24,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./pathToSpace",
-        "vitest"
-      ],
+      "imports": ["./pathToSpace", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -7728,9 +6896,7 @@
       "domain": "feature: workspaces",
       "loc": 20,
       "lang": "ts",
-      "exports": [
-        "pathToSpace"
-      ],
+      "exports": ["pathToSpace"],
       "imports": [],
       "reexports": [],
       "role": "* The shortest path of space ids from the root to a space, or null if it cannot "
@@ -7747,9 +6913,7 @@
         "openDataFolder",
         "systemHour24"
       ],
-      "imports": [
-        "."
-      ],
+      "imports": ["."],
       "reexports": [],
       "role": null
     },
@@ -7841,9 +7005,7 @@
         "libraryFootprint",
         "unusedContent"
       ],
-      "imports": [
-        "."
-      ],
+      "imports": ["."],
       "reexports": [],
       "role": null
     },
@@ -7853,18 +7015,9 @@
       "domain": "ipc (Tauri bridge)",
       "loc": 3,
       "lang": "ts",
-      "exports": [
-        "Channel",
-        "convertFileSrc",
-        "emit",
-        "invoke",
-        "listen"
-      ],
+      "exports": ["Channel", "convertFileSrc", "emit", "invoke", "listen"],
       "imports": [],
-      "reexports": [
-        "@tauri-apps/api/core",
-        "@tauri-apps/api/event"
-      ],
+      "reexports": ["@tauri-apps/api/core", "@tauri-apps/api/event"],
       "role": null
     },
     {
@@ -7873,13 +7026,8 @@
       "domain": "ipc (Tauri bridge)",
       "loc": 11,
       "lang": "ts",
-      "exports": [
-        "loadKv",
-        "saveKv"
-      ],
-      "imports": [
-        "."
-      ],
+      "exports": ["loadKv", "saveKv"],
+      "imports": ["."],
       "reexports": [],
       "role": null
     },
@@ -7950,9 +7098,7 @@
         "takeTrayNotice",
         "takeUncleanExit"
       ],
-      "imports": [
-        "."
-      ],
+      "imports": ["."],
       "reexports": [],
       "role": null
     },
@@ -7969,10 +7115,7 @@
         "linkPlacements",
         "restoreFromTrash"
       ],
-      "imports": [
-        ".",
-        "../model/library"
-      ],
+      "imports": [".", "../model/library"],
       "reexports": [],
       "role": null
     },
@@ -7991,10 +7134,7 @@
         "pickProjectFile",
         "projectExportSummary"
       ],
-      "imports": [
-        ".",
-        "../model/library"
-      ],
+      "imports": [".", "../model/library"],
       "reexports": [],
       "role": null
     },
@@ -8004,13 +7144,8 @@
       "domain": "ipc (Tauri bridge)",
       "loc": 11,
       "lang": "ts",
-      "exports": [
-        "loadSession",
-        "saveSession"
-      ],
-      "imports": [
-        "."
-      ],
+      "exports": ["loadSession", "saveSession"],
+      "imports": ["."],
       "reexports": [],
       "role": null
     },
@@ -8020,14 +7155,8 @@
       "domain": "ipc (Tauri bridge)",
       "loc": 20,
       "lang": "ts",
-      "exports": [
-        "SavedSettings",
-        "loadSettings",
-        "saveSettings"
-      ],
-      "imports": [
-        "."
-      ],
+      "exports": ["SavedSettings", "loadSettings", "saveSettings"],
+      "imports": ["."],
       "reexports": [],
       "role": null
     },
@@ -8037,13 +7166,8 @@
       "domain": "ipc (Tauri bridge)",
       "loc": 14,
       "lang": "ts",
-      "exports": [
-        "announceLibraryChanged",
-        "onLibraryChanged"
-      ],
-      "imports": [
-        "."
-      ],
+      "exports": ["announceLibraryChanged", "onLibraryChanged"],
+      "imports": ["."],
       "reexports": [],
       "role": null
     },
@@ -8053,11 +7177,7 @@
       "domain": "ipc (Tauri bridge)",
       "loc": 24,
       "lang": "ts",
-      "exports": [
-        "checkForUpdate",
-        "prepareUpdateRestart",
-        "restartApp"
-      ],
+      "exports": ["checkForUpdate", "prepareUpdateRestart", "restartApp"],
       "imports": [
         ".",
         "@tauri-apps/plugin-process",
@@ -8078,10 +7198,7 @@
         "newWindow",
         "toggleMaximizeWindow"
       ],
-      "imports": [
-        ".",
-        "@tauri-apps/api/window"
-      ],
+      "imports": [".", "@tauri-apps/api/window"],
       "reexports": [],
       "role": null
     },
@@ -8091,14 +7208,8 @@
       "domain": "ipc (Tauri bridge)",
       "loc": 19,
       "lang": "ts",
-      "exports": [
-        "IS_MAIN",
-        "WINDOW_LABEL",
-        "scoped"
-      ],
-      "imports": [
-        "@tauri-apps/api/window"
-      ],
+      "exports": ["IS_MAIN", "WINDOW_LABEL", "scoped"],
+      "imports": ["@tauri-apps/api/window"],
       "reexports": [],
       "role": null
     },
@@ -8109,10 +7220,7 @@
       "loc": 30,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./format",
-        "vitest"
-      ],
+      "imports": ["./format", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -8122,11 +7230,7 @@
       "domain": "lib (utils)",
       "loc": 34,
       "lang": "ts",
-      "exports": [
-        "formatBytes",
-        "plural",
-        "timeAgo"
-      ],
+      "exports": ["formatBytes", "plural", "timeAgo"],
       "imports": [],
       "reexports": [],
       "role": "* \"1.5 KB\", \"250 MB\". */"
@@ -8138,10 +7242,7 @@
       "loc": 21,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./parseDraft",
-        "vitest"
-      ],
+      "imports": ["./parseDraft", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -8151,10 +7252,7 @@
       "domain": "lib (utils)",
       "loc": 21,
       "lang": "ts",
-      "exports": [
-        "parseDraft",
-        "show"
-      ],
+      "exports": ["parseDraft", "show"],
       "imports": [],
       "reexports": [],
       "role": "* A number rounded to one decimal, as text. */"
@@ -8166,10 +7264,7 @@
       "loc": 7,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./utils",
-        "vitest"
-      ],
+      "imports": ["./utils", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -8179,13 +7274,9 @@
       "domain": "lib (utils)",
       "loc": 2,
       "lang": "ts",
-      "exports": [
-        "cn"
-      ],
+      "exports": ["cn"],
       "imports": [],
-      "reexports": [
-        "cn"
-      ],
+      "reexports": ["cn"],
       "role": null
     },
     {
@@ -8195,11 +7286,7 @@
       "loc": 11,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./app/App",
-        "react",
-        "react-dom/client"
-      ],
+      "imports": ["./app/App", "react", "react-dom/client"],
       "reexports": [],
       "role": null
     },
@@ -8229,10 +7316,7 @@
       "loc": 74,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./autoLayout",
-        "vitest"
-      ],
+      "imports": ["./autoLayout", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -8242,14 +7326,8 @@
       "domain": "model (domain logic)",
       "loc": 126,
       "lang": "ts",
-      "exports": [
-        "LayoutItem",
-        "LayoutMode",
-        "autoLayout"
-      ],
-      "imports": [
-        "./space"
-      ],
+      "exports": ["LayoutItem", "LayoutMode", "autoLayout"],
+      "imports": ["./space"],
       "reexports": [],
       "role": null
     },
@@ -8260,11 +7338,7 @@
       "loc": 140,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./backupLimits",
-        "./backupRows",
-        "vitest"
-      ],
+      "imports": ["./backupLimits", "./backupRows", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -8291,10 +7365,7 @@
         "sliderScale",
         "targetFor"
       ],
-      "imports": [
-        "./backupRows",
-        "./settings"
-      ],
+      "imports": ["./backupRows", "./settings"],
       "reexports": [],
       "role": null
     },
@@ -8305,10 +7376,7 @@
       "loc": 18,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./backupRows",
-        "vitest"
-      ],
+      "imports": ["./backupRows", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -8336,10 +7404,7 @@
       "loc": 123,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./settings",
-        "vitest"
-      ],
+      "imports": ["./settings", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -8350,10 +7415,7 @@
       "loc": 74,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./backupStatus",
-        "vitest"
-      ],
+      "imports": ["./backupStatus", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -8383,10 +7445,7 @@
       "loc": 41,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./changelog",
-        "vitest"
-      ],
+      "imports": ["./changelog", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -8396,11 +7455,7 @@
       "domain": "model (domain logic)",
       "loc": 34,
       "lang": "ts",
-      "exports": [
-        "ChangelogGroup",
-        "ChangelogRelease",
-        "parseChangelog"
-      ],
+      "exports": ["ChangelogGroup", "ChangelogRelease", "parseChangelog"],
       "imports": [],
       "reexports": [],
       "role": null
@@ -8412,10 +7467,7 @@
       "loc": 60,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./color",
-        "vitest"
-      ],
+      "imports": ["./color", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -8446,16 +7498,8 @@
       "domain": "model (domain logic)",
       "loc": 191,
       "lang": "ts",
-      "exports": [
-        "deriveSpaceStore",
-        "hueFor"
-      ],
-      "imports": [
-        "./annotations",
-        "./library",
-        "./space",
-        "./thumbnailMode"
-      ],
+      "exports": ["deriveSpaceStore", "hueFor"],
+      "imports": ["./annotations", "./library", "./space", "./thumbnailMode"],
       "reexports": [],
       "role": null
     },
@@ -8466,12 +7510,7 @@
       "loc": 124,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./deriveSpaceStore",
-        "./library",
-        "./space",
-        "vitest"
-      ],
+      "imports": ["./deriveSpaceStore", "./library", "./space", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -8482,12 +7521,7 @@
       "loc": 68,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./filter",
-        "./library",
-        "./tags",
-        "vitest"
-      ],
+      "imports": ["./filter", "./library", "./tags", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -8506,11 +7540,7 @@
         "computeFiltered",
         "isFilterActive"
       ],
-      "imports": [
-        "./annotations",
-        "./library",
-        "./tags"
-      ],
+      "imports": ["./annotations", "./library", "./tags"],
       "reexports": [],
       "role": null
     },
@@ -8520,10 +7550,7 @@
       "domain": "model (domain logic)",
       "loc": 5,
       "lang": "ts",
-      "exports": [
-        "Camera",
-        "Point"
-      ],
+      "exports": ["Camera", "Point"],
       "imports": [],
       "reexports": [],
       "role": null
@@ -8535,10 +7562,7 @@
       "loc": 39,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./library",
-        "vitest"
-      ],
+      "imports": ["./library", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -8549,10 +7573,7 @@
       "loc": 54,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./history",
-        "vitest"
-      ],
+      "imports": ["./history", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -8583,10 +7604,7 @@
       "loc": 84,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./iconAccent",
-        "vitest"
-      ],
+      "imports": ["./iconAccent", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -8615,10 +7633,7 @@
       "loc": 86,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./library",
-        "vitest"
-      ],
+      "imports": ["./library", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -8654,10 +7669,7 @@
         "trashId",
         "trashedPlacements"
       ],
-      "imports": [
-        "./space",
-        "./thumbnailMode"
-      ],
+      "imports": ["./space", "./thumbnailMode"],
       "reexports": [],
       "role": null
     },
@@ -8668,10 +7680,7 @@
       "loc": 66,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./library",
-        "vitest"
-      ],
+      "imports": ["./library", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -8682,10 +7691,7 @@
       "loc": 25,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./notices",
-        "vitest"
-      ],
+      "imports": ["./notices", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -8712,12 +7718,8 @@
       "domain": "model (domain logic)",
       "loc": 42,
       "lang": "ts",
-      "exports": [
-        "planToLibrary"
-      ],
-      "imports": [
-        "./library"
-      ],
+      "exports": ["planToLibrary"],
+      "imports": ["./library"],
       "reexports": [],
       "role": null
     },
@@ -8728,12 +7730,7 @@
       "loc": 102,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./library",
-        "./samplePlan",
-        "./space",
-        "vitest"
-      ],
+      "imports": ["./library", "./samplePlan", "./space", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -8743,15 +7740,8 @@
       "domain": "model (domain logic)",
       "loc": 160,
       "lang": "ts",
-      "exports": [
-        "DEFAULT_SAMPLE",
-        "SampleOptions",
-        "buildSamplePlan"
-      ],
-      "imports": [
-        "./library",
-        "./space"
-      ],
+      "exports": ["DEFAULT_SAMPLE", "SampleOptions", "buildSamplePlan"],
+      "imports": ["./library", "./space"],
       "reexports": [],
       "role": null
     },
@@ -8762,10 +7752,7 @@
       "loc": 81,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./session",
-        "vitest"
-      ],
+      "imports": ["./session", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -8793,10 +7780,7 @@
       "loc": 40,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./settings",
-        "vitest"
-      ],
+      "imports": ["./settings", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -8807,10 +7791,7 @@
       "loc": 41,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./settings",
-        "vitest"
-      ],
+      "imports": ["./settings", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -8853,11 +7834,7 @@
         "splitSettings",
         "unlockKeyName"
       ],
-      "imports": [
-        "./color",
-        "./notices",
-        "./thumbnailMode"
-      ],
+      "imports": ["./color", "./notices", "./thumbnailMode"],
       "reexports": [],
       "role": null
     },
@@ -8868,10 +7845,7 @@
       "loc": 103,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./settings",
-        "vitest"
-      ],
+      "imports": ["./settings", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -8881,9 +7855,7 @@
       "domain": "model (domain logic)",
       "loc": 90,
       "lang": "ts",
-      "exports": [
-        "blockedReason"
-      ],
+      "exports": ["blockedReason"],
       "imports": [],
       "reexports": [],
       "role": "*"
@@ -8894,11 +7866,7 @@
       "domain": "model (domain logic)",
       "loc": 26,
       "lang": "ts",
-      "exports": [
-        "dialogOpen",
-        "isTyping",
-        "mouseShortcutBlocked"
-      ],
+      "exports": ["dialogOpen", "isTyping", "mouseShortcutBlocked"],
       "imports": [],
       "reexports": [],
       "role": "* True when the target is somewhere text is typed. */"
@@ -8949,9 +7917,7 @@
         "findChildItem",
         "unionRect"
       ],
-      "imports": [
-        "./annotations"
-      ],
+      "imports": ["./annotations"],
       "reexports": [],
       "role": null
     },
@@ -8962,10 +7928,7 @@
       "loc": 49,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./stats",
-        "vitest"
-      ],
+      "imports": ["./stats", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -8975,11 +7938,7 @@
       "domain": "model (domain logic)",
       "loc": 71,
       "lang": "ts",
-      "exports": [
-        "Counts",
-        "Described",
-        "tally"
-      ],
+      "exports": ["Counts", "Described", "tally"],
       "imports": [],
       "reexports": [],
       "role": null
@@ -8991,10 +7950,7 @@
       "loc": 51,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./storage",
-        "vitest"
-      ],
+      "imports": ["./storage", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -9025,11 +7981,7 @@
       "loc": 74,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./library",
-        "./tags",
-        "vitest"
-      ],
+      "imports": ["./library", "./tags", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -9049,9 +8001,7 @@
         "tagsOf",
         "usageCount"
       ],
-      "imports": [
-        "./library"
-      ],
+      "imports": ["./library"],
       "reexports": [],
       "role": null
     },
@@ -9062,10 +8012,7 @@
       "loc": 47,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./thumbnailLayout",
-        "vitest"
-      ],
+      "imports": ["./thumbnailLayout", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -9075,13 +8022,8 @@
       "domain": "model (domain logic)",
       "loc": 57,
       "lang": "ts",
-      "exports": [
-        "PackedThumbnail",
-        "packThumbnail"
-      ],
-      "imports": [
-        "./space"
-      ],
+      "exports": ["PackedThumbnail", "packThumbnail"],
+      "imports": ["./space"],
       "reexports": [],
       "role": null
     },
@@ -9092,10 +8034,7 @@
       "loc": 41,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./thumbnailMode",
-        "vitest"
-      ],
+      "imports": ["./thumbnailMode", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -9118,10 +8057,7 @@
         "setDefaultThumbnail",
         "squareMosaic"
       ],
-      "imports": [
-        "./space",
-        "./thumbnailLayout"
-      ],
+      "imports": ["./space", "./thumbnailLayout"],
       "reexports": [],
       "role": null
     },
@@ -9132,10 +8068,7 @@
       "loc": 80,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "./library",
-        "vitest"
-      ],
+      "imports": ["./library", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -9145,9 +8078,7 @@
       "domain": "stores (state)",
       "loc": 44,
       "lang": "ts",
-      "exports": [
-        "useAssetStore"
-      ],
+      "exports": ["useAssetStore"],
       "imports": [
         "../ipc/assets",
         "../model/space",
@@ -9165,11 +8096,7 @@
       "loc": 116,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "../model/backupStatus",
-        "./backupUi",
-        "vitest"
-      ],
+      "imports": ["../model/backupStatus", "./backupUi", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -9179,11 +8106,7 @@
       "domain": "stores (state)",
       "loc": 96,
       "lang": "ts",
-      "exports": [
-        "Saving",
-        "openBackupManager",
-        "useBackupUiStore"
-      ],
+      "exports": ["Saving", "openBackupManager", "useBackupUiStore"],
       "imports": [
         "../ipc/backup",
         "../model/backupRows",
@@ -9200,13 +8123,8 @@
       "domain": "stores (state)",
       "loc": 17,
       "lang": "ts",
-      "exports": [
-        "BatchRenameItem",
-        "useBatchRenameStore"
-      ],
-      "imports": [
-        "zustand"
-      ],
+      "exports": ["BatchRenameItem", "useBatchRenameStore"],
+      "imports": ["zustand"],
       "reexports": [],
       "role": null
     },
@@ -9216,14 +8134,8 @@
       "domain": "stores (state)",
       "loc": 154,
       "lang": "ts",
-      "exports": [
-        "BrushPreset",
-        "useBrushStore"
-      ],
-      "imports": [
-        "./persisted",
-        "zustand"
-      ],
+      "exports": ["BrushPreset", "useBrushStore"],
+      "imports": ["./persisted", "zustand"],
       "reexports": [],
       "role": null
     },
@@ -9240,11 +8152,7 @@
         "useCanvasStore",
         "useCanvasTool"
       ],
-      "imports": [
-        "./tool",
-        "react",
-        "zustand"
-      ],
+      "imports": ["./tool", "react", "zustand"],
       "reexports": [],
       "role": null
     },
@@ -9254,11 +8162,7 @@
       "domain": "stores (state)",
       "loc": 23,
       "lang": "ts",
-      "exports": [
-        "CanvasHandle",
-        "getCanvasHandle",
-        "registerCanvasHandle"
-      ],
+      "exports": ["CanvasHandle", "getCanvasHandle", "registerCanvasHandle"],
       "imports": [],
       "reexports": [],
       "role": "* What a canvas lets quick slots do on it. Each mounted canvas registers its own"
@@ -9269,13 +8173,8 @@
       "domain": "stores (state)",
       "loc": 18,
       "lang": "ts",
-      "exports": [
-        "useClipboardStore"
-      ],
-      "imports": [
-        "../model/library",
-        "zustand"
-      ],
+      "exports": ["useClipboardStore"],
+      "imports": ["../model/library", "zustand"],
       "reexports": [],
       "role": null
     },
@@ -9285,13 +8184,8 @@
       "domain": "stores (state)",
       "loc": 25,
       "lang": "ts",
-      "exports": [
-        "ConfirmRequest",
-        "useConfirmStore"
-      ],
-      "imports": [
-        "zustand"
-      ],
+      "exports": ["ConfirmRequest", "useConfirmStore"],
+      "imports": ["zustand"],
       "reexports": [],
       "role": null
     },
@@ -9301,9 +8195,7 @@
       "domain": "stores (state)",
       "loc": 6,
       "lang": "ts",
-      "exports": [
-        "cursor"
-      ],
+      "exports": ["cursor"],
       "imports": [],
       "reexports": [],
       "role": "* Where the pointer is over the canvas, in the current space's coordinates. Not "
@@ -9314,9 +8206,7 @@
       "domain": "stores (state)",
       "loc": 65,
       "lang": "ts",
-      "exports": [
-        "useDashboardStore"
-      ],
+      "exports": ["useDashboardStore"],
       "imports": [
         "../ipc/windowLabel",
         "../model/library",
@@ -9333,13 +8223,8 @@
       "domain": "stores (state)",
       "loc": 49,
       "lang": "ts",
-      "exports": [
-        "useDashboardBgStore"
-      ],
-      "imports": [
-        "./persisted",
-        "zustand"
-      ],
+      "exports": ["useDashboardBgStore"],
+      "imports": ["./persisted", "zustand"],
       "reexports": [],
       "role": null
     },
@@ -9349,15 +8234,8 @@
       "domain": "stores (state)",
       "loc": 36,
       "lang": "ts",
-      "exports": [
-        "MAX_ERASER",
-        "MIN_ERASER",
-        "useEraserStore"
-      ],
-      "imports": [
-        "./persisted",
-        "zustand"
-      ],
+      "exports": ["MAX_ERASER", "MIN_ERASER", "useEraserStore"],
+      "imports": ["./persisted", "zustand"],
       "reexports": [],
       "role": null
     },
@@ -9367,12 +8245,8 @@
       "domain": "stores (state)",
       "loc": 8,
       "lang": "ts",
-      "exports": [
-        "useErasingStore"
-      ],
-      "imports": [
-        "zustand"
-      ],
+      "exports": ["useErasingStore"],
+      "imports": ["zustand"],
       "reexports": [],
       "role": null
     },
@@ -9404,11 +8278,7 @@
       "domain": "stores (state)",
       "loc": 103,
       "lang": "ts",
-      "exports": [
-        "useFilterResult",
-        "useFilterStore",
-        "useFiltered"
-      ],
+      "exports": ["useFilterResult", "useFilterStore", "useFiltered"],
       "imports": [
         "../model/filter",
         "../model/library",
@@ -9425,15 +8295,8 @@
       "domain": "stores (state)",
       "loc": 84,
       "lang": "ts",
-      "exports": [
-        "SelectionColor",
-        "selectionCss",
-        "useFocusStore"
-      ],
-      "imports": [
-        "./persisted",
-        "zustand"
-      ],
+      "exports": ["SelectionColor", "selectionCss", "useFocusStore"],
+      "imports": ["./persisted", "zustand"],
       "reexports": [],
       "role": null
     },
@@ -9443,14 +8306,8 @@
       "domain": "stores (state)",
       "loc": 71,
       "lang": "ts",
-      "exports": [
-        "useIconPaletteStore"
-      ],
-      "imports": [
-        "../model/iconAccent",
-        "@/assets/icon.png?url",
-        "zustand"
-      ],
+      "exports": ["useIconPaletteStore"],
+      "imports": ["../model/iconAccent", "@/assets/icon.png?url", "zustand"],
       "reexports": [],
       "role": null
     },
@@ -9460,12 +8317,8 @@
       "domain": "stores (state)",
       "loc": 31,
       "lang": "ts",
-      "exports": [
-        "useImagePicker"
-      ],
-      "imports": [
-        "zustand"
-      ],
+      "exports": ["useImagePicker"],
+      "imports": ["zustand"],
       "reexports": [],
       "role": null
     },
@@ -9475,12 +8328,8 @@
       "domain": "stores (state)",
       "loc": 12,
       "lang": "ts",
-      "exports": [
-        "useImportUiStore"
-      ],
-      "imports": [
-        "zustand"
-      ],
+      "exports": ["useImportUiStore"],
+      "imports": ["zustand"],
       "reexports": [],
       "role": null
     },
@@ -9491,12 +8340,7 @@
       "loc": 115,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "../ipc/library",
-        "../model/library",
-        "./library",
-        "vitest"
-      ],
+      "imports": ["../ipc/library", "../model/library", "./library", "vitest"],
       "reexports": [],
       "role": null
     },
@@ -9506,10 +8350,7 @@
       "domain": "stores (state)",
       "loc": 314,
       "lang": "ts",
-      "exports": [
-        "noteNext",
-        "useLibraryStore"
-      ],
+      "exports": ["noteNext", "useLibraryStore"],
       "imports": [
         "../ipc/assets",
         "../ipc/backup",
@@ -9527,9 +8368,7 @@
         "./libraryTypes",
         "zustand"
       ],
-      "reexports": [
-        "./libraryQueue"
-      ],
+      "reexports": ["./libraryQueue"],
       "role": null
     },
     {
@@ -9538,11 +8377,7 @@
       "domain": "stores (state)",
       "loc": 29,
       "lang": "ts",
-      "exports": [
-        "enqueue",
-        "noteNext",
-        "takeNote"
-      ],
+      "exports": ["enqueue", "noteNext", "takeNote"],
       "imports": [],
       "reexports": [],
       "role": null
@@ -9553,10 +8388,7 @@
       "domain": "stores (state)",
       "loc": 122,
       "lang": "ts",
-      "exports": [
-        "RunOptions",
-        "createRunner"
-      ],
+      "exports": ["RunOptions", "createRunner"],
       "imports": [
         "../ipc/library",
         "../ipc/sync",
@@ -9580,9 +8412,7 @@
       "domain": "stores (state)",
       "loc": 130,
       "lang": "ts",
-      "exports": [
-        "LibraryStore"
-      ],
+      "exports": ["LibraryStore"],
       "imports": [
         "../model/history",
         "../model/library",
@@ -9599,13 +8429,8 @@
       "domain": "stores (state)",
       "loc": 25,
       "lang": "ts",
-      "exports": [
-        "Look",
-        "useLookStore"
-      ],
-      "imports": [
-        "zustand"
-      ],
+      "exports": ["Look", "useLookStore"],
+      "imports": ["zustand"],
       "reexports": [],
       "role": null
     },
@@ -9615,12 +8440,8 @@
       "domain": "stores (state)",
       "loc": 41,
       "lang": "ts",
-      "exports": [
-        "useNavigationStore"
-      ],
-      "imports": [
-        "zustand"
-      ],
+      "exports": ["useNavigationStore"],
+      "imports": ["zustand"],
       "reexports": [],
       "role": null
     },
@@ -9630,15 +8451,8 @@
       "domain": "stores (state)",
       "loc": 63,
       "lang": "ts",
-      "exports": [
-        "freezeWrites",
-        "loadJson",
-        "saveJson",
-        "unfreezeWrites"
-      ],
-      "imports": [
-        "../ipc/kv"
-      ],
+      "exports": ["freezeWrites", "loadJson", "saveJson", "unfreezeWrites"],
+      "imports": ["../ipc/kv"],
       "reexports": [],
       "role": null
     },
@@ -9648,13 +8462,8 @@
       "domain": "stores (state)",
       "loc": 21,
       "lang": "ts",
-      "exports": [
-        "usePlainColorsStore"
-      ],
-      "imports": [
-        "./feed",
-        "zustand"
-      ],
+      "exports": ["usePlainColorsStore"],
+      "imports": ["./feed", "zustand"],
       "reexports": [],
       "role": null
     },
@@ -9677,10 +8486,7 @@
         "ZOOM_PERCENTS",
         "useQuickSlots"
       ],
-      "imports": [
-        "./persisted",
-        "zustand"
-      ],
+      "imports": ["./persisted", "zustand"],
       "reexports": [],
       "role": null
     },
@@ -9699,11 +8505,7 @@
         "triggerOf",
         "useRadialStore"
       ],
-      "imports": [
-        "./persisted",
-        "@/stores/shortcuts",
-        "zustand"
-      ],
+      "imports": ["./persisted", "@/stores/shortcuts", "zustand"],
       "reexports": [],
       "role": null
     },
@@ -9713,12 +8515,8 @@
       "domain": "stores (state)",
       "loc": 24,
       "lang": "ts",
-      "exports": [
-        "useSelectionStore"
-      ],
-      "imports": [
-        "zustand"
-      ],
+      "exports": ["useSelectionStore"],
+      "imports": ["zustand"],
       "reexports": [],
       "role": null
     },
@@ -9728,9 +8526,7 @@
       "domain": "stores (state)",
       "loc": 131,
       "lang": "ts",
-      "exports": [
-        "useSessionStore"
-      ],
+      "exports": ["useSessionStore"],
       "imports": [
         "@/ipc/session",
         "@/model/geometry",
@@ -9746,14 +8542,8 @@
       "domain": "stores (state)",
       "loc": 94,
       "lang": "ts",
-      "exports": [
-        "useSettingsStore"
-      ],
-      "imports": [
-        "../ipc/settings",
-        "../model/settings",
-        "zustand"
-      ],
+      "exports": ["useSettingsStore"],
+      "imports": ["../ipc/settings", "../model/settings", "zustand"],
       "reexports": [],
       "role": null
     },
@@ -9785,12 +8575,8 @@
       "domain": "stores (state)",
       "loc": 28,
       "lang": "ts",
-      "exports": [
-        "useStepStore"
-      ],
-      "imports": [
-        "zustand"
-      ],
+      "exports": ["useStepStore"],
+      "imports": ["zustand"],
       "reexports": [],
       "role": null
     },
@@ -9800,14 +8586,8 @@
       "domain": "stores (state)",
       "loc": 27,
       "lang": "ts",
-      "exports": [
-        "Tool",
-        "useToolStore"
-      ],
-      "imports": [
-        "./persisted",
-        "zustand"
-      ],
+      "exports": ["Tool", "useToolStore"],
+      "imports": ["./persisted", "zustand"],
       "reexports": [],
       "role": null
     },
@@ -9817,13 +8597,8 @@
       "domain": "stores (state)",
       "loc": 16,
       "lang": "ts",
-      "exports": [
-        "openTrash",
-        "useTrashUiStore"
-      ],
-      "imports": [
-        "zustand"
-      ],
+      "exports": ["openTrash", "useTrashUiStore"],
+      "imports": ["zustand"],
       "reexports": [],
       "role": null
     },
@@ -9833,14 +8608,8 @@
       "domain": "stores (state)",
       "loc": 81,
       "lang": "ts",
-      "exports": [
-        "NO_ROWS",
-        "useTreeStore"
-      ],
-      "imports": [
-        "./persisted",
-        "zustand"
-      ],
+      "exports": ["NO_ROWS", "useTreeStore"],
+      "imports": ["./persisted", "zustand"],
       "reexports": [],
       "role": null
     },
@@ -9850,16 +8619,8 @@
       "domain": "stores (state)",
       "loc": 141,
       "lang": "ts",
-      "exports": [
-        "UpdateStatus",
-        "useUpdateStore"
-      ],
-      "imports": [
-        "../ipc/backup",
-        "../ipc/updates",
-        "./feed",
-        "zustand"
-      ],
+      "exports": ["UpdateStatus", "useUpdateStore"],
+      "imports": ["../ipc/backup", "../ipc/updates", "./feed", "zustand"],
       "reexports": [],
       "role": null
     },
@@ -9869,12 +8630,8 @@
       "domain": "stores (state)",
       "loc": 14,
       "lang": "ts",
-      "exports": [
-        "useUrlImportStore"
-      ],
-      "imports": [
-        "zustand"
-      ],
+      "exports": ["useUrlImportStore"],
+      "imports": ["zustand"],
       "reexports": [],
       "role": null
     },
@@ -9885,10 +8642,7 @@
       "loc": 6,
       "lang": "ts",
       "exports": [],
-      "imports": [
-        "@testing-library/react",
-        "vitest"
-      ],
+      "imports": ["@testing-library/react", "vitest"],
       "reexports": [],
       "role": null
     },
