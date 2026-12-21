@@ -10,12 +10,12 @@ import {
 } from "lucide-react";
 import { ACTIVE } from "@/components/active";
 import { Button } from "@/components/ui/button";
-import { scaleSelection } from "@/features/organize/actions";
+import { scaleSelection } from "@/features/editing/actions";
 import {
   resetRotation,
   resetSize,
   stepRotation,
-} from "@/features/organize/transform";
+} from "@/features/editing/transform/transform";
 import { useSelectionStore } from "@/stores/selection";
 import { useStepStore } from "@/stores/steps";
 

@@ -5,7 +5,7 @@ import {
   moveContentsOut,
   removeFromSpace,
   requestDelete,
-} from "@/features/organize/actions";
+} from "@/features/editing/actions";
 import { askExportProject } from "@/features/safety/project-files/projectFiles";
 import {
   placementsIn,

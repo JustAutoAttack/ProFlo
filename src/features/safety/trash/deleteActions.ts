@@ -3,7 +3,7 @@ import { useConfirmStore } from "@/stores/confirm";
 import { noteNext, useLibraryStore } from "@/stores/library";
 import { useSelectionStore } from "@/stores/selection";
 import { useSettingsStore } from "@/stores/settings";
-import { items } from "../../organize/actionHelpers";
+import { items } from "../../editing/selection/actionHelpers";
 
 /** Everything inside a space, including what is inside its nested spaces. */
 export function countContents(library: LibraryState, space: Id): number {

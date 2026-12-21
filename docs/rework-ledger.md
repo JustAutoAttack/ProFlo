@@ -1,6 +1,6 @@
 # Rework Ledger (Frontend)
 
-_Generated 2026-12-21T11:27:50.488Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
+_Generated 2026-12-21T11:28:43.465Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
 
 Limits: .tsx 250 lines, other TS and Rust (non-test lines) 400. Tests are exempt. A second component under 40 lines may stay in its host file.
 Importers count non-test files only. Cross-layer counts importers in a different top-level layer.
@@ -187,6 +187,13 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/details/sections/suggestTags.test.ts` | 22 | 22 | - | 0 | 0 | Keep |  |
 | `src/features/details/sections/suggestTags.ts` | 18 | 18 | - | 1 | 0 | Keep |  |
 | `src/features/details/sections/tagStyles.ts` | 3 | 3 | - | 2 | 0 | Keep |  |
+| `src/features/editing/actions.ts` | 18 | 18 | - | 13 | 12 | Keep |  |
+| `src/features/editing/batch-rename/BatchRenameDialog.tsx` | 133 | 133 | split: Body(92) | 1 | 1 | Fence | Not in the Product Doc. |
+| `src/features/editing/clipboard/ClipboardShortcuts.tsx` | 97 | 97 | no-jsx; ipc | 1 | 1 | Keep |  |
+| `src/features/editing/clipboard/clipboardActions.ts` | 183 | 183 | - | 1 | 0 | Keep |  |
+| `src/features/editing/clipboard/pasteLayout.ts` | 39 | 39 | - | 1 | 0 | Keep |  |
+| `src/features/editing/selection/actionHelpers.ts` | 29 | 29 | - | 4 | 2 | Keep |  |
+| `src/features/editing/transform/transform.ts` | 66 | 66 | - | 2 | 2 | Keep |  |
 | `src/features/first-use/dashboard/BackgroundMenu.tsx` | 126 | 126 | - | 1 | 0 | Fence | Dashboard backgrounds are not in the Product Doc. |
 | `src/features/first-use/dashboard/Dashboard.tsx` | 59 | 59 | - | 1 | 1 | Keep |  |
 | `src/features/first-use/dashboard/DashboardBackdrop.tsx` | 55 | 55 | - | 1 | 0 | Keep |  |
@@ -221,13 +228,6 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/organization/spaces/spaceActions.ts` | 100 | 100 | - | 1 | 1 | Keep |  |
 | `src/features/organization/spaces/spaceRules.test.ts` | 26 | 26 | - | 0 | 0 | Keep |  |
 | `src/features/organization/spaces/spaceRules.ts` | 41 | 41 | - | 2 | 1 | Keep |  |
-| `src/features/organize/BatchRenameDialog.tsx` | 133 | 133 | split: Body(92) | 1 | 1 | Fence | Not in the Product Doc. |
-| `src/features/organize/ClipboardShortcuts.tsx` | 97 | 97 | no-jsx; ipc | 1 | 1 | Keep |  |
-| `src/features/organize/actionHelpers.ts` | 29 | 29 | - | 4 | 2 | Keep |  |
-| `src/features/organize/actions.ts` | 18 | 18 | - | 13 | 12 | Keep |  |
-| `src/features/organize/clipboardActions.ts` | 183 | 183 | - | 1 | 0 | Keep |  |
-| `src/features/organize/pasteLayout.ts` | 39 | 39 | - | 1 | 0 | Keep |  |
-| `src/features/organize/transform.ts` | 66 | 66 | - | 2 | 2 | Keep |  |
 | `src/features/personalization/appearance/IconAccentSync.tsx` | 49 | 49 | no-jsx | 1 | 0 | Keep |  |
 | `src/features/personalization/appearance/LookSync.tsx` | 24 | 24 | no-jsx | 1 | 0 | Keep |  |
 | `src/features/personalization/appearance/PlainColorsIndicator.tsx` | 23 | 23 | - | 1 | 0 | Keep |  |

@@ -1,6 +1,6 @@
 import { placementsIn, type Id, type LibraryState } from "@/model/library";
 import { unionRect, type Rect } from "@/model/space";
-import type { Point } from "./actionHelpers";
+import type { Point } from "../selection/actionHelpers";
 
 /**
  * Lays rects out as one block, keeping their arrangement: centered on `at` if given,

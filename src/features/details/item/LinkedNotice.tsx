@@ -1,6 +1,6 @@
 import { Link2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { goToOriginal, goToPlacement } from "@/features/organize/actions";
+import { goToOriginal, goToPlacement } from "@/features/editing/actions";
 import type { Placement } from "@/model/library";
 import type { Appearances, Library } from "./itemTypes";
 

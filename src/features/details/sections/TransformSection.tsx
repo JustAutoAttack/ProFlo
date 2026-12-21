@@ -4,7 +4,7 @@ import { Line } from "@/components/Line";
 import { NumField } from "@/components/NumField";
 import { Button } from "@/components/ui/button";
 import { MIN_SIZE } from "@/engine/geometry/items";
-import { minimumRect } from "@/features/organize/transform";
+import { minimumRect } from "@/features/editing/transform/transform";
 import type { Placement } from "@/model/library";
 import type { Rect } from "@/model/space";
 import { useLibraryStore } from "@/stores/library";

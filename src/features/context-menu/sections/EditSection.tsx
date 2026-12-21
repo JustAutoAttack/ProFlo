@@ -7,7 +7,7 @@ import {
   pasteAsLink,
   pasteClipboard,
   requestDelete,
-} from "@/features/organize/actions";
+} from "@/features/editing/actions";
 import { Heading } from "../Heading";
 import type { MenuContext } from "../menuModel";
 

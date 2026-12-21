@@ -17,7 +17,7 @@ import {
   duplicateSelectionAsLink,
   pasteAsLink,
   pasteClipboard,
-} from "./actions";
+} from "../actions";
 
 const CLIPBOARD: ShortcutId[] = [
   "clip.copy",

@@ -3,7 +3,7 @@ import {
   goToOriginal,
   moveContentsOut,
   removeFromSpace,
-} from "@/features/organize/actions";
+} from "@/features/editing/actions";
 import { askExportProject } from "@/features/safety/project-files/projectFiles";
 import { openInNewViewport } from "@/features/workspaces";
 import { useLibraryStore } from "@/stores/library";

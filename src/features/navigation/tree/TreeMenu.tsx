@@ -10,7 +10,7 @@ import {
   pasteAsLink,
   pasteClipboard,
   requestDelete,
-} from "@/features/organize/actions";
+} from "@/features/editing/actions";
 import { openInNewViewport, pathToSpace } from "@/features/workspaces";
 import { askExportProject } from "@/features/safety/project-files/projectFiles";
 import {

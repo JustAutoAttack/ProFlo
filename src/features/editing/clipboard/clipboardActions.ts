@@ -11,7 +11,7 @@ import {
   select,
   selectedPlacements,
   type Point,
-} from "./actionHelpers";
+} from "../selection/actionHelpers";
 import { layoutRight } from "./pasteLayout";
 
 const DUPLICATE_OFFSET = 40;

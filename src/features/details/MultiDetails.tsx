@@ -5,7 +5,7 @@ import {
   isOneGroup,
   removeFromSpace,
   requestDelete,
-} from "@/features/organize/actions";
+} from "@/features/editing/actions";
 import { useLibraryStore } from "@/stores/library";
 import { useNavigationStore } from "@/stores/navigation";
 import { Developer } from "./Developer";

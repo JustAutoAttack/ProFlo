@@ -44,7 +44,7 @@
     "triage": "Review",
     "note": "Multi-window plumbing. Decide together with WindowSwitcher."
   },
-  "src/features/organize/BatchRenameDialog.tsx": {
+  "src/features/editing/batch-rename/BatchRenameDialog.tsx": {
     "triage": "Fence",
     "note": "Not in the Product Doc."
   },
