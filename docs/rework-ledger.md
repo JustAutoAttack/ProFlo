@@ -1,6 +1,6 @@
 # Rework Ledger (Frontend)
 
-_Generated 2026-12-21T11:26:01.902Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
+_Generated 2026-12-21T11:26:56.339Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
 
 Limits: .tsx 250 lines, other TS and Rust (non-test lines) 400. Tests are exempt. A second component under 40 lines may stay in its host file.
 Importers count non-test files only. Cross-layer counts importers in a different top-level layer.
@@ -206,13 +206,21 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/images/ImagePicker.tsx` | 141 | 141 | split: Picker(119); ipc | 1 | 1 | Keep |  |
 | `src/features/import/ImportDialogs.tsx` | 74 | 74 | - | 1 | 1 | Keep |  |
 | `src/features/import/UrlImportDialog.tsx` | 70 | 70 | split: UrlForm(60) | 1 | 1 | Fence | URL import is not in the Product Doc. |
-| `src/features/navigation/Breadcrumbs.tsx` | 89 | 89 | - | 1 | 1 | Keep |  |
+| `src/features/navigation/breadcrumbs/Breadcrumbs.tsx` | 89 | 89 | - | 1 | 1 | Keep |  |
+| `src/features/navigation/linked/navigateActions.ts` | 55 | 55 | - | 1 | 1 | Keep |  |
+| `src/features/navigation/tree/ExpandToSelection.tsx` | 21 | 21 | - | 1 | 1 | Keep |  |
+| `src/features/navigation/tree/TreeMenu.tsx` | 212 | 212 | - | 1 | 0 | Keep |  |
+| `src/features/navigation/tree/TreeNode.tsx` | 236 | 236 | - | 1 | 0 | Keep |  |
+| `src/features/navigation/tree/TreePanel.tsx` | 207 | 207 | - | 1 | 1 | Keep |  |
+| `src/features/navigation/tree/TreeRenameInput.tsx` | 33 | 33 | - | 1 | 0 | Keep |  |
+| `src/features/navigation/tree/dragFeedback.ts` | 84 | 84 | - | 1 | 0 | Keep |  |
+| `src/features/navigation/tree/treeActions.ts` | 136 | 136 | - | 2 | 0 | Keep |  |
+| `src/features/navigation/tree/types.ts` | 15 | 15 | - | 3 | 0 | Keep |  |
 | `src/features/organize/BatchRenameDialog.tsx` | 133 | 133 | split: Body(92) | 1 | 1 | Fence | Not in the Product Doc. |
 | `src/features/organize/ClipboardShortcuts.tsx` | 97 | 97 | no-jsx; ipc | 1 | 1 | Keep |  |
 | `src/features/organize/actionHelpers.ts` | 29 | 29 | - | 4 | 1 | Keep |  |
 | `src/features/organize/actions.ts` | 18 | 18 | - | 13 | 12 | Keep |  |
 | `src/features/organize/clipboardActions.ts` | 183 | 183 | - | 1 | 0 | Keep |  |
-| `src/features/organize/navigateActions.ts` | 55 | 55 | - | 1 | 0 | Keep |  |
 | `src/features/organize/pasteLayout.ts` | 39 | 39 | - | 1 | 0 | Keep |  |
 | `src/features/organize/spaceActions.ts` | 100 | 100 | - | 1 | 0 | Keep |  |
 | `src/features/organize/spaceRules.test.ts` | 26 | 26 | - | 0 | 0 | Keep |  |
@@ -276,14 +284,6 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/tools/Hotkeys.tsx` | 156 | 156 | no-jsx; ipc | 1 | 1 | Keep |  |
 | `src/features/tools/StepPanel.tsx` | 245 | 245 | split: Snap(97) | 1 | 0 | Fence | Not in the Product Doc. |
 | `src/features/tools/Toolbar.tsx` | 409 | 409 | over 250; split: BrushPresets(68), BrushOptions(112), EraserOptions(56) | 1 | 1 | Keep |  |
-| `src/features/tree/ExpandToSelection.tsx` | 21 | 21 | - | 1 | 1 | Keep |  |
-| `src/features/tree/TreeMenu.tsx` | 212 | 212 | - | 1 | 0 | Keep |  |
-| `src/features/tree/TreeNode.tsx` | 236 | 236 | - | 1 | 0 | Keep |  |
-| `src/features/tree/TreePanel.tsx` | 207 | 207 | - | 1 | 1 | Keep |  |
-| `src/features/tree/TreeRenameInput.tsx` | 33 | 33 | - | 1 | 0 | Keep |  |
-| `src/features/tree/dragFeedback.ts` | 84 | 84 | - | 1 | 0 | Keep |  |
-| `src/features/tree/treeActions.ts` | 136 | 136 | - | 2 | 0 | Keep |  |
-| `src/features/tree/types.ts` | 15 | 15 | - | 3 | 0 | Keep |  |
 | `src/features/workspaces/dock/AddToDock.tsx` | 121 | 121 | - | 1 | 0 | Keep |  |
 | `src/features/workspaces/dock/TabOverflow.tsx` | 98 | 98 | - | 1 | 0 | Keep |  |
 | `src/features/workspaces/dock/collapse/applyCollapse.ts` | 69 | 69 | - | 4 | 0 | Keep |  |

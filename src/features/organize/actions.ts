@@ -7,7 +7,7 @@ export {
   pasteAsLink,
   pasteClipboard,
 } from "./clipboardActions";
-export { goToOriginal, goToPlacement } from "./navigateActions";
+export { goToOriginal, goToPlacement } from "../navigation/linked/navigateActions";
 export { canRemoveFromSpace, isOneGroup } from "./spaceRules";
 export {
   arrangeSelection,
