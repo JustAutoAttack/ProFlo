@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 
-const FILES = import.meta.glob("../../assets/changelogs/*.md", {
+const FILES = import.meta.glob("@/assets/changelogs/*.md", {
   query: "?raw",
   import: "default",
   eager: true,

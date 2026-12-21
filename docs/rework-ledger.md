@@ -1,6 +1,6 @@
 # Rework Ledger (Frontend)
 
-_Generated 2026-12-21T11:31:42.094Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
+_Generated 2026-12-21T11:43:19.929Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
 
 Limits: .tsx 250 lines, other TS and Rust (non-test lines) 400. Tests are exempt. A second component under 40 lines may stay in its host file.
 Importers count non-test files only. Cross-layer counts importers in a different top-level layer.
@@ -10,9 +10,9 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | File | LOC | Non-test LOC | Flags | Importers | Cross-layer | Triage | Note |
 | --- | ---: | ---: | --- | ---: | ---: | --- | --- |
 | `src/app/App.tsx` | 21 | 21 | ipc | 1 | 1 | Keep |  |
-| `src/app/AppShell.tsx` | 45 | 45 | - | 1 | 0 | Keep |  |
+| `src/app/AppShell.tsx` | 48 | 48 | - | 1 | 0 | Keep |  |
 | `src/app/GlobalOverlays.tsx` | 29 | 29 | - | 1 | 0 | Keep |  |
-| `src/app/RootLayout.tsx` | 32 | 32 | - | 1 | 0 | Keep |  |
+| `src/app/RootLayout.tsx` | 36 | 36 | - | 1 | 0 | Keep |  |
 | `src/app/header/AppHeader.tsx` | 126 | 126 | - | 1 | 0 | Keep |  |
 | `src/app/header/HeaderTitle.tsx` | 37 | 37 | - | 1 | 0 | Keep |  |
 | `src/app/hooks/useProjectGuard.ts` | 34 | 34 | - | 1 | 0 | Keep |  |
@@ -146,7 +146,7 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/content/import/ImportDialogs.tsx` | 74 | 74 | - | 1 | 1 | Keep |  |
 | `src/features/content/import/UrlImportDialog.tsx` | 70 | 70 | split: UrlForm(60) | 1 | 1 | Fence | URL import is not in the Product Doc. |
 | `src/features/content/library/ImagePicker.tsx` | 141 | 141 | split: Picker(119); ipc | 1 | 1 | Keep |  |
-| `src/features/editing/actions.ts` | 18 | 18 | - | 13 | 12 | Keep |  |
+| `src/features/editing/actions.ts` | 28 | 28 | - | 13 | 12 | Keep |  |
 | `src/features/editing/batch-rename/BatchRenameDialog.tsx` | 133 | 133 | split: Body(92) | 1 | 1 | Fence | Not in the Product Doc. |
 | `src/features/editing/clipboard/ClipboardShortcuts.tsx` | 97 | 97 | no-jsx; ipc | 1 | 1 | Keep |  |
 | `src/features/editing/clipboard/clipboardActions.ts` | 183 | 183 | - | 1 | 0 | Keep |  |
@@ -180,7 +180,7 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/navigation/tree/types.ts` | 15 | 15 | - | 3 | 0 | Keep |  |
 | `src/features/organization/auto-layout/ArrangePanel.tsx` | 40 | 40 | - | 1 | 1 | Keep |  |
 | `src/features/organization/search/SearchBar.tsx` | 140 | 140 | - | 1 | 1 | Keep |  |
-| `src/features/organization/spaces/spaceActions.ts` | 100 | 100 | - | 1 | 1 | Keep |  |
+| `src/features/organization/spaces/spaceActions.ts` | 105 | 105 | - | 1 | 1 | Keep |  |
 | `src/features/organization/spaces/spaceRules.test.ts` | 26 | 26 | - | 0 | 0 | Keep |  |
 | `src/features/organization/spaces/spaceRules.ts` | 41 | 41 | - | 2 | 1 | Keep |  |
 | `src/features/personalization/appearance/IconAccentSync.tsx` | 49 | 49 | no-jsx | 1 | 0 | Keep |  |
@@ -206,7 +206,7 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/personalization/settings/pageStore.ts` | 27 | 27 | - | 9 | 1 | Keep |  |
 | `src/features/personalization/settings/sections/AboutSection.tsx` | 37 | 37 | - | 1 | 0 | Keep |  |
 | `src/features/personalization/settings/sections/AppearanceSection.tsx` | 357 | 357 | over 250 | 1 | 0 | Keep |  |
-| `src/features/personalization/settings/sections/DiagnosticsSection.tsx` | 40 | 40 | - | 1 | 0 | Keep |  |
+| `src/features/personalization/settings/sections/DiagnosticsSection.tsx` | 43 | 43 | - | 1 | 0 | Keep |  |
 | `src/features/personalization/settings/sections/GeneralSection.tsx` | 115 | 115 | ipc | 1 | 0 | Keep |  |
 | `src/features/personalization/settings/sections/LibrarySection.tsx` | 128 | 128 | ipc | 1 | 0 | Keep |  |
 | `src/features/personalization/settings/sections/NoticesSection.tsx` | 59 | 59 | - | 1 | 0 | Keep |  |

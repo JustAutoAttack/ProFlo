@@ -1,23 +1,24 @@
 # Codebase Index
 
-_Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
+_Generated 2026-12-21T11:42:43.209Z — 466 files, 0 internal imports._
 
 > Regenerate: `node scripts/index-codebase.mjs`
 
-## app (shell/status) — 19 files, 575 LOC
+## app (shell/status) — 20 files, 619 LOC
 
 ### `src/app`
 
 - **`App.tsx`** (21 LOC)
-- **`AppShell.tsx`** (45 LOC)
+- **`AppShell.tsx`** (48 LOC)
 - **`GlobalOverlays.tsx`** (29 LOC)
 - **`platform.ts`** (3 LOC)
   - exports: `isMac`
-- **`RootLayout.tsx`** (32 LOC)
+- **`RootLayout.tsx`** (36 LOC)
 
 ### `src/app/header`
 
 - **`AppHeader.tsx`** (126 LOC)
+- **`HeaderTitle.tsx`** (37 LOC)
 
 ### `src/app/hooks`
 
@@ -48,17 +49,17 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
 - **`DetailsPanelHost.tsx`** (11 LOC)
 - **`LibraryPanel.tsx`** (17 LOC)
 
-## components (shared UI) — 16 files, 656 LOC
+## components (shared UI) — 15 files, 608 LOC
 
 ### `src/components`
 
 - **`active.ts`** (4 LOC)
-  - - Look of a toggled-on control: the accent color, quiet but unmistakable. */
+  - * Look of a toggled-on control: the accent color, quiet but unmistakable. */
   - exports: `ACTIVE`
 - **`Check.tsx`** (34 LOC)
   - exports: `Check`
 - **`ColorCircle.tsx`** (22 LOC)
-  - - The one color picker: a circle. Every color choice in the app uses this. */
+  - * The one color picker: a circle. Every color choice in the app uses this. */
 - **`ConfirmDialog.tsx`** (75 LOC)
 - **`Label.tsx`** (8 LOC)
   - exports: `Label`
@@ -75,7 +76,7 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
 - **`Section.tsx`** (42 LOC)
   - exports: `Section`
 - **`Switch.tsx`** (32 LOC)
-  - - An on/off switch. */
+  - * An on/off switch. */
   - exports: `Switch`
 
 ### `src/components/ui`
@@ -84,8 +85,6 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
   - exports: `Button`, `buttonVariants`
 - **`dialog.tsx`** (158 LOC)
   - exports: `Dialog`, `DialogClose`, `DialogContent`, `DialogDescription`, `DialogFooter`, `DialogHeader`, `DialogOverlay`, `DialogPortal`, `DialogTitle`, `DialogTrigger`
-- **`resizable.tsx`** (48 LOC)
-  - exports: `ResizableHandle`, `ResizablePanel`, `ResizablePanelGroup`
 - **`tooltip.tsx`** (66 LOC)
   - exports: `Tooltip`, `TooltipContent`, `TooltipProvider`, `TooltipTrigger`
 
@@ -268,7 +267,7 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
 - **`endPointer.ts`** (134 LOC)
   - exports: `endPointer`
 - **`fromOverlay.ts`** (5 LOC)
-  - - True when the event started inside a panel drawn over the canvas. */
+  - * True when the event started inside a panel drawn over the canvas. */
   - exports: `fromOverlay`
 - **`onPointerDown.ts`** (174 LOC)
   - exports: `onPointerDown`
@@ -295,22 +294,26 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
   - exports: `TextEditOverlay`
 - **`ZoomPanel.tsx`** (139 LOC)
 
-## feature: backup — 6 files, 905 LOC
+## feature: other — 111 files, 10360 LOC
 
-### `src/features/backup`
+### `src/features/app-behavior/lifecycle`
 
-- **`BackupEvents.tsx`** (81 LOC)
-- **`BackupLimits.tsx`** (47 LOC)
-- **`BackupManagerDialog.tsx`** (606 LOC)
-- **`BackupMeter.tsx`** (38 LOC)
-- **`restore.ts`** (126 LOC)
-  - exports: `askReset`, `askRestore`, `noteAfterReload`, `showAfterReload`
-- **`sizes.ts`** (7 LOC)
-  - exports: `compactBytes`
+- **`actions.ts`** (36 LOC)
+  - exports: `applyRunOnStartup`, `copyDiagnostics`, `showLogs`
+- **`LifecycleEvents.tsx`** (123 LOC)
 
-## feature: context menu — 8 files, 528 LOC
+### `src/features/app-behavior/updates`
 
-### `src/features/context-menu`
+- **`UpdateDialog.tsx`** (131 LOC)
+- **`UpdateEvents.tsx`** (34 LOC)
+
+### `src/features/app-behavior/window`
+
+- **`WindowControls.tsx`** (42 LOC)
+- **`WindowSwitcher.tsx`** (64 LOC)
+- **`WindowSync.tsx`** (29 LOC)
+
+### `src/features/canvas/context-menu`
 
 - **`Flyout.tsx`** (64 LOC)
   - exports: `Flyout`
@@ -321,7 +324,7 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
 - **`ViewportContextMenu.tsx`** (86 LOC)
   - exports: `ViewportContextMenu`
 
-### `src/features/context-menu/sections`
+### `src/features/canvas/context-menu/sections`
 
 - **`AddSection.tsx`** (48 LOC)
   - exports: `AddSection`
@@ -332,18 +335,241 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
 - **`SpacesSection.tsx`** (87 LOC)
   - exports: `SpacesSection`
 
-## feature: dashboard — 4 files, 739 LOC
+### `src/features/canvas/steps`
 
-### `src/features/dashboard`
+- **`StepPanel.tsx`** (245 LOC)
+
+### `src/features/canvas/toolbar`
+
+- **`Hotkeys.tsx`** (156 LOC)
+- **`Toolbar.tsx`** (409 LOC)
+
+### `src/features/content/import`
+
+- **`ImportDialogs.tsx`** (74 LOC)
+- **`UrlImportDialog.tsx`** (70 LOC)
+
+### `src/features/content/library`
+
+- **`ImagePicker.tsx`** (141 LOC)
+
+### `src/features/editing`
+
+- **`actions.ts`** (28 LOC)
+  - exports: `arrangeSelection`, `canRemoveFromSpace`, `copySelection`, `countContents`, `cutSelection`, `duplicateSelection`, `duplicateSelectionAsLink`, `goToOriginal`, `goToPlacement`, `isOneGroup`, `moveContentsOut`, `pasteAsLink`, `pasteClipboard`, `removeFromSpace`, `requestDelete`, `rotateSelection`, `scaleSelection`
+
+### `src/features/editing/batch-rename`
+
+- **`BatchRenameDialog.tsx`** (133 LOC)
+
+### `src/features/editing/clipboard`
+
+- **`clipboardActions.ts`** (183 LOC)
+  - exports: `copySelection`, `cutSelection`, `duplicateSelection`, `duplicateSelectionAsLink`, `pasteAsLink`, `pasteClipboard`
+- **`ClipboardShortcuts.tsx`** (97 LOC)
+- **`pasteLayout.ts`** (39 LOC)
+  - exports: `layoutRight`
+
+### `src/features/editing/selection`
+
+- **`actionHelpers.ts`** (29 LOC)
+  - exports: `Point`, `byStacking`, `items`, `select`, `selectedPlacements`
+
+### `src/features/editing/transform`
+
+- **`transform.ts`** (66 LOC)
+  - exports: `minimumRect`, `resetRotation`, `resetSize`, `stepRotation`
+
+### `src/features/first-use/dashboard`
 
 - **`BackgroundMenu.tsx`** (126 LOC)
-- **`Dashboard.tsx`** (458 LOC)
-- **`HeaderTitle.tsx`** (37 LOC)
+- **`Dashboard.tsx`** (59 LOC)
+- **`DashboardBackdrop.tsx`** (55 LOC)
+  - exports: `DashboardBackdrop`
+- **`dashboardStats.test.ts`** (24 LOC)
+- **`dashboardStats.ts`** (77 LOC)
+  - exports: `Kind`, `LABELS`, `NO_SIZES`, `ProjectSummary`, `countsFor`, `summarizeProjects`, `totalBytes`, `totalCount`
+- **`KindIcon.tsx`** (25 LOC)
+  - exports: `KindIcon`
+- **`NewProjectDialog.tsx`** (64 LOC)
+  - exports: `NewProjectDialog`
+- **`projectActions.ts`** (17 LOC)
+  - exports: `askDeleteProject`
+- **`ProjectCard.tsx`** (105 LOC)
+  - exports: `ProjectCard`
 - **`ProjectEditor.tsx`** (118 LOC)
+- **`ProjectsSection.tsx`** (87 LOC)
+  - exports: `ProjectsSection`
+- **`ProjectStatLine.tsx`** (25 LOC)
+  - exports: `ProjectStatLine`
+- **`useDashboardEscape.ts`** (18 LOC)
+  - exports: `useDashboardEscape`
+- **`useProjectSummaries.ts`** (10 LOC)
+  - exports: `useProjectSummaries`
 
-## feature: details panel — 47 files, 2395 LOC
+### `src/features/first-use/wizard`
 
-### `src/features/details`
+- **`FirstRunSetup.tsx`** (452 LOC)
+
+### `src/features/navigation/breadcrumbs`
+
+- **`Breadcrumbs.tsx`** (89 LOC)
+
+### `src/features/navigation/linked`
+
+- **`navigateActions.ts`** (55 LOC)
+  - exports: `goToOriginal`, `goToPlacement`
+
+### `src/features/navigation/tree`
+
+- **`dragFeedback.ts`** (84 LOC)
+  - exports: `beginDragWatch`, `holds`, `useTreeDragStore`
+- **`ExpandToSelection.tsx`** (21 LOC)
+- **`treeActions.ts`** (136 LOC)
+  - exports: `expandToSelection`, `goHome`, `isInside`, `moveInto`, `newSpaceRect`
+- **`TreeMenu.tsx`** (212 LOC)
+  - exports: `TreeMenu`
+- **`TreeNode.tsx`** (236 LOC)
+  - exports: `TreeNode`
+- **`TreePanel.tsx`** (207 LOC)
+- **`TreeRenameInput.tsx`** (33 LOC)
+  - exports: `TreeRenameInput`
+- **`types.ts`** (15 LOC)
+  - exports: `MenuState`, `TreeControls`
+
+### `src/features/organization/auto-layout`
+
+- **`ArrangePanel.tsx`** (40 LOC)
+
+### `src/features/organization/search`
+
+- **`SearchBar.tsx`** (140 LOC)
+  - exports: `SEARCH_INPUT_ID`
+
+### `src/features/organization/spaces`
+
+- **`spaceActions.ts`** (105 LOC)
+  - exports: `arrangeSelection`, `removeFromSpace`, `rotateSelection`, `scaleSelection`
+- **`spaceRules.test.ts`** (26 LOC)
+- **`spaceRules.ts`** (41 LOC)
+  - exports: `canRemoveFromSpace`, `frameIn`, `isOneGroup`
+
+### `src/features/personalization/appearance`
+
+- **`IconAccentSync.tsx`** (49 LOC)
+- **`LookSync.tsx`** (24 LOC)
+- **`PlainColorsIndicator.tsx`** (23 LOC)
+
+### `src/features/personalization/changelog`
+
+- **`ChangelogDialog.tsx`** (31 LOC)
+- **`changelogStore.ts`** (15 LOC)
+  - exports: `useChangelogDialog`
+- **`ChangelogView.tsx`** (137 LOC)
+
+### `src/features/personalization/notices`
+
+- **`Notices.tsx`** (63 LOC)
+
+### `src/features/personalization/quick-actions`
+
+- **`quickSlotModel.tsx`** (199 LOC)
+  - exports: `DescribeContext`, `Shown`, `decodeAction`, `describeSlot`, `encodeAction`, `rotateLabel`, `scaleLabel`
+- **`QuickSlotPicker.tsx`** (360 LOC)
+- **`RadialMenu.tsx`** (247 LOC)
+- **`RadialOptions.tsx`** (79 LOC)
+- **`runQuickSlot.ts`** (85 LOC)
+  - exports: `runQuickSlot`
+
+### `src/features/personalization/settings`
+
+- **`index.ts`** (9 LOC)
+  - exports: `default as IconAccentSync`, `default as LookSync`, `default as PlainColorsIndicator`, `default as SettingsButton`, `default as SettingsPage`, `default as SettingsSearch`, `default as SettingsSync`, `useSettingsPage`
+- **`matching.ts`** (26 LOC)
+  - exports: `matches`, `settingProps`
+- **`pageStore.ts`** (27 LOC)
+  - exports: `useSettingsPage`
+- **`SettingRow.tsx`** (35 LOC)
+- **`SettingsButton.tsx`** (37 LOC)
+- **`SettingsPage.tsx`** (257 LOC)
+- **`SettingsSearch.tsx`** (46 LOC)
+- **`SettingsSync.tsx`** (34 LOC)
+- **`Subsection.tsx`** (20 LOC)
+- **`types.ts`** (3 LOC)
+  - * What every settings section is given. */
+  - exports: `SectionProps`
+
+### `src/features/personalization/settings/sections`
+
+- **`AboutSection.tsx`** (37 LOC)
+- **`AppearanceSection.tsx`** (357 LOC)
+- **`DiagnosticsSection.tsx`** (43 LOC)
+- **`GeneralSection.tsx`** (115 LOC)
+- **`LibrarySection.tsx`** (128 LOC)
+- **`NoticesSection.tsx`** (59 LOC)
+- **`ProfileSection.tsx`** (46 LOC)
+- **`ShortcutsSection.tsx`** (193 LOC)
+  - exports: `ShortcutsSection`
+- **`TagManagerSection.tsx`** (197 LOC)
+- **`WorkspaceSection.tsx`** (132 LOC)
+
+### `src/features/personalization/shortcuts`
+
+- **`ShortcutCaptureDialog.tsx`** (228 LOC)
+
+### `src/features/safety/backup`
+
+- **`BackupEvents.tsx`** (81 LOC)
+- **`BackupLimits.tsx`** (47 LOC)
+- **`BackupManagerDialog.tsx`** (606 LOC)
+- **`BackupMeter.tsx`** (38 LOC)
+- **`restore.ts`** (126 LOC)
+  - exports: `askReset`, `askRestore`, `noteAfterReload`, `showAfterReload`
+- **`sizes.ts`** (7 LOC)
+  - exports: `compactBytes`
+
+### `src/features/safety/project-files`
+
+- **`projectFiles.ts`** (88 LOC)
+  - exports: `askExportProject`, `askImportProject`, `isProjectFile`
+
+### `src/features/safety/storage`
+
+- **`kinds.ts`** (28 LOC)
+  - exports: `STORAGE_BAR`, `STORAGE_LABEL`, `STORAGE_SWATCH`
+- **`StorageBar.tsx`** (32 LOC)
+- **`StorageOverview.tsx`** (39 LOC)
+- **`StorageSummary.tsx`** (44 LOC)
+  - exports: `StorageList`
+- **`StorageSwatch.tsx`** (40 LOC)
+- **`trash.ts`** (38 LOC)
+  - exports: `TrashStats`, `trashStats`
+- **`useFootprint.ts`** (32 LOC)
+  - exports: `useFootprint`
+- **`useStorage.ts`** (68 LOC)
+  - exports: `StorageView`, `useStorage`
+- **`useUnused.ts`** (29 LOC)
+  - exports: `useUnused`
+
+### `src/features/safety/trash`
+
+- **`deleteActions.ts`** (98 LOC)
+  - exports: `countContents`, `moveContentsOut`, `requestDelete`
+- **`DeleteShortcut.tsx`** (59 LOC)
+- **`TrashButton.tsx`** (27 LOC)
+- **`TrashDialog.tsx`** (133 LOC)
+
+## feature: workspaces — 88 files, 4648 LOC
+
+### `src/features/workspaces`
+
+- **`index.ts`** (37 LOC)
+  - Logic only. No components here: see ui.ts.
+  - exports: `COLLAPSED_SIZE`, `DOCK_EDGES`, `MAX_NAME`, `OPEN_MAX`, `OPEN_MIN`, `PANELS`, `PANEL_IDS`, `PROFLO_THEME`, `applyCollapse`, `baseId`, `closePanel`, `currentDock`, `enterNewProject`, `layoutSignature`, `layoutState`, `loadLayout`, `openCanvas`, `openInNewViewport`, `openNewPanel`, `openPanel`, `openPanelIn`, `pathToSpace`, `resetDockLayout`, `saveLayout`, `setDockGetter`, `setOpenViewportHandler`, `setResetHandler`, `toggleCollapse`, `type NewPanelKind`, `type PanelId`, `useAppDock`, `useCollapseStore`, `useGroupCollapsed`, `useLayoutsStore`, `widthWithin`
+- **`ui.ts`** (6 LOC)
+  - exports: `default as FollowingCanvas`, `default as HeaderActions`, `default as LayoutsMenu`, `default as PanelTab`, `default as PanelsMenu`
+
+### `src/features/workspaces/details`
 
 - **`DetailsPanel.tsx`** (36 LOC)
 - **`Developer.tsx`** (34 LOC)
@@ -355,7 +581,7 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
 - **`MultiDetails.tsx`** (81 LOC)
   - exports: `MultiDetails`
 
-### `src/features/details/annotation`
+### `src/features/workspaces/details/annotation`
 
 - **`annotationEdits.test.ts`** (45 LOC)
 - **`annotationEdits.ts`** (25 LOC)
@@ -371,7 +597,7 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
 - **`TypographySection.tsx`** (139 LOC)
   - exports: `TypographySection`
 
-### `src/features/details/fields`
+### `src/features/workspaces/details/fields`
 
 - **`ColorField.tsx`** (58 LOC)
 - **`ColorPicker.tsx`** (38 LOC)
@@ -393,7 +619,7 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
 - **`useCommitOnRelease.ts`** (41 LOC)
   - exports: `useCommitOnRelease`
 
-### `src/features/details/item`
+### `src/features/workspaces/details/item`
 
 - **`ItemActions.tsx`** (117 LOC)
   - exports: `ItemActions`
@@ -412,7 +638,7 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
 - **`LinkedNotice.tsx`** (72 LOC)
   - exports: `LinkedNotice`
 
-### `src/features/details/sections`
+### `src/features/workspaces/details/sections`
 
 - **`cropMath.test.ts`** (37 LOC)
 - **`cropMath.ts`** (52 LOC)
@@ -443,198 +669,6 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
 - **`TransformSection.tsx`** (133 LOC)
   - exports: `TransformSection`
 
-## feature: organize — 15 files, 1104 LOC
-
-### `src/features/organize`
-
-- **`actionHelpers.ts`** (29 LOC)
-  - exports: `Point`, `byStacking`, `items`, `select`, `selectedPlacements`
-- **`actions.ts`** (18 LOC)
-  - exports: `arrangeSelection`, `canRemoveFromSpace`, `copySelection`, `countContents`, `cutSelection`, `duplicateSelection`, `duplicateSelectionAsLink`, `goToOriginal`, `goToPlacement`, `isOneGroup`, `moveContentsOut`, `pasteAsLink`, `pasteClipboard`, `removeFromSpace`, `requestDelete`, `rotateSelection`, `scaleSelection`
-- **`BatchRenameDialog.tsx`** (133 LOC)
-- **`clipboardActions.ts`** (183 LOC)
-  - exports: `copySelection`, `cutSelection`, `duplicateSelection`, `duplicateSelectionAsLink`, `pasteAsLink`, `pasteClipboard`
-- **`ClipboardShortcuts.tsx`** (97 LOC)
-- **`deleteActions.ts`** (98 LOC)
-  - exports: `countContents`, `moveContentsOut`, `requestDelete`
-- **`DeleteShortcut.tsx`** (59 LOC)
-- **`navigateActions.ts`** (55 LOC)
-  - exports: `goToOriginal`, `goToPlacement`
-- **`pasteLayout.ts`** (39 LOC)
-  - exports: `layoutRight`
-- **`spaceActions.ts`** (100 LOC)
-  - exports: `arrangeSelection`, `removeFromSpace`, `rotateSelection`, `scaleSelection`
-- **`spaceRules.test.ts`** (26 LOC)
-- **`spaceRules.ts`** (41 LOC)
-  - exports: `canRemoveFromSpace`, `frameIn`, `isOneGroup`
-- **`transform.ts`** (66 LOC)
-  - exports: `minimumRect`, `resetRotation`, `resetSize`, `stepRotation`
-- **`TrashButton.tsx`** (27 LOC)
-- **`TrashDialog.tsx`** (133 LOC)
-
-## feature: other — 32 files, 3374 LOC
-
-### `src/features/focus`
-
-- **`FocusButton.tsx`** (38 LOC)
-
-### `src/features/images`
-
-- **`ImagePicker.tsx`** (141 LOC)
-
-### `src/features/import`
-
-- **`ImportDialogs.tsx`** (74 LOC)
-- **`UrlImportDialog.tsx`** (70 LOC)
-
-### `src/features/lifecycle`
-
-- **`actions.ts`** (36 LOC)
-  - exports: `applyRunOnStartup`, `copyDiagnostics`, `showLogs`
-- **`FirstRunSetup.tsx`** (452 LOC)
-- **`LifecycleEvents.tsx`** (123 LOC)
-
-### `src/features/navigation`
-
-- **`Breadcrumbs.tsx`** (89 LOC)
-
-### `src/features/notices`
-
-- **`Notices.tsx`** (63 LOC)
-
-### `src/features/projects`
-
-- **`projectFiles.ts`** (88 LOC)
-  - exports: `askExportProject`, `askImportProject`, `isProjectFile`
-
-### `src/features/radial`
-
-- **`RadialMenu.tsx`** (247 LOC)
-- **`runQuickSlot.ts`** (85 LOC)
-  - exports: `runQuickSlot`
-
-### `src/features/search`
-
-- **`SearchBar.tsx`** (140 LOC)
-  - exports: `SEARCH_INPUT_ID`
-
-### `src/features/shortcuts`
-
-- **`ShortcutCaptureDialog.tsx`** (228 LOC)
-
-### `src/features/storage`
-
-- **`kinds.ts`** (28 LOC)
-  - exports: `STORAGE_BAR`, `STORAGE_LABEL`, `STORAGE_SWATCH`
-- **`StorageBar.tsx`** (32 LOC)
-- **`StorageOverview.tsx`** (39 LOC)
-- **`StorageSummary.tsx`** (44 LOC)
-  - exports: `StorageList`
-- **`StorageSwatch.tsx`** (40 LOC)
-- **`trash.ts`** (38 LOC)
-  - exports: `TrashStats`, `trashStats`
-- **`useFootprint.ts`** (32 LOC)
-  - exports: `useFootprint`
-- **`useStorage.ts`** (68 LOC)
-  - exports: `StorageView`, `useStorage`
-- **`useUnused.ts`** (29 LOC)
-  - exports: `useUnused`
-
-### `src/features/tools`
-
-- **`ArrangePanel.tsx`** (40 LOC)
-- **`Hotkeys.tsx`** (156 LOC)
-- **`StepPanel.tsx`** (245 LOC)
-- **`Toolbar.tsx`** (409 LOC)
-
-### `src/features/updates`
-
-- **`UpdateDialog.tsx`** (131 LOC)
-- **`UpdateEvents.tsx`** (34 LOC)
-
-### `src/features/window`
-
-- **`WindowControls.tsx`** (42 LOC)
-- **`WindowSwitcher.tsx`** (64 LOC)
-- **`WindowSync.tsx`** (29 LOC)
-
-## feature: settings — 31 files, 2855 LOC
-
-### `src/features/settings`
-
-- **`ChangelogDialog.tsx`** (31 LOC)
-- **`changelogStore.ts`** (15 LOC)
-  - exports: `useChangelogDialog`
-- **`ChangelogView.tsx`** (137 LOC)
-- **`IconAccentSync.tsx`** (49 LOC)
-- **`index.ts`** (9 LOC)
-  - exports: `default as IconAccentSync`, `default as LookSync`, `default as PlainColorsIndicator`, `default as SettingsButton`, `default as SettingsPage`, `default as SettingsSearch`, `default as SettingsSync`, `useSettingsPage`
-- **`LookSync.tsx`** (24 LOC)
-- **`matching.ts`** (26 LOC)
-  - exports: `matches`, `settingProps`
-- **`pageStore.ts`** (27 LOC)
-  - exports: `useSettingsPage`
-- **`PlainColorsIndicator.tsx`** (23 LOC)
-- **`quickSlotModel.tsx`** (199 LOC)
-  - exports: `DescribeContext`, `Shown`, `decodeAction`, `describeSlot`, `encodeAction`, `rotateLabel`, `scaleLabel`
-- **`QuickSlotPicker.tsx`** (360 LOC)
-- **`RadialOptions.tsx`** (79 LOC)
-- **`SavedLayouts.tsx`** (120 LOC)
-- **`SettingRow.tsx`** (35 LOC)
-- **`SettingsButton.tsx`** (37 LOC)
-- **`SettingsPage.tsx`** (257 LOC)
-- **`SettingsSearch.tsx`** (46 LOC)
-- **`SettingsSync.tsx`** (34 LOC)
-- **`shortcuts.ts`** (20 LOC)
-  - exports: `SHORTCUTS`, `modifierName`
-- **`Subsection.tsx`** (20 LOC)
-- **`types.ts`** (3 LOC)
-  - - What every settings section is given. */
-  - exports: `SectionProps`
-
-### `src/features/settings/sections`
-
-- **`AboutSection.tsx`** (37 LOC)
-- **`AppearanceSection.tsx`** (357 LOC)
-- **`DiagnosticsSection.tsx`** (40 LOC)
-- **`GeneralSection.tsx`** (115 LOC)
-- **`LibrarySection.tsx`** (128 LOC)
-- **`NoticesSection.tsx`** (59 LOC)
-- **`ProfileSection.tsx`** (46 LOC)
-- **`ShortcutsSection.tsx`** (193 LOC)
-  - exports: `ShortcutsSection`
-- **`TagManagerSection.tsx`** (197 LOC)
-- **`WorkspaceSection.tsx`** (132 LOC)
-
-## feature: tree — 8 files, 944 LOC
-
-### `src/features/tree`
-
-- **`dragFeedback.ts`** (84 LOC)
-  - exports: `beginDragWatch`, `holds`, `useTreeDragStore`
-- **`ExpandToSelection.tsx`** (21 LOC)
-- **`treeActions.ts`** (136 LOC)
-  - exports: `expandToSelection`, `goHome`, `isInside`, `moveInto`, `newSpaceRect`
-- **`TreeMenu.tsx`** (212 LOC)
-  - exports: `TreeMenu`
-- **`TreeNode.tsx`** (236 LOC)
-  - exports: `TreeNode`
-- **`TreePanel.tsx`** (207 LOC)
-- **`TreeRenameInput.tsx`** (33 LOC)
-  - exports: `TreeRenameInput`
-- **`types.ts`** (15 LOC)
-  - exports: `MenuState`, `TreeControls`
-
-## feature: workspaces — 39 files, 2095 LOC
-
-### `src/features/workspaces`
-
-- **`index.ts`** (37 LOC)
-  - Logic only. No components here: see ui.ts.
-  - exports: `COLLAPSED_SIZE`, `DOCK_EDGES`, `MAX_NAME`, `OPEN_MAX`, `OPEN_MIN`, `PANELS`, `PANEL_IDS`, `PROFLO_THEME`, `applyCollapse`, `baseId`, `closePanel`, `currentDock`, `enterNewProject`, `layoutSignature`, `layoutState`, `loadLayout`, `openCanvas`, `openInNewViewport`, `openNewPanel`, `openPanel`, `openPanelIn`, `pathToSpace`, `resetDockLayout`, `saveLayout`, `setDockGetter`, `setOpenViewportHandler`, `setResetHandler`, `toggleCollapse`, `type NewPanelKind`, `type PanelId`, `useAppDock`, `useCollapseStore`, `useGroupCollapsed`, `useLayoutsStore`, `widthWithin`
-- **`ui.ts`** (6 LOC)
-  - exports: `default as FollowingCanvas`, `default as HeaderActions`, `default as LayoutsMenu`, `default as PanelTab`, `default as PanelsMenu`
-
 ### `src/features/workspaces/dock`
 
 - **`AddToDock.tsx`** (121 LOC)
@@ -657,7 +691,7 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
 - **`applyCollapse.ts`** (69 LOC)
   - exports: `applyCollapse`, `toggleCollapse`
 - **`collapseConstants.ts`** (9 LOC)
-  - - How thick a collapsed dock is along the axis it collapses on. */
+  - * How thick a collapsed dock is along the axis it collapses on. */
   - exports: `COLLAPSED_SIZE`, `OPEN_MAX`, `OPEN_MIN`
 - **`collapseStore.ts`** (67 LOC)
   - exports: `CollapsedMap`, `SavedSize`, `useCollapseStore`
@@ -666,6 +700,10 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
   - exports: `GridNode`, `Limits`, `leafIds`, `openLimits`, `planLimits`
 - **`useGroupCollapsed.ts`** (14 LOC)
   - exports: `useGroupCollapsed`
+
+### `src/features/workspaces/focus`
+
+- **`FocusButton.tsx`** (38 LOC)
 
 ### `src/features/workspaces/layouts`
 
@@ -680,12 +718,13 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
   - exports: `layoutState`
 - **`normalizeLayout.test.ts`** (31 LOC)
 - **`normalizeLayout.ts`** (21 LOC)
-  - - Sizes are compared in steps of this many pixels, so a rounding jitter is not a
+  - * Sizes are compared in steps of this many pixels, so a rounding jitter is not a
   - exports: `SIZE_STEP`, `normalizeLayout`
 - **`parseLayouts.ts`** (62 LOC)
   - exports: `ParsedLayouts`, `parseLayoutsFile`, `readCollapsed`
 - **`resetLayout.ts`** (14 LOC)
   - exports: `resetDockLayout`, `setResetHandler`
+- **`SavedLayouts.tsx`** (120 LOC)
 - **`SaveLayoutForm.tsx`** (46 LOC)
 - **`types.ts`** (9 LOC)
   - exports: `SavedLayout`
@@ -712,7 +751,7 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
   - exports: `openInNewViewport`, `setOpenViewportHandler`
 - **`pathToSpace.test.ts`** (24 LOC)
 - **`pathToSpace.ts`** (20 LOC)
-  - - The shortest path of space ids from the root to a space, or null if it cannot
+  - * The shortest path of space ids from the root to a space, or null if it cannot 
   - exports: `pathToSpace`
 
 ## ipc (Tauri bridge) — 16 files, 744 LOC
@@ -758,11 +797,11 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
 
 - **`format.test.ts`** (30 LOC)
 - **`format.ts`** (34 LOC)
-  - - "1.5 KB", "250 MB". */
+  - * "1.5 KB", "250 MB". */
   - exports: `formatBytes`, `plural`, `timeAgo`
 - **`parseDraft.test.ts`** (21 LOC)
 - **`parseDraft.ts`** (21 LOC)
-  - - A number rounded to one decimal, as text. */
+  - * A number rounded to one decimal, as text. */
   - exports: `parseDraft`, `show`
 - **`utils.test.ts`** (7 LOC)
 - **`utils.ts`** (2 LOC)
@@ -782,19 +821,19 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
   - exports: `DEFAULT_TARGET_SHARE`, `GB`, `LIMIT_HEADROOM`, `MB`, `Outlook`, `RemovalInput`, `Scale`, `bytesToMb`, `limitOutlook`, `minLimitBytes`, `previewDeletions`, `roundUp`, `sliderFloor`, `sliderScale`, `targetFor`
 - **`backupRows.test.ts`** (18 LOC)
 - **`backupRows.ts`** (42 LOC)
-  - - What kind of history entry a row is. Safety copies are made before a restore o
+  - * What kind of history entry a row is. Safety copies are made before a restore o
   - exports: `BACKUP_KINDS`, `BackupKind`, `BackupRow`, `KIND_LABEL`, `isSafety`
 - **`backupSettings.test.ts`** (123 LOC)
 - **`backupStatus.test.ts`** (74 LOC)
 - **`backupStatus.ts`** (61 LOC)
-  - - What the Vault holds against its limits, as the backend reports it. */
+  - * What the Vault holds against its limits, as the backend reports it. */
   - exports: `BackupBlocked`, `BackupStatus`, `MeterState`, `NEAR_LIMIT`, `meterFraction`, `meterState`, `totalBytes`
 - **`changelog.test.ts`** (41 LOC)
 - **`changelog.ts`** (34 LOC)
   - exports: `ChangelogGroup`, `ChangelogRelease`, `parseChangelog`
 - **`color.test.ts`** (60 LOC)
 - **`color.ts`** (72 LOC)
-  - - Turns "#abc", "ABC" or "#AABBCC" into "#aabbcc". Null if it is not a hex color
+  - * Turns "#abc", "ABC" or "#AABBCC" into "#aabbcc". Null if it is not a hex color
   - exports: `gridOn`, `hexToRgb`, `hslToHex`, `isDark`, `luminance`, `mixHex`, `normalizeHex`, `rgbToHex`, `textOn`
 - **`derivedSpaceStore.test.ts`** (124 LOC)
 - **`deriveSpaceStore.ts`** (191 LOC)
@@ -807,11 +846,11 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
 - **`hideInTree.test.ts`** (39 LOC)
 - **`history.test.ts`** (54 LOC)
 - **`history.ts`** (52 LOC)
-  - - One edit made this session, as the History panel lists it. */
+  - * One edit made this session, as the History panel lists it. */
   - exports: `EMPTY_HISTORY`, `History`, `HistoryEntry`, `reconcile`, `recordAction`, `stepBack`, `stepForward`, `stepsTo`
 - **`iconAccent.test.ts`** (84 LOC)
 - **`iconAccent.ts`** (307 LOC)
-  - - The colors found in the app icon, and the CSS built from them. Pure: no DOM. *
+  - * The colors found in the app icon, and the CSS built from them. Pure: no DOM. *
   - exports: `IconPalette`, `ctaCss`, `customAccentCss`, `hslToRgb`, `samplePalette`, `toHsl`
 - **`library.test.ts`** (86 LOC)
 - **`library.ts`** (338 LOC)
@@ -819,7 +858,7 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
 - **`libraryColors.test.ts`** (66 LOC)
 - **`notices.test.ts`** (25 LOC)
 - **`notices.ts`** (66 LOC)
-  - - The kinds of notice that can be switched off one by one. */
+  - * The kinds of notice that can be switched off one by one. */
   - exports: `NOTICE_KINDS`, `NOTICE_LABELS`, `NoticeKind`, `ToggleNoticeKind`, `noticeKindFor`
 - **`planToLibrary.ts`** (42 LOC)
   - exports: `planToLibrary`
@@ -841,7 +880,7 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
   - exports: `Counts`, `Described`, `tally`
 - **`storage.test.ts`** (51 LOC)
 - **`storage.ts`** (66 LOC)
-  - - The kinds of thing ProFlo stores on disk, in the order they are drawn. */
+  - * The kinds of thing ProFlo stores on disk, in the order they are drawn. */
   - exports: `STORAGE_KINDS`, `StorageBreakdown`, `StorageBytes`, `StorageKind`, `StorageSlice`, `contentStats`, `imagesTotal`, `storageBreakdown`
 - **`tags.test.ts`** (74 LOC)
 - **`tags.ts`** (124 LOC)
@@ -860,7 +899,7 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
   - *
   - exports: `blockedReason`
 - **`guards.ts`** (26 LOC)
-  - - True when the target is somewhere text is typed. */
+  - * True when the target is somewhere text is typed. */
   - exports: `dialogOpen`, `isTyping`, `mouseShortcutBlocked`
 - **`registry.ts`** (393 LOC)
   - *
@@ -891,14 +930,14 @@ _Generated 2026-12-21T10:25:56.478Z — 457 files, 0 internal imports._
 - **`canvas.ts`** (116 LOC)
   - exports: `EMPTY_PATH`, `getCanvasTool`, `setCanvasTool`, `useCanvasStore`, `useCanvasTool`
 - **`canvasHandles.ts`** (23 LOC)
-  - - What a canvas lets quick slots do on it. Each mounted canvas registers its own
+  - * What a canvas lets quick slots do on it. Each mounted canvas registers its own
   - exports: `CanvasHandle`, `getCanvasHandle`, `registerCanvasHandle`
 - **`clipboard.ts`** (18 LOC)
   - exports: `useClipboardStore`
 - **`confirm.ts`** (25 LOC)
   - exports: `ConfirmRequest`, `useConfirmStore`
 - **`cursor.ts`** (6 LOC)
-  - - Where the pointer is over the canvas, in the current space's coordinates. Not
+  - * Where the pointer is over the canvas, in the current space's coordinates. Not 
   - exports: `cursor`
 - **`dashboard.ts`** (65 LOC)
   - exports: `useDashboardStore`
@@ -1095,6 +1134,7 @@ _Candidates for dead-code review or entrypoints._
 - `src/app/AppShell.tsx`
 - `src/app/GlobalOverlays.tsx`
 - `src/app/header/AppHeader.tsx`
+- `src/app/header/HeaderTitle.tsx`
 - `src/app/hooks/useProjectGuard.ts`
 - `src/app/platform.ts`
 - `src/app/RootLayout.tsx`
@@ -1123,7 +1163,6 @@ _Candidates for dead-code review or entrypoints._
 - `src/components/Switch.tsx`
 - `src/components/ui/button.tsx`
 - `src/components/ui/dialog.tsx`
-- `src/components/ui/resizable.tsx`
 - `src/components/ui/tooltip.tsx`
 - `src/engine/camera/camera.ts`
 - `src/engine/camera/glide.ts`
@@ -1201,148 +1240,154 @@ _Candidates for dead-code review or entrypoints._
 - `src/engine/viewport/ui/ZoomPanel.tsx`
 - `src/engine/viewport/useViewport.ts`
 - `src/engine/viewport/Viewport.tsx`
-- `src/features/backup/BackupEvents.tsx`
-- `src/features/backup/BackupLimits.tsx`
-- `src/features/backup/BackupManagerDialog.tsx`
-- `src/features/backup/BackupMeter.tsx`
-- `src/features/backup/restore.ts`
-- `src/features/backup/sizes.ts`
-- `src/features/context-menu/Flyout.tsx`
-- `src/features/context-menu/Heading.tsx`
-- `src/features/context-menu/menuModel.ts`
-- `src/features/context-menu/sections/AddSection.tsx`
-- `src/features/context-menu/sections/ArrangeSection.tsx`
-- `src/features/context-menu/sections/EditSection.tsx`
-- `src/features/context-menu/sections/SpacesSection.tsx`
-- `src/features/context-menu/ViewportContextMenu.tsx`
-- `src/features/dashboard/BackgroundMenu.tsx`
-- `src/features/dashboard/Dashboard.tsx`
-- `src/features/dashboard/HeaderTitle.tsx`
-- `src/features/dashboard/ProjectEditor.tsx`
-- `src/features/details/annotation/annotationEdits.ts`
-- `src/features/details/annotation/annotationShared.ts`
-- `src/features/details/annotation/DrawingFields.tsx`
-- `src/features/details/annotation/TextBoxSection.tsx`
-- `src/features/details/annotation/TextFields.tsx`
-- `src/features/details/annotation/TypographySection.tsx`
-- `src/features/details/DetailsPanel.tsx`
-- `src/features/details/Developer.tsx`
-- `src/features/details/developerRows.ts`
-- `src/features/details/fields/ColorField.tsx`
-- `src/features/details/fields/ColorPicker.tsx`
-- `src/features/details/fields/colorPresets.ts`
-- `src/features/details/fields/CoverField.tsx`
-- `src/features/details/fields/hexEdit.ts`
-- `src/features/details/fields/HexInput.tsx`
-- `src/features/details/fields/ThumbnailField.tsx`
-- `src/features/details/fields/TitleField.tsx`
-- `src/features/details/fields/useCommitOnRelease.ts`
-- `src/features/details/index.ts`
-- `src/features/details/item/ItemActions.tsx`
-- `src/features/details/item/ItemDetails.tsx`
-- `src/features/details/item/ItemInfo.tsx`
-- `src/features/details/item/itemKind.ts`
-- `src/features/details/item/itemTypes.ts`
-- `src/features/details/item/KindHeader.tsx`
-- `src/features/details/item/LinkedNotice.tsx`
-- `src/features/details/MultiDetails.tsx`
-- `src/features/details/sections/cropMath.ts`
-- `src/features/details/sections/HideInTreeToggle.tsx`
-- `src/features/details/sections/ImageAdjust.tsx`
-- `src/features/details/sections/ImportedFrom.tsx`
-- `src/features/details/sections/NumberField.tsx`
-- `src/features/details/sections/resizeRect.ts`
-- `src/features/details/sections/SpaceAppearance.tsx`
-- `src/features/details/sections/suggestTags.ts`
-- `src/features/details/sections/TagRow.tsx`
-- `src/features/details/sections/TagsSection.tsx`
-- `src/features/details/sections/tagStyles.ts`
-- `src/features/details/sections/TransformSection.tsx`
-- `src/features/focus/FocusButton.tsx`
-- `src/features/images/ImagePicker.tsx`
-- `src/features/import/ImportDialogs.tsx`
-- `src/features/import/UrlImportDialog.tsx`
-- `src/features/lifecycle/actions.ts`
-- `src/features/lifecycle/FirstRunSetup.tsx`
-- `src/features/lifecycle/LifecycleEvents.tsx`
-- `src/features/navigation/Breadcrumbs.tsx`
-- `src/features/notices/Notices.tsx`
-- `src/features/organize/actionHelpers.ts`
-- `src/features/organize/actions.ts`
-- `src/features/organize/BatchRenameDialog.tsx`
-- `src/features/organize/clipboardActions.ts`
-- `src/features/organize/ClipboardShortcuts.tsx`
-- `src/features/organize/deleteActions.ts`
-- `src/features/organize/DeleteShortcut.tsx`
-- `src/features/organize/navigateActions.ts`
-- `src/features/organize/pasteLayout.ts`
-- `src/features/organize/spaceActions.ts`
-- `src/features/organize/spaceRules.ts`
-- `src/features/organize/transform.ts`
-- `src/features/organize/TrashButton.tsx`
-- `src/features/organize/TrashDialog.tsx`
-- `src/features/projects/projectFiles.ts`
-- `src/features/radial/RadialMenu.tsx`
-- `src/features/radial/runQuickSlot.ts`
-- `src/features/search/SearchBar.tsx`
-- `src/features/settings/ChangelogDialog.tsx`
-- `src/features/settings/changelogStore.ts`
-- `src/features/settings/ChangelogView.tsx`
-- `src/features/settings/IconAccentSync.tsx`
-- `src/features/settings/index.ts`
-- `src/features/settings/LookSync.tsx`
-- `src/features/settings/matching.ts`
-- `src/features/settings/pageStore.ts`
-- `src/features/settings/PlainColorsIndicator.tsx`
-- `src/features/settings/quickSlotModel.tsx`
-- `src/features/settings/QuickSlotPicker.tsx`
-- `src/features/settings/RadialOptions.tsx`
-- `src/features/settings/SavedLayouts.tsx`
-- `src/features/settings/sections/AboutSection.tsx`
-- `src/features/settings/sections/AppearanceSection.tsx`
-- `src/features/settings/sections/DiagnosticsSection.tsx`
-- `src/features/settings/sections/GeneralSection.tsx`
-- `src/features/settings/sections/LibrarySection.tsx`
-- `src/features/settings/sections/NoticesSection.tsx`
-- `src/features/settings/sections/ProfileSection.tsx`
-- `src/features/settings/sections/ShortcutsSection.tsx`
-- `src/features/settings/sections/TagManagerSection.tsx`
-- `src/features/settings/sections/WorkspaceSection.tsx`
-- `src/features/settings/SettingRow.tsx`
-- `src/features/settings/SettingsButton.tsx`
-- `src/features/settings/SettingsPage.tsx`
-- `src/features/settings/SettingsSearch.tsx`
-- `src/features/settings/SettingsSync.tsx`
-- `src/features/settings/shortcuts.ts`
-- `src/features/settings/Subsection.tsx`
-- `src/features/settings/types.ts`
-- `src/features/shortcuts/ShortcutCaptureDialog.tsx`
-- `src/features/storage/kinds.ts`
-- `src/features/storage/StorageBar.tsx`
-- `src/features/storage/StorageOverview.tsx`
-- `src/features/storage/StorageSummary.tsx`
-- `src/features/storage/StorageSwatch.tsx`
-- `src/features/storage/trash.ts`
-- `src/features/storage/useFootprint.ts`
-- `src/features/storage/useStorage.ts`
-- `src/features/storage/useUnused.ts`
-- `src/features/tools/ArrangePanel.tsx`
-- `src/features/tools/Hotkeys.tsx`
-- `src/features/tools/StepPanel.tsx`
-- `src/features/tools/Toolbar.tsx`
-- `src/features/tree/dragFeedback.ts`
-- `src/features/tree/ExpandToSelection.tsx`
-- `src/features/tree/treeActions.ts`
-- `src/features/tree/TreeMenu.tsx`
-- `src/features/tree/TreeNode.tsx`
-- `src/features/tree/TreePanel.tsx`
-- `src/features/tree/TreeRenameInput.tsx`
-- `src/features/tree/types.ts`
-- `src/features/updates/UpdateDialog.tsx`
-- `src/features/updates/UpdateEvents.tsx`
-- `src/features/window/WindowControls.tsx`
-- `src/features/window/WindowSwitcher.tsx`
-- `src/features/window/WindowSync.tsx`
+- `src/features/app-behavior/lifecycle/actions.ts`
+- `src/features/app-behavior/lifecycle/LifecycleEvents.tsx`
+- `src/features/app-behavior/updates/UpdateDialog.tsx`
+- `src/features/app-behavior/updates/UpdateEvents.tsx`
+- `src/features/app-behavior/window/WindowControls.tsx`
+- `src/features/app-behavior/window/WindowSwitcher.tsx`
+- `src/features/app-behavior/window/WindowSync.tsx`
+- `src/features/canvas/context-menu/Flyout.tsx`
+- `src/features/canvas/context-menu/Heading.tsx`
+- `src/features/canvas/context-menu/menuModel.ts`
+- `src/features/canvas/context-menu/sections/AddSection.tsx`
+- `src/features/canvas/context-menu/sections/ArrangeSection.tsx`
+- `src/features/canvas/context-menu/sections/EditSection.tsx`
+- `src/features/canvas/context-menu/sections/SpacesSection.tsx`
+- `src/features/canvas/context-menu/ViewportContextMenu.tsx`
+- `src/features/canvas/steps/StepPanel.tsx`
+- `src/features/canvas/toolbar/Hotkeys.tsx`
+- `src/features/canvas/toolbar/Toolbar.tsx`
+- `src/features/content/import/ImportDialogs.tsx`
+- `src/features/content/import/UrlImportDialog.tsx`
+- `src/features/content/library/ImagePicker.tsx`
+- `src/features/editing/actions.ts`
+- `src/features/editing/batch-rename/BatchRenameDialog.tsx`
+- `src/features/editing/clipboard/clipboardActions.ts`
+- `src/features/editing/clipboard/ClipboardShortcuts.tsx`
+- `src/features/editing/clipboard/pasteLayout.ts`
+- `src/features/editing/selection/actionHelpers.ts`
+- `src/features/editing/transform/transform.ts`
+- `src/features/first-use/dashboard/BackgroundMenu.tsx`
+- `src/features/first-use/dashboard/Dashboard.tsx`
+- `src/features/first-use/dashboard/DashboardBackdrop.tsx`
+- `src/features/first-use/dashboard/dashboardStats.ts`
+- `src/features/first-use/dashboard/KindIcon.tsx`
+- `src/features/first-use/dashboard/NewProjectDialog.tsx`
+- `src/features/first-use/dashboard/projectActions.ts`
+- `src/features/first-use/dashboard/ProjectCard.tsx`
+- `src/features/first-use/dashboard/ProjectEditor.tsx`
+- `src/features/first-use/dashboard/ProjectsSection.tsx`
+- `src/features/first-use/dashboard/ProjectStatLine.tsx`
+- `src/features/first-use/dashboard/useDashboardEscape.ts`
+- `src/features/first-use/dashboard/useProjectSummaries.ts`
+- `src/features/first-use/wizard/FirstRunSetup.tsx`
+- `src/features/navigation/breadcrumbs/Breadcrumbs.tsx`
+- `src/features/navigation/linked/navigateActions.ts`
+- `src/features/navigation/tree/dragFeedback.ts`
+- `src/features/navigation/tree/ExpandToSelection.tsx`
+- `src/features/navigation/tree/treeActions.ts`
+- `src/features/navigation/tree/TreeMenu.tsx`
+- `src/features/navigation/tree/TreeNode.tsx`
+- `src/features/navigation/tree/TreePanel.tsx`
+- `src/features/navigation/tree/TreeRenameInput.tsx`
+- `src/features/navigation/tree/types.ts`
+- `src/features/organization/auto-layout/ArrangePanel.tsx`
+- `src/features/organization/search/SearchBar.tsx`
+- `src/features/organization/spaces/spaceActions.ts`
+- `src/features/organization/spaces/spaceRules.ts`
+- `src/features/personalization/appearance/IconAccentSync.tsx`
+- `src/features/personalization/appearance/LookSync.tsx`
+- `src/features/personalization/appearance/PlainColorsIndicator.tsx`
+- `src/features/personalization/changelog/ChangelogDialog.tsx`
+- `src/features/personalization/changelog/changelogStore.ts`
+- `src/features/personalization/changelog/ChangelogView.tsx`
+- `src/features/personalization/notices/Notices.tsx`
+- `src/features/personalization/quick-actions/quickSlotModel.tsx`
+- `src/features/personalization/quick-actions/QuickSlotPicker.tsx`
+- `src/features/personalization/quick-actions/RadialMenu.tsx`
+- `src/features/personalization/quick-actions/RadialOptions.tsx`
+- `src/features/personalization/quick-actions/runQuickSlot.ts`
+- `src/features/personalization/settings/index.ts`
+- `src/features/personalization/settings/matching.ts`
+- `src/features/personalization/settings/pageStore.ts`
+- `src/features/personalization/settings/sections/AboutSection.tsx`
+- `src/features/personalization/settings/sections/AppearanceSection.tsx`
+- `src/features/personalization/settings/sections/DiagnosticsSection.tsx`
+- `src/features/personalization/settings/sections/GeneralSection.tsx`
+- `src/features/personalization/settings/sections/LibrarySection.tsx`
+- `src/features/personalization/settings/sections/NoticesSection.tsx`
+- `src/features/personalization/settings/sections/ProfileSection.tsx`
+- `src/features/personalization/settings/sections/ShortcutsSection.tsx`
+- `src/features/personalization/settings/sections/TagManagerSection.tsx`
+- `src/features/personalization/settings/sections/WorkspaceSection.tsx`
+- `src/features/personalization/settings/SettingRow.tsx`
+- `src/features/personalization/settings/SettingsButton.tsx`
+- `src/features/personalization/settings/SettingsPage.tsx`
+- `src/features/personalization/settings/SettingsSearch.tsx`
+- `src/features/personalization/settings/SettingsSync.tsx`
+- `src/features/personalization/settings/Subsection.tsx`
+- `src/features/personalization/settings/types.ts`
+- `src/features/personalization/shortcuts/ShortcutCaptureDialog.tsx`
+- `src/features/safety/backup/BackupEvents.tsx`
+- `src/features/safety/backup/BackupLimits.tsx`
+- `src/features/safety/backup/BackupManagerDialog.tsx`
+- `src/features/safety/backup/BackupMeter.tsx`
+- `src/features/safety/backup/restore.ts`
+- `src/features/safety/backup/sizes.ts`
+- `src/features/safety/project-files/projectFiles.ts`
+- `src/features/safety/storage/kinds.ts`
+- `src/features/safety/storage/StorageBar.tsx`
+- `src/features/safety/storage/StorageOverview.tsx`
+- `src/features/safety/storage/StorageSummary.tsx`
+- `src/features/safety/storage/StorageSwatch.tsx`
+- `src/features/safety/storage/trash.ts`
+- `src/features/safety/storage/useFootprint.ts`
+- `src/features/safety/storage/useStorage.ts`
+- `src/features/safety/storage/useUnused.ts`
+- `src/features/safety/trash/deleteActions.ts`
+- `src/features/safety/trash/DeleteShortcut.tsx`
+- `src/features/safety/trash/TrashButton.tsx`
+- `src/features/safety/trash/TrashDialog.tsx`
+- `src/features/workspaces/details/annotation/annotationEdits.ts`
+- `src/features/workspaces/details/annotation/annotationShared.ts`
+- `src/features/workspaces/details/annotation/DrawingFields.tsx`
+- `src/features/workspaces/details/annotation/TextBoxSection.tsx`
+- `src/features/workspaces/details/annotation/TextFields.tsx`
+- `src/features/workspaces/details/annotation/TypographySection.tsx`
+- `src/features/workspaces/details/DetailsPanel.tsx`
+- `src/features/workspaces/details/Developer.tsx`
+- `src/features/workspaces/details/developerRows.ts`
+- `src/features/workspaces/details/fields/ColorField.tsx`
+- `src/features/workspaces/details/fields/ColorPicker.tsx`
+- `src/features/workspaces/details/fields/colorPresets.ts`
+- `src/features/workspaces/details/fields/CoverField.tsx`
+- `src/features/workspaces/details/fields/hexEdit.ts`
+- `src/features/workspaces/details/fields/HexInput.tsx`
+- `src/features/workspaces/details/fields/ThumbnailField.tsx`
+- `src/features/workspaces/details/fields/TitleField.tsx`
+- `src/features/workspaces/details/fields/useCommitOnRelease.ts`
+- `src/features/workspaces/details/index.ts`
+- `src/features/workspaces/details/item/ItemActions.tsx`
+- `src/features/workspaces/details/item/ItemDetails.tsx`
+- `src/features/workspaces/details/item/ItemInfo.tsx`
+- `src/features/workspaces/details/item/itemKind.ts`
+- `src/features/workspaces/details/item/itemTypes.ts`
+- `src/features/workspaces/details/item/KindHeader.tsx`
+- `src/features/workspaces/details/item/LinkedNotice.tsx`
+- `src/features/workspaces/details/MultiDetails.tsx`
+- `src/features/workspaces/details/sections/cropMath.ts`
+- `src/features/workspaces/details/sections/HideInTreeToggle.tsx`
+- `src/features/workspaces/details/sections/ImageAdjust.tsx`
+- `src/features/workspaces/details/sections/ImportedFrom.tsx`
+- `src/features/workspaces/details/sections/NumberField.tsx`
+- `src/features/workspaces/details/sections/resizeRect.ts`
+- `src/features/workspaces/details/sections/SpaceAppearance.tsx`
+- `src/features/workspaces/details/sections/suggestTags.ts`
+- `src/features/workspaces/details/sections/TagRow.tsx`
+- `src/features/workspaces/details/sections/TagsSection.tsx`
+- `src/features/workspaces/details/sections/tagStyles.ts`
+- `src/features/workspaces/details/sections/TransformSection.tsx`
 - `src/features/workspaces/dock/AddToDock.tsx`
 - `src/features/workspaces/dock/collapse/applyCollapse.ts`
 - `src/features/workspaces/dock/collapse/collapseConstants.ts`
@@ -1356,6 +1401,7 @@ _Candidates for dead-code review or entrypoints._
 - `src/features/workspaces/dock/useAppDock.ts`
 - `src/features/workspaces/dock/useDockMaximize.ts`
 - `src/features/workspaces/dock/useHiddenTabs.ts`
+- `src/features/workspaces/focus/FocusButton.tsx`
 - `src/features/workspaces/index.ts`
 - `src/features/workspaces/layouts/LayoutRow.tsx`
 - `src/features/workspaces/layouts/layoutSignature.ts`
@@ -1365,6 +1411,7 @@ _Candidates for dead-code review or entrypoints._
 - `src/features/workspaces/layouts/normalizeLayout.ts`
 - `src/features/workspaces/layouts/parseLayouts.ts`
 - `src/features/workspaces/layouts/resetLayout.ts`
+- `src/features/workspaces/layouts/SavedLayouts.tsx`
 - `src/features/workspaces/layouts/SaveLayoutForm.tsx`
 - `src/features/workspaces/layouts/types.ts`
 - `src/features/workspaces/panels/FollowingCanvas.tsx`
@@ -1467,3 +1514,4 @@ _Candidates for dead-code review or entrypoints._
 - `src/vite-env.d.ts`
 
 ## Refactor hotspots (most-imported TS modules)
+

@@ -1,403 +1,149 @@
 #!/usr/bin/env node
-// R2 mover. One bucket per run, a pure move plus import rewrites, nothing else.
+// R2 mover: pure moves plus import rewrites, one set per commit.
 //
-//   node scripts/move.mjs                       list buckets
-//   node scripts/move.mjs first-use             dry run: show moves and rewrites
-//   node scripts/move.mjs first-use --apply     do it (git mv, then rewrite imports)
-//   node scripts/move.mjs first-use --verbose   dry run, listing every rewritten import
-//   --force                                     skip the clean-working-tree check
+//   node scripts/move.mjs <set>            dry run
+//   node scripts/move.mjs <set> --apply    git mv, rewrite imports, update triage.json
 //
-// Import style is preserved: "@/x" stays an alias, "./x" stays relative.
-// Directory imports ("@/features/settings") stay directory imports.
-// scripts/triage.json keys follow the files, so the ledger does not go stale.
+// "@/x" stays an alias, "./x" stays relative.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-const ROOT = process.cwd();
-const ARGS = process.argv.slice(2);
-const BUCKET = ARGS.find((a) => !a.startsWith("--"));
-const APPLY = ARGS.includes("--apply");
-const VERBOSE = ARGS.includes("--verbose");
-const FORCE = ARGS.includes("--force");
+const DIR = fs.existsSync("src/modules") ? "src/modules" : "src/features";
 
-// ---------------------------------------------------------------------------
-// The map. [from, to] pairs. Paths not starting with "src/" are under src/features/.
-// A "from" ending in "/" moves a whole folder, structure kept. Exact files win over folders.
-// Run the buckets in this order, one commit each.
-// ---------------------------------------------------------------------------
-const BUCKETS = {
-  "first-use": [
-    ["dashboard/", "first-use/dashboard/"],
-    ["dashboard/HeaderTitle.tsx", "src/app/header/HeaderTitle.tsx"],
-    ["lifecycle/FirstRunSetup.tsx", "first-use/wizard/FirstRunSetup.tsx"],
-  ],
-
-  "app-behavior": [
+// [from, to]. A trailing "/" moves a whole folder.
+const SETS = {
+  // Optional rename. Run first if you want it.
+  modules: [["src/features/", "src/modules/"]],
+  // Run after the two R1 split commits.
+  actions: [
     [
-      "lifecycle/LifecycleEvents.tsx",
-      "app-behavior/lifecycle/LifecycleEvents.tsx",
-    ],
-    ["lifecycle/actions.ts", "app-behavior/lifecycle/actions.ts"],
-    ["updates/", "app-behavior/updates/"],
-    ["window/", "app-behavior/window/"],
-  ],
-
-  personalization: [
-    ["settings/", "personalization/settings/"],
-    [
-      "settings/ChangelogDialog.tsx",
-      "personalization/changelog/ChangelogDialog.tsx",
+      "safety/trash/moveContentsOut.ts",
+      "organization/spaces/moveContentsOut.ts",
     ],
     [
-      "settings/ChangelogView.tsx",
-      "personalization/changelog/ChangelogView.tsx",
+      "organization/spaces/arrangeSelection.ts",
+      "organization/auto-layout/arrangeSelection.ts",
     ],
     [
-      "settings/changelogStore.ts",
-      "personalization/changelog/changelogStore.ts",
+      "organization/spaces/transformSelection.ts",
+      "editing/transform/transformSelection.ts",
     ],
-    [
-      "settings/IconAccentSync.tsx",
-      "personalization/appearance/IconAccentSync.tsx",
-    ],
-    ["settings/LookSync.tsx", "personalization/appearance/LookSync.tsx"],
-    [
-      "settings/PlainColorsIndicator.tsx",
-      "personalization/appearance/PlainColorsIndicator.tsx",
-    ],
-    [
-      "settings/RadialOptions.tsx",
-      "personalization/quick-actions/RadialOptions.tsx",
-    ],
-    [
-      "settings/QuickSlotPicker.tsx",
-      "personalization/quick-actions/QuickSlotPicker.tsx",
-    ],
-    [
-      "settings/quickSlotModel.tsx",
-      "personalization/quick-actions/quickSlotModel.tsx",
-    ],
-    ["settings/SavedLayouts.tsx", "workspaces/layouts/SavedLayouts.tsx"],
-    ["notices/Notices.tsx", "personalization/notices/Notices.tsx"],
-    ["radial/", "personalization/quick-actions/"],
-    [
-      "shortcuts/ShortcutCaptureDialog.tsx",
-      "personalization/shortcuts/ShortcutCaptureDialog.tsx",
-    ],
-  ],
-
-  safety: [
-    ["organize/TrashButton.tsx", "safety/trash/TrashButton.tsx"],
-    ["organize/TrashDialog.tsx", "safety/trash/TrashDialog.tsx"],
-    ["organize/DeleteShortcut.tsx", "safety/trash/DeleteShortcut.tsx"],
-    ["organize/deleteActions.ts", "safety/trash/deleteActions.ts"],
-    ["storage/", "safety/storage/"],
-    ["backup/", "safety/backup/"],
-    ["projects/projectFiles.ts", "safety/project-files/projectFiles.ts"],
-  ],
-
-  navigation: [
-    ["navigation/Breadcrumbs.tsx", "navigation/breadcrumbs/Breadcrumbs.tsx"],
-    ["organize/navigateActions.ts", "navigation/linked/navigateActions.ts"],
-    ["tree/", "navigation/tree/"],
-  ],
-
-  organization: [
-    ["organize/spaceRules.ts", "organization/spaces/spaceRules.ts"],
-    ["organize/spaceRules.test.ts", "organization/spaces/spaceRules.test.ts"],
-    ["organize/spaceActions.ts", "organization/spaces/spaceActions.ts"],
-    ["tools/ArrangePanel.tsx", "organization/auto-layout/ArrangePanel.tsx"],
-    ["search/SearchBar.tsx", "organization/search/SearchBar.tsx"],
-  ],
-
-  editing: [
-    ["organize/actionHelpers.ts", "editing/selection/actionHelpers.ts"],
-    ["organize/transform.ts", "editing/transform/transform.ts"],
-    ["organize/clipboardActions.ts", "editing/clipboard/clipboardActions.ts"],
-    [
-      "organize/ClipboardShortcuts.tsx",
-      "editing/clipboard/ClipboardShortcuts.tsx",
-    ],
-    ["organize/pasteLayout.ts", "editing/clipboard/pasteLayout.ts"],
-    [
-      "organize/BatchRenameDialog.tsx",
-      "editing/batch-rename/BatchRenameDialog.tsx",
-    ],
-    // The old barrel. It dissolves later, when importers move to bucket indexes.
-    ["organize/actions.ts", "editing/actions.ts"],
-  ],
-
-  canvas: [
-    ["tools/Toolbar.tsx", "canvas/toolbar/Toolbar.tsx"],
-    ["tools/Hotkeys.tsx", "canvas/toolbar/Hotkeys.tsx"],
-    ["tools/StepPanel.tsx", "canvas/steps/StepPanel.tsx"],
-    ["context-menu/", "canvas/context-menu/"],
-  ],
-
-  content: [
-    ["import/ImportDialogs.tsx", "content/import/ImportDialogs.tsx"],
-    ["import/UrlImportDialog.tsx", "content/import/UrlImportDialog.tsx"],
-    ["images/ImagePicker.tsx", "content/library/ImagePicker.tsx"],
-  ],
-
-  workspaces: [
-    ["details/", "workspaces/details/"],
-    ["focus/FocusButton.tsx", "workspaces/focus/FocusButton.tsx"],
-  ],
+  ].map((pair) => pair.map((p) => `${DIR}/${p}`)),
 };
 
-// ---------------------------------------------------------------------------
-const abs = (p) => (p.startsWith("src/") ? p : `src/features/${p}`);
-const rel = (p) => path.relative(ROOT, p).split(path.sep).join("/");
+const [name, flag] = process.argv.slice(2);
+const APPLY = flag === "--apply";
 
-function walk(dir, out = []) {
-  if (!fs.existsSync(dir)) return out;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === "node_modules") continue;
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) walk(full, out);
-    else out.push(full);
-  }
-  return out;
-}
-
-function fail(lines) {
-  console.error(lines.join("\n"));
+function fail(message) {
+  console.error(message);
   process.exit(1);
 }
+const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
 
-if (!BUCKET) {
-  console.log("Buckets, in the order to run them:\n");
-  for (const [name, entries] of Object.entries(BUCKETS)) {
-    console.log(`  ${name.padEnd(14)} ${entries.length} rules`);
-  }
-  console.log(
-    "\nUsage: node scripts/move.mjs <bucket> [--apply] [--verbose] [--force]",
+if (!SETS[name])
+  fail(
+    `Usage: node scripts/move.mjs <${Object.keys(SETS).join("|")}> [--apply]`,
   );
-  process.exit(0);
-}
-if (!BUCKETS[BUCKET]) {
-  fail([`Unknown bucket "${BUCKET}". Run without arguments to list them.`]);
-}
 
-const allFiles = walk(path.join(ROOT, "src")).map(rel).sort();
-const fileSet = new Set(allFiles);
-
-// ---------- moves ----------
-const entries = BUCKETS[BUCKET];
-const moves = new Map(); // old path -> new path
-const missing = [];
-
-for (const [f, t] of entries.filter(([f]) => f.endsWith("/"))) {
-  const from = abs(f);
-  const to = abs(t);
-  const hits = allFiles.filter((x) => x.startsWith(from));
-  if (!hits.length) missing.push(from);
-  for (const h of hits) moves.set(h, to + h.slice(from.length));
-}
-
-for (const [f, t] of entries.filter(([f]) => !f.endsWith("/"))) {
-  const from = abs(f);
-  const to = abs(t);
-  if (!fileSet.has(from)) {
-    // Already moved by a folder rule that ran earlier is fine; a typo is not.
-    missing.push(from);
-    continue;
-  }
-  moves.set(from, to);
-  const snap = `${path.posix.dirname(from)}/__snapshots__/${path.posix.basename(from)}.snap`;
-  if (fileSet.has(snap)) {
-    moves.set(
-      snap,
-      `${path.posix.dirname(to)}/__snapshots__/${path.posix.basename(to)}.snap`,
+const walk = (dir) =>
+  fs
+    .readdirSync(dir, { withFileTypes: true })
+    .flatMap((e) =>
+      e.isDirectory() ? walk(`${dir}/${e.name}`) : [`${dir}/${e.name}`],
     );
+const files = walk("src");
+const oldSet = new Set(files);
+
+const moves = new Map();
+for (const [from, to] of SETS[name]) {
+  const hits = from.endsWith("/")
+    ? files.filter((f) => f.startsWith(from))
+    : files.filter((f) => f === from);
+  if (!hits.length) fail(`Not found, nothing done: ${from}`);
+  for (const hit of hits) {
+    const target = to + hit.slice(from.length);
+    if (oldSet.has(target)) fail(`Would overwrite, nothing done: ${target}`);
+    moves.set(hit, target);
   }
 }
+const moved = (f) => moves.get(f) ?? f;
+const newSet = new Set(files.map(moved));
 
-for (const [from, to] of [...moves]) if (from === to) moves.delete(from);
-
-// ---------- collisions ----------
-{
-  const seen = new Map();
-  const problems = [];
-  for (const [from, to] of moves) {
-    if (seen.has(to))
-      problems.push(`${seen.get(to)} and ${from} both go to ${to}`);
-    seen.set(to, from);
-    if (fileSet.has(to) && !moves.has(to)) {
-      problems.push(`${from} would overwrite existing ${to}`);
-    }
-  }
-  if (problems.length)
-    fail(["Collisions, nothing done:", ...problems.map((p) => `  ${p}`)]);
-}
-
-const newFileSet = new Set(allFiles.map((f) => moves.get(f) ?? f));
-
-// ---------- import rewriting ----------
-function resolve(fromFile, spec, set) {
+const SUFFIXES = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"];
+function resolve(importer, spec, set) {
   let base;
   if (spec.startsWith("@/")) base = `src/${spec.slice(2)}`;
-  else if (spec.startsWith(".")) {
-    base = path.posix.normalize(
-      path.posix.join(path.posix.dirname(fromFile), spec),
-    );
-  } else return null;
-  const tries = [
-    [base, "exact"],
-    [`${base}.ts`, "file"],
-    [`${base}.tsx`, "file"],
-    [`${base}/index.ts`, "index"],
-    [`${base}/index.tsx`, "index"],
-  ];
-  for (const [p, kind] of tries) if (set.has(p)) return { target: p, kind };
+  else if (spec.startsWith("."))
+    base = path.posix.join(path.posix.dirname(importer), spec);
+  else return null;
+  for (const suffix of SUFFIXES) {
+    if (set.has(base + suffix)) return { target: base + suffix, suffix };
+  }
   return null;
 }
 
-function formatSpec(alias, importerNew, target, kind) {
+function specFor(alias, importer, target, suffix) {
   let p = target;
-  if (kind === "file") p = p.replace(/\.tsx?$/, "");
-  if (kind === "index") p = path.posix.dirname(p);
+  if (suffix.startsWith("/index")) p = path.posix.dirname(p);
+  else if (suffix) p = p.slice(0, -suffix.length);
   if (alias) return `@/${p.slice("src/".length)}`;
-  let r = path.posix.relative(path.posix.dirname(importerNew), p);
-  if (r === "") r = ".";
-  if (!r.startsWith(".")) r = `./${r}`;
-  return r;
+  const r = path.posix.relative(path.posix.dirname(importer), p) || ".";
+  return r.startsWith(".") ? r : `./${r}`;
 }
 
-// from "x"  |  import "x"  |  import("x"), require("x"), vi.mock("x") and friends
-const SPEC_PATTERNS = [
-  /(\bfrom\s*)(["'])([^"'\n]+)\2/g,
-  /(\bimport\s*)(["'])([^"'\n]+)\2/g,
-  /(\b(?:import|require|vi\.(?:mock|doMock|importActual|importMock|unmock))\s*\(\s*)(["'])([^"'\n]+)\2/g,
-];
+// from "x", import "x", import("x"), require("x"), vi.mock("x")
+const SPEC =
+  /(\bfrom\s*|\bimport\s*\(?\s*|\b(?:require|vi\.(?:mock|doMock|importActual|importMock|unmock))\s*\(\s*)(["'])([^"'\n]+)\2/g;
 
+const outputs = new Map();
 const rewrites = [];
-const errors = [];
-const outputs = new Map(); // new path -> new text, only where the text changed
-
-for (const file of allFiles.filter((f) => /\.tsx?$/.test(f))) {
-  const newPath = moves.get(file) ?? file;
-  const importerMoved = newPath !== file;
+for (const file of files.filter((f) => /\.tsx?$/.test(f))) {
   const original = fs.readFileSync(file, "utf8");
-  let text = original;
-
-  for (const pattern of SPEC_PATTERNS) {
-    text = text.replace(pattern, (whole, pre, quote, spec) => {
-      const hit = resolve(file, spec, fileSet);
-      if (!hit) return whole;
-      const movedTarget = moves.get(hit.target) ?? hit.target;
-      const alias = spec.startsWith("@/");
-      if (movedTarget === hit.target && (alias || !importerMoved)) return whole;
-
-      const next = formatSpec(alias, newPath, movedTarget, hit.kind);
-      const check = resolve(newPath, next, newFileSet);
-      if (!check || check.target !== movedTarget) {
-        errors.push(
-          `${file}: "${spec}" -> "${next}" does not resolve to ${movedTarget}`,
-        );
-        return whole;
-      }
-      if (next === spec) return whole;
-      rewrites.push(`${newPath}: ${spec} -> ${next}`);
-      return `${pre}${quote}${next}${quote}`;
-    });
-  }
-
-  if (text !== original) outputs.set(newPath, text);
+  const text = original.replace(SPEC, (whole, pre, quote, spec) => {
+    const hit = resolve(file, spec, oldSet);
+    if (!hit) return whole;
+    const target = moved(hit.target);
+    const alias = spec.startsWith("@/");
+    if (target === hit.target && (alias || moved(file) === file)) return whole;
+    const next = specFor(alias, moved(file), target, hit.suffix);
+    if (next === spec) return whole;
+    if (resolve(moved(file), next, newSet)?.target !== target) {
+      fail(`Bad rewrite, nothing done: ${file}: ${spec} -> ${next}`);
+    }
+    rewrites.push(`${moved(file)}: ${spec} -> ${next}`);
+    return `${pre}${quote}${next}${quote}`;
+  });
+  if (text !== original) outputs.set(moved(file), text);
 }
 
-if (errors.length)
-  fail(["Rewrite errors, nothing done:", ...errors.map((e) => `  ${e}`)]);
-
-// ---------- report ----------
-console.log(`Bucket: ${BUCKET}`);
-console.log(`Files to move: ${moves.size}`);
-console.log(
-  `Import specifiers to rewrite: ${rewrites.length} in ${outputs.size} files`,
-);
-if (missing.length) {
-  console.log(`\nSource not found (typo, or already moved):`);
-  for (const m of missing) console.log(`  ${m}`);
-}
-
-console.log(`\nMoves:`);
-for (const [from, to] of [...moves].sort((a, b) => a[1].localeCompare(b[1]))) {
-  console.log(`  ${from}\n    -> ${to}`);
-}
-
-if (VERBOSE) {
-  console.log(`\nRewrites:`);
-  for (const r of rewrites) console.log(`  ${r}`);
-}
+console.log(`Moves (${moves.size}):`);
+for (const [from, to] of moves) console.log(`  ${from} -> ${to}`);
+console.log(`\nRewrites (${rewrites.length}):`);
+for (const r of rewrites) console.log(`  ${r}`);
 
 if (!APPLY) {
-  console.log(`\nDry run. Nothing changed. Add --apply to do it.`);
+  console.log("\nDry run. Add --apply to do it.");
   process.exit(0);
 }
-
-// ---------- apply ----------
-if (!FORCE) {
-  let dirty = "";
-  try {
-    dirty = execFileSync("git", ["status", "--porcelain"], {
-      encoding: "utf8",
-    }).trim();
-  } catch {
-    fail(["Not a git repository. Re-run with --force to move without git."]);
-  }
-  if (dirty) {
-    fail([
-      "Working tree is not clean. Commit or stash first, so this commit is moves only.",
-      "(--force skips this check.)",
-    ]);
-  }
-}
+if (git("status", "--porcelain").trim()) fail("\nCommit or stash first.");
 
 for (const [from, to] of moves) {
-  fs.mkdirSync(path.dirname(path.join(ROOT, to)), { recursive: true });
-  try {
-    execFileSync("git", ["mv", from, to], { stdio: "pipe" });
-  } catch {
-    fs.renameSync(path.join(ROOT, from), path.join(ROOT, to));
+  fs.mkdirSync(path.dirname(to), { recursive: true });
+  git("mv", from, to);
+}
+for (const [file, text] of outputs) fs.writeFileSync(file, text);
+
+const triage = "scripts/triage.json";
+if (fs.existsSync(triage)) {
+  const table = JSON.parse(fs.readFileSync(triage, "utf8"));
+  if (Object.keys(table).some((key) => moves.has(key))) {
+    const next = Object.fromEntries(
+      Object.entries(table).map(([k, v]) => [moved(k), v]),
+    );
+    fs.writeFileSync(triage, `${JSON.stringify(next, null, 2)}\n`);
   }
 }
-
-for (const [file, text] of outputs) {
-  fs.writeFileSync(path.join(ROOT, file), text);
-}
-
-// Remove folders the move emptied.
-const oldDirs = new Set([...moves.keys()].map((f) => path.posix.dirname(f)));
-for (const start of oldDirs) {
-  let dir = start;
-  while (dir.startsWith("src/") && dir !== "src") {
-    const full = path.join(ROOT, dir);
-    if (!fs.existsSync(full) || fs.readdirSync(full).length > 0) break;
-    fs.rmdirSync(full);
-    dir = path.posix.dirname(dir);
-  }
-}
-
-// Keep the triage decisions attached to their files.
-const triagePath = path.join(ROOT, "scripts", "triage.json");
-if (fs.existsSync(triagePath)) {
-  const table = JSON.parse(fs.readFileSync(triagePath, "utf8"));
-  const next = {};
-  let renamed = 0;
-  for (const [key, value] of Object.entries(table)) {
-    const target = moves.get(key);
-    if (target) renamed++;
-    next[target ?? key] = value;
-  }
-  if (renamed) {
-    fs.writeFileSync(triagePath, `${JSON.stringify(next, null, 2)}\n`);
-    console.log(`\nUpdated ${renamed} keys in scripts/triage.json`);
-  }
-}
-
-console.log(`\nMoved ${moves.size} files, rewrote ${rewrites.length} imports.`);
-console.log(`Next:`);
-console.log(`  npx tsc --noEmit; npm run lint; npm test; npm run ledger`);
-console.log(`  git add -A; git commit -m "refactor(r2): move ${BUCKET}"`);
+console.log(
+  "\nDone. Next: npx tsc --noEmit && npm run lint && npm test && npm run ledger",
+);

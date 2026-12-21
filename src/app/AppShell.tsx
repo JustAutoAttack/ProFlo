@@ -1,6 +1,9 @@
 import SearchBar from "@/features/organization/search/SearchBar";
 import Dashboard from "@/features/first-use/dashboard/Dashboard";
-import { SettingsPage, useSettingsPage } from "@/features/personalization/settings";
+import {
+  SettingsPage,
+  useSettingsPage,
+} from "@/features/personalization/settings";
 import { useAppDock } from "@/features/workspaces";
 import AppDock from "./workspace/AppDock";
 import { useDashboardStore } from "@/stores/dashboard";
