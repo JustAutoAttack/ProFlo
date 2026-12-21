@@ -1,6 +1,6 @@
-export { default as IconAccentSync } from "./IconAccentSync";
-export { default as LookSync } from "./LookSync";
-export { default as PlainColorsIndicator } from "./PlainColorsIndicator";
+export { default as IconAccentSync } from "../appearance/IconAccentSync";
+export { default as LookSync } from "../appearance/LookSync";
+export { default as PlainColorsIndicator } from "../appearance/PlainColorsIndicator";
 export { default as SettingsButton } from "./SettingsButton";
 export { default as SettingsSearch } from "./SettingsSearch";
 export { default as SettingsSync } from "./SettingsSync";

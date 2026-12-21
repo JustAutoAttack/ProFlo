@@ -104,7 +104,7 @@
     "triage": "Review",
     "note": "Goes with changelog.ts."
   },
-  "src/features/settings/ChangelogView.tsx": {
+  "src/features/personalization/changelog/ChangelogView.tsx": {
     "triage": "Review",
     "note": "Check for inline parsing that duplicates model/changelog.ts."
   }

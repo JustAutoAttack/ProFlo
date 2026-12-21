@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { MAX_NAME, useLayoutsStore } from "@/features/workspaces";
 import { useConfirmStore } from "@/stores/confirm";
 import { pushEvent } from "@/stores/feed";
-import SettingRow from "./SettingRow";
+import SettingRow from "../../personalization/settings/SettingRow";
 
 const KEYWORDS = "layout saved default star rename delete panels docks";
 

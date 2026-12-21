@@ -4,7 +4,7 @@ import { useLayoutsStore } from "@/features/workspaces";
 import {
   describeSlot,
   type DescribeContext,
-} from "@/features/settings/quickSlotModel";
+} from "@/features/personalization/quick-actions/quickSlotModel";
 import { useBrushStore } from "@/stores/brush";
 import { useLibraryStore } from "@/stores/library";
 import {

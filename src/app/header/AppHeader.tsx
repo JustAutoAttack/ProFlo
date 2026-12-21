@@ -11,8 +11,8 @@ import {
   SettingsButton,
   SettingsSearch,
   useSettingsPage,
-} from "@/features/settings";
-import { useChangelogDialog } from "@/features/settings/changelogStore";
+} from "@/features/personalization/settings";
+import { useChangelogDialog } from "@/features/personalization/changelog/changelogStore";
 import WindowControls from "@/features/app-behavior/window/WindowControls";
 import type { NewPanelKind } from "@/features/workspaces";
 import { LayoutsMenu, PanelsMenu } from "@/features/workspaces/ui";

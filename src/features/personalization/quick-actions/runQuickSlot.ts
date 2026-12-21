@@ -9,8 +9,8 @@ import { useLibraryStore } from "@/stores/library";
 import { useQuickSlots, type OpenTarget } from "@/stores/quickSlots";
 import { openTrash } from "@/stores/trashUi";
 import { rotateSelection, scaleSelection } from "@/features/organize/actions";
-import { useChangelogDialog } from "@/features/settings/changelogStore";
-import { useSettingsPage } from "@/features/settings/pageStore";
+import { useChangelogDialog } from "@/features/personalization/changelog/changelogStore";
+import { useSettingsPage } from "@/features/personalization/settings/pageStore";
 import { currentDock, useLayoutsStore } from "@/features/workspaces";
 
 function openTarget(target: OpenTarget) {

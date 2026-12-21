@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import SettingRow from "../SettingRow";
 import Subsection from "../Subsection";
-import { useChangelogDialog } from "../changelogStore";
+import { useChangelogDialog } from "../../changelog/changelogStore";
 import type { SectionProps } from "../types";
 
 /** The app's profile. Updates are in the rail footer; logs and diagnostics have their own section. */

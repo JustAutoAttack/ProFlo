@@ -1,6 +1,6 @@
 # Rework Ledger (Frontend)
 
-_Generated 2026-12-21T11:23:51.334Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
+_Generated 2026-12-21T11:24:56.511Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
 
 Limits: .tsx 250 lines, other TS and Rust (non-test lines) 400. Tests are exempt. A second component under 40 lines may stay in its host file.
 Importers count non-test files only. Cross-layer counts importers in a different top-level layer.
@@ -213,7 +213,6 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/import/ImportDialogs.tsx` | 74 | 74 | - | 1 | 1 | Keep |  |
 | `src/features/import/UrlImportDialog.tsx` | 70 | 70 | split: UrlForm(60) | 1 | 1 | Fence | URL import is not in the Product Doc. |
 | `src/features/navigation/Breadcrumbs.tsx` | 89 | 89 | - | 1 | 1 | Keep |  |
-| `src/features/notices/Notices.tsx` | 63 | 63 | - | 2 | 2 | Keep |  |
 | `src/features/organize/BatchRenameDialog.tsx` | 133 | 133 | split: Body(92) | 1 | 1 | Fence | Not in the Product Doc. |
 | `src/features/organize/ClipboardShortcuts.tsx` | 97 | 97 | no-jsx; ipc | 1 | 1 | Keep |  |
 | `src/features/organize/DeleteShortcut.tsx` | 59 | 59 | no-jsx | 1 | 1 | Keep |  |
@@ -229,41 +228,41 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/organize/spaceRules.test.ts` | 26 | 26 | - | 0 | 0 | Keep |  |
 | `src/features/organize/spaceRules.ts` | 41 | 41 | - | 2 | 0 | Keep |  |
 | `src/features/organize/transform.ts` | 66 | 66 | - | 2 | 2 | Keep |  |
+| `src/features/personalization/appearance/IconAccentSync.tsx` | 49 | 49 | no-jsx | 1 | 0 | Keep |  |
+| `src/features/personalization/appearance/LookSync.tsx` | 24 | 24 | no-jsx | 1 | 0 | Keep |  |
+| `src/features/personalization/appearance/PlainColorsIndicator.tsx` | 23 | 23 | - | 1 | 0 | Keep |  |
+| `src/features/personalization/changelog/ChangelogDialog.tsx` | 31 | 31 | - | 1 | 1 | Keep |  |
+| `src/features/personalization/changelog/ChangelogView.tsx` | 137 | 137 | - | 1 | 0 | Review | Check for inline parsing that duplicates model/changelog.ts. |
+| `src/features/personalization/changelog/changelogStore.ts` | 15 | 15 | - | 4 | 1 | Keep |  |
+| `src/features/personalization/notices/Notices.tsx` | 63 | 63 | - | 2 | 2 | Keep |  |
+| `src/features/personalization/quick-actions/QuickSlotPicker.tsx` | 360 | 360 | over 250 | 1 | 0 | Keep |  |
+| `src/features/personalization/quick-actions/RadialMenu.tsx` | 247 | 247 | - | 1 | 1 | Keep |  |
+| `src/features/personalization/quick-actions/RadialOptions.tsx` | 79 | 79 | - | 1 | 0 | Keep |  |
+| `src/features/personalization/quick-actions/quickSlotModel.tsx` | 199 | 199 | - | 2 | 0 | Keep |  |
+| `src/features/personalization/quick-actions/runQuickSlot.ts` | 85 | 85 | - | 2 | 1 | Keep |  |
+| `src/features/personalization/settings/SettingRow.tsx` | 35 | 35 | - | 10 | 1 | Keep |  |
+| `src/features/personalization/settings/SettingsButton.tsx` | 37 | 37 | - | 1 | 0 | Keep |  |
+| `src/features/personalization/settings/SettingsPage.tsx` | 257 | 257 | over 250 | 1 | 0 | Keep |  |
+| `src/features/personalization/settings/SettingsSearch.tsx` | 46 | 46 | - | 1 | 0 | Keep |  |
+| `src/features/personalization/settings/SettingsSync.tsx` | 34 | 34 | no-jsx | 1 | 0 | Keep |  |
+| `src/features/personalization/settings/Subsection.tsx` | 20 | 20 | - | 9 | 0 | Keep |  |
+| `src/features/personalization/settings/index.ts` | 9 | 9 | - | 3 | 3 | Keep |  |
+| `src/features/personalization/settings/matching.ts` | 26 | 26 | - | 3 | 0 | Keep |  |
+| `src/features/personalization/settings/pageStore.ts` | 27 | 27 | - | 9 | 1 | Keep |  |
+| `src/features/personalization/settings/sections/AboutSection.tsx` | 37 | 37 | - | 1 | 0 | Keep |  |
+| `src/features/personalization/settings/sections/AppearanceSection.tsx` | 357 | 357 | over 250 | 1 | 0 | Keep |  |
+| `src/features/personalization/settings/sections/DiagnosticsSection.tsx` | 40 | 40 | - | 1 | 0 | Keep |  |
+| `src/features/personalization/settings/sections/GeneralSection.tsx` | 115 | 115 | ipc | 1 | 0 | Keep |  |
+| `src/features/personalization/settings/sections/LibrarySection.tsx` | 128 | 128 | ipc | 1 | 0 | Keep |  |
+| `src/features/personalization/settings/sections/NoticesSection.tsx` | 59 | 59 | - | 1 | 0 | Keep |  |
+| `src/features/personalization/settings/sections/ProfileSection.tsx` | 46 | 46 | - | 1 | 0 | Keep |  |
+| `src/features/personalization/settings/sections/ShortcutsSection.tsx` | 193 | 193 | - | 1 | 0 | Keep |  |
+| `src/features/personalization/settings/sections/TagManagerSection.tsx` | 197 | 197 | split: CreateTag(47), TagRow(100) | 1 | 0 | Keep |  |
+| `src/features/personalization/settings/sections/WorkspaceSection.tsx` | 132 | 132 | - | 1 | 0 | Keep |  |
+| `src/features/personalization/settings/types.ts` | 3 | 3 | - | 2 | 0 | Keep |  |
+| `src/features/personalization/shortcuts/ShortcutCaptureDialog.tsx` | 228 | 228 | split: Capture(173) | 1 | 0 | Keep |  |
 | `src/features/projects/projectFiles.ts` | 88 | 88 | - | 5 | 5 | Keep |  |
-| `src/features/radial/RadialMenu.tsx` | 247 | 247 | - | 1 | 1 | Keep |  |
-| `src/features/radial/runQuickSlot.ts` | 85 | 85 | - | 2 | 1 | Keep |  |
 | `src/features/search/SearchBar.tsx` | 140 | 140 | - | 1 | 1 | Keep |  |
-| `src/features/settings/ChangelogDialog.tsx` | 31 | 31 | - | 1 | 1 | Keep |  |
-| `src/features/settings/ChangelogView.tsx` | 137 | 137 | - | 1 | 0 | Review | Check for inline parsing that duplicates model/changelog.ts. |
-| `src/features/settings/IconAccentSync.tsx` | 49 | 49 | no-jsx | 1 | 0 | Keep |  |
-| `src/features/settings/LookSync.tsx` | 24 | 24 | no-jsx | 1 | 0 | Keep |  |
-| `src/features/settings/PlainColorsIndicator.tsx` | 23 | 23 | - | 1 | 0 | Keep |  |
-| `src/features/settings/QuickSlotPicker.tsx` | 360 | 360 | over 250 | 1 | 0 | Keep |  |
-| `src/features/settings/RadialOptions.tsx` | 79 | 79 | - | 1 | 0 | Keep |  |
-| `src/features/settings/SavedLayouts.tsx` | 120 | 120 | split: LayoutRow(87) | 1 | 0 | Keep |  |
-| `src/features/settings/SettingRow.tsx` | 35 | 35 | - | 10 | 0 | Keep |  |
-| `src/features/settings/SettingsButton.tsx` | 37 | 37 | - | 1 | 0 | Keep |  |
-| `src/features/settings/SettingsPage.tsx` | 257 | 257 | over 250 | 1 | 0 | Keep |  |
-| `src/features/settings/SettingsSearch.tsx` | 46 | 46 | - | 1 | 0 | Keep |  |
-| `src/features/settings/SettingsSync.tsx` | 34 | 34 | no-jsx | 1 | 0 | Keep |  |
-| `src/features/settings/Subsection.tsx` | 20 | 20 | - | 9 | 0 | Keep |  |
-| `src/features/settings/changelogStore.ts` | 15 | 15 | - | 4 | 2 | Keep |  |
-| `src/features/settings/index.ts` | 9 | 9 | - | 3 | 3 | Keep |  |
-| `src/features/settings/matching.ts` | 26 | 26 | - | 3 | 0 | Keep |  |
-| `src/features/settings/pageStore.ts` | 27 | 27 | - | 9 | 2 | Keep |  |
-| `src/features/settings/quickSlotModel.tsx` | 199 | 199 | - | 2 | 1 | Keep |  |
-| `src/features/settings/sections/AboutSection.tsx` | 37 | 37 | - | 1 | 0 | Keep |  |
-| `src/features/settings/sections/AppearanceSection.tsx` | 357 | 357 | over 250 | 1 | 0 | Keep |  |
-| `src/features/settings/sections/DiagnosticsSection.tsx` | 40 | 40 | - | 1 | 0 | Keep |  |
-| `src/features/settings/sections/GeneralSection.tsx` | 115 | 115 | ipc | 1 | 0 | Keep |  |
-| `src/features/settings/sections/LibrarySection.tsx` | 128 | 128 | ipc | 1 | 0 | Keep |  |
-| `src/features/settings/sections/NoticesSection.tsx` | 59 | 59 | - | 1 | 0 | Keep |  |
-| `src/features/settings/sections/ProfileSection.tsx` | 46 | 46 | - | 1 | 0 | Keep |  |
-| `src/features/settings/sections/ShortcutsSection.tsx` | 193 | 193 | - | 1 | 0 | Keep |  |
-| `src/features/settings/sections/TagManagerSection.tsx` | 197 | 197 | split: CreateTag(47), TagRow(100) | 1 | 0 | Keep |  |
-| `src/features/settings/sections/WorkspaceSection.tsx` | 132 | 132 | - | 1 | 0 | Keep |  |
-| `src/features/settings/types.ts` | 3 | 3 | - | 2 | 0 | Keep |  |
-| `src/features/shortcuts/ShortcutCaptureDialog.tsx` | 228 | 228 | split: Capture(173) | 1 | 1 | Keep |  |
 | `src/features/storage/StorageBar.tsx` | 32 | 32 | - | 2 | 0 | Keep |  |
 | `src/features/storage/StorageOverview.tsx` | 39 | 39 | ipc | 1 | 1 | Keep |  |
 | `src/features/storage/StorageSummary.tsx` | 44 | 44 | split: StorageList(20) | 2 | 1 | Keep |  |
@@ -299,10 +298,11 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/workspaces/dock/useAppDock.ts` | 156 | 156 | - | 1 | 0 | Keep |  |
 | `src/features/workspaces/dock/useDockMaximize.ts` | 37 | 37 | - | 1 | 0 | Keep |  |
 | `src/features/workspaces/dock/useHiddenTabs.ts` | 57 | 57 | - | 1 | 0 | Keep |  |
-| `src/features/workspaces/index.ts` | 37 | 37 | - | 12 | 12 | Keep |  |
+| `src/features/workspaces/index.ts` | 37 | 37 | - | 12 | 11 | Keep |  |
 | `src/features/workspaces/layouts/LayoutRow.tsx` | 80 | 80 | - | 1 | 0 | Keep |  |
 | `src/features/workspaces/layouts/LayoutsMenu.tsx` | 169 | 169 | - | 1 | 0 | Keep |  |
 | `src/features/workspaces/layouts/SaveLayoutForm.tsx` | 46 | 46 | - | 1 | 0 | Keep |  |
+| `src/features/workspaces/layouts/SavedLayouts.tsx` | 120 | 120 | split: LayoutRow(87) | 1 | 1 | Keep |  |
 | `src/features/workspaces/layouts/layoutSignature.ts` | 10 | 10 | - | 2 | 0 | Keep |  |
 | `src/features/workspaces/layouts/layoutState.ts` | 6 | 6 | - | 3 | 0 | Keep |  |
 | `src/features/workspaces/layouts/layoutsStore.ts` | 180 | 180 | - | 6 | 0 | Keep |  |

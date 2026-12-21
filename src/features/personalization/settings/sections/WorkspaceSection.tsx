@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useFocusStore } from "@/stores/focus";
 import { resetDockLayout } from "@/features/workspaces";
 import { pushEvent } from "@/stores/feed";
-import SavedLayouts from "../SavedLayouts";
+import SavedLayouts from "../../../workspaces/layouts/SavedLayouts";
 import SettingRow from "../SettingRow";
 import Subsection from "../Subsection";
 

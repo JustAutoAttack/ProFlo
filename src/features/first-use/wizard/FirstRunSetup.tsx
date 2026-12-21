@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { Switch } from "@/components/Switch";
 import { Button } from "@/components/ui/button";
-import Notices from "@/features/notices/Notices";
+import Notices from "@/features/personalization/notices/Notices";
 import WindowControls from "@/features/app-behavior/window/WindowControls";
 import { chooseBackupFolder, defaultBackupFolder } from "@/ipc/backup";
 import { AUTO_BACKUP_MINUTES, MAX_PROFILE_NAME } from "@/model/settings";

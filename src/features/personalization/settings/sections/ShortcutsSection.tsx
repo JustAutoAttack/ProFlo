@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import ShortcutCaptureDialog from "@/features/shortcuts/ShortcutCaptureDialog";
+import ShortcutCaptureDialog from "@/features/personalization/shortcuts/ShortcutCaptureDialog";
 import {
   CATEGORIES,
   DEFAULTS,
@@ -12,8 +12,8 @@ import {
 import { useShortcutStore } from "@/stores/shortcuts";
 import { UNLOCK_KEYS, unlockKeyName, type UnlockKey } from "@/model/settings";
 import { useSettingsStore } from "@/stores/settings";
-import QuickSlotPicker from "../QuickSlotPicker";
-import RadialOptions from "../RadialOptions";
+import QuickSlotPicker from "../../quick-actions/QuickSlotPicker";
+import RadialOptions from "../../quick-actions/RadialOptions";
 import { settingProps } from "../matching";
 import { useSettingsPage } from "../pageStore";
 

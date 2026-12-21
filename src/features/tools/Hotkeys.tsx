@@ -8,7 +8,7 @@ import {
 } from "@/model/shortcuts/guards";
 import { idForEvent, idForMouseEvent } from "@/stores/shortcuts";
 import { QUICK_SLOTS, useQuickSlots } from "@/stores/quickSlots";
-import { runQuickSlot } from "@/features/radial/runQuickSlot";
+import { runQuickSlot } from "@/features/personalization/quick-actions/runQuickSlot";
 import { useLibraryStore } from "@/stores/library";
 import { usePlainColorsStore } from "@/stores/plainColors";
 import { useNavigationStore } from "@/stores/navigation";
