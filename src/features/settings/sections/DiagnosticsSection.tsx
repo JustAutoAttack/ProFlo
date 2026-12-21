@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { copyDiagnostics, showLogs } from "@/features/lifecycle/actions";
+import { copyDiagnostics, showLogs } from "@/features/app-behavior/lifecycle/actions";
 import SettingRow from "../SettingRow";
 import Subsection from "../Subsection";
 

@@ -13,7 +13,7 @@ import {
   useSettingsPage,
 } from "@/features/settings";
 import { useChangelogDialog } from "@/features/settings/changelogStore";
-import WindowControls from "@/features/window/WindowControls";
+import WindowControls from "@/features/app-behavior/window/WindowControls";
 import type { NewPanelKind } from "@/features/workspaces";
 import { LayoutsMenu, PanelsMenu } from "@/features/workspaces/ui";
 import { useDashboardStore } from "@/stores/dashboard";

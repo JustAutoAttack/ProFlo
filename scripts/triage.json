@@ -36,11 +36,11 @@
     "triage": "Fence",
     "note": "Goes with UrlImportDialog."
   },
-  "src/features/window/WindowSwitcher.tsx": {
+  "src/features/app-behavior/window/WindowSwitcher.tsx": {
     "triage": "Fence",
     "note": "Separate OS windows are After 1.0 (section 7)."
   },
-  "src/features/window/WindowSync.tsx": {
+  "src/features/app-behavior/window/WindowSync.tsx": {
     "triage": "Review",
     "note": "Multi-window plumbing. Decide together with WindowSwitcher."
   },

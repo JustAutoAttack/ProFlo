@@ -4,13 +4,13 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import { Switch } from "@/components/Switch";
 import { Button } from "@/components/ui/button";
 import Notices from "@/features/notices/Notices";
-import WindowControls from "@/features/window/WindowControls";
+import WindowControls from "@/features/app-behavior/window/WindowControls";
 import { chooseBackupFolder, defaultBackupFolder } from "@/ipc/backup";
 import { AUTO_BACKUP_MINUTES, MAX_PROFILE_NAME } from "@/model/settings";
 import { useDashboardStore } from "@/stores/dashboard";
 import { pushEvent } from "@/stores/feed";
 import { useSettingsStore } from "@/stores/settings";
-import { applyRunOnStartup } from "../../lifecycle/actions";
+import { applyRunOnStartup } from "../../app-behavior/lifecycle/actions";
 import appIcon from "@/assets/icon.png";
 
 const isMac =

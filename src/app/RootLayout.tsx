@@ -3,13 +3,13 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { IconAccentSync, LookSync, SettingsSync } from "@/features/settings";
 import BackupEvents from "@/features/backup/BackupEvents";
 import FirstRunSetup from "@/features/first-use/wizard/FirstRunSetup";
-import LifecycleEvents from "@/features/lifecycle/LifecycleEvents";
-import UpdateDialog from "@/features/updates/UpdateDialog";
+import LifecycleEvents from "@/features/app-behavior/lifecycle/LifecycleEvents";
+import UpdateDialog from "@/features/app-behavior/updates/UpdateDialog";
 import BackupManagerDialog from "@/features/backup/BackupManagerDialog";
 import ChangelogDialog from "@/features/settings/ChangelogDialog";
-import UpdateEvents from "@/features/updates/UpdateEvents";
+import UpdateEvents from "@/features/app-behavior/updates/UpdateEvents";
 import PersistSync from "./sync/PersistSync";
-import WindowSync from "@/features/window/WindowSync";
+import WindowSync from "@/features/app-behavior/window/WindowSync";
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

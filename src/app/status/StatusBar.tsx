@@ -1,4 +1,4 @@
-import WindowSwitcher from "@/features/window/WindowSwitcher";
+import WindowSwitcher from "@/features/app-behavior/window/WindowSwitcher";
 import StatusClock from "./StatusClock";
 import UpdatePill from "./UpdatePill";
 

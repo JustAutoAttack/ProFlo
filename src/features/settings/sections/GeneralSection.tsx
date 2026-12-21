@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Switch } from "@/components/Switch";
 import { Button } from "@/components/ui/button";
-import { applyRunOnStartup } from "@/features/lifecycle/actions";
+import { applyRunOnStartup } from "@/features/app-behavior/lifecycle/actions";
 import { getDataFolder, openDataFolder } from "@/ipc/app";
 import { useSettingsStore } from "@/stores/settings";
 import SettingRow from "../SettingRow";

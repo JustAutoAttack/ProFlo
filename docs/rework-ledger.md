@@ -1,6 +1,6 @@
 # Rework Ledger (Frontend)
 
-_Generated 2026-12-21T11:21:57.954Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
+_Generated 2026-12-21T11:23:51.334Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
 
 Limits: .tsx 250 lines, other TS and Rust (non-test lines) 400. Tests are exempt. A second component under 40 lines may stay in its host file.
 Importers count non-test files only. Cross-layer counts importers in a different top-level layer.
@@ -43,7 +43,6 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/components/active.ts` | 4 | 4 | - | 2 | 2 | Keep |  |
 | `src/components/ui/button.tsx` | 59 | 59 | - | 52 | 50 | Keep | shadcn, vendored. Never hand-edit (R3). Nothing imports cn from lib/utils, so check whether these were edited. |
 | `src/components/ui/dialog.tsx` | 158 | 158 | - | 9 | 8 | Keep | shadcn, vendored. Never hand-edit (R3). Nothing imports cn from lib/utils, so check whether these were edited. |
-| `src/components/ui/resizable.tsx` | 48 | 48 | - | 0 | 0 | Cut | Orphan. Dockview owns panel layout. Re-add from shadcn if R3 needs it. |
 | `src/components/ui/tooltip.tsx` | 66 | 66 | - | 1 | 1 | Keep | shadcn, vendored. Never hand-edit (R3). Nothing imports cn from lib/utils, so check whether these were edited. |
 | `src/engine/camera/camera.test.ts` | 25 | 25 | - | 0 | 0 | Keep |  |
 | `src/engine/camera/camera.ts` | 47 | 47 | - | 32 | 28 | Keep |  |
@@ -126,6 +125,13 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/engine/viewport/ui/TextEditOverlay.tsx` | 28 | 28 | - | 1 | 0 | Keep |  |
 | `src/engine/viewport/ui/ZoomPanel.tsx` | 139 | 139 | - | 1 | 0 | Keep |  |
 | `src/engine/viewport/useViewport.ts` | 127 | 127 | - | 2 | 0 | Keep |  |
+| `src/features/app-behavior/lifecycle/LifecycleEvents.tsx` | 123 | 123 | ipc | 1 | 1 | Keep |  |
+| `src/features/app-behavior/lifecycle/actions.ts` | 36 | 36 | - | 4 | 3 | Keep |  |
+| `src/features/app-behavior/updates/UpdateDialog.tsx` | 131 | 131 | - | 1 | 1 | Keep |  |
+| `src/features/app-behavior/updates/UpdateEvents.tsx` | 34 | 34 | no-jsx | 1 | 1 | Keep |  |
+| `src/features/app-behavior/window/WindowControls.tsx` | 42 | 42 | ipc | 2 | 2 | Keep |  |
+| `src/features/app-behavior/window/WindowSwitcher.tsx` | 64 | 64 | ipc | 1 | 1 | Fence | Separate OS windows are After 1.0 (section 7). |
+| `src/features/app-behavior/window/WindowSync.tsx` | 29 | 29 | no-jsx; ipc | 1 | 1 | Review | Multi-window plumbing. Decide together with WindowSwitcher. |
 | `src/features/backup/BackupEvents.tsx` | 81 | 81 | no-jsx; ipc | 1 | 1 | Keep |  |
 | `src/features/backup/BackupLimits.tsx` | 47 | 47 | - | 1 | 0 | Keep |  |
 | `src/features/backup/BackupManagerDialog.tsx` | 606 | 606 | over 250; ipc | 1 | 1 | Keep |  |
@@ -206,8 +212,6 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/images/ImagePicker.tsx` | 141 | 141 | split: Picker(119); ipc | 1 | 1 | Keep |  |
 | `src/features/import/ImportDialogs.tsx` | 74 | 74 | - | 1 | 1 | Keep |  |
 | `src/features/import/UrlImportDialog.tsx` | 70 | 70 | split: UrlForm(60) | 1 | 1 | Fence | URL import is not in the Product Doc. |
-| `src/features/lifecycle/LifecycleEvents.tsx` | 123 | 123 | ipc | 1 | 1 | Keep |  |
-| `src/features/lifecycle/actions.ts` | 36 | 36 | - | 4 | 3 | Keep |  |
 | `src/features/navigation/Breadcrumbs.tsx` | 89 | 89 | - | 1 | 1 | Keep |  |
 | `src/features/notices/Notices.tsx` | 63 | 63 | - | 2 | 2 | Keep |  |
 | `src/features/organize/BatchRenameDialog.tsx` | 133 | 133 | split: Body(92) | 1 | 1 | Fence | Not in the Product Doc. |
@@ -281,11 +285,6 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/features/tree/dragFeedback.ts` | 84 | 84 | - | 1 | 0 | Keep |  |
 | `src/features/tree/treeActions.ts` | 136 | 136 | - | 2 | 0 | Keep |  |
 | `src/features/tree/types.ts` | 15 | 15 | - | 3 | 0 | Keep |  |
-| `src/features/updates/UpdateDialog.tsx` | 131 | 131 | - | 1 | 1 | Keep |  |
-| `src/features/updates/UpdateEvents.tsx` | 34 | 34 | no-jsx | 1 | 1 | Keep |  |
-| `src/features/window/WindowControls.tsx` | 42 | 42 | ipc | 2 | 2 | Keep |  |
-| `src/features/window/WindowSwitcher.tsx` | 64 | 64 | ipc | 1 | 1 | Fence | Separate OS windows are After 1.0 (section 7). |
-| `src/features/window/WindowSync.tsx` | 29 | 29 | no-jsx; ipc | 1 | 1 | Review | Multi-window plumbing. Decide together with WindowSwitcher. |
 | `src/features/workspaces/dock/AddToDock.tsx` | 121 | 121 | - | 1 | 0 | Keep |  |
 | `src/features/workspaces/dock/TabOverflow.tsx` | 98 | 98 | - | 1 | 0 | Keep |  |
 | `src/features/workspaces/dock/collapse/applyCollapse.ts` | 69 | 69 | - | 4 | 0 | Keep |  |
