@@ -1,6 +1,6 @@
 # Rework Ledger (Frontend)
 
-_Generated 2026-12-21T11:50:49.983Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
+_Generated 2026-12-21T11:57:36.349Z by scripts/ledger.mjs. Do not edit: decisions live in scripts/triage.json._
 
 Limits: .tsx 250 lines, other TS and Rust (non-test lines) 400. Tests are exempt. A second component under 40 lines may stay in its host file.
 Importers count non-test files only. Cross-layer counts importers in a different top-level layer.
@@ -173,7 +173,7 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/model/iconAccent.test.ts` | 84 | 84 | - | 0 | 0 | Keep |  |
 | `src/model/iconAccent.ts` | 307 | 307 | - | 2 | 2 | Keep |  |
 | `src/model/library.test.ts` | 86 | 86 | - | 0 | 0 | Keep |  |
-| `src/model/library.ts` | 338 | 338 | - | 63 | 58 | Keep |  |
+| `src/model/library.ts` | 338 | 338 | - | 64 | 59 | Keep |  |
 | `src/model/libraryColors.test.ts` | 66 | 66 | - | 0 | 0 | Keep |  |
 | `src/model/notices.test.ts` | 25 | 25 | - | 0 | 0 | Keep |  |
 | `src/model/notices.ts` | 66 | 66 | - | 4 | 3 | Keep |  |
@@ -189,7 +189,7 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/model/shortcuts/blocked.ts` | 90 | 90 | - | 2 | 2 | Keep |  |
 | `src/model/shortcuts/guards.ts` | 26 | 26 | - | 3 | 3 | Keep |  |
 | `src/model/shortcuts/registry.ts` | 393 | 393 | - | 10 | 10 | Keep |  |
-| `src/model/space.ts` | 115 | 115 | - | 62 | 56 | Keep |  |
+| `src/model/space.ts` | 115 | 115 | - | 63 | 57 | Keep |  |
 | `src/model/stats.test.ts` | 49 | 49 | - | 0 | 0 | Keep |  |
 | `src/model/stats.ts` | 71 | 71 | - | 2 | 2 | Keep |  |
 | `src/model/storage.test.ts` | 51 | 51 | - | 0 | 0 | Keep |  |
@@ -227,7 +227,7 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/modules/editing/clipboard/ClipboardShortcuts.tsx` | 97 | 97 | no-jsx; ipc | 1 | 1 | Keep |  |
 | `src/modules/editing/clipboard/clipboardActions.ts` | 183 | 183 | - | 1 | 0 | Keep |  |
 | `src/modules/editing/clipboard/pasteLayout.ts` | 39 | 39 | - | 1 | 0 | Keep |  |
-| `src/modules/editing/selection/actionHelpers.ts` | 29 | 29 | - | 4 | 0 | Keep |  |
+| `src/modules/editing/selection/actionHelpers.ts` | 29 | 29 | - | 6 | 0 | Keep |  |
 | `src/modules/editing/transform/transform.ts` | 66 | 66 | - | 2 | 0 | Keep |  |
 | `src/modules/first-use/dashboard/BackgroundMenu.tsx` | 126 | 126 | - | 1 | 0 | Fence | Dashboard backgrounds are not in the Product Doc. |
 | `src/modules/first-use/dashboard/Dashboard.tsx` | 59 | 59 | - | 1 | 1 | Keep |  |
@@ -256,9 +256,12 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/modules/navigation/tree/types.ts` | 15 | 15 | - | 3 | 0 | Keep |  |
 | `src/modules/organization/auto-layout/ArrangePanel.tsx` | 40 | 40 | - | 1 | 0 | Keep |  |
 | `src/modules/organization/search/SearchBar.tsx` | 140 | 140 | - | 1 | 1 | Keep |  |
-| `src/modules/organization/spaces/spaceActions.ts` | 105 | 105 | - | 1 | 0 | Keep |  |
+| `src/modules/organization/spaces/arrangeSelection.ts` | 16 | 16 | - | 1 | 0 | Keep |  |
+| `src/modules/organization/spaces/removeFromSpace.ts` | 43 | 43 | - | 1 | 0 | Keep |  |
+| `src/modules/organization/spaces/spaceActions.ts` | 4 | 4 | - | 1 | 0 | Keep |  |
 | `src/modules/organization/spaces/spaceRules.test.ts` | 26 | 26 | - | 0 | 0 | Keep |  |
 | `src/modules/organization/spaces/spaceRules.ts` | 41 | 41 | - | 2 | 0 | Keep |  |
+| `src/modules/organization/spaces/transformSelection.ts` | 52 | 52 | - | 1 | 0 | Keep |  |
 | `src/modules/personalization/appearance/IconAccentSync.tsx` | 49 | 49 | no-jsx | 1 | 0 | Keep |  |
 | `src/modules/personalization/appearance/LookSync.tsx` | 24 | 24 | no-jsx | 1 | 0 | Keep |  |
 | `src/modules/personalization/appearance/PlainColorsIndicator.tsx` | 23 | 23 | - | 1 | 0 | Keep |  |
@@ -311,7 +314,8 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/modules/safety/trash/DeleteShortcut.tsx` | 59 | 59 | no-jsx | 1 | 1 | Keep |  |
 | `src/modules/safety/trash/TrashButton.tsx` | 27 | 27 | - | 1 | 1 | Keep |  |
 | `src/modules/safety/trash/TrashDialog.tsx` | 133 | 133 | - | 1 | 1 | Keep |  |
-| `src/modules/safety/trash/deleteActions.ts` | 98 | 98 | - | 1 | 0 | Keep |  |
+| `src/modules/safety/trash/deleteActions.ts` | 82 | 82 | - | 1 | 0 | Keep |  |
+| `src/modules/safety/trash/moveContentsOut.ts` | 22 | 22 | - | 1 | 0 | Keep |  |
 | `src/modules/workspaces/details/DetailsPanel.tsx` | 36 | 36 | - | 2 | 1 | Keep |  |
 | `src/modules/workspaces/details/Developer.tsx` | 34 | 34 | - | 2 | 0 | Fence | Imported by ItemDetails. Move as-is. |
 | `src/modules/workspaces/details/MultiDetails.tsx` | 81 | 81 | - | 1 | 0 | Keep |  |
@@ -421,7 +425,7 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/stores/imagePicker.ts` | 31 | 31 | - | 3 | 2 | Keep |  |
 | `src/stores/importUi.ts` | 12 | 12 | - | 2 | 2 | Keep |  |
 | `src/stores/library.test.ts` | 115 | 115 | - | 0 | 0 | Keep |  |
-| `src/stores/library.ts` | 314 | 314 | - | 65 | 64 | Keep |  |
+| `src/stores/library.ts` | 314 | 314 | - | 68 | 67 | Keep |  |
 | `src/stores/libraryQueue.ts` | 29 | 29 | - | 2 | 0 | Keep |  |
 | `src/stores/libraryRunner.ts` | 122 | 122 | - | 1 | 0 | Keep |  |
 | `src/stores/libraryTypes.ts` | 130 | 130 | - | 2 | 0 | Keep |  |
@@ -431,7 +435,7 @@ Triage: Keep, Fence (moves as-is, not reworked), Cut (delete), Review (undecided
 | `src/stores/plainColors.ts` | 21 | 21 | - | 7 | 7 | Keep |  |
 | `src/stores/quickSlots.ts` | 116 | 116 | - | 5 | 5 | Keep |  |
 | `src/stores/radial.ts` | 142 | 142 | - | 4 | 4 | Keep |  |
-| `src/stores/selection.ts` | 24 | 24 | - | 23 | 22 | Keep |  |
+| `src/stores/selection.ts` | 24 | 24 | - | 24 | 23 | Keep |  |
 | `src/stores/session.ts` | 131 | 131 | - | 5 | 5 | Keep |  |
 | `src/stores/settings.ts` | 94 | 94 | - | 25 | 23 | Keep |  |
 | `src/stores/shortcuts.ts` | 142 | 142 | - | 13 | 12 | Keep |  |

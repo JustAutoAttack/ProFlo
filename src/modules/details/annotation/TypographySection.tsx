@@ -10,7 +10,7 @@ import { ACTIVE } from "@/components/active";
 import { Label } from "@/components/Label";
 import { Section } from "@/components/Section";
 import { Button } from "@/components/ui/button";
-import ColorField from "@/modules/workspaces/details/fields/ColorField";
+import ColorField from "@/modules/details/fields/ColorField";
 import type { TextData } from "@/model/annotations";
 import { FIELDSET, type ApplyText } from "./annotationShared";
 

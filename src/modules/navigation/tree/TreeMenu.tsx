@@ -6,11 +6,11 @@ import {
   cutSelection,
   duplicateSelection,
   duplicateSelectionAsLink,
-  moveContentsOut,
   pasteAsLink,
   pasteClipboard,
-  requestDelete,
-} from "@/modules/editing/actions";
+} from "@/modules/editing/clipboard/clipboardActions";
+import { moveContentsOut } from "@/modules/organization/spaces/moveContentsOut";
+import { requestDelete } from "@/modules/safety/trash/deleteActions";
 import { openInNewViewport, pathToSpace } from "@/modules/workspaces";
 import { askExportProject } from "@/modules/safety/project-files/projectFiles";
 import {

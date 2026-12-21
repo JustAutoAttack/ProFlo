@@ -1,4 +1,7 @@
-import { canRemoveFromSpace, isOneGroup } from "@/modules/editing/actions";
+import {
+  canRemoveFromSpace,
+  isOneGroup,
+} from "@/modules/organization/spaces/spaceRules";
 import { isLinkPlacement, placementsIn } from "@/model/library";
 import type { formatCombo, ShortcutId } from "@/model/shortcuts/registry";
 import type { SpaceItem } from "@/model/space";

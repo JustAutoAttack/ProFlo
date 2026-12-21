@@ -1,9 +1,7 @@
 import { MenuItem } from "@/components/MenuItem";
-import {
-  goToOriginal,
-  moveContentsOut,
-  removeFromSpace,
-} from "@/modules/editing/actions";
+import { goToOriginal } from "@/modules/navigation/linked/navigateActions";
+import { moveContentsOut } from "@/modules/organization/spaces/moveContentsOut";
+import { removeFromSpace } from "@/modules/organization/spaces/removeFromSpace";
 import { askExportProject } from "@/modules/safety/project-files/projectFiles";
 import { openInNewViewport } from "@/modules/workspaces";
 import { useLibraryStore } from "@/stores/library";

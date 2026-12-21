@@ -38,8 +38,8 @@ const inside = (message, ...names) => ({
 const restrict = (...patterns) => ["error", { patterns }];
 
 const NO_UP = above(
-  "The engine must not import features or the app. Pass them in through slots (see engine/viewport/slots.ts).",
-  "features",
+  "The engine must not import modules or the app. Pass them in through slots (see engine/viewport/slots.ts).",
+  "modules",
   "app",
 );
 
@@ -59,7 +59,7 @@ export default defineConfig([
     rules: { "no-restricted-imports": restrict(TAURI) },
   },
   {
-    // The engine as a whole: no features, no app
+    // The engine as a whole: no modules, no app
     files: ["src/engine/**/*.{ts,tsx}"],
     rules: { "no-restricted-imports": restrict(TAURI, NO_UP) },
   },
@@ -118,8 +118,8 @@ export default defineConfig([
       "no-restricted-imports": restrict(
         TAURI,
         above(
-          "model, stores and lib must not import engine, features or the app. Move the code down, or let the upper layer subscribe.",
-          "features",
+          "model, stores and lib must not import engine, modules or the app. Move the code down, or let the upper layer subscribe.",
+          "modules",
           "app",
           "engine",
         ),
@@ -132,8 +132,8 @@ export default defineConfig([
     rules: {
       "no-restricted-imports": restrict(
         above(
-          "ipc must not import engine, features or the app.",
-          "features",
+          "ipc must not import engine, modules or the app.",
+          "modules",
           "app",
           "engine",
         ),
@@ -141,13 +141,13 @@ export default defineConfig([
     },
   },
   {
-    // features sit below the app: the app composes them, never the other way round
-    files: ["src/features/**/*.{ts,tsx}"],
+    // modules sit below the app: the app composes them, never the other way round
+    files: ["src/modules/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": restrict(
         TAURI,
         above(
-          "features must not import the app. The app composes features, so move the shared code down.",
+          "modules must not import the app. The app composes modules, so move the shared code down.",
           "app",
         ),
       ),

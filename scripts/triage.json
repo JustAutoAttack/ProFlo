@@ -4,19 +4,11 @@
     "exempt": true,
     "note": "shadcn, vendored. Never hand-edit (R3). Nothing imports cn from lib/utils, so check whether these were edited."
   },
-  "src/components/ui/resizable.tsx": {
-    "triage": "Cut",
-    "note": "Orphan. Dockview owns panel layout. Re-add from shadcn if R3 needs it."
-  },
-  "src/features/settings/shortcuts.ts": {
-    "triage": "Cut",
-    "note": "Orphan (0 importers). Shortcuts live in model/shortcuts/registry.ts and stores/shortcuts.ts."
-  },
   "src/lib/utils.ts": {
     "triage": "Keep",
     "note": "Orphan until R3 (cn). See the ui/ note."
   },
-  "src/modules/workspaces/details/index.ts": {
+  "src/modules/details/index.ts": {
     "triage": "Keep",
     "note": "Unused barrel. DetailsPanelHost should import from it (R2)."
   },
@@ -52,15 +44,15 @@
     "triage": "Fence",
     "note": "Goes with BatchRenameDialog."
   },
-  "src/modules/workspaces/details/Developer.tsx": {
+  "src/modules/details/Developer.tsx": {
     "triage": "Fence",
     "note": "Imported by ItemDetails. Move as-is."
   },
-  "src/modules/workspaces/details/developerRows.ts": {
+  "src/modules/details/developerRows.ts": {
     "triage": "Fence",
     "note": "Goes with Developer."
   },
-  "src/modules/workspaces/details/sections/HideInTreeToggle.tsx": {
+  "src/modules/details/sections/HideInTreeToggle.tsx": {
     "triage": "Fence",
     "note": "Not in the Product Doc. Rust set_hide_in_tree is live."
   },

@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { ACTIVE } from "@/components/active";
 import { Button } from "@/components/ui/button";
-import { scaleSelection } from "@/modules/editing/actions";
+import { scaleSelection } from "@/modules/editing/transform/transformSelection";
 import {
   resetRotation,
   resetSize,

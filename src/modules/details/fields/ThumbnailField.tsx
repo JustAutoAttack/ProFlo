@@ -5,7 +5,7 @@ import { parseThumbMode, type ThumbMode } from "@/model/thumbnailMode";
 import { useAssetStore } from "@/stores/assets";
 import { useImagePicker } from "@/stores/imagePicker";
 import { useLibraryStore } from "@/stores/library";
-import { Label } from "../../../../components/Label";
+import { Label } from "@/components/Label";
 
 type SpaceObject = Extract<LibraryObject, { kind: "space" }>;
 

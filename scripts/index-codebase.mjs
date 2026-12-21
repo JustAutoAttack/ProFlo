@@ -1,14 +1,12 @@
 #!/usr/bin/env node
-// scripts/index-codebase.mjs
-// Indexes TS/TSX + Rust sources: exports, imports, LOC, and file role.
-// Usage: node scripts/index-codebase.mjs [--json] [--root src]
+// Indexes TS/TSX and Rust sources: exports, imports, LOC and area.
+// Usage: node scripts/index-codebase.mjs
+// Writes CODEBASE_INDEX.md and codebase-index.json.
 
 import { readdir, readFile, writeFile } from "node:fs/promises";
-import { join, relative, extname, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { extname, join, posix, relative } from "node:path";
 
 const ROOT = process.cwd();
-const ARGS = new Set(process.argv.slice(2));
 const SCAN_DIRS = ["src", "src-tauri/src"];
 const SKIP = new Set([
   "node_modules",
@@ -21,282 +19,185 @@ const SKIP = new Set([
   "__snapshots__",
 ]);
 const CODE_EXT = new Set([".ts", ".tsx", ".rs"]);
+const ENTRYPOINTS = new Set([
+  "src/main.tsx",
+  "src/test-setup.ts",
+  "src/vite-env.d.ts",
+]);
 
-// ---------- walking ----------
-async function* walk(dir) {
-  let entries;
-  try {
-    entries = await readdir(dir, { withFileTypes: true });
-  } catch {
-    return;
-  }
-  for (const e of entries) {
-    if (SKIP.has(e.name)) continue;
-    const full = join(dir, e.name);
-    if (e.isDirectory()) yield* walk(full);
-    else if (CODE_EXT.has(extname(e.name))) yield full;
-  }
+const isTest = (path) => /\.test\.tsx?$/.test(path);
+const unique = (values) => [...new Set(values)].sort();
+const matchAll = (src, re) => [...src.matchAll(re)].map((m) => m[1].trim());
+
+async function walk(dir) {
+  const entries = await readdir(dir, { withFileTypes: true }).catch(() => []);
+  const found = await Promise.all(
+    entries
+      .filter((e) => !SKIP.has(e.name))
+      .map((e) => {
+        const full = join(dir, e.name);
+        if (e.isDirectory()) return walk(full);
+        return CODE_EXT.has(extname(e.name)) ? [full] : [];
+      }),
+  );
+  return found.flat();
 }
-
-// ---------- TS/TSX parsing (regex-based, no deps) ----------
-const TS_EXPORT_PATTERNS = [
-  // export function Foo / export async function Foo
-  /^\s*export\s+(?:async\s+)?function\s+(\w+)/gm,
-  // export const Foo = ... / export let Foo
-  /^\s*export\s+(?:const|let|var)\s+(\w+)/gm,
-  // export class Foo
-  /^\s*export\s+class\s+(\w+)/gm,
-  // export type Foo / export interface Foo
-  /^\s*export\s+(?:type|interface|enum)\s+(\w+)/gm,
-  // export { a, b as c }
-  /^\s*export\s*\{([^}]+)\}/gm,
-];
-const TS_REEXPORT = /^\s*export\s+(?:\*|\{[^}]*\})\s+from\s+['"]([^'"]+)['"]/gm;
-const TS_IMPORT =
-  /^\s*import\s+(?:type\s+)?(?:[\s\S]*?)\s+from\s+['"]([^'"]+)['"]/gm;
-const TS_DYNAMIC_IMPORT = /import\(\s*['"]([^'"]+)['"]\s*\)/gm;
 
 function parseTs(src) {
-  const exports = new Set();
-  for (const re of TS_EXPORT_PATTERNS) {
-    re.lastIndex = 0;
-    let m;
-    while ((m = re.exec(src))) {
-      const group = m[1];
-      if (group.includes(",")) {
-        for (const part of group.split(",")) {
-          const name = part
-            .trim()
-            .split(/\s+as\s+/)
-            .pop()
-            ?.trim();
-          if (name) exports.add(name);
-        }
-      } else {
-        exports.add(group.trim());
-      }
-    }
-  }
-  const imports = new Set();
-  const reexports = new Set();
-  for (const re of [TS_IMPORT, TS_DYNAMIC_IMPORT]) {
-    re.lastIndex = 0;
-    let m;
-    while ((m = re.exec(src))) imports.add(m[1]);
-  }
-  TS_REEXPORT.lastIndex = 0;
-  let m;
-  while ((m = TS_REEXPORT.exec(src))) reexports.add(m[1]);
-
-  // crude "role" heuristics from filename + top comment
-  const firstComment = src.match(/^\s*(?:\/\/|\/\*)\s*(.+)/);
-  const role = firstComment ? firstComment[1].trim().slice(0, 80) : null;
-
+  const declared = matchAll(
+    src,
+    /^\s*export\s+(?:default\s+)?(?:declare\s+)?(?:async\s+)?(?:function|const|let|var|class|type|interface|enum)\s+(\w+)/gm,
+  );
+  const listed = matchAll(src, /^\s*export\s+(?:type\s+)?\{([^}]+)\}/gm)
+    .flatMap((group) => group.split(","))
+    .map((part) =>
+      part
+        .trim()
+        .replace(/^type\s+/, "")
+        .split(/\s+as\s+/)
+        .pop(),
+    )
+    .filter(Boolean);
+  // from "x", import "x", import("x"). Covers re-exports too.
+  const imports = matchAll(
+    src,
+    /(?:\bfrom\s*|\bimport\s*\(?\s*)["']([^"'\n]+)["']/g,
+  );
+  const comment = src.match(/^\s*(?:\/\/+|\/\*+)[\s*]*([^\n]*)/);
   return {
-    exports: [...exports].sort(),
-    imports: [...imports].sort(),
-    reexports: [...reexports].sort(),
-    role,
+    exports: unique([...declared, ...listed]),
+    imports: unique(imports),
+    role:
+      comment?.[1]
+        .replace(/\*\/.*$/, "")
+        .trim()
+        .slice(0, 80) || null,
   };
 }
-
-// ---------- Rust parsing ----------
-const RS_ITEM =
-  /^\s*(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?(?:fn|struct|enum|trait|type|const|static|mod)\s+(\w+)/gm;
-const RS_PUB =
-  /^\s*pub(?:\([^)]*\))?\s+(?:async\s+)?(?:fn|struct|enum|trait|type|const|static)\s+(\w+)/gm;
-const RS_USE = /^\s*use\s+([^;]+);/gm;
-const RS_MOD = /^\s*(?:pub\s+)?mod\s+(\w+)\s*;/gm;
 
 function parseRs(src) {
-  const pub = new Set();
-  const all = new Set();
-  const uses = new Set();
-  const mods = new Set();
-  let m;
-  RS_PUB.lastIndex = 0;
-  while ((m = RS_PUB.exec(src))) pub.add(m[1]);
-  RS_ITEM.lastIndex = 0;
-  while ((m = RS_ITEM.exec(src))) all.add(m[1]);
-  RS_USE.lastIndex = 0;
-  while ((m = RS_USE.exec(src))) uses.add(m[1].trim());
-  RS_MOD.lastIndex = 0;
-  while ((m = RS_MOD.exec(src))) mods.add(m[1]);
-
+  const item =
+    /^\s*(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?(?:fn|struct|enum|trait|type|const|static|mod)\s+(\w+)/gm;
+  const pub =
+    /^\s*pub(?:\([^)]*\))?\s+(?:async\s+)?(?:fn|struct|enum|trait|type|const|static)\s+(\w+)/gm;
   return {
-    exports: [...pub].sort(),
-    items: [...all].sort(),
-    uses: [...uses].sort(),
-    mods: [...mods].sort(),
+    exports: unique(matchAll(src, pub)),
+    items: unique(matchAll(src, item)),
+    uses: unique(matchAll(src, /^\s*use\s+([^;]+);/gm)),
+    mods: unique(matchAll(src, /^\s*(?:pub\s+)?mod\s+(\w+)\s*;/gm)),
   };
 }
 
-// ---------- domain classification ----------
-function classify(relPath) {
-  const p = relPath.replace(/\\/g, "/");
-  if (p.startsWith("src-tauri/")) return "tauri (Rust)";
-  if (p.startsWith("src/engine/")) return "engine";
-  if (p.startsWith("src/stores/")) return "stores (state)";
-  if (p.startsWith("src/model/")) return "model (domain logic)";
-  if (p.startsWith("src/ipc/")) return "ipc (Tauri bridge)";
-  if (p.startsWith("src/lib/")) return "lib (utils)";
-  if (p.startsWith("src/components/")) return "components (shared UI)";
-  if (p.startsWith("src/app/")) return "app (shell/status)";
-  if (p.startsWith("src/features/details/")) return "feature: details panel";
-  if (p.startsWith("src/features/tree/")) return "feature: tree";
-  if (p.startsWith("src/features/workspaces/")) return "feature: workspaces";
-  if (p.startsWith("src/features/organize/")) return "feature: organize";
-  if (p.startsWith("src/features/backup/")) return "feature: backup";
-  if (p.startsWith("src/features/settings/")) return "feature: settings";
-  if (p.startsWith("src/features/context-menu/"))
-    return "feature: context menu";
-  if (p.startsWith("src/features/dashboard/")) return "feature: dashboard";
-  if (p.startsWith("src/features/")) return "feature: other";
-  if (p.endsWith(".test.ts") || p.endsWith(".test.tsx")) return "tests";
-  return "other";
+const AREAS = {
+  app: "app (shell/status)",
+  components: "components (shared UI)",
+  engine: "engine",
+  ipc: "ipc (Tauri bridge)",
+  lib: "lib (utils)",
+  model: "model (domain logic)",
+  stores: "stores (state)",
+};
+
+function classify(path) {
+  if (path.startsWith("src-tauri/")) return "tauri (Rust)";
+  const [, top, name] = path.split("/");
+  if (top === "modules") return `module: ${name}`;
+  return AREAS[top] ?? "other";
 }
 
-// ---------- main ----------
-async function main() {
-  const files = [];
-  for (const dir of SCAN_DIRS) {
-    for await (const f of walk(join(ROOT, dir))) files.push(f);
-  }
-  files.sort();
+/** Path of the TS file an import points at, or null for packages and assets. */
+function resolve(from, spec, known) {
+  let base;
+  if (spec.startsWith("@/")) base = `src/${spec.slice(2)}`;
+  else if (spec.startsWith(".")) base = posix.join(posix.dirname(from), spec);
+  else return null;
+  const suffixes = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"];
+  return suffixes.map((s) => base + s).find((p) => known.has(p)) ?? null;
+}
 
+async function main() {
+  const found = await Promise.all(
+    SCAN_DIRS.map((dir) => walk(join(ROOT, dir))),
+  );
   const entries = [];
-  for (const abs of files) {
-    const rel = relative(ROOT, abs).replace(/\\/g, "/");
+  for (const abs of found.flat()) {
+    const path = relative(ROOT, abs).replace(/\\/g, "/");
     const src = await readFile(abs, "utf8");
-    const isTs = /\.tsx?$/.test(abs);
-    const parsed = isTs ? parseTs(src) : parseRs(src);
+    const lang = path.endsWith(".rs") ? "rs" : "ts";
     entries.push({
-      path: rel,
-      dir: dirname(rel),
-      domain: classify(rel),
-      loc: src.split("\n").length,
-      lang: isTs ? "ts" : "rs",
-      ...parsed,
+      path,
+      dir: posix.dirname(path),
+      domain: classify(path),
+      loc: src.replace(/\n$/, "").split("\n").length,
+      lang,
+      ...(lang === "ts" ? parseTs(src) : parseRs(src)),
     });
   }
+  entries.sort((a, b) => a.path.localeCompare(b.path));
 
-  // group by domain + dir
-  const byDomain = new Map();
-  for (const e of entries) {
-    if (!byDomain.has(e.domain)) byDomain.set(e.domain, []);
-    byDomain.get(e.domain).push(e);
-  }
-
-  // dependency edges (ts only, rough)
-  const tsPaths = new Set(
-    entries.filter((e) => e.lang === "ts").map((e) => e.path),
+  const ts = entries.filter((e) => e.lang === "ts");
+  const known = new Set(ts.map((e) => e.path));
+  const edges = ts.flatMap((e) =>
+    unique(
+      e.imports.map((spec) => resolve(e.path, spec, known)).filter(Boolean),
+    ).map((to) => ({ from: e.path, to })),
   );
-  const edges = [];
-  for (const e of entries) {
-    if (e.lang !== "ts") continue;
-    for (const spec of [...(e.imports || []), ...(e.reexports || [])]) {
-      if (!spec.startsWith(".")) continue;
-      const base = join(dirname(e.path), spec);
-      const candidates = [
-        base,
-        `${base}.ts`,
-        `${base}.tsx`,
-        join(base, "index.ts"),
-        join(base, "index.tsx"),
-      ];
-      const hit = candidates.find((c) => tsPaths.has(c));
-      if (hit) edges.push({ from: e.path, to: hit });
-    }
+
+  // Like the ledger, only non-test importers count
+  const inbound = new Map();
+  for (const { from, to } of edges) {
+    if (!isTest(from)) inbound.set(to, (inbound.get(to) ?? 0) + 1);
   }
+  const orphans = ts
+    .map((e) => e.path)
+    .filter((p) => !isTest(p) && !ENTRYPOINTS.has(p) && !inbound.has(p));
 
-  // ---------- markdown output ----------
-  const out = [];
-  out.push("# Codebase Index");
-  out.push("");
-  out.push(
-    `_Generated ${new Date().toISOString()} — ${entries.length} files, ${edges.length} internal imports._`,
-  );
-  out.push("");
-  out.push("> Regenerate: `node scripts/index-codebase.mjs`");
-  out.push("");
+  const generatedAt = new Date().toISOString();
+  const out = [
+    "# Codebase Index",
+    "",
+    `_Generated ${generatedAt}: ${entries.length} files, ${edges.length} internal imports._`,
+    "",
+    "> Regenerate: `node scripts/index-codebase.mjs`",
+    "",
+  ];
+  const code = (names) => names.map((n) => `\`${n}\``).join(", ");
 
-  const domainOrder = [...byDomain.keys()].sort();
-  for (const domain of domainOrder) {
-    const group = byDomain.get(domain);
-    const totalLoc = group.reduce((a, b) => a + b.loc, 0);
-    out.push(`## ${domain} — ${group.length} files, ${totalLoc} LOC`);
-    out.push("");
-    // group by directory
-    const byDir = new Map();
-    for (const e of group) {
-      if (!byDir.has(e.dir)) byDir.set(e.dir, []);
-      byDir.get(e.dir).push(e);
-    }
-    for (const dir of [...byDir.keys()].sort()) {
-      out.push(`### \`${dir}\``);
-      out.push("");
-      for (const e of byDir
-        .get(dir)
-        .sort((a, b) => a.path.localeCompare(b.path))) {
-        const name = e.path.split("/").pop();
-        out.push(`- **\`${name}\`** (${e.loc} LOC)`);
+  for (const domain of unique(entries.map((e) => e.domain))) {
+    const group = entries.filter((e) => e.domain === domain);
+    const total = group.reduce((sum, e) => sum + e.loc, 0);
+    out.push(`## ${domain} (${group.length} files, ${total} LOC)`, "");
+    for (const dir of unique(group.map((e) => e.dir))) {
+      out.push(`### \`${dir}\``, "");
+      for (const e of group.filter((x) => x.dir === dir)) {
+        out.push(`- **\`${posix.basename(e.path)}\`** (${e.loc} LOC)`);
         if (e.role) out.push(`  - ${e.role}`);
-        const ex = e.exports || [];
-        if (ex.length)
-          out.push(`  - exports: ${ex.map((x) => `\`${x}\``).join(", ")}`);
-        if (e.lang === "rs" && e.items?.length) {
-          out.push(
-            `  - items: ${e.items
-              .slice(0, 20)
-              .map((x) => `\`${x}\``)
-              .join(", ")}`,
-          );
-        }
+        if (e.exports.length) out.push(`  - exports: ${code(e.exports)}`);
+        if (e.items?.length)
+          out.push(`  - items: ${code(e.items.slice(0, 20))}`);
       }
       out.push("");
     }
   }
 
-  // orphan / leaf analysis for TS
-  const inbound = new Map();
-  for (const edge of edges) {
-    inbound.set(edge.to, (inbound.get(edge.to) || 0) + 1);
-  }
-  const tsEntries = entries.filter(
-    (e) => e.lang === "ts" && !e.path.includes(".test."),
+  out.push("## Orphaned TS modules (no non-test importers)", "");
+  out.push(
+    ...(orphans.length ? orphans.map((p) => `- \`${p}\``) : ["None."]),
+    "",
   );
-  const orphans = tsEntries.filter(
-    (e) =>
-      !inbound.get(e.path) &&
-      !e.path.endsWith("main.tsx") &&
-      !e.path.endsWith("App.tsx"),
+  out.push("## Refactor hotspots (most-imported TS modules)", "");
+  const hotspots = [...inbound].sort((a, b) => b[1] - a[1]).slice(0, 25);
+  out.push(
+    ...hotspots.map(([p, n]) => `- \`${p}\`: imported by ${n} files`),
+    "",
   );
-  out.push("## Orphaned TS modules (no internal importers)");
-  out.push("");
-  out.push("_Candidates for dead-code review or entrypoints._");
-  out.push("");
-  for (const e of orphans.sort((a, b) => a.path.localeCompare(b.path))) {
-    out.push(`- \`${e.path}\``);
-  }
-  out.push("");
-
-  // high fan-in (refactor hotspots)
-  out.push("## Refactor hotspots (most-imported TS modules)");
-  out.push("");
-  const fanin = [...inbound.entries()].sort((a, b) => b[1] - a[1]).slice(0, 25);
-  for (const [path, count] of fanin) {
-    out.push(`- \`${path}\` — imported by ${count} files`);
-  }
-  out.push("");
 
   await writeFile(join(ROOT, "CODEBASE_INDEX.md"), out.join("\n"), "utf8");
-
-  // ---------- JSON output ----------
   const json = {
-    generatedAt: new Date().toISOString(),
+    generatedAt,
     files: entries,
     edges,
-    orphans: orphans.map((o) => o.path),
+    orphans,
     fanin: Object.fromEntries(inbound),
   };
   await writeFile(
@@ -306,7 +207,7 @@ async function main() {
   );
 
   console.log(
-    `Indexed ${entries.length} files (${edges.length} internal edges). Wrote CODEBASE_INDEX.md + codebase-index.json`,
+    `Indexed ${entries.length} files, ${edges.length} internal imports, ${orphans.length} orphans.`,
   );
 }
 

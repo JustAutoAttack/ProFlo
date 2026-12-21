@@ -1,6 +1,6 @@
 import { Check } from "@/components/Check";
 import { Section } from "@/components/Section";
-import ColorField from "@/modules/workspaces/details/fields/ColorField";
+import ColorField from "@/modules/details/fields/ColorField";
 import type { TextData } from "@/model/annotations";
 import { FIELDSET, type ApplyText } from "./annotationShared";
 

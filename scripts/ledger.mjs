@@ -75,8 +75,8 @@ function layerOf(file) {
   if (RUST) return parts[2] ?? "root";
   if (parts[1] === "engine")
     return `engine/${parts[2] ?? ""}`.replace(/\/$/, "");
-  if (parts[1] === "features")
-    return `features/${parts[2] ?? ""}`.replace(/\/$/, "");
+  if (parts[1] === "modules")
+    return `modules/${parts[2] ?? ""}`.replace(/\/$/, "");
   return parts[1] ?? "root";
 }
 

@@ -8,7 +8,10 @@ import { useFocusStore } from "@/stores/focus";
 import { useLibraryStore } from "@/stores/library";
 import { useQuickSlots, type OpenTarget } from "@/stores/quickSlots";
 import { openTrash } from "@/stores/trashUi";
-import { rotateSelection, scaleSelection } from "@/modules/editing/actions";
+import {
+  rotateSelection,
+  scaleSelection,
+} from "@/modules/editing/transform/transformSelection";
 import { useChangelogDialog } from "@/modules/personalization/changelog/changelogStore";
 import { useSettingsPage } from "@/modules/personalization/settings/pageStore";
 import { currentDock, useLayoutsStore } from "@/modules/workspaces";

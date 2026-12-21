@@ -1,6 +1,6 @@
 import { Columns3, LayoutGrid, Rows3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { arrangeSelection } from "@/modules/editing/actions";
+import { arrangeSelection } from "@/modules/organization/auto-layout/arrangeSelection";
 import type { LayoutMode } from "@/model/autoLayout";
 import { useSelectionStore } from "@/stores/selection";
 

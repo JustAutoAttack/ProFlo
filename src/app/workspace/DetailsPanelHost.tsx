@@ -1,4 +1,4 @@
-import DetailsPanel from "@/modules/workspaces/details/DetailsPanel";
+import DetailsPanel from "@/modules/details/DetailsPanel";
 
 /** Docks the Details panel. */
 export default function DetailsPanelHost() {

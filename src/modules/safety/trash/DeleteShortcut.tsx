@@ -6,7 +6,7 @@ import {
 } from "@/model/shortcuts/guards";
 import { idForEvent, idForMouseEvent } from "@/stores/shortcuts";
 import { useSelectionStore } from "@/stores/selection";
-import { requestDelete } from "../../editing/actions";
+import { requestDelete } from "@/modules/safety/trash/deleteActions";
 
 /** Asks to delete the selection. Returns false when nothing is selected. */
 function deleteSelection(): boolean {

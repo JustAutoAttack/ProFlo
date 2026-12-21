@@ -3,9 +3,9 @@ import { Button } from "@/components/ui/button";
 import {
   canRemoveFromSpace,
   isOneGroup,
-  removeFromSpace,
-  requestDelete,
-} from "@/modules/editing/actions";
+} from "@/modules/organization/spaces/spaceRules";
+import { removeFromSpace } from "@/modules/organization/spaces/removeFromSpace";
+import { requestDelete } from "@/modules/safety/trash/deleteActions";
 import { useLibraryStore } from "@/stores/library";
 import { useNavigationStore } from "@/stores/navigation";
 import { Developer } from "./Developer";

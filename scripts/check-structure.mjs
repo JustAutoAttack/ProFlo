@@ -1,53 +1,65 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, sep } from "node:path";
+#!/usr/bin/env node
+// Fails if modules in src/modules import each other in a cycle. Tests are ignored.
+// Usage: node scripts/check-structure.mjs
+import { readdirSync, readFileSync } from "node:fs";
+import { posix } from "node:path";
 
-const ROOT = join("src", "features");
-const edges = new Map();
+const ROOT = "src/modules";
+const edges = new Map(); // module -> Map(imported module -> files that import it)
 
-function scan(path) {
-  const from = path.split(sep)[2]; // src / features / <feature> / ...
-  if (!edges.has(from)) edges.set(from, new Set());
-  const text = readFileSync(path, "utf8");
-  for (const match of text.matchAll(
-    /(?:from|import)\s*["']@\/features\/([^/"']+)/g,
+const walk = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(`${dir}/${e.name}`) : [`${dir}/${e.name}`],
+  );
+
+/** The module a path under src/modules belongs to, or undefined. */
+const moduleOf = (path) =>
+  path.startsWith(`${ROOT}/`) ? path.split("/")[2] : undefined;
+
+function target(file, spec) {
+  if (spec.startsWith("@/")) return moduleOf(`src/${spec.slice(2)}`);
+  if (spec.startsWith(".")) {
+    return moduleOf(posix.join(posix.dirname(file), spec));
+  }
+}
+
+for (const file of walk(ROOT)) {
+  if (!/\.tsx?$/.test(file) || /\.test\.tsx?$/.test(file)) continue;
+  const from = moduleOf(file);
+  if (!edges.has(from)) edges.set(from, new Map());
+  const text = readFileSync(file, "utf8");
+  for (const [, spec] of text.matchAll(
+    /(?:\bfrom\s*|\bimport\s*\(?\s*)["']([^"'\n]+)["']/g,
   )) {
-    if (match[1] !== from) edges.get(from).add(match[1]);
+    const to = target(file, spec);
+    if (!to || to === from) continue;
+    const files = edges.get(from).get(to) ?? new Set();
+    edges.get(from).set(to, files.add(file));
   }
 }
 
-function walk(dir) {
-  for (const name of readdirSync(dir)) {
-    const path = join(dir, name);
-    if (statSync(path).isDirectory()) walk(path);
-    else if (/\.(ts|tsx)$/.test(name)) scan(path);
+function reaches(start, goal, seen = new Set()) {
+  if (start === goal) return true;
+  seen.add(start);
+  return [...(edges.get(start)?.keys() ?? [])].some(
+    (next) => !seen.has(next) && reaches(next, goal, seen),
+  );
+}
+
+// An import is part of a cycle if the imported module leads back to the importer
+const cyclic = [];
+for (const [from, targets] of edges) {
+  for (const [to, files] of targets) {
+    if (reaches(to, from)) cyclic.push({ from, to, files });
   }
 }
 
-walk(ROOT);
-
-const state = new Map(); // 1 = on the current path, 2 = finished
-const stack = [];
-const cycles = new Set();
-
-function visit(node) {
-  state.set(node, 1);
-  stack.push(node);
-  for (const next of edges.get(node) ?? []) {
-    if (state.get(next) === 1) {
-      cycles.add([...stack.slice(stack.indexOf(next)), next].join(" -> "));
-    } else if (!state.has(next)) {
-      visit(next);
-    }
+if (cyclic.length > 0) {
+  console.error("Imports that form module cycles:");
+  for (const { from, to, files } of cyclic) {
+    console.error(`\n  ${from} -> ${to}`);
+    for (const file of files) console.error(`    ${file}`);
   }
-  stack.pop();
-  state.set(node, 2);
-}
-
-for (const node of edges.keys()) if (!state.has(node)) visit(node);
-
-if (cycles.size > 0) {
-  console.error("Feature cycles found:");
-  for (const cycle of cycles) console.error(`  ${cycle}`);
   process.exit(1);
 }
-console.log(`No feature cycles (${edges.size} features checked).`);
+console.log(`No module cycles (${edges.size} modules checked).`);

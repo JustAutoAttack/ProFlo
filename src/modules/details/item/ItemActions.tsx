@@ -1,11 +1,9 @@
 import { Download, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  canRemoveFromSpace,
-  moveContentsOut,
-  removeFromSpace,
-  requestDelete,
-} from "@/modules/editing/actions";
+import { canRemoveFromSpace } from "@/modules/organization/spaces/spaceRules";
+import { moveContentsOut } from "@/modules/organization/spaces/moveContentsOut";
+import { removeFromSpace } from "@/modules/organization/spaces/removeFromSpace";
+import { requestDelete } from "@/modules/safety/trash/deleteActions";
 import { askExportProject } from "@/modules/safety/project-files/projectFiles";
 import {
   placementsIn,

@@ -12,12 +12,20 @@ import { useLibraryStore } from "@/stores/library";
 import { ItemDetails } from "./ItemDetails";
 
 // These pull in IPC. Rendering only needs them to exist.
-vi.mock("@/modules/editing/actions", () => ({
+vi.mock("@/modules/organization/spaces/spaceRules", () => ({
   canRemoveFromSpace: () => true,
+}));
+vi.mock("@/modules/navigation/linked/navigateActions", () => ({
   goToOriginal: vi.fn(),
   goToPlacement: vi.fn(),
+}));
+vi.mock("@/modules/organization/spaces/moveContentsOut", () => ({
   moveContentsOut: vi.fn(),
+}));
+vi.mock("@/modules/organization/spaces/removeFromSpace", () => ({
   removeFromSpace: vi.fn(),
+}));
+vi.mock("@/modules/safety/trash/deleteActions", () => ({
   requestDelete: vi.fn(),
 }));
 vi.mock("@/modules/safety/project-files/projectFiles", () => ({

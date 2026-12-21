@@ -6,8 +6,8 @@ import {
   duplicateSelectionAsLink,
   pasteAsLink,
   pasteClipboard,
-  requestDelete,
-} from "@/modules/editing/actions";
+} from "@/modules/editing/clipboard/clipboardActions";
+import { requestDelete } from "@/modules/safety/trash/deleteActions";
 import { Heading } from "../Heading";
 import type { MenuContext } from "../menuModel";
 
