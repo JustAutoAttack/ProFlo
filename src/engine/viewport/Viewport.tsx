@@ -145,6 +145,7 @@ export default function Viewport({
     groupRects,
     selectedItems,
     handleIndex,
+    groupBox,
   } = view;
 
   const steps = gridOn
@@ -256,6 +257,15 @@ export default function Viewport({
               degrees={rotOf(selectedItems[0])}
               zoom={camera.zoom}
               color={selectColor}
+            />
+          )}
+          {groupBox && (
+            <SelectionHandles
+              rect={groupBox}
+              degrees={0}
+              zoom={camera.zoom}
+              color={selectColor}
+              group
             />
           )}
         </div>

@@ -6,6 +6,7 @@ import {
   overlaps,
   rectFromPoints,
   resizeRect,
+  scaleGroup,
 } from "@/engine/geometry/items";
 import type { Rect } from "@/model/space";
 import { cursor } from "@/stores/cursor";
@@ -101,7 +102,7 @@ export function onPointerMove(
       ).items.find((item) => item.id in dragging.origins);
       turn = resized?.rotation ?? 0;
     }
-    const rects: Record<string, Rect> = {};
+    let rects: Record<string, Rect> = {};
     for (const [id, origin] of Object.entries(dragging.origins)) {
       if (dragging.mode === "move") {
         rects[id] = { ...origin, x: origin.x + dx, y: origin.y + dy };
@@ -116,6 +117,17 @@ export function onPointerMove(
           MIN_ITEM,
         );
       }
+    }
+    if (dragging.box) {
+      const steps = useStepStore.getState();
+      rects = scaleGroup(
+        dragging.origins,
+        dragging.box,
+        dragging.handle ?? "se",
+        { x: dx, y: dy },
+        steps.snapScale ? steps.scale : 0,
+        MIN_ITEM,
+      );
     }
     dragging.rects = rects;
     setDrag(rects);

@@ -60,7 +60,7 @@ const RESERVED = new Set([
  * Why a combo cannot be assigned, or null if it can. The text finishes the sentence
  * "That shortcut cannot be used: …".
  */
-export function blockedReason(combo: string): string | null {
+export function blockedReason(combo: string, id?: string): string | null {
   const parts = combo.split("+");
   const code = parts[parts.length - 1];
   const mods = parts.slice(0, -1);
@@ -75,6 +75,14 @@ export function blockedReason(combo: string): string | null {
 
   if (NEVER.has(code)) {
     return "that key is reserved";
+  }
+
+  // Held down to pan, so it is one plain key, and Space is allowed
+  if (id === "view.pan") {
+    if (mods.length > 0 || code.startsWith("Mouse")) {
+      return "a hold shortcut must be a single keyboard key";
+    }
+    if (code === "Space") return null;
   }
 
   if (mods.length === 0 && NEEDS_MODIFIER.has(code)) {

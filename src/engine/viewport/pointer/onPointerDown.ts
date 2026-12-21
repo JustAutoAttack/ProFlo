@@ -1,7 +1,12 @@
 import type { PointerEvent } from "react";
 import { screenToWorld } from "@/engine/camera/camera";
 import { currentSpace, validPath } from "@/engine/camera/nav";
-import { hitHandle, hitItem } from "@/engine/geometry/items";
+import {
+  hitCorner,
+  hitHandle,
+  hitItem,
+  selectionBounds,
+} from "@/engine/geometry/items";
 import type { Rect } from "@/model/space";
 // VIOLATION: engine imports features. Move the shortcuts store to stores/.
 import { idForMouseEvent } from "@/stores/shortcuts";
@@ -126,6 +131,36 @@ export function onPointerDown(
       suspended: false,
     };
     return;
+  }
+
+  const chosen = items.filter((item) => ids.includes(item.id));
+  if (chosen.length > 1) {
+    const box = selectionBounds(
+      chosen.map((item) => ({
+        rect: item.home,
+        rotation: item.rotation ?? 0,
+      })),
+    );
+    const corner = hitCorner(box, world, current.camera.zoom);
+    if (corner) {
+      const origins = Object.fromEntries(
+        chosen.map((item) => [item.id, item.home]),
+      );
+      dragRef.current = {
+        mode: "resize",
+        handle: corner,
+        box,
+        start: world,
+        origins,
+        rects: origins,
+        fromSpace: spaceId,
+        space: spaceId,
+        carried: [],
+        screen,
+        suspended: false,
+      };
+      return;
+    }
   }
 
   const hit = hitItem(items, world);

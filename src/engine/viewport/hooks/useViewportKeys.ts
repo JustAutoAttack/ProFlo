@@ -3,7 +3,9 @@ import { screenToWorld } from "@/engine/camera/camera";
 import {
   // VIOLATION: engine imports features. Move shortcuts store/registry to stores/ and domain/.
   matches,
+  useShortcutStore,
 } from "@/stores/shortcuts";
+import { eventToCombo } from "@/model/shortcuts/registry";
 import { useLibraryStore } from "@/stores/library";
 import { useRadialStore } from "@/stores/radial";
 import { useSettingsStore } from "@/stores/settings";
@@ -12,7 +14,7 @@ import type { ViewportController } from "@/engine/viewport/controller";
 import { ZOOM_STEP } from "@/engine/viewport/constants";
 
 /**
- * Hold Space to pan, Ctrl/Cmd+Z undoes, Ctrl/Cmd+Shift+Z or Ctrl+Y redoes, B toggles blur
+ * Hold the pan key (Space by default) to pan, Ctrl/Cmd+Z undoes, Ctrl/Cmd+Shift+Z or Ctrl+Y redoes, B toggles blur
  * while gliding, I toggles image labels, Escape closes the menu or leaves the current space,
  * N creates a space in the middle of the view, R renames.
  */
@@ -46,7 +48,9 @@ export function useViewportKeys(c: ViewportController) {
       if (target.tagName === "INPUT" || target.tagName === "TEXTAREA") return;
       if (document.querySelector('[role="dialog"]')) return;
 
-      if (event.code === "Space") {
+      const panKey = useShortcutStore.getState().bindings["view.pan"];
+      // The bare key only, so Ctrl or Shift combos on the same key still work
+      if (eventToCombo(event) === panKey) {
         event.preventDefault();
         const focused = document.activeElement;
         if (focused instanceof HTMLElement && focused !== document.body) {
@@ -127,7 +131,9 @@ export function useViewportKeys(c: ViewportController) {
     }
 
     function onKeyUp(event: KeyboardEvent) {
-      if (event.code === "Space") releaseSpace();
+      if (event.code === useShortcutStore.getState().bindings["view.pan"]) {
+        releaseSpace();
+      }
     }
 
     window.addEventListener("keydown", onKeyDown);

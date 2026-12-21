@@ -1,3 +1,4 @@
+import { selectionBounds } from "@/engine/geometry/items";
 import type { Camera } from "@/engine/camera/camera";
 import { currentSpace, validPath, type Nav } from "@/engine/camera/nav";
 import type { Size } from "@/engine/camera/rebase";
@@ -93,7 +94,19 @@ export function computeScene(input: SceneInput) {
       ? space.items.findIndex((item) => item.id === selectedItems[0].id)
       : -1;
 
+  const groupBox =
+    selectedItems.length > 1
+      ? selectionBounds(
+          space.items.flatMap((item, i) =>
+            selected.includes(item.id)
+              ? [{ rect: rects[i], rotation: rotOf(item) }]
+              : [],
+          ),
+        )
+      : null;
+
   return {
+    groupBox,
     path,
     space,
     camera,

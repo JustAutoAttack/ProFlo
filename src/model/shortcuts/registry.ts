@@ -207,6 +207,12 @@ export const DEFINITIONS = [
     combo: "Shift+KeyF",
   },
   {
+    id: "view.pan",
+    label: "Pan temporarily (hold)",
+    category: "View",
+    combo: "Space",
+  },
+  {
     id: "view.radialMenu",
     label: "Quick slots radial menu",
     category: "View",
@@ -227,11 +233,6 @@ export const DEFAULTS = Object.fromEntries(
 
 /** Shown in Settings but not changeable. */
 export const FIXED: { label: string; combos: string[]; display?: string }[] = [
-  {
-    label: "Pan temporarily",
-    combos: ["Space"],
-    display: "Hold Space",
-  },
   { label: "Return to Select, or leave the space", combos: ["Escape"] },
   { label: "Undo", combos: ["Mod+KeyZ"] },
   { label: "Redo", combos: ["Mod+Shift+KeyZ", "Mod+KeyY"] },

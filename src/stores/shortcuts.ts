@@ -27,7 +27,7 @@ function load(): Bindings {
         if (
           typeof value === "string" &&
           isCombo(value) &&
-          !blockedReason(value)
+          !blockedReason(value, def.id)
         ) {
           bindings[def.id] = value;
         }
@@ -73,7 +73,7 @@ export const useShortcutStore = create<ShortcutStore>()((set, get) => ({
   setCapturing: (capturing) => set({ capturing }),
   setBinding: (id, combo) =>
     set((state) => {
-      if (blockedReason(combo)) return state;
+      if (blockedReason(combo, id)) return state;
       const bindings = { ...state.bindings, [id]: combo };
       save(bindings);
       return { bindings };

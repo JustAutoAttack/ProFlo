@@ -114,7 +114,7 @@ function Capture({ id, onClose }: { id: ShortcutId; onClose: () => void }) {
   }
 
   const clash = combo ? conflictFor(combo, id, bindings) : null;
-  const blocked = combo ? blockedReason(combo) : null;
+  const blocked = combo ? blockedReason(combo, id) : null;
   const unchanged = combo !== null && combo === bindings[id];
 
   const canConfirm =

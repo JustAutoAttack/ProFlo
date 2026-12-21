@@ -6,6 +6,8 @@ export type DragState = {
   mode: "move" | "resize";
   /** Which handle a resize started from. */
   handle?: HandleId;
+  /** The box around the selection, set when several items are resized together. */
+  box?: Rect;
   start: Point;
   origins: Record<string, Rect>;
   rects: Record<string, Rect>;

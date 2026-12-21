@@ -1,4 +1,4 @@
-import type { Rect, SpaceItem } from "@/model/space";
+import { unionRect, type Rect, type SpaceItem } from "@/model/space";
 import type { Point } from "@/engine/camera/camera";
 
 export const HANDLE_PX = 10; // resize handle size on screen
@@ -168,4 +168,81 @@ export function rectFromPoints(a: Point, b: Point): Rect {
     width: Math.abs(a.x - b.x),
     height: Math.abs(a.y - b.y),
   };
+}
+
+/** The upright box around several items, counting how far each one is turned. */
+export function selectionBounds(
+  items: { rect: Rect; rotation: number }[],
+): Rect {
+  return unionRect(
+    items.map(({ rect, rotation }) => {
+      const rad = (rotation * Math.PI) / 180;
+      const cos = Math.abs(Math.cos(rad));
+      const sin = Math.abs(Math.sin(rad));
+      const width = rect.width * cos + rect.height * sin;
+      const height = rect.width * sin + rect.height * cos;
+      return {
+        x: rect.x + (rect.width - width) / 2,
+        y: rect.y + (rect.height - height) / 2,
+        width,
+        height,
+      };
+    }),
+  );
+}
+
+/** The corner under `point`. A selection of several items only scales from its corners. */
+export function hitCorner(
+  box: Rect,
+  point: Point,
+  zoom: number,
+): HandleId | null {
+  const id = hitHandle(box, point, zoom);
+  return id && id.length === 2 ? id : null;
+}
+
+/**
+ * Scales several items together as `handle`, a corner of `box`, is dragged by `delta`. The
+ * opposite corner stays put. Proportions are always kept, so turned items do not skew.
+ */
+export function scaleGroup(
+  origins: Record<string, Rect>,
+  box: Rect,
+  handle: HandleId,
+  delta: Point,
+  snapStep: number,
+  min: number,
+): Record<string, Rect> {
+  const sx = handle.includes("e") ? 1 : -1;
+  const sy = handle.includes("s") ? 1 : -1;
+  // The drag measured along the box's diagonal
+  let factor =
+    1 +
+    (sx * delta.x * box.width + sy * delta.y * box.height) /
+      (box.width ** 2 + box.height ** 2);
+  if (snapStep > 0) {
+    const unit = snapStep / 100;
+    factor = Math.round(factor / unit) * unit;
+  }
+  // No item may end up under the minimum, and one already under it may not shrink
+  const smallest = Math.min(
+    ...Object.values(origins).map((r) => Math.min(r.width, r.height)),
+  );
+  factor = Math.max(factor, Math.min(1, min / smallest));
+
+  const anchor = {
+    x: sx === 1 ? box.x : box.x + box.width,
+    y: sy === 1 ? box.y : box.y + box.height,
+  };
+  return Object.fromEntries(
+    Object.entries(origins).map(([id, r]) => [
+      id,
+      {
+        x: anchor.x + (r.x - anchor.x) * factor,
+        y: anchor.y + (r.y - anchor.y) * factor,
+        width: r.width * factor,
+        height: r.height * factor,
+      },
+    ]),
+  );
 }
