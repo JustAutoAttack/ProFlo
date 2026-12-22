@@ -1,4 +1,4 @@
-import { MAX_ERASER, MIN_ERASER, useEraserStore } from "@/stores/eraser";
+import { MAX_ERASER, MIN_ERASER, useEraserStore } from "@/stores/canvas/eraser";
 import MenuShell from "./MenuShell";
 
 export default function EraserOptions() {

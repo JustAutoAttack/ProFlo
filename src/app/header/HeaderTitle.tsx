@@ -1,7 +1,7 @@
 import { useSettingsPage } from "@/modules/personalization/settings/pageStore";
-import { useDashboardStore } from "@/stores/dashboard";
-import { useLibraryStore } from "@/stores/library";
-import { EMPTY_PATH, useCanvasStore } from "@/stores/canvas";
+import { useDashboardStore } from "@/stores/workspace/dashboard";
+import { useLibraryStore } from "@/stores/library/library";
+import { EMPTY_PATH, useCanvasStore } from "@/stores/canvas/canvas";
 
 /** The page or project name, with the space you are in under it. Never catches the pointer. */
 export default function HeaderTitle() {

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { SpaceStore } from "@/model/space";
-import { useSessionStore } from "@/stores/session";
-import { useCanvasStore } from "@/stores/canvas";
+import type { SpaceStore } from "@/domain/canvas/space";
+import { useSessionStore } from "@/stores/canvas/session";
+import { useCanvasStore } from "@/stores/canvas/canvas";
 import type { Camera } from "@/engine/camera/camera";
 import { glide, glideDuration } from "@/engine/camera/glide";
 import {

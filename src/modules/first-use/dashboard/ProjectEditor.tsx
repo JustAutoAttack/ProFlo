@@ -2,9 +2,9 @@ import { useState } from "react";
 import { Folder as Home } from "lucide-react";
 import { CoverImage } from "@/engine/scene/objects/space/CoverImage";
 import { Button } from "@/components/ui/button";
-import type { Id } from "@/model/library";
-import { useAssetStore } from "@/stores/assets";
-import { useLibraryStore } from "@/stores/library";
+import type { Id } from "@/domain/library/library";
+import { useAssetStore } from "@/stores/library/assets";
+import { useLibraryStore } from "@/stores/library/library";
 
 /** Change a project's name and thumbnail. */
 export default function ProjectEditor({

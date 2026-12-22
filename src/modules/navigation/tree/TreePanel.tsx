@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Folder as Home } from "lucide-react";
-import { placementsIn, ROOT_ID, type Id } from "@/model/library";
-import { useDashboardStore } from "@/stores/dashboard";
-import { useLibraryStore } from "@/stores/library";
-import { useNavigationStore } from "@/stores/navigation";
-import { useSelectionStore } from "@/stores/selection";
-import { NO_ROWS, useTreeStore } from "@/stores/tree";
+import { placementsIn, ROOT_ID, type Id } from "@/domain/library/library";
+import { useDashboardStore } from "@/stores/workspace/dashboard";
+import { useLibraryStore } from "@/stores/library/library";
+import { useNavigationStore } from "@/stores/canvas/navigation";
+import { useSelectionStore } from "@/stores/canvas/selection";
+import { NO_ROWS, useTreeStore } from "@/modules/navigation/tree/tree";
 import { goHome, isInside, moveInto, newSpaceRect } from "./treeActions";
 import { TreeMenu } from "./TreeMenu";
 import { TreeNode } from "./TreeNode";

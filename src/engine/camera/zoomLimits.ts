@@ -1,4 +1,4 @@
-import type { SpaceStore } from "@/model/space";
+import type { SpaceStore } from "@/domain/canvas/space";
 import { homeCameraFor } from "./nav";
 import { fitRect, type Size } from "./rebase";
 

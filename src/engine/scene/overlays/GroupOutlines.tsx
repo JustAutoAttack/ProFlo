@@ -1,5 +1,5 @@
 import { DashedRect } from "@/engine/scene/overlays/DashedRect";
-import { unionRect, type Rect } from "@/model/space";
+import { unionRect, type Rect } from "@/domain/canvas/space";
 import { GROUP_COLOR } from "./constants";
 
 interface Props {

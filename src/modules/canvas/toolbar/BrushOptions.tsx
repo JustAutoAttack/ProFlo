@@ -1,6 +1,6 @@
 import { Plus } from "lucide-react";
 import ColorCircle from "@/components/ColorCircle";
-import { useBrushStore } from "@/stores/brush";
+import { useBrushStore } from "@/stores/canvas/brush";
 import BrushPresets from "./BrushPresets";
 import MenuShell from "./MenuShell";
 

@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { Switch } from "@/components/Switch";
 import { Button } from "@/components/ui/button";
-import { useShortcutLabel } from "@/stores/shortcuts";
-import { useRadialStore, type RadialSize } from "@/stores/radial";
+import { useShortcutLabel } from "@/stores/ui/shortcuts";
+import { useRadialStore, type RadialSize } from "@/stores/ui/radial";
 
 const SIZES: { value: RadialSize; label: string }[] = [
   { value: "small", label: "Small" },

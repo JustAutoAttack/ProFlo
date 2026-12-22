@@ -1,6 +1,6 @@
 import type { Point } from "@/engine/camera/camera";
 import type { HandleId } from "@/engine/geometry/items";
-import type { Rect, SpaceItem } from "@/model/space";
+import type { Rect, SpaceItem } from "@/domain/canvas/space";
 
 export type DragState = {
   mode: "move" | "resize";

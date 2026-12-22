@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeHex } from "@/model/color";
+import { normalizeHex } from "@/domain/settings/color";
 import { interpretHex } from "./hexEdit";
 
 describe("interpretHex", () => {

@@ -1,5 +1,5 @@
 import { formatBytes } from "@/lib/format";
-import { STORAGE_KINDS } from "@/model/storage";
+import { STORAGE_KINDS } from "@/modules/safety/storage/storage";
 import { STORAGE_LABEL } from "./kinds";
 import StorageBar from "./StorageBar";
 import StorageSwatch from "./StorageSwatch";

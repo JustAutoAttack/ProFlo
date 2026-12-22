@@ -1,6 +1,6 @@
-import type { Id } from "@/model/library";
-import { useConfirmStore } from "@/stores/confirm";
-import { useLibraryStore } from "@/stores/library";
+import type { Id } from "@/domain/library/library";
+import { useConfirmStore } from "@/stores/ui/confirm";
+import { useLibraryStore } from "@/stores/library/library";
 
 /** Ask before deleting a project. The delete skips the Trash. */
 export function askDeleteProject(id: Id, title: string) {

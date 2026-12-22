@@ -6,7 +6,7 @@ mod sqlite;
 pub use memory::MemoryStorage;
 pub use sqlite::SqliteStorage;
 
-use crate::model::{Asset, Id, Object, Placement, Tag, TagLink};
+use crate::domain::model::{Asset, Id, Object, Placement, Tag, TagLink};
 use std::fmt;
 
 #[derive(Debug, Clone, PartialEq)]

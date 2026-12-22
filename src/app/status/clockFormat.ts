@@ -1,4 +1,4 @@
-import type { ClockFormat } from "@/model/settings";
+import type { ClockFormat } from "@/domain/settings/settings";
 
 /**
  * Options for toLocaleTimeString. `system` is what the operating system says (true is 24-hour),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SpaceItem } from "@/model/space";
+import type { SpaceItem } from "@/domain/canvas/space";
 import { hitRotateKnob, itemCenter, unturn } from "./rotate";
 
 const item = (rotation?: number) =>

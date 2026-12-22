@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import type { TextItem } from "@/model/space";
-import { useLibraryStore } from "@/stores/library";
+import type { TextItem } from "@/domain/canvas/space";
+import { useLibraryStore } from "@/stores/library/library";
 import type { Camera } from "@/engine/camera/camera";
 import { fitFontSize } from "./fitText";
 import { useDefaultColors } from "@/engine/scene/defaultColors";

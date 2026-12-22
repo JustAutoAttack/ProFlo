@@ -1,5 +1,5 @@
 import { MIN_SIZE } from "@/engine/geometry/items";
-import type { Rect } from "@/model/space";
+import type { Rect } from "@/domain/canvas/space";
 
 /** Resize one axis around the rect's center, optionally keeping proportions. Null if too small. */
 export function resizeAroundCenter(

@@ -13,8 +13,8 @@ import {
   takeTrayNotice,
   takeUncleanExit,
 } from "@/ipc/lifecycle";
-import { pushEvent } from "@/stores/feed";
-import { useUpdateStore } from "@/stores/updates";
+import { pushEvent } from "@/stores/ui/feed";
+import { useUpdateStore } from "@/stores/workspace/updates";
 import { copyDiagnostics, showLogs } from "./actions";
 
 /**

@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 import type { Camera, Point } from "@/engine/camera/camera";
 import type { Size } from "@/engine/camera/rebase";
-import type { SpaceItem, SpaceStore } from "@/model/space";
+import type { SpaceItem, SpaceStore } from "@/domain/canvas/space";
 import type { Menu } from "./interactionTypes";
 
 /** What the viewport hands to the context menu that a feature supplies. */

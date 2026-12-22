@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import type { Crop, ImageAsset, Rect } from "@/model/space";
+import type { Crop, ImageAsset, Rect } from "@/domain/canvas/space";
 import type { Camera } from "@/engine/camera/camera";
 import { useImageVariants } from "./imageLibrary";
 import { ImageNamesContext } from "./imageNamesContext";

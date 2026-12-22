@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { CoverImage } from "@/engine/scene/objects/space/CoverImage";
-import { useAssetStore } from "@/stores/assets";
-import { useLibraryStore } from "@/stores/library";
+import { useAssetStore } from "@/stores/library/assets";
+import { useLibraryStore } from "@/stores/library/library";
 import { Label } from "@/components/Label";
 
 const SIZE = 64;

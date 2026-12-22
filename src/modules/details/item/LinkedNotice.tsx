@@ -4,7 +4,7 @@ import {
   goToOriginal,
   goToPlacement,
 } from "@/modules/navigation/linked/navigateActions";
-import type { Placement } from "@/model/library";
+import type { Placement } from "@/domain/library/library";
 import type { Appearances, Library } from "./itemTypes";
 
 export function LinkedNotice({

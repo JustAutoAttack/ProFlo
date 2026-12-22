@@ -11,7 +11,7 @@ import { Label } from "@/components/Label";
 import { Section } from "@/components/Section";
 import { Button } from "@/components/ui/button";
 import ColorField from "@/modules/details/fields/ColorField";
-import type { TextData } from "@/model/annotations";
+import type { TextData } from "@/domain/canvas/annotations";
 import { FIELDSET, type ApplyText } from "./annotationShared";
 
 const on = (active: boolean) => (active ? ACTIVE : undefined);

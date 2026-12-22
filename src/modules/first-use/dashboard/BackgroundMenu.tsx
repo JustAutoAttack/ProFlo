@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Palette } from "lucide-react";
 import ColorCircle from "@/components/ColorCircle";
 import { Button } from "@/components/ui/button";
-import { ROOT_ID } from "@/model/library";
-import { useDashboardBgStore } from "@/stores/dashboardBg";
-import { useLibraryStore } from "@/stores/library";
+import { ROOT_ID } from "@/domain/library/library";
+import { useDashboardBgStore } from "@/modules/first-use/dashboard/dashboardBg";
+import { useLibraryStore } from "@/stores/library/library";
 
 const ITEM =
   "hover:bg-accent flex w-full items-center gap-2 rounded px-2 py-1.5 text-left";

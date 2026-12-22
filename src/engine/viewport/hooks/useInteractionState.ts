@@ -6,7 +6,7 @@ import type {
   Menu,
   Renaming,
 } from "@/engine/viewport/interactionTypes";
-import type { Rect } from "@/model/space";
+import type { Rect } from "@/domain/canvas/space";
 
 /** All the pointer-driven state: drags, marquee, strokes, erasing, rotation, menus. */
 export function useInteractionState() {

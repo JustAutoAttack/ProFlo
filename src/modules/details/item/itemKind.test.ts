@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ROOT_ID, type LibraryObject } from "@/model/library";
+import { ROOT_ID, type LibraryObject } from "@/domain/library/library";
 import { itemKind } from "./itemKind";
 
 const obj = (o: object) => o as LibraryObject;

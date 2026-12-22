@@ -6,7 +6,7 @@ import {
 } from "@/modules/personalization/settings";
 import { useAppDock } from "@/modules/workspaces";
 import AppDock from "./workspace/AppDock";
-import { useDashboardStore } from "@/stores/dashboard";
+import { useDashboardStore } from "@/stores/workspace/dashboard";
 import GlobalOverlays from "./GlobalOverlays";
 import AppHeader from "./header/AppHeader";
 import { useProjectGuard } from "./hooks/useProjectGuard";

@@ -8,9 +8,9 @@ import {
   resizeRect,
   scaleGroup,
 } from "@/engine/geometry/items";
-import type { Rect } from "@/model/space";
-import { cursor } from "@/stores/cursor";
-import { useStepStore } from "@/stores/steps";
+import type { Rect } from "@/domain/canvas/space";
+import { cursor } from "@/stores/canvas/cursor";
+import { useStepStore } from "@/stores/canvas/steps";
 import type { ViewportController } from "@/engine/viewport/controller";
 import { HOVER_ENTER_MS } from "@/engine/viewport/constants";
 import { eraseAt } from "@/engine/viewport/tools/eraserTool";

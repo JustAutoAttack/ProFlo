@@ -16,8 +16,8 @@ import {
   resetSize,
   stepRotation,
 } from "@/modules/editing/transform/transform";
-import { useSelectionStore } from "@/stores/selection";
-import { useStepStore } from "@/stores/steps";
+import { useSelectionStore } from "@/stores/canvas/selection";
+import { useStepStore } from "@/stores/canvas/steps";
 
 const ROTATE_PRESETS = [5, 10, 15, 30, 45, 90];
 const SCALE_PRESETS = [5, 10, 25, 50];

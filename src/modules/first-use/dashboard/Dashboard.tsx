@@ -1,9 +1,9 @@
 import { useState } from "react";
 import StorageOverview from "@/modules/safety/storage/StorageOverview";
 import { useFootprint } from "@/modules/safety/storage/useFootprint";
-import type { Id } from "@/model/library";
-import { openBackupManager } from "@/stores/backupUi";
-import { useSettingsStore } from "@/stores/settings";
+import type { Id } from "@/domain/library/library";
+import { openBackupManager } from "@/stores/backup/backupUi";
+import { useSettingsStore } from "@/stores/settings/settings";
 import BackgroundMenu from "./BackgroundMenu";
 import { DashboardBackdrop } from "./DashboardBackdrop";
 import { NewProjectDialog } from "./NewProjectDialog";

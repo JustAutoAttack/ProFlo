@@ -5,10 +5,10 @@ import {
   ROOT_ID,
   type LibraryObject,
   type Placement,
-} from "@/model/library";
-import { parseText } from "@/model/annotations";
-import { useAssetStore } from "@/stores/assets";
-import { useLibraryStore } from "@/stores/library";
+} from "@/domain/library/library";
+import { parseText } from "@/domain/canvas/annotations";
+import { useAssetStore } from "@/stores/library/assets";
+import { useLibraryStore } from "@/stores/library/library";
 import { ItemDetails } from "./ItemDetails";
 
 // These pull in IPC. Rendering only needs them to exist.

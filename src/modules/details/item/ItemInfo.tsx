@@ -4,7 +4,7 @@ import {
   placementsIn,
   type LibraryObject,
   type Placement,
-} from "@/model/library";
+} from "@/domain/library/library";
 import type { Library } from "./itemTypes";
 
 const round = (n: number) => String(Math.round(n * 10) / 10);

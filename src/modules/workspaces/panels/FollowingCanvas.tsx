@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { DockviewApi } from "dockview-react";
-import { useCanvasStore } from "@/stores/canvas";
+import { useCanvasStore } from "@/stores/canvas/canvas";
 import { PANELS } from "./panelDefs";
 
 /** Names the canvas that the Library and Details are following right now. */

@@ -1,15 +1,15 @@
 import { useEffect, useMemo } from "react";
 import type { Footprint } from "@/ipc/dashboard";
-import type { BackupStatus } from "@/model/backupStatus";
+import type { BackupStatus } from "@/domain/backup/backupStatus";
 import {
   contentStats,
   storageBreakdown,
   type StorageBreakdown,
   type StorageBytes,
-} from "@/model/storage";
-import { useBackupUiStore } from "@/stores/backupUi";
-import { useDashboardStore } from "@/stores/dashboard";
-import { useLibraryStore } from "@/stores/library";
+} from "@/modules/safety/storage/storage";
+import { useBackupUiStore } from "@/stores/backup/backupUi";
+import { useDashboardStore } from "@/stores/workspace/dashboard";
+import { useLibraryStore } from "@/stores/library/library";
 import { trashStats, type TrashStats } from "./trash";
 
 const NO_TRASH: TrashStats = { items: 0, bytes: 0 };

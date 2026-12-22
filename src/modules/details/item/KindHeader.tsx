@@ -1,5 +1,5 @@
 import { Box, Brush, Home, Image as ImageIcon, Type } from "lucide-react";
-import type { LibraryObject } from "@/model/library";
+import type { LibraryObject } from "@/domain/library/library";
 import { itemKind, KIND_LABEL, type ItemKind } from "./itemKind";
 
 const ICONS: Record<ItemKind, typeof Box> = {

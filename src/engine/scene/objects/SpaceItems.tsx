@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import type { Rect, Space, SpaceItem } from "@/model/space";
-import { parseDrawing, parseText } from "@/model/annotations";
-import { useFiltered } from "@/stores/filter";
-import { useErasingStore } from "@/stores/erasing";
-import { useLibraryStore } from "@/stores/library";
+import type { Rect, Space, SpaceItem } from "@/domain/canvas/space";
+import { parseDrawing, parseText } from "@/domain/canvas/annotations";
+import { useFiltered } from "@/stores/library/filter";
+import { useErasingStore } from "@/engine/scene/erasing";
+import { useLibraryStore } from "@/stores/library/library";
 import DrawingObject from "./drawing/DrawingObject";
 import ImageObject from "./image/ImageObject";
 import { ObjectName } from "./ObjectName";

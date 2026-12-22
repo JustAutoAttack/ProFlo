@@ -1,4 +1,4 @@
-import type { Rect, SpaceItem } from "@/model/space";
+import type { Rect, SpaceItem } from "@/domain/canvas/space";
 import { gradientBorder } from "./gradientBorder";
 
 interface Props {

@@ -1,10 +1,10 @@
 import { useEffect, useMemo } from "react";
-import { deriveSpaceStore } from "@/model/deriveSpaceStore";
-import { useAssetStore } from "@/stores/assets";
-import { useDashboardStore } from "@/stores/dashboard";
-import { useLibraryStore } from "@/stores/library";
-import { useSessionStore } from "@/stores/session";
-import { useCanvasStore } from "@/stores/canvas";
+import { deriveSpaceStore } from "@/domain/canvas/deriveSpaceStore";
+import { useAssetStore } from "@/stores/library/assets";
+import { useDashboardStore } from "@/stores/workspace/dashboard";
+import { useLibraryStore } from "@/stores/library/library";
+import { useSessionStore } from "@/stores/canvas/session";
+import { useCanvasStore } from "@/stores/canvas/canvas";
 import Viewport from "@/engine/viewport/Viewport";
 import type { ViewportSlots } from "@/engine/viewport/slots";
 

@@ -1,8 +1,12 @@
-import { placementsIn, type Id, type LibraryState } from "@/model/library";
-import { useConfirmStore } from "@/stores/confirm";
-import { noteNext, useLibraryStore } from "@/stores/library";
-import { useSelectionStore } from "@/stores/selection";
-import { useSettingsStore } from "@/stores/settings";
+import {
+  placementsIn,
+  type Id,
+  type LibraryState,
+} from "@/domain/library/library";
+import { useConfirmStore } from "@/stores/ui/confirm";
+import { noteNext, useLibraryStore } from "@/stores/library/library";
+import { useSelectionStore } from "@/stores/canvas/selection";
+import { useSettingsStore } from "@/stores/settings/settings";
 import { items } from "../../editing/selection/actionHelpers";
 
 /** Everything inside a space, including what is inside its nested spaces. */

@@ -1,5 +1,5 @@
 import { useContext, type CSSProperties } from "react";
-import type { ChildSpaceItem, Rect } from "@/model/space";
+import type { ChildSpaceItem, Rect } from "@/domain/canvas/space";
 import {
   applyAffine,
   lerpRect,
@@ -7,8 +7,8 @@ import {
   thumbAffine,
   unfoldAmount,
 } from "@/engine/camera/unfold";
-import { useLookStore } from "@/stores/look";
-import { useSettingsStore } from "@/stores/settings";
+import { useLookStore } from "@/stores/settings/look";
+import { useSettingsStore } from "@/stores/settings/settings";
 import { CoverImage } from "./CoverImage";
 import { ImageNamesContext } from "@/engine/scene/objects/image/imageNamesContext";
 import { Mosaic } from "./Mosaic";

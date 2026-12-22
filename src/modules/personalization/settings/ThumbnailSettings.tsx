@@ -1,5 +1,8 @@
-import { THUMB_LAYOUTS, type ThumbLayoutChoice } from "@/model/thumbnailMode";
-import { useSettingsStore } from "@/stores/settings";
+import {
+  THUMB_LAYOUTS,
+  type ThumbLayoutChoice,
+} from "@/domain/settings/thumbnailMode";
+import { useSettingsStore } from "@/stores/settings/settings";
 import SettingRow from "./SettingRow";
 import Subsection from "./Subsection";
 

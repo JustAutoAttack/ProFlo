@@ -1,5 +1,5 @@
 use super::{Storage, StorageResult, highest_id};
-use crate::model::{Asset, Id, Object, Placement, ROOT_ID, Tag, TagLink};
+use crate::domain::model::{Asset, Id, Object, Placement, ROOT_ID, Tag, TagLink};
 use std::collections::{HashMap, HashSet};
 
 pub struct MemoryStorage {

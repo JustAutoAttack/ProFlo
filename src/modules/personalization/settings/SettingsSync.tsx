@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useSettingsStore } from "@/stores/settings";
+import { useSettingsStore } from "@/stores/settings/settings";
 
 /** Loads the saved settings at startup and applies the ones that show up everywhere. */
 export default function SettingsSync() {

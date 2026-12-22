@@ -1,7 +1,7 @@
 import { invoke, Channel, convertFileSrc } from ".";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
-import type { Applied, Id } from "../model/library";
-import type { ImageAsset } from "../model/space";
+import type { Applied, Id } from "@/domain/library/library";
+import type { ImageAsset } from "@/domain/canvas/space";
 
 type AssetInfo = Omit<ImageAsset, "url"> & { path: string };
 

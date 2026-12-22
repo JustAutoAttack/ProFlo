@@ -1,8 +1,8 @@
 import { useEffect } from "react";
-import { useDashboardStore } from "@/stores/dashboard";
-import { useLibraryStore } from "@/stores/library";
-import { useNavigationStore } from "@/stores/navigation";
-import { EMPTY_PATH, useCanvasStore } from "@/stores/canvas";
+import { useDashboardStore } from "@/stores/workspace/dashboard";
+import { useLibraryStore } from "@/stores/library/library";
+import { useNavigationStore } from "@/stores/canvas/navigation";
+import { EMPTY_PATH, useCanvasStore } from "@/stores/canvas/canvas";
 
 /** Keeps the open project valid: a deleted project closes, and the canvas never leaves it. */
 export function useProjectGuard() {

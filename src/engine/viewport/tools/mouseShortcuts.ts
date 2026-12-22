@@ -1,9 +1,9 @@
 import type { PointerEvent } from "react";
 import { screenToWorld } from "@/engine/camera/camera";
 // VIOLATION: engine imports features. Move the ShortcutId type to domain/.
-import type { ShortcutId } from "@/model/shortcuts/registry";
-import { useRadialStore } from "@/stores/radial";
-import { useSettingsStore } from "@/stores/settings";
+import type { ShortcutId } from "@/domain/shortcuts/registry";
+import { useRadialStore } from "@/stores/ui/radial";
+import { useSettingsStore } from "@/stores/settings/settings";
 import type { ViewportController } from "@/engine/viewport/controller";
 import { ZOOM_STEP } from "@/engine/viewport/constants";
 

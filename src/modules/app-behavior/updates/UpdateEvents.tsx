@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import { useSettingsStore } from "@/stores/settings";
-import { useUpdateStore } from "@/stores/updates";
+import { useSettingsStore } from "@/stores/settings/settings";
+import { useUpdateStore } from "@/stores/workspace/updates";
 
 const FIRST_CHECK_MS = 15_000;
 const EVERY_MS = 6 * 60 * 60 * 1000;

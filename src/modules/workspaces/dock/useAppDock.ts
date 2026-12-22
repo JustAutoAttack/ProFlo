@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DockviewApi, DockviewReadyEvent } from "dockview-react";
-import { useSessionStore } from "@/stores/session";
-import { useCanvasStore } from "@/stores/canvas";
+import { useSessionStore } from "@/stores/canvas/session";
+import { useCanvasStore } from "@/stores/canvas/canvas";
 import { layoutState } from "../layouts/layoutState";
 import { useLayoutsStore } from "../layouts/layoutsStore";
 import { setResetHandler } from "../layouts/resetLayout";

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useEraserStore } from "@/stores/eraser";
+import { useEraserStore } from "@/stores/canvas/eraser";
 
 /** A ring the size of the eraser, following the pointer over the canvas. */
 export default function EraserCursor() {

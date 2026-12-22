@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useLibraryStore } from "@/stores/library";
+import { useLibraryStore } from "@/stores/library/library";
 import type { Renaming } from "@/engine/viewport/interactionTypes";
 
 type Props = {

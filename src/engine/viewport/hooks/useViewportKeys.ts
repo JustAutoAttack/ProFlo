@@ -4,12 +4,16 @@ import {
   // VIOLATION: engine imports features. Move shortcuts store/registry to stores/ and domain/.
   matches,
   useShortcutStore,
-} from "@/stores/shortcuts";
-import { eventToCombo } from "@/model/shortcuts/registry";
-import { useLibraryStore } from "@/stores/library";
-import { useRadialStore } from "@/stores/radial";
-import { useSettingsStore } from "@/stores/settings";
-import { getCanvasTool, setCanvasTool, useCanvasStore } from "@/stores/canvas";
+} from "@/stores/ui/shortcuts";
+import { eventToCombo } from "@/domain/shortcuts/registry";
+import { useLibraryStore } from "@/stores/library/library";
+import { useRadialStore } from "@/stores/ui/radial";
+import { useSettingsStore } from "@/stores/settings/settings";
+import {
+  getCanvasTool,
+  setCanvasTool,
+  useCanvasStore,
+} from "@/stores/canvas/canvas";
 import type { ViewportController } from "@/engine/viewport/controller";
 import { ZOOM_STEP } from "@/engine/viewport/constants";
 

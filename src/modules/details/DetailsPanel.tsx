@@ -1,5 +1,5 @@
-import { useLibraryStore } from "@/stores/library";
-import { useSelectionStore } from "@/stores/selection";
+import { useLibraryStore } from "@/stores/library/library";
+import { useSelectionStore } from "@/stores/canvas/selection";
 import { ItemDetails } from "./item/ItemDetails";
 import { MultiDetails } from "./MultiDetails";
 

@@ -28,8 +28,12 @@ import {
   zoomFloorFor,
 } from "@/engine/camera/zoomLimits";
 import { hitItem } from "@/engine/geometry/items";
-import { findChildItem, unionRect, type ChildSpaceItem } from "@/model/space";
-import { useSettingsStore } from "@/stores/settings";
+import {
+  findChildItem,
+  unionRect,
+  type ChildSpaceItem,
+} from "@/domain/canvas/space";
+import { useSettingsStore } from "@/stores/settings/settings";
 import type { ViewportBase } from "@/engine/viewport/baseTypes";
 import {
   EXIT_PADDING,

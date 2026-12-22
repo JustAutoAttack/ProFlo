@@ -1,7 +1,7 @@
 import type { Camera } from "@/engine/camera/camera";
 import type { Size } from "@/engine/camera/rebase";
 import { SpaceItems } from "@/engine/scene/objects/SpaceItems";
-import type { Rect, SpaceStore } from "@/model/space";
+import type { Rect, SpaceStore } from "@/domain/canvas/space";
 import { gradientBorder } from "./gradientBorder";
 import type { Carry } from "@/engine/scene/carry";
 

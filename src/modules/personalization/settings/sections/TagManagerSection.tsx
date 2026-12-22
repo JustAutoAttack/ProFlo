@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { ChevronRight, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { LibraryObject, Tag } from "@/model/library";
-import { allTags, findTagByName, usageCount } from "@/model/tags";
-import { useLibraryStore } from "@/stores/library";
+import type { LibraryObject, Tag } from "@/domain/library/library";
+import { allTags, findTagByName, usageCount } from "@/domain/library/tags";
+import { useLibraryStore } from "@/stores/library/library";
 import { settingProps } from "../matching";
 import { useSettingsPage } from "../pageStore";
 import SettingRow from "../SettingRow";

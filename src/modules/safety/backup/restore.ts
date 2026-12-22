@@ -5,17 +5,17 @@ import {
   resetAllData,
   type BackupPreview,
 } from "@/ipc/backup";
-import { useBackupUiStore } from "@/stores/backupUi";
-import { useBrushStore } from "@/stores/brush";
-import { useClipboardStore } from "@/stores/clipboard";
-import { useConfirmStore } from "@/stores/confirm";
-import { useDashboardStore } from "@/stores/dashboard";
-import { pushEvent } from "@/stores/feed";
-import { useLibraryStore } from "@/stores/library";
-import { useSelectionStore } from "@/stores/selection";
-import { useSettingsStore } from "@/stores/settings";
-import { freezeWrites, unfreezeWrites } from "@/stores/persisted";
-import { useToolStore } from "@/stores/tool";
+import { useBackupUiStore } from "@/stores/backup/backupUi";
+import { useBrushStore } from "@/stores/canvas/brush";
+import { useClipboardStore } from "@/stores/canvas/clipboard";
+import { useConfirmStore } from "@/stores/ui/confirm";
+import { useDashboardStore } from "@/stores/workspace/dashboard";
+import { pushEvent } from "@/stores/ui/feed";
+import { useLibraryStore } from "@/stores/library/library";
+import { useSelectionStore } from "@/stores/canvas/selection";
+import { useSettingsStore } from "@/stores/settings/settings";
+import { freezeWrites, unfreezeWrites } from "@/lib/persisted";
+import { useToolStore } from "@/stores/canvas/tool";
 
 function describe(preview: BackupPreview): string {
   const made =

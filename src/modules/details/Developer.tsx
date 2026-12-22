@@ -1,5 +1,5 @@
 import { Braces, ChevronRight } from "lucide-react";
-import { useSessionStore } from "@/stores/session";
+import { useSessionStore } from "@/stores/canvas/session";
 
 /** Tucked away at the bottom: the raw values that are handy while building the app. */
 export function Developer({ rows }: { rows: [string, string][] }) {

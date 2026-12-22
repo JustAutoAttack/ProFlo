@@ -3,9 +3,9 @@ import {
   dialogOpen,
   isTyping,
   mouseShortcutBlocked,
-} from "@/model/shortcuts/guards";
-import { idForEvent, idForMouseEvent } from "@/stores/shortcuts";
-import { useSelectionStore } from "@/stores/selection";
+} from "@/domain/shortcuts/guards";
+import { idForEvent, idForMouseEvent } from "@/stores/ui/shortcuts";
+import { useSelectionStore } from "@/stores/canvas/selection";
 import { requestDelete } from "@/modules/safety/trash/deleteActions";
 
 /** Asks to delete the selection. Returns false when nothing is selected. */

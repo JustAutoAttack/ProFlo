@@ -1,6 +1,6 @@
 import type { Camera } from "./camera";
 import { coverRect, rebaseIn, type Affine, type Size } from "./rebase";
-import type { Rect, Space } from "@/model/space";
+import type { Rect, Space } from "@/domain/canvas/space";
 
 /** Share of a frame kept clear around its thumbnail, and the band reserved for the title. */
 const THUMB_PADDING = 0.05;

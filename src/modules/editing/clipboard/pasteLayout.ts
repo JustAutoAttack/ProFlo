@@ -1,5 +1,9 @@
-import { placementsIn, type Id, type LibraryState } from "@/model/library";
-import { unionRect, type Rect } from "@/model/space";
+import {
+  placementsIn,
+  type Id,
+  type LibraryState,
+} from "@/domain/library/library";
+import { unionRect, type Rect } from "@/domain/canvas/space";
 import type { Point } from "../selection/actionHelpers";
 
 /**

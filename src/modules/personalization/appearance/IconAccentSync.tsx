@@ -1,9 +1,12 @@
 import { useEffect } from "react";
-import { useFocusStore } from "@/stores/focus";
-import { ctaCss, customAccentCss } from "@/model/iconAccent";
-import { useIconPaletteStore } from "@/stores/iconPalette";
-import { usePlainColorsStore } from "@/stores/plainColors";
-import { useSettingsStore } from "@/stores/settings";
+import { useFocusStore } from "@/stores/ui/focus";
+import {
+  ctaCss,
+  customAccentCss,
+} from "@/modules/personalization/appearance/iconAccent";
+import { useIconPaletteStore } from "@/modules/personalization/appearance/iconPalette";
+import { usePlainColorsStore } from "@/stores/settings/plainColors";
+import { useSettingsStore } from "@/stores/settings/settings";
 
 const CTA_STYLE_ID = "proflo-cta";
 const CUSTOM_STYLE_ID = "proflo-custom-accent";

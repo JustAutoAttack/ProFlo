@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import type { Rect } from "@/model/space";
+import type { Rect } from "@/domain/canvas/space";
 import { ImageNamesContext } from "./image/imageNamesContext";
 
 /** Sizes on screen, whatever the zoom. */

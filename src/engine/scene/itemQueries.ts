@@ -1,4 +1,4 @@
-import type { SpaceItem, SpaceStore } from "@/model/space";
+import type { SpaceItem, SpaceStore } from "@/domain/canvas/space";
 
 /** Adds the rest of every group that any of the ids belongs to, so a group is always selected whole. */
 export function withGroups(items: SpaceItem[], ids: string[]): string[] {

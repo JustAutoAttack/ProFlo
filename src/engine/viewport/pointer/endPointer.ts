@@ -1,6 +1,6 @@
 import { sameRect } from "@/engine/geometry/items";
-import { useErasingStore } from "@/stores/erasing";
-import { useLibraryStore } from "@/stores/library";
+import { useErasingStore } from "@/engine/scene/erasing";
+import { useLibraryStore } from "@/stores/library/library";
 import type { ViewportController } from "@/engine/viewport/controller";
 import { finishStroke } from "@/engine/viewport/tools/brushTool";
 

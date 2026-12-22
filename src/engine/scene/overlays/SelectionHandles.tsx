@@ -3,7 +3,7 @@ import {
   handlePoint,
   visibleHandles,
 } from "@/engine/geometry/items";
-import type { Rect } from "@/model/space";
+import type { Rect } from "@/domain/canvas/space";
 import { ROTATE_KNOB_PX, ROTATE_STEM_PX } from "@/engine/geometry/constants";
 
 interface Props {

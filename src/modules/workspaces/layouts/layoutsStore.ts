@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { DockviewApi } from "dockview-react";
-import { loadJson, saveJson } from "@/stores/persisted";
+import { loadJson, saveJson } from "@/lib/persisted";
 import { applyCollapse } from "../dock/collapse/applyCollapse";
 import { useCollapseStore } from "../dock/collapse/collapseStore";
 import { openPanel } from "../panels/panelActions";

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSettingsStore } from "@/stores/settings";
+import { useSettingsStore } from "@/stores/settings/settings";
 import { timeOptions } from "./clockFormat";
 import { useSystemHour24 } from "./useSystemHour24";
 
