@@ -1,5 +1,5 @@
-use crate::diagnostics::{self, Unclean};
-use crate::lifecycle;
+use crate::app::diagnostics::{self, Unclean};
+use crate::app::lifecycle;
 use std::fmt::Display;
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_autostart::ManagerExt;
