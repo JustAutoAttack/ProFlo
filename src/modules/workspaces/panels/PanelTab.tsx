@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import type { IDockviewPanelHeaderProps } from "dockview-react";
 import { PANELS, baseId } from "./panelDefs";
@@ -7,8 +7,22 @@ import { PANELS, baseId } from "./panelDefs";
 export default function PanelTab(props: IDockviewPanelHeaderProps) {
   const def = PANELS[baseId(props.api.id)];
   const [renaming, setRenaming] = useState(false);
-  // Only the first canvas is permanent: more can be opened and closed
-  const closable = !(def?.fixed && props.api.id === baseId(props.api.id));
+  // Any canvas can be closed, as long as another one stays open
+  const { containerApi } = props;
+  const countCanvases = () =>
+    containerApi.panels.filter((panel) => baseId(panel.id) === "canvas").length;
+  const [canvases, setCanvases] = useState(countCanvases);
+  useEffect(() => {
+    const update = () => setCanvases(countCanvases());
+    const added = containerApi.onDidAddPanel(update);
+    const removed = containerApi.onDidRemovePanel(update);
+    update();
+    return () => {
+      added.dispose();
+      removed.dispose();
+    };
+  }, [containerApi]);
+  const closable = !def?.fixed || canvases > 1;
   return (
     <div className="flex h-full min-w-0 cursor-grab items-center gap-1.5 px-3 text-xs select-none active:cursor-grabbing">
       {def && (

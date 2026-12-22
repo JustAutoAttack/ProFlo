@@ -122,11 +122,11 @@ pub async fn backup_status(app: AppHandle) -> Result<crate::vault::status::Statu
         let (plan, folder) = {
             let state = app.state::<SharedLibrary>();
             let library = state.lock().map_err(lock_error)?;
-            let read = (
+            
+            (
                 autobackup::plan_from(&app_settings(&library)),
                 backup_folder(&app, &library)?,
-            );
-            read
+            )
         };
         let default = default_folder(&app).ok();
         let mut status = crate::vault::status::read(&folder, default.as_deref(), &plan);

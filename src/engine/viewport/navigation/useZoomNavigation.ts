@@ -173,7 +173,7 @@ export function useZoomNavigation(
         showPressure(0);
       }
 
-      // Hard stop at 3200% of the space's home view, except while aiming at a child space,
+      // Hard stop at MAX_REL_ZOOM times the home view, except while aiming at a child space,
       // which has to stay reachable however small it is
       const baseZoom = zoomBaseFor(store, current.path, viewport);
       const overSpace =
@@ -182,7 +182,9 @@ export function useZoomNavigation(
           screenToWorld(current.camera, anchor),
         )?.kind === "space";
       const ceiling = Math.max(
-        overSpace ? MAX_ZOOM : baseZoom * MAX_REL_ZOOM,
+        overSpace
+          ? Math.max(MAX_ZOOM, baseZoom * MAX_REL_ZOOM)
+          : baseZoom * MAX_REL_ZOOM,
         current.camera.zoom,
       );
 

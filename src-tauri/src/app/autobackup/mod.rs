@@ -155,11 +155,10 @@ pub fn start(app: AppHandle) {
 /// one is due. A failure here cannot be shown, and must not stop the app from quitting.
 pub fn backup_before_quit(app: &AppHandle) {
     let _running = running();
-    if due_now(app) {
-        if let Err(message) = backup_into_folder(app) {
+    if due_now(app)
+        && let Err(message) = backup_into_folder(app) {
             eprintln!("backup before quitting failed: {message}");
         }
-    }
 }
 
 #[cfg(test)]

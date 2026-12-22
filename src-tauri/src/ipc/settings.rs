@@ -29,14 +29,13 @@ pub fn load_settings(state: State<'_, SharedLibrary>) -> Result<SavedSettings, S
     // One time: an old build kept everything in one row. When neither new half exists yet,
     // copy that row into both. Each half is rewritten with only its own keys on the next save.
     // The old row is left where it is.
-    if portable.is_none() && local.is_none() {
-        if let Some(old) = &legacy {
+    if portable.is_none() && local.is_none()
+        && let Some(old) = &legacy {
             run(&state, |library| library.put_setting(PORTABLE_KEY, old))?;
             run(&state, |library| library.put_setting(LOCAL_KEY, old))?;
             portable = Some(old.clone());
             local = Some(old.clone());
         }
-    }
     Ok(SavedSettings {
         portable,
         local,

@@ -7,7 +7,7 @@ import { useLayoutsStore } from "../layouts/layoutsStore";
 import { setResetHandler } from "../layouts/resetLayout";
 import { loadLayout, saveLayout } from "../panels/layoutPersistence";
 import { openCanvas, openNewPanel, openPanel } from "../panels/panelActions";
-import type { PanelId } from "../panels/panelDefs";
+import { baseId, type PanelId } from "../panels/panelDefs";
 import { setOpenViewportHandler } from "../viewports/openViewport";
 import { applyCollapse, toggleCollapse } from "./collapse/applyCollapse";
 import { useCollapseStore } from "./collapse/collapseStore";
@@ -82,7 +82,7 @@ export function useAppDock() {
         dock.clear();
       }
     }
-    if (!dock.getPanel("canvas")) {
+    if (!dock.panels.some((panel) => baseId(panel.id) === "canvas")) {
       openPanel(dock, "canvas");
       if (!saved) buildDefaultLayout(dock);
     }
