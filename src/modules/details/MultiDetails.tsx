@@ -6,8 +6,8 @@ import {
 } from "@/modules/organization/spaces/spaceRules";
 import { removeFromSpace } from "@/modules/organization/spaces/removeFromSpace";
 import { requestDelete } from "@/modules/safety/trash/deleteActions";
-import { useLibraryStore } from "@/stores/library";
-import { useNavigationStore } from "@/stores/navigation";
+import { useLibraryStore } from "@/stores/library/library";
+import { useNavigationStore } from "@/stores/canvas/navigation";
 import { Developer } from "./Developer";
 
 export function MultiDetails({ ids }: { ids: number[] }) {

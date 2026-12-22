@@ -1,7 +1,7 @@
 import { invoke, listen } from ".";
-import type { BackupBlocked, BackupStatus } from "../model/backupStatus";
-import type { Snapshot } from "../model/library";
-import type { BackupRow } from "../model/backupRows";
+import type { BackupBlocked, BackupStatus } from "@/domain/backup/backupStatus";
+import type { Snapshot } from "@/domain/library/library";
+import type { BackupRow } from "@/domain/backup/backupRows";
 
 /** What a backup file holds, read before anything is restored. */
 export type BackupPreview = {

@@ -3,7 +3,7 @@ import { Switch } from "@/components/Switch";
 import { Button } from "@/components/ui/button";
 import { applyRunOnStartup } from "@/modules/app-behavior/lifecycle/actions";
 import { getDataFolder, openDataFolder } from "@/ipc/app";
-import { useSettingsStore } from "@/stores/settings";
+import { useSettingsStore } from "@/stores/settings/settings";
 import SettingRow from "../SettingRow";
 import Subsection from "../Subsection";
 

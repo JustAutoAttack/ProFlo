@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { libraryFootprint, type Footprint } from "@/ipc/dashboard";
-import { useDashboardStore } from "@/stores/dashboard";
-import { useLibraryStore } from "@/stores/library";
+import { useDashboardStore } from "@/stores/workspace/dashboard";
+import { useLibraryStore } from "@/stores/library/library";
 
 /**
  * What the library takes up on disk. Read again when the library changes or a restore point is

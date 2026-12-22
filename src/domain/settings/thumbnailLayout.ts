@@ -1,4 +1,4 @@
-import type { Rect } from "./space";
+import type { Rect } from "@/domain/canvas/space";
 
 export type PackedThumbnail = { rects: Rect[]; width: number; height: number };
 

@@ -1,4 +1,4 @@
-import { unionRect, type Rect, type SpaceItem } from "@/model/space";
+import { unionRect, type Rect, type SpaceItem } from "@/domain/canvas/space";
 import type { Point } from "@/engine/camera/camera";
 
 export const HANDLE_PX = 10; // resize handle size on screen

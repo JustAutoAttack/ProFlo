@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { useBrushStore } from "@/stores/brush";
+import { useBrushStore } from "@/stores/canvas/brush";
 
 /** Named brushes: a color and a size you can switch back to. */
 export default function BrushPresets() {

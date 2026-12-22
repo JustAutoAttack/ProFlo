@@ -1,12 +1,12 @@
 import { create } from "zustand";
-import type { Camera } from "@/model/geometry";
+import type { Camera } from "@/domain/canvas/geometry";
 import * as ipc from "@/ipc/session";
 import {
   DEFAULT_SESSION,
   parseSession,
   type SavedNav,
   type Session,
-} from "@/model/session";
+} from "@/domain/canvas/session";
 
 /** How long to wait after the last change before writing. Not undo steps, just a bookmark. */
 const SAVE_DELAY_MS = 500;

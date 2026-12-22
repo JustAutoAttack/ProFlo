@@ -1,4 +1,4 @@
-import { unionRect, type Rect } from "./space";
+import { unionRect, type Rect } from "@/domain/canvas/space";
 
 export type LayoutMode = "grid" | "row" | "column" | "stack";
 

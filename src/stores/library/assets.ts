@@ -1,8 +1,8 @@
 import { create } from "zustand";
-import { listAssets } from "../ipc/assets";
-import type { ImageAsset } from "../model/space";
-import { setDefaultThumbnail } from "../model/thumbnailMode";
-import { useSettingsStore } from "./settings";
+import { listAssets } from "@/ipc/assets";
+import type { ImageAsset } from "@/domain/canvas/space";
+import { setDefaultThumbnail } from "@/domain/settings/thumbnailMode";
+import { useSettingsStore } from "@/stores/settings/settings";
 
 type AssetStore = {
   assets: Record<string, ImageAsset>;

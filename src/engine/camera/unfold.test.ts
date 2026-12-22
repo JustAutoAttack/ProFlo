@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { deriveSpaceStore } from "@/model/deriveSpaceStore";
-import { buildSamplePlan } from "@/model/samplePlan";
-import { planToLibrary } from "@/model/planToLibrary";
-import type { ChildSpaceItem } from "@/model/space";
+import { deriveSpaceStore } from "@/domain/canvas/deriveSpaceStore";
+import { buildSamplePlan } from "@/test/fixtures/samplePlan";
+import { planToLibrary } from "@/test/fixtures/planToLibrary";
+import type { ChildSpaceItem } from "@/domain/canvas/space";
 import { worldToScreen } from "./camera";
 import { coverRect, rebaseIn } from "./rebase";
 import {

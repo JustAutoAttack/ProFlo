@@ -1,5 +1,5 @@
-import { strokePath, type DrawingData } from "@/model/annotations";
-import type { Rect } from "@/model/space";
+import { strokePath, type DrawingData } from "@/domain/canvas/annotations";
+import type { Rect } from "@/domain/canvas/space";
 import { useDefaultColors } from "@/engine/scene/defaultColors";
 
 export default function DrawingObject({

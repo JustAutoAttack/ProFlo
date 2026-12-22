@@ -1,6 +1,6 @@
 import type { Camera } from "@/engine/camera/camera";
 import { TextEditor } from "@/engine/scene/objects/text/TextEditor";
-import type { Space } from "@/model/space";
+import type { Space } from "@/domain/canvas/space";
 
 interface Props {
   space: Space;

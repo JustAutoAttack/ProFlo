@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { MAX_PROFILE_NAME } from "@/model/settings";
-import { useSettingsStore } from "@/stores/settings";
+import { MAX_PROFILE_NAME } from "@/domain/settings/settings";
+import { useSettingsStore } from "@/stores/settings/settings";
 import SettingRow from "../SettingRow";
 import Subsection from "../Subsection";
 

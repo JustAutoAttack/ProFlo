@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Counts } from "@/model/stats";
+import type { Counts } from "@/domain/library/stats";
 import { totalBytes, totalCount } from "./dashboardStats";
 
 const counts: Counts = {

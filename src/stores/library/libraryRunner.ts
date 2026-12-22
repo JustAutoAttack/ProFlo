@@ -1,23 +1,23 @@
 import type { StoreApi } from "zustand";
-import * as ipc from "../ipc/library";
-import { announceLibraryChanged } from "../ipc/sync";
-import { WINDOW_LABEL } from "../ipc/windowLabel";
+import * as ipc from "@/ipc/library";
+import { announceLibraryChanged } from "@/ipc/sync";
+import { WINDOW_LABEL } from "@/ipc/windowLabel";
 import {
   reconcile,
   recordAction,
   stepBack,
   stepForward,
-} from "../model/history";
+} from "@/domain/library/history";
 import {
   applyEdits,
   createdPlacementIds,
   fromSnapshot,
   type Applied,
-} from "../model/library";
-import { noticeKindFor } from "../model/notices";
-import { applyTagEdits, tagsFromSnapshot } from "../model/tags";
+} from "@/domain/library/library";
+import { noticeKindFor } from "@/domain/settings/notices";
+import { applyTagEdits, tagsFromSnapshot } from "@/domain/library/tags";
 import { useAssetStore } from "./assets";
-import { pushEvent } from "./feed";
+import { pushEvent } from "@/stores/ui/feed";
 import { enqueue, takeNote } from "./libraryQueue";
 import type { LibraryStore } from "./libraryTypes";
 

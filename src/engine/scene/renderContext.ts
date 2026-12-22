@@ -1,4 +1,4 @@
-import type { Rect, SpaceStore } from "@/model/space";
+import type { Rect, SpaceStore } from "@/domain/canvas/space";
 import type { Camera } from "@/engine/camera/camera";
 import type { Size } from "@/engine/camera/rebase";
 

@@ -7,10 +7,10 @@ import {
   hitItem,
   selectionBounds,
 } from "@/engine/geometry/items";
-import type { Rect } from "@/model/space";
+import type { Rect } from "@/domain/canvas/space";
 // VIOLATION: engine imports features. Move the shortcuts store to stores/.
-import { idForMouseEvent } from "@/stores/shortcuts";
-import { getCanvasTool } from "@/stores/canvas";
+import { idForMouseEvent } from "@/stores/ui/shortcuts";
+import { getCanvasTool } from "@/stores/canvas/canvas";
 import type { ViewportController } from "@/engine/viewport/controller";
 import { fromOverlay } from "./fromOverlay";
 import { hitRotateKnob, itemCenter, unturn } from "@/engine/geometry/rotate";

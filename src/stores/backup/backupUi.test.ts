@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { BackupStatus } from "../model/backupStatus";
+import type { BackupStatus } from "@/domain/backup/backupStatus";
 
 const mocks = vi.hoisted(() => ({
   pushEvent: vi.fn(),
@@ -8,13 +8,13 @@ const mocks = vi.hoisted(() => ({
   events: [] as { id: number; message: string }[],
 }));
 
-vi.mock("./feed", () => ({
+vi.mock("@/stores/ui/feed", () => ({
   pushEvent: mocks.pushEvent,
   useFeedStore: {
     getState: () => ({ events: mocks.events, dismiss: mocks.dismiss }),
   },
 }));
-vi.mock("../ipc/backup", () => ({ getBackupStatus: mocks.status }));
+vi.mock("@/ipc/backup", () => ({ getBackupStatus: mocks.status }));
 
 import { useBackupUiStore } from "./backupUi";
 

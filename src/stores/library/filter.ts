@@ -6,9 +6,9 @@ import {
   type Filter,
   type FilterKind,
   type FilterResult,
-} from "../model/filter";
-import type { Id, LibraryState } from "../model/library";
-import type { TagState } from "../model/tags";
+} from "@/domain/library/filter";
+import type { Id, LibraryState } from "@/domain/library/library";
+import type { TagState } from "@/domain/library/tags";
 import { useLibraryStore } from "./library";
 
 type FilterStore = {

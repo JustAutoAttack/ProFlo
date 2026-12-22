@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { loadJson, saveJson } from "./persisted";
+import { loadJson, saveJson } from "@/lib/persisted";
 
 export const QUICK_SLOTS = 10;
 const KEY = "ui.quick-slots";

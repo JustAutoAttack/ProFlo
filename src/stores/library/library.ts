@@ -4,22 +4,22 @@ import {
   importImages,
   importUrl as importUrlIpc,
   setCover,
-} from "../ipc/assets";
-import * as backupIpc from "../ipc/backup";
-import * as ipc from "../ipc/library";
-import * as organizeIpc from "../ipc/organize";
-import * as projectIpc from "../ipc/project";
-import { EMPTY_HISTORY, stepsTo } from "../model/history";
+} from "@/ipc/assets";
+import * as backupIpc from "@/ipc/backup";
+import * as ipc from "@/ipc/library";
+import * as organizeIpc from "@/ipc/organize";
+import * as projectIpc from "@/ipc/project";
+import { EMPTY_HISTORY, stepsTo } from "@/domain/library/history";
 import {
   createdObjectId,
   createdPlacementIds,
   emptyLibrary,
   fromSnapshot,
-} from "../model/library";
-import { emptyTags, tagsFromSnapshot } from "../model/tags";
+} from "@/domain/library/library";
+import { emptyTags, tagsFromSnapshot } from "@/domain/library/tags";
 import { useAssetStore } from "./assets";
-import { pushEvent } from "./feed";
-import { useImagePicker } from "./imagePicker";
+import { pushEvent } from "@/stores/ui/feed";
+import { useImagePicker } from "@/stores/ui/imagePicker";
 import { enqueue } from "./libraryQueue";
 import { createRunner } from "./libraryRunner";
 import type { LibraryStore } from "./libraryTypes";

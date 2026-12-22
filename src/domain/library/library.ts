@@ -1,5 +1,5 @@
-import type { Crop, Rect } from "./space";
-import type { ThumbMode, ThumbSetting } from "./thumbnailMode";
+import type { Crop, Rect } from "@/domain/canvas/space";
+import type { ThumbMode, ThumbSetting } from "@/domain/settings/thumbnailMode";
 
 export type Id = number;
 

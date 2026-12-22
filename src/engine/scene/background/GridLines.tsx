@@ -1,4 +1,4 @@
-import type { Rect } from "@/model/space";
+import type { Rect } from "@/domain/canvas/space";
 import type { Camera } from "@/engine/camera/camera";
 import type { Size } from "@/engine/camera/rebase";
 import { MIN_GRID_PX } from "@/engine/scene/spaceStyle";

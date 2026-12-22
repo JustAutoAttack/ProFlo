@@ -16,13 +16,13 @@ import {
   Type,
   ZoomIn,
 } from "lucide-react";
-import type { BrushPreset } from "@/stores/brush";
+import type { BrushPreset } from "@/stores/canvas/brush";
 import {
   OPEN_TARGETS,
   type CreateKind,
   type OpenTarget,
   type SlotAction,
-} from "@/stores/quickSlots";
+} from "@/stores/ui/quickSlots";
 
 export type Shown = {
   icon: ReactNode;

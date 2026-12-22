@@ -1,11 +1,11 @@
 import { useCallback } from "react";
-import { DEFAULT_TEXT } from "@/model/annotations";
-import { isLinkPlacement } from "@/model/library";
+import { DEFAULT_TEXT } from "@/domain/canvas/annotations";
+import { isLinkPlacement } from "@/domain/library/library";
 import { currentSpace, validPath } from "@/engine/camera/nav";
 import type { Point } from "@/engine/camera/camera";
-import { useBatchRenameStore } from "@/stores/batchRename";
-import { useLibraryStore } from "@/stores/library";
-import { setCanvasTool } from "@/stores/canvas";
+import { useBatchRenameStore } from "@/stores/ui/batchRename";
+import { useLibraryStore } from "@/stores/library/library";
+import { setCanvasTool } from "@/stores/canvas/canvas";
 import type { ViewportBase } from "@/engine/viewport/baseTypes";
 
 /** Things the canvas does to the library on the person's behalf: new space, new text, rename. */

@@ -1,9 +1,9 @@
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { FILTER_KINDS, type FilterKind } from "@/model/filter";
-import { allTags } from "@/model/tags";
-import { useFilterResult, useFilterStore } from "@/stores/filter";
-import { useLibraryStore } from "@/stores/library";
+import { FILTER_KINDS, type FilterKind } from "@/domain/library/filter";
+import { allTags } from "@/domain/library/tags";
+import { useFilterResult, useFilterStore } from "@/stores/library/filter";
+import { useLibraryStore } from "@/stores/library/library";
 
 const KIND_LABELS: Record<FilterKind, string> = {
   space: "Spaces",

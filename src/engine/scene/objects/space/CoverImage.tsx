@@ -1,4 +1,4 @@
-import type { ImageAsset } from "@/model/space";
+import type { ImageAsset } from "@/domain/canvas/space";
 import { useImageVariants } from "@/engine/scene/objects/image/imageLibrary";
 import { pickVariant } from "@/engine/scene/objects/image/imageVariants";
 

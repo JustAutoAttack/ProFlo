@@ -1,8 +1,8 @@
 import { Columns3, LayoutGrid, Rows3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { arrangeSelection } from "@/modules/organization/auto-layout/arrangeSelection";
-import type { LayoutMode } from "@/model/autoLayout";
-import { useSelectionStore } from "@/stores/selection";
+import type { LayoutMode } from "@/modules/organization/auto-layout/autoLayout";
+import { useSelectionStore } from "@/stores/canvas/selection";
 
 const MODES: { id: LayoutMode; label: string; icon: React.ReactNode }[] = [
   { id: "grid", label: "Grid", icon: <LayoutGrid className="size-4" /> },

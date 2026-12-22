@@ -1,6 +1,6 @@
-import { parseText, type TextData } from "@/model/annotations";
-import type { Placement } from "@/model/library";
-import { useLibraryStore } from "@/stores/library";
+import { parseText, type TextData } from "@/domain/canvas/annotations";
+import type { Placement } from "@/domain/library/library";
+import { useLibraryStore } from "@/stores/library/library";
 import { patchText, shownTextSize } from "./annotationEdits";
 import type { Annotation } from "./annotationShared";
 import { TextBoxSection } from "./TextBoxSection";

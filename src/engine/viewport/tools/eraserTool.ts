@@ -1,8 +1,8 @@
 import type { Point } from "@/engine/camera/camera";
 import { currentSpace, validPath } from "@/engine/camera/nav";
 import { drawingHit } from "@/engine/geometry/drawing";
-import { useEraserStore } from "@/stores/eraser";
-import { useErasingStore } from "@/stores/erasing";
+import { useEraserStore } from "@/stores/canvas/eraser";
+import { useErasingStore } from "@/engine/scene/erasing";
 import type { ViewportController } from "@/engine/viewport/controller";
 
 /** Marks the drawing under `world`, if any, for deletion. */

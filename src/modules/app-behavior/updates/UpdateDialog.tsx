@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useUpdateStore } from "@/stores/updates";
+import { useUpdateStore } from "@/stores/workspace/updates";
 
 function percent(downloaded: number, total: number | null): number | null {
   if (!total) return null;

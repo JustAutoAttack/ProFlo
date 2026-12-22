@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { unusedContent, type UnusedContent } from "@/ipc/dashboard";
-import { useDashboardStore } from "@/stores/dashboard";
-import { useLibraryStore } from "@/stores/library";
+import { useDashboardStore } from "@/stores/workspace/dashboard";
+import { useLibraryStore } from "@/stores/library/library";
 
 /** Imported files nothing uses. With `enabled` false nothing is read. */
 export function useUnused(enabled = true): UnusedContent | null {

@@ -1,8 +1,8 @@
 import { create } from "zustand";
-import type { Id } from "../model/library";
-import { loadJson, saveJson } from "./persisted";
-import { scoped } from "../ipc/windowLabel";
-import { useSelectionStore } from "./selection";
+import type { Id } from "@/domain/library/library";
+import { loadJson, saveJson } from "@/lib/persisted";
+import { scoped } from "@/ipc/windowLabel";
+import { useSelectionStore } from "@/stores/canvas/selection";
 
 const PROJECT_KEY = scoped("ui.current-project");
 

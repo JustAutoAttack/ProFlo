@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useUpdateStore } from "@/stores/updates";
+import { useUpdateStore } from "@/stores/workspace/updates";
 import { useSettingsPage } from "./pageStore";
 import AboutSection from "./sections/AboutSection";
 import AppearanceSection from "./sections/AppearanceSection";

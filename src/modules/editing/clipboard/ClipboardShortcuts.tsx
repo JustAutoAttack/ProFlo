@@ -3,13 +3,13 @@ import {
   dialogOpen,
   isTyping,
   mouseShortcutBlocked,
-} from "@/model/shortcuts/guards";
-import type { ShortcutId } from "@/model/shortcuts/registry";
-import { idForEvent, idForMouseEvent } from "@/stores/shortcuts";
-import { useClipboardStore } from "@/stores/clipboard";
+} from "@/domain/shortcuts/guards";
+import type { ShortcutId } from "@/domain/shortcuts/registry";
+import { idForEvent, idForMouseEvent } from "@/stores/ui/shortcuts";
+import { useClipboardStore } from "@/stores/canvas/clipboard";
 import { pasteImagePaths } from "@/engine/viewport/import/imagePaste";
 import { readClipboardImages } from "@/ipc/assets";
-import { useSelectionStore } from "@/stores/selection";
+import { useSelectionStore } from "@/stores/canvas/selection";
 import {
   copySelection,
   cutSelection,

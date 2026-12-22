@@ -1,5 +1,5 @@
-import type { NewNode } from "./library";
-import type { ImageAsset, Rect } from "./space";
+import type { NewNode } from "@/domain/library/library";
+import type { ImageAsset, Rect } from "@/domain/canvas/space";
 
 const NAMES = [
   "Campaign",

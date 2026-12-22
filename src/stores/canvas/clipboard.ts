@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { Id } from "../model/library";
+import type { Id } from "@/domain/library/library";
 
 type ClipboardStore = {
   /** Placement ids that were copied or cut. Nothing moves until you paste. */

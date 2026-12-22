@@ -15,12 +15,12 @@ import {
   placementsIn,
   type Id,
   type LibraryState,
-} from "@/model/library";
-import { useNavigationStore } from "@/stores/navigation";
+} from "@/domain/library/library";
+import { useNavigationStore } from "@/stores/canvas/navigation";
 import { beginDragWatch, holds, useTreeDragStore } from "./dragFeedback";
-import { useFiltered } from "@/stores/filter";
-import { useSelectionStore } from "@/stores/selection";
-import { EMPTY_PATH, useCanvasStore } from "@/stores/canvas";
+import { useFiltered } from "@/stores/library/filter";
+import { useSelectionStore } from "@/stores/canvas/selection";
+import { EMPTY_PATH, useCanvasStore } from "@/stores/canvas/canvas";
 import { TreeRenameInput } from "./TreeRenameInput";
 import type { TreeControls } from "./types";
 

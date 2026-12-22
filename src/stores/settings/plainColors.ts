@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { pushEvent } from "./feed";
+import { pushEvent } from "@/stores/ui/feed";
 
 type PlainColorsStore = {
   /** Show every item in its default color. Display only: nothing is edited or saved. */

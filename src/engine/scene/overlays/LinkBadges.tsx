@@ -1,6 +1,6 @@
 import { Link2 } from "lucide-react";
 import { DashedRect } from "@/engine/scene/overlays/DashedRect";
-import type { Rect, SpaceItem } from "@/model/space";
+import type { Rect, SpaceItem } from "@/domain/canvas/space";
 import { LINK_COLOR } from "./constants";
 
 interface Props {

@@ -1,4 +1,4 @@
-import type { StorageKind } from "@/model/storage";
+import type { StorageKind } from "@/modules/safety/storage/storage";
 
 export const STORAGE_LABEL: Record<StorageKind, string> = {
   content: "Content",

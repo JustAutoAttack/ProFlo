@@ -4,10 +4,10 @@ import {
   ROOT_ID,
   type Id,
   type LibraryState,
-} from "@/model/library";
-import { useLibraryStore } from "@/stores/library";
-import { useNavigationStore } from "@/stores/navigation";
-import { useSelectionStore } from "@/stores/selection";
+} from "@/domain/library/library";
+import { useLibraryStore } from "@/stores/library/library";
+import { useNavigationStore } from "@/stores/canvas/navigation";
+import { useSelectionStore } from "@/stores/canvas/selection";
 
 /** The chain of spaces from Home to `target` by the shortest route, or null if it is in the Trash. */
 function routeTo(library: LibraryState, target: Id): Id[] | null {

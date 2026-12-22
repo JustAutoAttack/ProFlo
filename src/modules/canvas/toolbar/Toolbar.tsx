@@ -1,14 +1,18 @@
 import { Pencil, Eraser, Hand, MousePointer2, Tag, Type } from "lucide-react";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { useEraserStore } from "@/stores/eraser";
-import { useSettingsStore } from "@/stores/settings";
-import { type Tool } from "@/stores/tool";
-import { setCanvasTool, useCanvasTool, useCanvasStore } from "@/stores/canvas";
+import { useEraserStore } from "@/stores/canvas/eraser";
+import { useSettingsStore } from "@/stores/settings/settings";
+import { type Tool } from "@/stores/canvas/tool";
+import {
+  setCanvasTool,
+  useCanvasTool,
+  useCanvasStore,
+} from "@/stores/canvas/canvas";
 import ArrangePanel from "../../organization/auto-layout/ArrangePanel";
 import StepPanel from "../steps/StepPanel";
-import { formatCombo } from "@/model/shortcuts/registry";
-import { useShortcutStore } from "@/stores/shortcuts";
+import { formatCombo } from "@/domain/shortcuts/registry";
+import { useShortcutStore } from "@/stores/ui/shortcuts";
 import BrushOptions from "./BrushOptions";
 import EraserOptions from "./EraserOptions";
 

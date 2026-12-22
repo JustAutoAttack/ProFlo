@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FolderPlus, Plug, Plus, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useDashboardStore } from "@/stores/dashboard";
+import { useDashboardStore } from "@/stores/workspace/dashboard";
 import { PANELS } from "./panelDefs";
 
 const ITEM =

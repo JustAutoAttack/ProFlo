@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { loadJson, saveJson } from "./persisted";
+import { loadJson, saveJson } from "@/lib/persisted";
 
 const KEY = "ui.dashboard-bg";
 const FIT_KEY = "ui.dashboard-bg-fit";

@@ -1,4 +1,4 @@
-import type { Tag } from "@/model/library";
+import type { Tag } from "@/domain/library/library";
 
 /** Tags not already on the item whose name contains the typed text. */
 export function suggestTags(

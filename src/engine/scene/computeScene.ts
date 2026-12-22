@@ -3,14 +3,14 @@ import type { Camera } from "@/engine/camera/camera";
 import { currentSpace, validPath, type Nav } from "@/engine/camera/nav";
 import type { Size } from "@/engine/camera/rebase";
 import { zoomFloorFor } from "@/engine/camera/zoomLimits";
-import { isLinkPlacement } from "@/model/library";
+import { isLinkPlacement } from "@/domain/library/library";
 import {
   unionRect,
   type Rect,
   type SpaceItem,
   type SpaceStore,
-} from "@/model/space";
-import type { useLibraryStore } from "@/stores/library";
+} from "@/domain/canvas/space";
+import type { useLibraryStore } from "@/stores/library/library";
 
 type Library = ReturnType<typeof useLibraryStore.getState>["library"];
 

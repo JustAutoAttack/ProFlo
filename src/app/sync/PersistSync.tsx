@@ -1,8 +1,8 @@
 import { useEffect } from "react";
-import { useBrushStore } from "@/stores/brush";
-import { useDashboardStore } from "@/stores/dashboard";
-import { useToolStore } from "@/stores/tool";
-import { useTreeStore } from "@/stores/tree";
+import { useBrushStore } from "@/stores/canvas/brush";
+import { useDashboardStore } from "@/stores/workspace/dashboard";
+import { useToolStore } from "@/stores/canvas/tool";
+import { useTreeStore } from "@/modules/navigation/tree/tree";
 
 /** Loads the interface state kept in the database, once at startup. Renders nothing. */
 export default function PersistSync() {

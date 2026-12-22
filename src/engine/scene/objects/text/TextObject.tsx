@@ -1,5 +1,5 @@
-import type { TextData } from "@/model/annotations";
-import type { Rect } from "@/model/space";
+import type { TextData } from "@/domain/canvas/annotations";
+import type { Rect } from "@/domain/canvas/space";
 import { fitFontSize } from "./fitText";
 import { useDefaultColors } from "@/engine/scene/defaultColors";
 

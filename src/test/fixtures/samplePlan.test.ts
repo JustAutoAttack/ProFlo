@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { NewNode } from "./library";
+import type { NewNode } from "@/domain/library/library";
 import { buildSamplePlan } from "./samplePlan";
-import type { ImageAsset, Rect } from "./space";
+import type { ImageAsset, Rect } from "@/domain/canvas/space";
 
 const assets: ImageAsset[] = ["a", "b", "c"].map((id) => ({
   id,

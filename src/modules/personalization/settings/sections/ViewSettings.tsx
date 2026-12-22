@@ -6,10 +6,10 @@ import {
   GRID_LEVEL_MAX,
   GRID_LEVEL_MIN,
   type ClockFormat,
-} from "@/model/settings";
-import { usePlainColorsStore } from "@/stores/plainColors";
-import { useSettingsStore } from "@/stores/settings";
-import { useShortcutLabel } from "@/stores/shortcuts";
+} from "@/domain/settings/settings";
+import { usePlainColorsStore } from "@/stores/settings/plainColors";
+import { useSettingsStore } from "@/stores/settings/settings";
+import { useShortcutLabel } from "@/stores/ui/shortcuts";
 import SettingRow from "../SettingRow";
 import Subsection from "../Subsection";
 

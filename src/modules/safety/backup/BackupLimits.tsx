@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useBackupUiStore } from "@/stores/backupUi";
-import { useSettingsStore } from "@/stores/settings";
+import { useBackupUiStore } from "@/stores/backup/backupUi";
+import { useSettingsStore } from "@/stores/settings/settings";
 
 const KEEP_MAX = 10;
 

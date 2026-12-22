@@ -1,8 +1,8 @@
 import { Fragment } from "react";
 import { Box, ChevronRight, Folder, Home } from "lucide-react";
-import { useLibraryStore } from "@/stores/library";
-import { useNavigationStore } from "@/stores/navigation";
-import { EMPTY_PATH, useCanvasStore } from "@/stores/canvas";
+import { useLibraryStore } from "@/stores/library/library";
+import { useNavigationStore } from "@/stores/canvas/navigation";
+import { EMPTY_PATH, useCanvasStore } from "@/stores/canvas/canvas";
 
 /** Past this many levels the middle collapses to an ellipsis. */
 const MAX_SHOWN = 8;

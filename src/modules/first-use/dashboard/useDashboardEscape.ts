@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useDashboardStore } from "@/stores/dashboard";
+import { useDashboardStore } from "@/stores/workspace/dashboard";
 
 /** Escape leaves the dashboard, unless a dialog on top should take it first. */
 export function useDashboardEscape() {

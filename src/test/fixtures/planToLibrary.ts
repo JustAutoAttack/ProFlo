@@ -5,7 +5,7 @@ import {
   type LibraryObject,
   type LibraryState,
   type NewNode,
-} from "./library";
+} from "@/domain/library/library";
 
 /** Builds the library a plan would create, without Rust. For tests. */
 export function planToLibrary(nodes: NewNode[]): LibraryState {

@@ -1,4 +1,4 @@
-import type { Rect, SpaceItem } from "./space";
+import type { Rect, SpaceItem } from "@/domain/canvas/space";
 import { packThumbnail } from "./thumbnailLayout";
 
 /**

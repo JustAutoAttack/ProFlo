@@ -1,8 +1,8 @@
 import { create } from "zustand";
-import { getBackupStatus, listBackups } from "../ipc/backup";
-import type { BackupRow } from "../model/backupRows";
-import type { BackupBlocked, BackupStatus } from "../model/backupStatus";
-import { pushEvent, useFeedStore } from "./feed";
+import { getBackupStatus, listBackups } from "@/ipc/backup";
+import type { BackupRow } from "@/domain/backup/backupRows";
+import type { BackupBlocked, BackupStatus } from "@/domain/backup/backupStatus";
+import { pushEvent, useFeedStore } from "@/stores/ui/feed";
 
 /** A save that is being written right now. `total` is 0 until images are being copied. */
 export type Saving = { done: number; total: number };

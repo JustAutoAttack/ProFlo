@@ -2,7 +2,7 @@ import {
   placementsIn,
   type LibraryObject,
   type Placement,
-} from "@/model/library";
+} from "@/domain/library/library";
 import type { Library } from "@/modules/details/item/itemTypes";
 
 /** The key/value pairs shown in the Developer panel for one item. */

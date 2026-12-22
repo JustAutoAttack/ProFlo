@@ -1,6 +1,6 @@
-import type { Id, Placement } from "@/model/library";
-import { useLibraryStore } from "@/stores/library";
-import { useSelectionStore } from "@/stores/selection";
+import type { Id, Placement } from "@/domain/library/library";
+import { useLibraryStore } from "@/stores/library/library";
+import { useSelectionStore } from "@/stores/canvas/selection";
 
 export type Point = { x: number; y: number };
 

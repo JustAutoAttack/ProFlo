@@ -1,4 +1,4 @@
-import { useUpdateStore } from "@/stores/updates";
+import { useUpdateStore } from "@/stores/workspace/updates";
 
 const VISIBLE_STATUSES = ["available", "backingUp", "downloading", "ready"];
 

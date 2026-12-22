@@ -1,5 +1,9 @@
-import { placementsIn, type Id, type LibraryState } from "@/model/library";
-import { tally, type Counts, type Described } from "@/model/stats";
+import {
+  placementsIn,
+  type Id,
+  type LibraryState,
+} from "@/domain/library/library";
+import { tally, type Counts, type Described } from "@/domain/library/stats";
 
 export type Kind = "project" | "images" | "texts" | "drawings" | "spaces";
 

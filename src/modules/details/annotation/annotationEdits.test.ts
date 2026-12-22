@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { TextData } from "@/model/annotations";
+import type { TextData } from "@/domain/canvas/annotations";
 import {
   patchStrokes,
   patchText,

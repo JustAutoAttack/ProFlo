@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { loadJson, saveJson } from "@/stores/persisted";
+import { loadJson, saveJson } from "@/lib/persisted";
 
 const KEY = "ui.dock-collapsed";
 

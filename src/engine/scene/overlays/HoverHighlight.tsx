@@ -1,4 +1,4 @@
-import type { Rect } from "@/model/space";
+import type { Rect } from "@/domain/canvas/space";
 
 interface Props {
   rect: Rect | null;

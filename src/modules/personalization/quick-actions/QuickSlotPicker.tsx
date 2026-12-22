@@ -3,8 +3,8 @@ import { createPortal } from "react-dom";
 import { Check, ChevronDown, Folder, LayoutTemplate } from "lucide-react";
 import { MenuSeparator } from "@/components/MenuSeparator";
 import { useLayoutsStore } from "@/modules/workspaces";
-import { useBrushStore } from "@/stores/brush";
-import { useLibraryStore } from "@/stores/library";
+import { useBrushStore } from "@/stores/canvas/brush";
+import { useLibraryStore } from "@/stores/library/library";
 import {
   CREATE_KINDS,
   ERASER_SIZES,
@@ -14,7 +14,7 @@ import {
   ZOOM_PERCENTS,
   useQuickSlots,
   type SlotAction,
-} from "@/stores/quickSlots";
+} from "@/stores/ui/quickSlots";
 import {
   describeSlot,
   encodeAction,

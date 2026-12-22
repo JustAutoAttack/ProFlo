@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { useUrlImportStore } from "@/stores/urlImport";
+import { useUrlImportStore } from "@/stores/ui/urlImport";
 
 function UrlForm({ handler }: { handler: (urls: string) => void }) {
   const [text, setText] = useState("");

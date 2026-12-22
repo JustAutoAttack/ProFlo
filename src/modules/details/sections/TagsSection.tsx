@@ -1,8 +1,13 @@
 import { useState } from "react";
 import { X } from "lucide-react";
-import type { LibraryObject } from "@/model/library";
-import { allTags, findTagByName, tagsOf, usageCount } from "@/model/tags";
-import { useLibraryStore } from "@/stores/library";
+import type { LibraryObject } from "@/domain/library/library";
+import {
+  allTags,
+  findTagByName,
+  tagsOf,
+  usageCount,
+} from "@/domain/library/tags";
+import { useLibraryStore } from "@/stores/library/library";
 import { suggestTags } from "./suggestTags";
 import { INPUT } from "./tagStyles";
 import { TagRow } from "./TagRow";

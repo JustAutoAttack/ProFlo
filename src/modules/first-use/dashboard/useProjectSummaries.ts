@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useLibraryStore } from "@/stores/library";
+import { useLibraryStore } from "@/stores/library/library";
 import { summarizeProjects } from "./dashboardStats";
 
 /** The library's projects with their counts, recomputed only when the library or sizes change. */

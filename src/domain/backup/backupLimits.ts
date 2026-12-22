@@ -1,5 +1,8 @@
 import type { BackupRow } from "./backupRows";
-import { MAX_BACKUP_LIMIT_MB, MIN_BACKUP_LIMIT_MB } from "./settings";
+import {
+  MAX_BACKUP_LIMIT_MB,
+  MIN_BACKUP_LIMIT_MB,
+} from "@/domain/settings/settings";
 
 export const MB = 1024 * 1024;
 export const GB = 1024 * MB;

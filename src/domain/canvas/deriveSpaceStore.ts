@@ -3,9 +3,12 @@ import {
   type LibraryObject,
   type LibraryState,
   type Placement,
-} from "./library";
+} from "@/domain/library/library";
 import { parseDrawing, parseText } from "./annotations";
-import { layoutThumbnail, resolveThumbMode } from "./thumbnailMode";
+import {
+  layoutThumbnail,
+  resolveThumbMode,
+} from "@/domain/settings/thumbnailMode";
 import {
   unionRect,
   type ImageAsset,

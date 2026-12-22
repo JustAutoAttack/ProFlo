@@ -1,12 +1,12 @@
 import { create } from "zustand";
-import { backupNow } from "../ipc/backup";
+import { backupNow } from "@/ipc/backup";
 import {
   checkForUpdate,
   prepareUpdateRestart,
   restartApp,
   type Update,
-} from "../ipc/updates";
-import { pushEvent } from "./feed";
+} from "@/ipc/updates";
+import { pushEvent } from "@/stores/ui/feed";
 
 export type UpdateStatus =
   | "idle"

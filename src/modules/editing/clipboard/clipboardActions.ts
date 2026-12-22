@@ -1,10 +1,10 @@
 import { clearSystemClipboard } from "@/ipc/assets";
-import type { Id, Placement } from "@/model/library";
-import { useClipboardStore } from "@/stores/clipboard";
-import { cursor } from "@/stores/cursor";
-import { pushEvent } from "@/stores/feed";
-import { noteNext, useLibraryStore } from "@/stores/library";
-import { useSelectionStore } from "@/stores/selection";
+import type { Id, Placement } from "@/domain/library/library";
+import { useClipboardStore } from "@/stores/canvas/clipboard";
+import { cursor } from "@/stores/canvas/cursor";
+import { pushEvent } from "@/stores/ui/feed";
+import { noteNext, useLibraryStore } from "@/stores/library/library";
+import { useSelectionStore } from "@/stores/canvas/selection";
 import {
   byStacking,
   items,

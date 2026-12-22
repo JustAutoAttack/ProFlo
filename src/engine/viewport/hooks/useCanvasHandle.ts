@@ -3,7 +3,7 @@ import { screenToWorld } from "@/engine/camera/camera";
 import {
   registerCanvasHandle,
   type CanvasHandle,
-} from "@/stores/canvasHandles";
+} from "@/stores/canvas/canvasHandles";
 import type { ViewportController } from "@/engine/viewport/controller";
 
 /** Lets quick slots create objects and set the zoom on this canvas. */

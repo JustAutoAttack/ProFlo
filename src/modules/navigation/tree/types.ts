@@ -1,5 +1,5 @@
 import type { MouseEvent, PointerEvent } from "react";
-import type { Id } from "@/model/library";
+import type { Id } from "@/domain/library/library";
 
 export type TreeControls = {
   dropTarget: Id | null;

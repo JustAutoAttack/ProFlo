@@ -5,7 +5,7 @@ import {
   ROOT_ID,
   type LibraryObject,
   type Placement,
-} from "./library";
+} from "@/domain/library/library";
 import type { ImageAsset } from "./space";
 
 const rect = (x: number, y: number, width: number, height: number) => ({

@@ -3,7 +3,7 @@ import {
   type Id,
   type LibraryState,
   type Placement,
-} from "@/model/library";
+} from "@/domain/library/library";
 
 /** True when the selection is already one group: every item shares the same real group. */
 export function isOneGroup(groups: (number | null | undefined)[]): boolean {

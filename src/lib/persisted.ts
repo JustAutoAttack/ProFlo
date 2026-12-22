@@ -1,4 +1,4 @@
-import * as ipc from "../ipc/kv";
+import * as ipc from "@/ipc/kv";
 
 const timers = new Map<string, number>();
 

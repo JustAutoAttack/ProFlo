@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Applied, Snapshot } from "../model/library";
+import type { Applied, Snapshot } from "@/domain/library/library";
 
-vi.mock("../ipc/library", () => ({
+vi.mock("@/ipc/library", () => ({
   loadSnapshot: vi.fn(),
   createSpace: vi.fn(),
   createImage: vi.fn(),
@@ -11,7 +11,7 @@ vi.mock("../ipc/library", () => ({
   redo: vi.fn(),
 }));
 
-import * as ipc from "../ipc/library";
+import * as ipc from "@/ipc/library";
 import { useLibraryStore } from "./library";
 
 const rect = { x: 0, y: 0, width: 10, height: 10 };

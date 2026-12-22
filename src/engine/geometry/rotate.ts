@@ -1,5 +1,5 @@
 import type { Point } from "@/engine/camera/camera";
-import type { SpaceItem } from "@/model/space";
+import type { SpaceItem } from "@/domain/canvas/space";
 import { ROTATE_KNOB_PX, ROTATE_STEM_PX } from "./constants";
 import { toItemFrame } from "./items";
 

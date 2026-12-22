@@ -1,7 +1,11 @@
 import type { PointerEvent } from "react";
 import { create } from "zustand";
-import { placementsIn, type Id, type LibraryState } from "@/model/library";
-import { useSelectionStore } from "@/stores/selection";
+import {
+  placementsIn,
+  type Id,
+  type LibraryState,
+} from "@/domain/library/library";
+import { useSelectionStore } from "@/stores/canvas/selection";
 
 type TreeDrag = {
   /** True once the pointer has moved far enough to be a drag, not a click. */

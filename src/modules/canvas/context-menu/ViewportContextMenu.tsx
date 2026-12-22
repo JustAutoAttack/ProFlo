@@ -1,10 +1,10 @@
 import { Fragment, useLayoutEffect, useRef, type ReactNode } from "react";
 import { MenuSeparator } from "@/components/MenuSeparator";
-import { formatCombo, type ShortcutId } from "@/model/shortcuts/registry";
-import { useClipboardStore } from "@/stores/clipboard";
-import { useLibraryStore } from "@/stores/library";
-import { useSelectionStore } from "@/stores/selection";
-import { useShortcutStore } from "@/stores/shortcuts";
+import { formatCombo, type ShortcutId } from "@/domain/shortcuts/registry";
+import { useClipboardStore } from "@/stores/canvas/clipboard";
+import { useLibraryStore } from "@/stores/library/library";
+import { useSelectionStore } from "@/stores/canvas/selection";
+import { useShortcutStore } from "@/stores/ui/shortcuts";
 import type { ContextMenuProps } from "@/engine/viewport/slots";
 import { AddSection } from "./sections/AddSection";
 import { ArrangeSection } from "./sections/ArrangeSection";

@@ -1,6 +1,6 @@
-import type { ChildSpaceItem } from "@/model/space";
-import type { useBrushStore } from "@/stores/brush";
-import type { useLibraryStore } from "@/stores/library";
+import type { ChildSpaceItem } from "@/domain/canvas/space";
+import type { useBrushStore } from "@/stores/canvas/brush";
+import type { useLibraryStore } from "@/stores/library/library";
 import type { ViewportBase } from "./baseTypes";
 import type { useViewportActions } from "./hooks/useViewportActions";
 import type { useZoomNavigation } from "./navigation/useZoomNavigation";

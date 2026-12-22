@@ -1,21 +1,21 @@
 import { useEffect, useRef } from "react";
 import { newWindow } from "@/ipc/window";
-import type { ShortcutId } from "@/model/shortcuts/registry";
+import type { ShortcutId } from "@/domain/shortcuts/registry";
 import {
   dialogOpen,
   isTyping,
   mouseShortcutBlocked,
-} from "@/model/shortcuts/guards";
-import { idForEvent, idForMouseEvent } from "@/stores/shortcuts";
-import { QUICK_SLOTS, useQuickSlots } from "@/stores/quickSlots";
+} from "@/domain/shortcuts/guards";
+import { idForEvent, idForMouseEvent } from "@/stores/ui/shortcuts";
+import { QUICK_SLOTS, useQuickSlots } from "@/stores/ui/quickSlots";
 import { runQuickSlot } from "@/modules/personalization/quick-actions/runQuickSlot";
-import { useLibraryStore } from "@/stores/library";
-import { usePlainColorsStore } from "@/stores/plainColors";
-import { useNavigationStore } from "@/stores/navigation";
-import { useFilterStore } from "@/stores/filter";
-import { useSelectionStore } from "@/stores/selection";
-import type { Tool } from "@/stores/tool";
-import { setCanvasTool, useCanvasStore } from "@/stores/canvas";
+import { useLibraryStore } from "@/stores/library/library";
+import { usePlainColorsStore } from "@/stores/settings/plainColors";
+import { useNavigationStore } from "@/stores/canvas/navigation";
+import { useFilterStore } from "@/stores/library/filter";
+import { useSelectionStore } from "@/stores/canvas/selection";
+import type { Tool } from "@/stores/canvas/tool";
+import { setCanvasTool, useCanvasStore } from "@/stores/canvas/canvas";
 
 function selectedIds(): number[] {
   return useSelectionStore.getState().selected.map(Number);

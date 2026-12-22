@@ -1,7 +1,7 @@
 import { Check } from "@/components/Check";
 import { Section } from "@/components/Section";
 import ColorField from "@/modules/details/fields/ColorField";
-import type { TextData } from "@/model/annotations";
+import type { TextData } from "@/domain/canvas/annotations";
 import { FIELDSET, type ApplyText } from "./annotationShared";
 
 export function TextBoxSection({

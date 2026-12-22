@@ -1,14 +1,14 @@
-import type { History } from "../model/history";
+import type { History } from "@/domain/library/history";
 import type {
   Id,
   LibraryState,
   NewNode,
   PlacementMove,
   PlacementRect,
-} from "../model/library";
-import type { Crop, Rect } from "../model/space";
-import type { TagState } from "../model/tags";
-import type { ThumbMode } from "../model/thumbnailMode";
+} from "@/domain/library/library";
+import type { Crop, Rect } from "@/domain/canvas/space";
+import type { TagState } from "@/domain/library/tags";
+import type { ThumbMode } from "@/domain/settings/thumbnailMode";
 
 export type LibraryStore = {
   ready: boolean;

@@ -3,8 +3,8 @@ import {
   // VIOLATION: engine imports features. Move the focus store to stores/focus.ts.
   selectionCss,
   useFocusStore,
-} from "@/stores/focus";
-import { usePlainColorsStore } from "@/stores/plainColors";
+} from "@/stores/ui/focus";
+import { usePlainColorsStore } from "@/stores/settings/plainColors";
 
 /** The color of selection outlines and handles, and the flat override if there is one. */
 export function useSelectionColor() {

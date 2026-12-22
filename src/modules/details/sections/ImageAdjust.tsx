@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
-import type { Placement } from "@/model/library";
-import { useLibraryStore } from "@/stores/library";
+import type { Placement } from "@/domain/library/library";
+import { useLibraryStore } from "@/stores/library/library";
 import { cropFromEdges, edgesFromCrop, room, type Edges } from "./cropMath";
 import { NumberField } from "./NumberField";
 

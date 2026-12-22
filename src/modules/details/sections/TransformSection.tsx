@@ -5,9 +5,9 @@ import { NumField } from "@/components/NumField";
 import { Button } from "@/components/ui/button";
 import { MIN_SIZE } from "@/engine/geometry/items";
 import { minimumRect } from "@/modules/editing/transform/transform";
-import type { Placement } from "@/model/library";
-import type { Rect } from "@/model/space";
-import { useLibraryStore } from "@/stores/library";
+import type { Placement } from "@/domain/library/library";
+import type { Rect } from "@/domain/canvas/space";
+import { useLibraryStore } from "@/stores/library/library";
 import { resizeAroundCenter } from "./resizeRect";
 
 /** Location, size and rotation of one item, for every kind of object. */

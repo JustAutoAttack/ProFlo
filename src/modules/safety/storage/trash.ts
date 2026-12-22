@@ -1,10 +1,10 @@
-import { tally, type Described } from "@/model/stats";
+import { tally, type Described } from "@/domain/library/stats";
 import {
   placementsIn,
   trashId,
   trashedPlacements,
   type LibraryState,
-} from "@/model/library";
+} from "@/domain/library/library";
 
 export type TrashStats = { items: number; bytes: number };
 

@@ -9,8 +9,8 @@ import {
   placementsIn,
   type LibraryObject,
   type Placement,
-} from "@/model/library";
-import { useNavigationStore } from "@/stores/navigation";
+} from "@/domain/library/library";
+import { useNavigationStore } from "@/stores/canvas/navigation";
 import type { Appearances, Library } from "./itemTypes";
 
 export function ItemActions({

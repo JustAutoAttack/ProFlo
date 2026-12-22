@@ -21,12 +21,10 @@ const above = (message, ...names) => ({
   message,
 });
 
-/** Folders inside the engine. */
-const inside = (message, ...names) => ({
+const insideEngine = (message, ...names) => ({
   group: names.flatMap((name) => [
-    `@/engine/${name}`,
-    `@/engine/${name}/**`,
-    `**/${name}/**`,
+    "@/engine/" + name,
+    "@/engine/" + name + "/**",
   ]),
   message,
 });
@@ -44,7 +42,7 @@ const NO_UP = above(
 );
 
 export default defineConfig([
-  globalIgnores(["dist", ".change_backup", "src-tauri", "scripts"]),
+  globalIgnores(["dist", "src-tauri", "scripts"]),
   js.configs.recommended,
   tseslint.configs.recommended,
   reactHooks.configs.flat.recommended,
@@ -74,7 +72,7 @@ export default defineConfig([
       "no-restricted-imports": restrict(
         TAURI,
         NO_UP,
-        inside(
+        insideEngine(
           "camera and geometry are the bottom of the engine. They must not import scene, viewport or canvas.",
           "scene",
           "viewport",
@@ -89,7 +87,7 @@ export default defineConfig([
       "no-restricted-imports": restrict(
         TAURI,
         NO_UP,
-        inside(
+        insideEngine(
           "scene must not import viewport or canvas.",
           "viewport",
           "canvas",
@@ -103,7 +101,7 @@ export default defineConfig([
       "no-restricted-imports": restrict(
         TAURI,
         NO_UP,
-        inside("viewport must not import canvas.", "canvas"),
+        insideEngine("viewport must not import canvas.", "canvas"),
       ),
     },
   },

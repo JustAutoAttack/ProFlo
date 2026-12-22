@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { samplePalette, type IconPalette } from "../model/iconAccent";
+import { samplePalette, type IconPalette } from "./iconAccent";
 import appIconUrl from "@/assets/icon.png?url";
 
 type IconPaletteStore = {

@@ -1,6 +1,6 @@
 import type { DockviewApi } from "dockview-react";
 import { IS_MAIN, scoped } from "@/ipc/windowLabel";
-import { loadJson, saveJson } from "@/stores/persisted";
+import { loadJson, saveJson } from "@/lib/persisted";
 
 const LAYOUT_KEY = "ui.dock-layout";
 

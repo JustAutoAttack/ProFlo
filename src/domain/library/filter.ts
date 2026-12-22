@@ -1,4 +1,4 @@
-import { parseText } from "./annotations";
+import { parseText } from "@/domain/canvas/annotations";
 import {
   trashId,
   type Id,

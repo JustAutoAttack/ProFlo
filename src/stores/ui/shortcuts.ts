@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { blockedReason } from "@/model/shortcuts/blocked";
+import { blockedReason } from "@/domain/shortcuts/blocked";
 import {
   DEFAULTS,
   DEFINITIONS,
@@ -9,7 +9,7 @@ import {
   formatCombo,
   isCombo,
   type ShortcutId,
-} from "@/model/shortcuts/registry";
+} from "@/domain/shortcuts/registry";
 
 const STORAGE_KEY = "proflo.shortcuts";
 

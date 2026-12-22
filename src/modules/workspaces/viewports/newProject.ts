@@ -1,4 +1,4 @@
-import { useDashboardStore } from "@/stores/dashboard";
+import { useDashboardStore } from "@/stores/workspace/dashboard";
 import { useLayoutsStore } from "../layouts/layoutsStore";
 import { resetDockLayout } from "../layouts/resetLayout";
 

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import * as ipc from "../ipc/settings";
+import * as ipc from "@/ipc/settings";
 import {
   DEFAULT_SETTINGS,
   THEMES,
@@ -8,7 +8,7 @@ import {
   splitSettings,
   type Settings,
   type ThemeChoice,
-} from "../model/settings";
+} from "@/domain/settings/settings";
 
 /** The theme is also kept here, so the first paint can use it before the database answers. */
 const THEME_CACHE = "proflo-theme";
