@@ -220,9 +220,30 @@ export function useZoomNavigation(
         path = [...path, hit.spaceId];
       }
 
+      // Rebase an active move drag after wheel zoom. Without this, the next
+      // pointer event compares coordinates from two different camera transforms
+      // and the selected objects jump.
+      const activeDrag = dragRef.current;
+      const stayedInSameSpace =
+        path.length === current.path.length &&
+        path.every((id, index) => id === current.path[index]);
+      if (stayedInSameSpace && activeDrag?.mode === "move") {
+        activeDrag.origins = { ...activeDrag.rects };
+        activeDrag.start = screenToWorld(camera, activeDrag.screen);
+      }
+
       commit({ path, camera });
     },
-    [commit, exitSpace, showPressure, store, navRef, sizeRef, modsHeld],
+    [
+      commit,
+      exitSpace,
+      showPressure,
+      store,
+      navRef,
+      sizeRef,
+      dragRef,
+      modsHeld,
+    ],
   );
 
   /** Zooms all the way out to the home view, staying in the current space. */

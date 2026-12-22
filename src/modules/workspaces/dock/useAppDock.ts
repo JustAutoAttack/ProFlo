@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { DockviewApi, DockviewReadyEvent } from "dockview-react";
 import { useSessionStore } from "@/stores/canvas/session";
 import { useCanvasStore } from "@/stores/canvas/canvas";
+import { useSelectionStore } from "@/stores/canvas/selection";
 import { layoutState } from "../layouts/layoutState";
 import { useLayoutsStore } from "../layouts/layoutsStore";
 import { setResetHandler } from "../layouts/resetLayout";
@@ -74,17 +75,19 @@ export function useAppDock() {
     setDockGetter(() => dockRef.current);
 
     const saved = savedLayout.current;
+    let restored = false;
     if (saved) {
       try {
         dock.fromJSON(saved as Parameters<DockviewApi["fromJSON"]>[0]);
+        restored = true;
       } catch {
         // A layout from an older version: start fresh
         dock.clear();
       }
     }
-    if (!dock.panels.some((panel) => baseId(panel.id) === "canvas")) {
+    if (!restored) {
       openPanel(dock, "canvas");
-      if (!saved) buildDefaultLayout(dock);
+      buildDefaultLayout(dock);
     }
 
     applyCollapse(dock);
@@ -106,6 +109,10 @@ export function useAppDock() {
       if (layoutState.switching) return;
       if (panel.id === "canvas" || panel.id.startsWith("canvas-")) {
         useSessionStore.getState().dropViewport(panel.id);
+      }
+      // With no canvas left, nothing should stay selected out of sight
+      if (!dock.panels.some((other) => baseId(other.id) === "canvas")) {
+        useSelectionStore.getState().setSelected([]);
       }
     });
     dock.onDidLayoutChange(() => {

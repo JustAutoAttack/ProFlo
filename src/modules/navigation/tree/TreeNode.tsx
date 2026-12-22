@@ -19,7 +19,7 @@ import {
 import { useNavigationStore } from "@/stores/canvas/navigation";
 import { beginDragWatch, holds, useTreeDragStore } from "./dragFeedback";
 import { useFiltered } from "@/stores/library/filter";
-import { useSelectionStore } from "@/stores/canvas/selection";
+import { useSelectionStore, useSelectedIdSet } from "@/stores/canvas/selection";
 import { EMPTY_PATH, useCanvasStore } from "@/stores/canvas/canvas";
 import { TreeRenameInput } from "./TreeRenameInput";
 import type { TreeControls } from "./types";
@@ -36,6 +36,41 @@ type NodeProps = {
 
 /** The row last clicked without Shift, where a Shift-click range starts. */
 let rangeAnchor: string | null = null;
+
+const copyCountCache = new WeakMap<LibraryState, Map<Id, number>>();
+function appearanceCount(library: LibraryState, objectId: Id): number {
+  let map = copyCountCache.get(library);
+  if (!map) {
+    map = new Map();
+    copyCountCache.set(library, map);
+  }
+  let count = map.get(objectId);
+  if (count === undefined) {
+    count = appearancesOf(library, objectId).length;
+    map.set(objectId, count);
+  }
+  return count;
+}
+
+// perf: cache per-selection group membership so each tree node does not
+// re-scan the whole selection. WeakMap keyed on the Set instance.
+const groupMembershipCache = new WeakMap<Set<string>, Map<number, number>>();
+function hasGroupmateSelected(
+  selectedSet: Set<string>,
+  library: LibraryState,
+  group: number,
+): boolean {
+  let counts = groupMembershipCache.get(selectedSet);
+  if (!counts) {
+    counts = new Map();
+    for (const id of selectedSet) {
+      const g = library.placements[Number(id)]?.group;
+      if (g != null) counts.set(g, (counts.get(g) ?? 0) + 1);
+    }
+    groupMembershipCache.set(selectedSet, counts);
+  }
+  return (counts.get(group) ?? 0) > 0;
+}
 
 function selectRow(event: React.MouseEvent<HTMLElement>, id: string) {
   const store = useSelectionStore.getState();
@@ -77,19 +112,18 @@ export function TreeNode({
   toggle,
   ctl,
 }: NodeProps) {
-  const selected = useSelectionStore((state) =>
-    state.selected.includes(String(placementId)),
+  // perf: one memoized Set for the whole tree instead of an O(selection)
+  // scan per node per selection change.
+  const selectedSet = useSelectedIdSet(
+    useSelectionStore((state) => state.selected),
   );
+  const selected = selectedSet.has(String(placementId));
   // Another member of a group that has something selected in it
-  const groupmate = useSelectionStore((state) => {
-    const group = library.placements[placementId]?.group;
-    if (group == null || state.selected.includes(String(placementId))) {
-      return false;
-    }
-    return state.selected.some(
-      (id) => library.placements[Number(id)]?.group === group,
-    );
-  });
+  const placementGroup = library.placements[placementId]?.group;
+  const groupmate =
+    placementGroup != null && !selected
+      ? hasGroupmateSelected(selectedSet, library, placementGroup)
+      : false;
   const drag = useTreeDragStore((state) => (state.active ? state : null));
   // On the path of the canvas that was used last: the branch being viewed
   const objectId = library.placements[placementId]?.object;
@@ -105,7 +139,8 @@ export function TreeNode({
   if (!placement || !object) return null;
 
   const isSpace = object.kind === "space";
-  const copies = appearancesOf(library, object.id).length;
+  // perf: appearancesOf walks all placements; cache the count per library
+  const copies = appearanceCount(library, object.id);
   const linked = isLinkPlacement(library, placementId);
   // Guards against loops once links exist
   const looped = path.includes(object.id);

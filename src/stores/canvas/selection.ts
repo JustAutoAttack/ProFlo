@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { create } from "zustand";
 
 type SelectionStore = {
@@ -13,7 +14,13 @@ type SelectionStore = {
 export const useSelectionStore = create<SelectionStore>()((set) => ({
   selected: [],
   space: 1,
-  setSelected: (selected) => set({ selected }),
+  setSelected: (selected) =>
+    set((state) =>
+      state.selected.length === selected.length &&
+      state.selected.every((id, i) => id === selected[i])
+        ? state
+        : { selected },
+    ),
   setSpace: (space, keep = false) =>
     set((state) =>
       state.space === space
@@ -21,3 +28,8 @@ export const useSelectionStore = create<SelectionStore>()((set) => ({
         : { space, selected: keep ? state.selected : [] },
     ),
 }));
+
+/** Memoized Set of the selected ids, for O(1) membership in render paths. */
+export function useSelectedIdSet(selected: string[]): Set<string> {
+  return useMemo(() => new Set(selected), [selected]);
+}

@@ -19,9 +19,11 @@ describe("scaleGroup", () => {
     expect(next.b).toEqual({ x: 350, y: 150, width: 50, height: 50 });
   });
 
-  it("stops at the minimum size", () => {
+  it("stops when the whole selection reaches the minimum size", () => {
     const next = scaleGroup(origins, box, "se", { x: -999, y: -999 }, 0, 20);
-    expect(next.a.width).toBe(20);
+    // The box's longer side ends at 20, so single items can be smaller
+    expect(next.b.x + next.b.width - next.a.x).toBeCloseTo(20);
+    expect(next.a.width).toBeCloseTo(5);
   });
 });
 

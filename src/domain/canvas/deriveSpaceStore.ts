@@ -44,6 +44,20 @@ function spaceBounds(items: SpaceItem[], thumbWidth = 1): Rect {
   };
 }
 
+/*
+ * applyEdits keeps the identity of everything it did not change. These caches carry that
+ * through, so an edit only rebuilds the items and spaces it touched.
+ */
+const itemCache = new WeakMap<
+  Placement,
+  { target: LibraryObject; assets: Record<string, ImageAsset>; item: SpaceItem }
+>();
+
+const spaceCache = new WeakMap<
+  LibraryObject,
+  { sources: unknown[]; space: Space }
+>();
+
 function deriveSpace(
   object: LibraryObject,
   placements: Placement[],
@@ -55,6 +69,13 @@ function deriveSpace(
   for (const placement of placements) {
     const target = library.objects[placement.object];
     if (!target) continue;
+
+    const known = itemCache.get(placement);
+    if (known && known.target === target && known.assets === assets) {
+      items.push(known.item);
+      continue;
+    }
+    const before = items.length;
 
     const thumb = { x: 0, y: 0, width: 1, height: 1 };
     const group = placement.group ?? null;
@@ -105,6 +126,10 @@ function deriveSpace(
         group,
       });
     }
+
+    if (items.length > before) {
+      itemCache.set(placement, { target, assets, item: items[before] });
+    }
   }
 
   // Thumbnail: made the way the space asks (auto-arranged, chosen images, or as laid out)
@@ -112,12 +137,14 @@ function deriveSpace(
     object.kind === "space" ? resolveThumbMode(object.thumbMode) : "arrange";
 
   // Chosen library images replace the generated preview
+  // An empty list means "Use images" with none chosen; undefined means another mode
   const mosaic =
     object.kind === "space" && mode === "images"
       ? (object.thumbItems ?? []).filter((id) => assets[id])
-      : [];
+      : undefined;
 
-  const packed = layoutThumbnail(items, mosaic.length > 0 ? "preserve" : mode);
+  // Behind chosen images, the contents unfold from their real layout
+  const packed = layoutThumbnail(items, mosaic ? "preserve" : mode);
 
   items.forEach((item, i) => {
     item.thumb = packed.rects[i];
@@ -130,7 +157,7 @@ function deriveSpace(
           ...(object.background ? { background: object.background } : {}),
           ...(object.border ? { border: object.border } : {}),
           ...(object.cover ? { cover: object.cover } : {}),
-          ...(mosaic.length > 0 ? { mosaic } : {}),
+          ...(mosaic ? { mosaic } : {}),
         }
       : {};
 
@@ -181,12 +208,27 @@ export function deriveSpaceStore(
   for (const object of Object.values(library.objects)) {
     if (object.kind !== "space" || object.trash) continue;
 
-    spaces[String(object.id)] = deriveSpace(
-      object,
-      bySpace.get(object.id) ?? [],
-      library,
-      assets,
-    );
+    const placements = bySpace.get(object.id) ?? [];
+
+    // Everything a space is built from. All the same means the same space, and no new layout.
+    const sources: unknown[] = [assets];
+    for (const placement of placements) {
+      sources.push(placement, library.objects[placement.object]);
+    }
+
+    let cached = spaceCache.get(object);
+    if (
+      !cached ||
+      cached.sources.length !== sources.length ||
+      !cached.sources.every((source, i) => source === sources[i])
+    ) {
+      cached = {
+        sources,
+        space: deriveSpace(object, placements, library, assets),
+      };
+      spaceCache.set(object, cached);
+    }
+    spaces[String(object.id)] = cached.space;
   }
 
   return { rootId: String(rootId), spaces, assets };

@@ -39,7 +39,7 @@ export default function Breadcrumbs({ canvasId }: { canvasId: string }) {
       {shown.map((crumb, position) => {
         const last = position === shown.length - 1;
         return (
-          <Fragment key={crumb === "gap" ? "gap" : crumb.id}>
+          <Fragment key={crumb === "gap" ? "gap" : crumb.index}>
             {position > 0 && (
               <ChevronRight className="text-muted-foreground size-3 shrink-0" />
             )}

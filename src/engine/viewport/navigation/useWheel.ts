@@ -9,40 +9,104 @@ export function useWheel(
   base: ViewportBase,
   applyZoom: (anchor: Point, factor: number) => void,
 ) {
-  const { ref, navRef, transitioningRef, dragRef, cancelGlide, commit } = base;
+  const {
+    ref,
+    navRef,
+    transitioningRef,
+    dragRef,
+    cancelGlide,
+    commit,
+    setDrag,
+  } = base;
 
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
 
-    // Added by hand because React's onWheel cannot call preventDefault
+    let frame = 0;
+    let zoomFactor = 1;
+    let zoomAnchor: Point = { x: 0, y: 0 };
+    let panX = 0;
+    let panY = 0;
+
+    function flush() {
+      frame = 0;
+
+      if (zoomFactor !== 1) {
+        applyZoom(zoomAnchor, zoomFactor);
+        zoomFactor = 1;
+      }
+
+      if (panX !== 0 || panY !== 0) {
+        const current = navRef.current;
+        commit({
+          ...current,
+          camera: pan(current.camera, panX, panY),
+        });
+        panX = 0;
+        panY = 0;
+      }
+
+      // Scrolling during a move: let React see the dragged positions, so that
+      // off-screen culling does not use where the items started
+      if (dragRef.current) setDrag(dragRef.current.rects);
+    }
+
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(flush);
+    }
+
     function onWheel(event: WheelEvent) {
       if (fromOverlay(event.target)) return;
+
       event.preventDefault();
-      if (transitioningRef.current || dragRef.current) return;
+
+      if (
+        transitioningRef.current ||
+        (dragRef.current && dragRef.current.mode !== "move")
+      ) {
+        return;
+      }
+
       cancelGlide();
+
       const bounds = element!.getBoundingClientRect();
       const anchor = {
         x: event.clientX - bounds.left,
         y: event.clientY - bounds.top,
       };
+
       const { deltaX, deltaY, deltaMode, ctrlKey } = event;
 
       if (ctrlKey) {
-        // Trackpad pinch: smooth zoom
         const delta = Math.max(-25, Math.min(25, deltaY));
-        applyZoom(anchor, Math.exp(-delta * 0.01));
+        zoomFactor *= Math.exp(-delta * 0.01);
+        zoomAnchor = anchor;
       } else if (deltaMode !== 0 || (deltaX === 0 && Math.abs(deltaY) >= 50)) {
-        // Looks like a mouse wheel notch: one zoom step
-        applyZoom(anchor, deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP);
+        zoomFactor *= deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP;
+        zoomAnchor = anchor;
       } else {
-        // Trackpad two-finger scroll: pan
-        const current = navRef.current;
-        commit({ ...current, camera: pan(current.camera, -deltaX, -deltaY) });
+        panX -= deltaX;
+        panY -= deltaY;
       }
+
+      schedule();
     }
 
     element.addEventListener("wheel", onWheel, { passive: false });
-    return () => element.removeEventListener("wheel", onWheel);
-  }, [applyZoom, cancelGlide, commit, ref, navRef, transitioningRef, dragRef]);
+
+    return () => {
+      element.removeEventListener("wheel", onWheel);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [
+    applyZoom,
+    cancelGlide,
+    commit,
+    setDrag,
+    ref,
+    navRef,
+    transitioningRef,
+    dragRef,
+  ]);
 }

@@ -47,6 +47,7 @@ export function useImageImport(
   element: RefObject<HTMLDivElement | null>,
   navRef: RefObject<Nav>,
   sizeRef: RefObject<Size>,
+  canvasId: string,
 ) {
   const resolveTarget = useCallback(
     (screen: Point, intoFrames: boolean): Target => {
@@ -99,10 +100,10 @@ export function useImageImport(
     return { parent: space.id, at, size: (width / camera.zoom) * VIEW_SHARE };
   }, [store, navRef, sizeRef]);
 
-  useEffect(() => {
-    setImagePaste((paths) => run(paths, pasteTarget()));
-    return () => setImagePaste(null);
-  }, [run, pasteTarget]);
+  useEffect(
+    () => setImagePaste(canvasId, (paths) => run(paths, pasteTarget())),
+    [canvasId, run, pasteTarget],
+  );
 
   /** Dropped files import at once. A dropped folder is only imported after it is confirmed. */
   const importDrop = useCallback(

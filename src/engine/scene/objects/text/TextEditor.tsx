@@ -1,9 +1,10 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { TextItem } from "@/domain/canvas/space";
 import { useLibraryStore } from "@/stores/library/library";
 import type { Camera } from "@/engine/camera/camera";
 import { fitFontSize } from "./fitText";
 import { useDefaultColors } from "@/engine/scene/defaultColors";
+import { useTextDraftStore } from "@/stores/canvas/textDraft";
 
 type Props = {
   item: TextItem;
@@ -24,6 +25,14 @@ export function TextEditor({ item, camera, fresh, onClose }: Props) {
   const fontSize = text.autoFit
     ? fitFontSize({ ...text, text: value }, home.width, home.height)
     : text.size;
+
+  // Lets every drawing of this text follow the typing
+  useEffect(() => {
+    useTextDraftStore.setState({
+      draft: { object: item.objectId, placement: item.id, text: value },
+    });
+  }, [item.objectId, item.id, value]);
+  useEffect(() => () => useTextDraftStore.setState({ draft: null }), []);
 
   useLayoutEffect(() => {
     const element = ref.current;

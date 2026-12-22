@@ -1,14 +1,8 @@
 import type { PointerEvent } from "react";
 import { screenToWorld } from "@/engine/camera/camera";
 import { currentSpace, validPath } from "@/engine/camera/nav";
-import {
-  hitCorner,
-  hitHandle,
-  hitItem,
-  selectionBounds,
-} from "@/engine/geometry/items";
+import { hitHandle, hitItem, selectionBounds } from "@/engine/geometry/items";
 import type { Rect } from "@/domain/canvas/space";
-// VIOLATION: engine imports features. Move the shortcuts store to stores/.
 import { idForMouseEvent } from "@/stores/ui/shortcuts";
 import { getCanvasTool } from "@/stores/canvas/canvas";
 import type { ViewportController } from "@/engine/viewport/controller";
@@ -67,7 +61,6 @@ export function onPointerDown(
   cancelGlide();
   event.currentTarget.setPointerCapture(event.pointerId);
 
-  // Left button while Space is held, or with the Pan tool, pans
   if (spaceHeld.current || getCanvasTool(canvasId) === "pan") {
     lastPointer.current = { x: event.clientX, y: event.clientY };
     setGrabbing(true);
@@ -79,24 +72,28 @@ export function onPointerDown(
     x: event.clientX - bounds.left,
     y: event.clientY - bounds.top,
   };
+
   const current = navRef.current;
   const world = screenToWorld(current.camera, screen);
   const activeTool = getCanvasTool(canvasId);
+
   if (activeTool === "brush") {
-    const first = world;
-    brushRef.current = { points: [first] };
-    setLive([first]);
+    brushRef.current = { points: [world] };
+    setLive([world]);
     return;
   }
+
   if (activeTool === "text") {
     void actions.createText(world);
     return;
   }
+
   if (activeTool === "eraser") {
     eraseRef.current = new Set();
     eraseAt(c, world);
     return;
   }
+
   const spaceId = validPath(store, current.path).slice(-1)[0];
   const items = currentSpace(store, validPath(store, current.path)).items;
   const additive = event.ctrlKey || event.metaKey || event.shiftKey;
@@ -104,23 +101,29 @@ export function onPointerDown(
 
   const only =
     ids.length === 1 ? items.find((item) => item.id === ids[0]) : undefined;
+
   if (only && hitRotateKnob(only, world, current.camera.zoom)) {
     const turn = only.rotation ?? 0;
+
     rotateRef.current = {
       id: only.id,
       center: itemCenter(only),
       degrees: turn,
     };
+
     setRotPreview({ id: only.id, degrees: turn });
     return;
   }
+
   const grabbed = only
     ? hitHandle(only.home, unturn(world, only), current.camera.zoom)
     : null;
+
   if (only && grabbed) {
     dragRef.current = {
       mode: "resize",
       handle: grabbed,
+      turn: only.rotation ?? 0,
       start: world,
       origins: { [only.id]: only.home },
       rects: { [only.id]: only.home },
@@ -133,7 +136,17 @@ export function onPointerDown(
     return;
   }
 
-  const chosen = items.filter((item) => ids.includes(item.id));
+  const chosen: typeof items = [];
+
+  if (ids.length > 1) {
+    const idSet = new Set(ids);
+
+    for (const item of items) {
+      if (idSet.has(item.id)) chosen.push(item);
+      if (chosen.length === ids.length) break;
+    }
+  }
+
   if (chosen.length > 1) {
     const box = selectionBounds(
       chosen.map((item) => ({
@@ -141,14 +154,17 @@ export function onPointerDown(
         rotation: item.rotation ?? 0,
       })),
     );
-    const corner = hitCorner(box, world, current.camera.zoom);
-    if (corner) {
+
+    const handle = hitHandle(box, world, current.camera.zoom);
+
+    if (handle) {
       const origins = Object.fromEntries(
         chosen.map((item) => [item.id, item.home]),
       );
+
       dragRef.current = {
         mode: "resize",
-        handle: corner,
+        handle,
         box,
         start: world,
         origins,
@@ -164,23 +180,38 @@ export function onPointerDown(
   }
 
   const hit = hitItem(items, world);
+
   if (hit) {
     let next = ids;
+
     if (additive) {
       const members = withGroups(items, [hit.id]);
-      next = ids.includes(hit.id)
-        ? ids.filter((id) => !members.includes(id))
+      const memberSet = new Set(members);
+      const idSet2 = new Set(ids);
+
+      next = idSet2.has(hit.id)
+        ? ids.filter((id) => !memberSet.has(id))
         : [...new Set([...ids, ...members])];
+
       select(next);
+
       if (!next.includes(hit.id)) return;
     } else if (!ids.includes(hit.id)) {
       next = withGroups(items, [hit.id]);
       select(next);
     }
+
+    const nextSet = new Set(next);
     const origins: Record<string, Rect> = {};
+    const carried: typeof items = [];
+
     for (const item of items) {
-      if (next.includes(item.id)) origins[item.id] = item.home;
+      if (!nextSet.has(item.id)) continue;
+
+      origins[item.id] = item.home;
+      carried.push(item);
     }
+
     dragRef.current = {
       mode: "move",
       start: world,
@@ -188,18 +219,17 @@ export function onPointerDown(
       rects: origins,
       fromSpace: spaceId,
       space: spaceId,
-      carried: items.filter((item) => next.includes(item.id)),
+      carried,
       screen,
       suspended: false,
     };
+
     if (event.altKey && !additive) {
       linkRef.current = true;
       setLinking(true);
-      setCarry({
-        items: items.filter((item) => next.includes(item.id)),
-        from: spaceId,
-      });
+      setCarry({ items: carried, from: spaceId });
     }
+
     return;
   }
 

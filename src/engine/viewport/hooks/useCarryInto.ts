@@ -27,6 +27,8 @@ export function useCarryInto(base: ViewportBase) {
       hoverRef.current = { id: null, timer: 0 };
       setHoverId(null);
       dragging.suspended = true;
+      // Tell React where the items are, so releasing during the glide resets them
+      setDrag(dragging.rects);
 
       // The items keep their place and size on screen through the glide
       const before = navRef.current.camera;
