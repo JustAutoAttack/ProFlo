@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { Folder as Home } from "lucide-react";
-import { placementsIn, ROOT_ID, type Id } from "@/model/library";
-import { useDashboardStore } from "@/stores/dashboard";
-import { useLibraryStore } from "@/stores/library";
-import { useNavigationStore } from "@/stores/navigation";
-import { useSelectionStore } from "@/stores/selection";
-import { NO_ROWS, useTreeStore } from "@/stores/tree";
+import { placementsIn, ROOT_ID, type Id } from "@/domain/library/library";
+import { useDashboardStore } from "@/stores/workspace/dashboard";
+import { useLibraryStore } from "@/stores/library/library";
+import { useNavigationStore } from "@/stores/canvas/navigation";
+import { useSelectionStore } from "@/stores/canvas/selection";
+import { NO_ROWS, useTreeStore } from "@/modules/navigation/tree/tree";
 import { goHome, isInside, moveInto, newSpaceRect } from "./treeActions";
 import { TreeMenu } from "./TreeMenu";
 import { TreeNode } from "./TreeNode";
+import { useTreeLibrary } from "./useTreeLibrary";
 import type { MenuState, TreeControls } from "./types";
 
 export default function TreePanel({
@@ -16,7 +17,7 @@ export default function TreePanel({
 }: {
   panelId?: string;
 }) {
-  const library = useLibraryStore((state) => state.library);
+  const library = useTreeLibrary();
   const root = useDashboardStore((state) => state.project) ?? ROOT_ID;
   const selected = useSelectionStore((state) => state.selected);
   const atHome = useNavigationStore((state) => state.path.length < 2);
@@ -123,13 +124,21 @@ export default function TreePanel({
     },
   };
 
+  // The menu may copy or place things, so it needs current positions
   const target =
-    menu?.placement != null ? library.placements[menu.placement] : null;
+    menu?.placement != null
+      ? useLibraryStore.getState().library.placements[menu.placement]
+      : null;
   const targetObject = target ? library.objects[target.object] : null;
+  // perf: avoid Number()-mapping the whole selection twice
   const selectedPlacements = selected.map(Number);
-  const anyGrouped = selectedPlacements.some(
-    (id) => library.placements[id]?.group != null,
-  );
+  let anyGrouped = false;
+  for (const id of selectedPlacements) {
+    if (library.placements[id]?.group != null) {
+      anyGrouped = true;
+      break;
+    }
+  }
 
   function createSpace() {
     // Inside the right-clicked space, beside the right-clicked item, or in Home
@@ -144,7 +153,11 @@ export default function TreePanel({
     }
     void useLibraryStore
       .getState()
-      .createSpace(parent, "New space", newSpaceRect(library, parent));
+      .createSpace(
+        parent,
+        "New space",
+        newSpaceRect(useLibraryStore.getState().library, parent),
+      );
   }
 
   const homeTitle = library.objects[root]?.title ?? "Home";

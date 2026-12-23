@@ -8,10 +8,14 @@ import {
   FIXED,
   formatCombo,
   type ShortcutId,
-} from "@/model/shortcuts/registry";
-import { useShortcutStore } from "@/stores/shortcuts";
-import { UNLOCK_KEYS, unlockKeyName, type UnlockKey } from "@/model/settings";
-import { useSettingsStore } from "@/stores/settings";
+} from "@/domain/shortcuts/registry";
+import { useShortcutStore } from "@/stores/ui/shortcuts";
+import {
+  UNLOCK_KEYS,
+  unlockKeyName,
+  type UnlockKey,
+} from "@/domain/settings/settings";
+import { useSettingsStore } from "@/stores/settings/settings";
 import QuickSlotPicker from "../../quick-actions/QuickSlotPicker";
 import RadialOptions from "../../quick-actions/RadialOptions";
 import { settingProps } from "../matching";

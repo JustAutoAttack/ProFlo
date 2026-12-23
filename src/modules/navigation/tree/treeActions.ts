@@ -3,12 +3,12 @@ import {
   ROOT_ID,
   type Id,
   type LibraryState,
-} from "@/model/library";
-import { unionRect, type Rect } from "@/model/space";
-import { useLibraryStore } from "@/stores/library";
-import { useNavigationStore } from "@/stores/navigation";
-import { useSelectionStore } from "@/stores/selection";
-import { useTreeStore } from "@/stores/tree";
+} from "@/domain/library/library";
+import { unionRect, type Rect } from "@/domain/canvas/space";
+import { useLibraryStore } from "@/stores/library/library";
+import { useNavigationStore } from "@/stores/canvas/navigation";
+import { useSelectionStore } from "@/stores/canvas/selection";
+import { useTreeStore } from "@/modules/navigation/tree/tree";
 
 /** True if `candidate` is `ancestor` or sits anywhere inside it. */
 export function isInside(

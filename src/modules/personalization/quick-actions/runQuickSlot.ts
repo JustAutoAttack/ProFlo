@@ -1,13 +1,13 @@
-import { useBrushStore } from "@/stores/brush";
-import { setCanvasTool, useCanvasStore } from "@/stores/canvas";
-import { getCanvasHandle } from "@/stores/canvasHandles";
-import { useDashboardStore } from "@/stores/dashboard";
-import { useEraserStore } from "@/stores/eraser";
-import { pushEvent } from "@/stores/feed";
-import { useFocusStore } from "@/stores/focus";
-import { useLibraryStore } from "@/stores/library";
-import { useQuickSlots, type OpenTarget } from "@/stores/quickSlots";
-import { openTrash } from "@/stores/trashUi";
+import { useBrushStore } from "@/stores/canvas/brush";
+import { setCanvasTool, useCanvasStore } from "@/stores/canvas/canvas";
+import { getCanvasHandle } from "@/stores/canvas/canvasHandles";
+import { useDashboardStore } from "@/stores/workspace/dashboard";
+import { useEraserStore } from "@/stores/canvas/eraser";
+import { pushEvent } from "@/stores/ui/feed";
+import { useFocusStore } from "@/stores/ui/focus";
+import { useLibraryStore } from "@/stores/library/library";
+import { useQuickSlots, type OpenTarget } from "@/stores/ui/quickSlots";
+import { openTrash } from "@/stores/backup/trashUi";
 import {
   rotateSelection,
   scaleSelection,

@@ -1,5 +1,5 @@
 import type { Camera } from "./camera";
-import type { Rect } from "@/model/space";
+import type { Rect } from "@/domain/canvas/space";
 
 export type Size = { width: number; height: number };
 

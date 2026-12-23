@@ -1,4 +1,4 @@
-import { normalizeHex } from "@/model/color";
+import { normalizeHex } from "@/domain/settings/color";
 
 export type HexEdit =
   | { kind: "clear"; commit: boolean } // empty text: use the default

@@ -1,6 +1,9 @@
 import { Button } from "@/components/ui/button";
-import { type AccentChoice, type ThemeChoice } from "@/model/settings";
-import { useSettingsStore } from "@/stores/settings";
+import {
+  type AccentChoice,
+  type ThemeChoice,
+} from "@/domain/settings/settings";
+import { useSettingsStore } from "@/stores/settings/settings";
 import SettingRow from "../SettingRow";
 import Subsection from "../Subsection";
 import ColorChoice from "./ColorChoice";

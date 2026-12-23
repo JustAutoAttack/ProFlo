@@ -1,8 +1,10 @@
 import type { Point } from "@/engine/camera/camera";
 import type { HandleId } from "@/engine/geometry/items";
-import type { Rect, SpaceItem } from "@/model/space";
+import type { Rect, SpaceItem } from "@/domain/canvas/space";
 
 export type DragState = {
+  /** Rotation of the single item being resized (0 for move/group). */
+  turn?: number;
   mode: "move" | "resize";
   /** Which handle a resize started from. */
   handle?: HandleId;

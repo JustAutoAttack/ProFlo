@@ -1,8 +1,8 @@
 import { Label } from "@/components/Label";
 import { Section } from "@/components/Section";
 import ColorField from "@/modules/details/fields/ColorField";
-import { parseDrawing } from "@/model/annotations";
-import { useLibraryStore } from "@/stores/library";
+import { parseDrawing } from "@/domain/canvas/annotations";
+import { useLibraryStore } from "@/stores/library/library";
 import { patchStrokes } from "./annotationEdits";
 import { FIELDSET, type Annotation } from "./annotationShared";
 

@@ -8,9 +8,9 @@ import {
   onBackupProgress,
   onBackupStarted,
 } from "@/ipc/backup";
-import { useBackupUiStore } from "@/stores/backupUi";
-import { useDashboardStore } from "@/stores/dashboard";
-import { pushEvent } from "@/stores/feed";
+import { useBackupUiStore } from "@/stores/backup/backupUi";
+import { useDashboardStore } from "@/stores/workspace/dashboard";
+import { pushEvent } from "@/stores/ui/feed";
 import {
   askImportProject,
   isProjectFile,

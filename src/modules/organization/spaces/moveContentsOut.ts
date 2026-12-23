@@ -1,6 +1,6 @@
-import { placementsIn, type Id } from "@/model/library";
-import { useLibraryStore } from "@/stores/library";
-import { useSelectionStore } from "@/stores/selection";
+import { placementsIn, type Id } from "@/domain/library/library";
+import { useLibraryStore } from "@/stores/library/library";
+import { useSelectionStore } from "@/stores/canvas/selection";
 
 /**
  * Moves everything a space holds out into the space around it, where the space was, and

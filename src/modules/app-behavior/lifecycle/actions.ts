@@ -3,7 +3,7 @@ import {
   openLogsFolder,
   setRunOnStartup,
 } from "@/ipc/lifecycle";
-import { pushEvent } from "@/stores/feed";
+import { pushEvent } from "@/stores/ui/feed";
 
 export async function copyDiagnostics(): Promise<void> {
   try {

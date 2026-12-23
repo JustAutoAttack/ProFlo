@@ -5,21 +5,21 @@ import {
   describeSlot,
   type DescribeContext,
 } from "@/modules/personalization/quick-actions/quickSlotModel";
-import { useBrushStore } from "@/stores/brush";
-import { useLibraryStore } from "@/stores/library";
+import { useBrushStore } from "@/stores/canvas/brush";
+import { useLibraryStore } from "@/stores/library/library";
 import {
   QUICK_SLOTS,
   useQuickSlots,
   type SlotAction,
-} from "@/stores/quickSlots";
+} from "@/stores/ui/quickSlots";
 import { runQuickSlot } from "./runQuickSlot";
 import {
   RADIAL_SIZES,
   buttonMask,
   pointer,
   useRadialStore,
-} from "@/stores/radial";
-import { useCanvasStore } from "@/stores/canvas";
+} from "@/stores/ui/radial";
+import { useCanvasStore } from "@/stores/canvas/canvas";
 
 /** Releasing this close to the centre chooses nothing. */
 const DEAD = 28;

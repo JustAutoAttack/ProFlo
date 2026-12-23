@@ -1,26 +1,70 @@
 import { selectionBounds } from "@/engine/geometry/items";
-import type { Camera } from "@/engine/camera/camera";
-import { currentSpace, validPath, type Nav } from "@/engine/camera/nav";
+import { currentSpace, validPath } from "@/engine/camera/nav";
 import type { Size } from "@/engine/camera/rebase";
 import { zoomFloorFor } from "@/engine/camera/zoomLimits";
-import { isLinkPlacement } from "@/model/library";
+import { isLinkPlacement } from "@/domain/library/library";
 import {
   unionRect,
   type Rect,
   type SpaceItem,
   type SpaceStore,
-} from "@/model/space";
-import type { useLibraryStore } from "@/stores/library";
+} from "@/domain/canvas/space";
+import type { useLibraryStore } from "@/stores/library/library";
 
 type Library = ReturnType<typeof useLibraryStore.getState>["library"];
 
+const linkCache = new WeakMap<Library, Map<number, boolean>>();
+
+function isLinked(library: Library, id: number): boolean {
+  let known = linkCache.get(library);
+  if (!known) linkCache.set(library, (known = new Map()));
+
+  let linked = known.get(id);
+  if (linked === undefined) {
+    known.set(id, (linked = isLinkPlacement(library, id)));
+  }
+  return linked;
+}
+
+type SpaceDerived = {
+  linkedIds: Set<string>;
+  groupMembers: Map<number, string[]>;
+};
+
+const derivedCache = new WeakMap<Library, WeakMap<SpaceItem[], SpaceDerived>>();
+
+function deriveFor(library: Library, items: SpaceItem[]): SpaceDerived {
+  let byItems = derivedCache.get(library);
+  if (!byItems) derivedCache.set(library, (byItems = new WeakMap()));
+
+  const cached = byItems.get(items);
+  if (cached) return cached;
+
+  const linkedIds = new Set<string>();
+  const groupMembers = new Map<number, string[]>();
+
+  for (const item of items) {
+    if (isLinked(library, Number(item.id))) linkedIds.add(item.id);
+
+    if (item.group != null) {
+      const list = groupMembers.get(item.group);
+      if (list) list.push(item.id);
+      else groupMembers.set(item.group, [item.id]);
+    }
+  }
+
+  const derived = { linkedIds, groupMembers };
+  byItems.set(items, derived);
+  return derived;
+}
+
 export interface SceneInput {
   store: SpaceStore;
-  nav: Nav;
+  /** Space ids from the root down to the one being viewed. */
+  path: string[];
   size: Size;
   library: Library;
   selected: string[];
-  /** Alt-drag link in progress: items stay at home. */
   linking: boolean;
   drag: Record<string, Rect> | null;
   rotPreview: { id: string; degrees: number } | null;
@@ -31,7 +75,7 @@ export interface SceneInput {
 export function computeScene(input: SceneInput) {
   const {
     store,
-    nav,
+    path: navPath,
     size,
     library,
     selected,
@@ -41,11 +85,8 @@ export function computeScene(input: SceneInput) {
     editing,
   } = input;
 
-  // Only the current space is drawn: its own loose items and its child frames.
-  // Its parent and siblings do not exist from in here.
-  const path = validPath(store, nav.path);
+  const path = validPath(store, navPath);
   const space = currentSpace(store, path);
-  const camera: Camera = nav.camera;
   const zoomFloor = size.width > 0 ? zoomFloorFor(store, path, size) : 1;
 
   const rotOf = (item: SpaceItem) =>
@@ -57,68 +98,91 @@ export function computeScene(input: SceneInput) {
           ...space,
           items: space.items.map((item) => {
             let next = item;
+
             if (rotPreview && item.id === rotPreview.id) {
               next = { ...next, rotation: rotPreview.degrees };
             }
+
             if (editing && item.id === editing.id && next.kind === "text") {
               next = { ...next, text: { ...next.text, text: "" } };
             }
+
             return next;
           }),
         }
       : space;
 
-  const linked = new Set(
-    space.items
-      .filter((item) => isLinkPlacement(library, Number(item.id)))
-      .map((item) => item.id),
-  );
+  const derived = deriveFor(library, space.items);
+  const linked = derived.linkedIds;
 
-  const rects = space.items.map((item) =>
-    linking ? item.home : (drag?.[item.id] ?? item.home),
-  );
+  const dragIds = drag && !linking ? Object.keys(drag) : [];
+  const moved = dragIds.length > 0 ? new Set(dragIds) : null;
+  const chosen = new Set(selected);
 
+  const rects: Rect[] = [];
   const groupRects = new Map<number, Rect[]>();
-  space.items.forEach((item, i) => {
-    if (item.group == null) return;
-    const list = groupRects.get(item.group) ?? [];
-    list.push(rects[i]);
-    groupRects.set(item.group, list);
-  });
+  const groupRectIds = new Map<number, string[]>();
+  const selectedItems: SpaceItem[] = [];
+  const selectedRects: Rect[] = [];
+  const selectionParts: { rect: Rect; rotation: number }[] = [];
 
-  const selectedItems = space.items.filter((item) =>
-    selected.includes(item.id),
-  );
-  const handleIndex =
-    selectedItems.length === 1
-      ? space.items.findIndex((item) => item.id === selectedItems[0].id)
-      : -1;
+  let handleIndex = -1;
+
+  // Build rectangles, group outlines, and selection data in one pass.
+  for (let i = 0; i < space.items.length; i++) {
+    const item = space.items[i];
+
+    const rect = moved?.has(item.id) && drag ? drag[item.id] : item.home;
+
+    rects.push(rect);
+
+    if (item.group != null && (!moved || moved.has(item.id))) {
+      const list = groupRects.get(item.group);
+      const ids = groupRectIds.get(item.group);
+
+      if (list) {
+        list.push(rect);
+        ids!.push(item.id);
+      } else {
+        groupRects.set(item.group, [rect]);
+        groupRectIds.set(item.group, [item.id]);
+      }
+    }
+
+    if (chosen.has(item.id)) {
+      selectedItems.push(item);
+      selectedRects.push(rect);
+      selectionParts.push({
+        rect,
+        rotation: rotOf(item),
+      });
+
+      if (selectedItems.length === 1) {
+        handleIndex = i;
+      }
+    }
+  }
+
+  if (selectedItems.length !== 1) {
+    handleIndex = -1;
+  }
 
   const groupBox =
-    selectedItems.length > 1
-      ? selectionBounds(
-          space.items.flatMap((item, i) =>
-            selected.includes(item.id)
-              ? [{ rect: rects[i], rotation: rotOf(item) }]
-              : [],
-          ),
-        )
-      : null;
+    selectedItems.length > 1 ? selectionBounds(selectionParts) : null;
 
   return {
     groupBox,
     path,
     space,
-    camera,
     zoomFloor,
     rotOf,
     shown,
     linked,
     rects,
     groupRects,
+    groupRectIds,
     selectedItems,
     handleIndex,
-    /** Used by the group outlines. */
     unionRect,
   };
 }

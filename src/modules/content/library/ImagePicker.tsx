@@ -9,9 +9,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { addLibraryImages } from "@/ipc/assets";
-import { useAssetStore } from "@/stores/assets";
-import { pushEvent } from "@/stores/feed";
-import { useImagePicker } from "@/stores/imagePicker";
+import { useAssetStore } from "@/stores/library/assets";
+import { pushEvent } from "@/stores/ui/feed";
+import { useImagePicker } from "@/stores/ui/imagePicker";
 
 /** Choose images already in the library, or import new ones into it. */
 export default function ImagePicker() {

@@ -4,15 +4,16 @@ import {
   ROOT_ID,
   type Id,
   type LibraryState,
-} from "@/model/library";
-import { useLibraryStore } from "@/stores/library";
-import { useNavigationStore } from "@/stores/navigation";
-import { useSelectionStore } from "@/stores/selection";
+} from "@/domain/library/library";
+import { useLibraryStore } from "@/stores/library/library";
+import { useNavigationStore } from "@/stores/canvas/navigation";
+import { useSelectionStore } from "@/stores/canvas/selection";
+import { pushEvent } from "@/stores/ui/feed";
 
-/** The chain of spaces from Home to `target` by the shortest route, or null if it is in the Trash. */
-function routeTo(library: LibraryState, target: Id): Id[] | null {
-  const queue: Id[][] = [[ROOT_ID]];
-  const seen = new Set<Id>([ROOT_ID]);
+/** The shortest chain of spaces from `start` to `target`, or null if it cannot be reached. */
+function routeTo(library: LibraryState, start: Id, target: Id): Id[] | null {
+  const queue: Id[][] = [[start]];
+  const seen = new Set<Id>([start]);
   while (queue.length > 0) {
     const route = queue.shift()!;
     const here = route[route.length - 1];
@@ -34,8 +35,13 @@ export function goToPlacement(placement: Id) {
   const { library } = useLibraryStore.getState();
   const found = library.placements[placement];
   if (!found) return;
-  const route = routeTo(library, found.space);
-  if (!route) return;
+  // The canvas only accepts paths that begin at its own root, the open project
+  const start = useNavigationStore.getState().path[0] ?? ROOT_ID;
+  const route = routeTo(library, start, found.space);
+  if (!route) {
+    pushEvent("That item is not in this project", "info");
+    return;
+  }
   useNavigationStore.getState().goToPath(route);
   // Entering another space clears the selection once the canvas settles, so select after it
   window.setTimeout(

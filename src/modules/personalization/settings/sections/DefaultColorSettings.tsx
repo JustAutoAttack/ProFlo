@@ -1,4 +1,4 @@
-import { useSettingsStore } from "@/stores/settings";
+import { useSettingsStore } from "@/stores/settings/settings";
 import SettingRow from "../SettingRow";
 import Subsection from "../Subsection";
 import ColorChoice from "./ColorChoice";

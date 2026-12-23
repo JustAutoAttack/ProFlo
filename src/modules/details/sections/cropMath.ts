@@ -1,4 +1,4 @@
-import type { Placement } from "@/model/library";
+import type { Placement } from "@/domain/library/library";
 
 export type Crop = NonNullable<Placement["crop"]>;
 export type Edges = {

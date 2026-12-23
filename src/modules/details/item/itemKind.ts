@@ -1,4 +1,4 @@
-import { ROOT_ID, type LibraryObject } from "@/model/library";
+import { ROOT_ID, type LibraryObject } from "@/domain/library/library";
 
 export type ItemKind = "home" | "space" | "text" | "drawing" | "image";
 

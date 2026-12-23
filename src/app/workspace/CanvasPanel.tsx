@@ -6,7 +6,7 @@ import Breadcrumbs from "@/modules/navigation/breadcrumbs/Breadcrumbs";
 import RadialMenu from "@/modules/personalization/quick-actions/RadialMenu";
 import Toolbar from "@/modules/canvas/toolbar/Toolbar";
 import { useGroupCollapsed } from "@/modules/workspaces";
-import { useCanvasStore } from "@/stores/canvas";
+import { useCanvasStore } from "@/stores/canvas/canvas";
 
 // Module-level, so the slot components keep one identity and never remount between renders.
 const SLOTS: ViewportSlots = { ContextMenu: ViewportContextMenu };

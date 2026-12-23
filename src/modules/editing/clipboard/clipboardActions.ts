@@ -1,10 +1,11 @@
 import { clearSystemClipboard } from "@/ipc/assets";
-import type { Id, Placement } from "@/model/library";
-import { useClipboardStore } from "@/stores/clipboard";
-import { cursor } from "@/stores/cursor";
-import { pushEvent } from "@/stores/feed";
-import { noteNext, useLibraryStore } from "@/stores/library";
-import { useSelectionStore } from "@/stores/selection";
+import type { Id, Placement } from "@/domain/library/library";
+import { useClipboardStore } from "@/stores/canvas/clipboard";
+import { useCanvasStore } from "@/stores/canvas/canvas";
+import { cursor } from "@/stores/canvas/cursor";
+import { pushEvent } from "@/stores/ui/feed";
+import { noteNext, useLibraryStore } from "@/stores/library/library";
+import { useSelectionStore } from "@/stores/canvas/selection";
 import {
   byStacking,
   items,
@@ -30,7 +31,9 @@ function clipped(): Placement[] {
 /** Where a paste lands: an explicit space, a point, the pointer over the canvas, or the current space. */
 function destination(into?: Id, at?: Point): { target: Id; at: Point | null } {
   if (into !== undefined) return { target: into, at: at ?? null };
-  const current = useSelectionStore.getState().space;
+  const { active, paths } = useCanvasStore.getState();
+  const current =
+    paths[active]?.slice(-1)[0] ?? useSelectionStore.getState().space;
   if (at) return { target: current, at };
   if (cursor.space !== null && cursor.world) {
     return { target: cursor.space, at: cursor.world };
@@ -63,6 +66,7 @@ export function cutSelection() {
 export async function pasteClipboard(into?: Id, at?: Point) {
   const { mode } = useClipboardStore.getState();
   if (!mode) return;
+  if (into === undefined && useCanvasStore.getState().ids.length === 0) return;
   const sources = clipped();
   if (sources.length === 0) {
     useClipboardStore.getState().clear();
@@ -119,6 +123,7 @@ export async function pasteClipboard(into?: Id, at?: Point) {
 export async function pasteAsLink(into?: Id, at?: Point) {
   const sources = clipped();
   if (sources.length === 0) return;
+  if (into === undefined && useCanvasStore.getState().ids.length === 0) return;
   const { target, at: where } = destination(into, at);
   const store = useLibraryStore.getState();
   const rects = layoutRight(

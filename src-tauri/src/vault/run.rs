@@ -15,8 +15,8 @@ use super::prune::{self, Incoming, Limits, Room};
 use super::snapshot::{self, SnapshotData};
 use super::store::{self, Marker, Vault};
 use super::{Kind, file_name, pool};
-use crate::autobackup::{self, Plan};
-use crate::backup::PortableSettings;
+use crate::app::autobackup::{self, Plan};
+use crate::files::backup::PortableSettings;
 use crate::ipc::backup::{
     Gathered, app_settings, assets_dir, backup_folder, default_folder, gather, now,
 };
@@ -72,7 +72,7 @@ fn label(kind: Kind) -> &'static str {
 
 /// The portable settings as the snapshot stores them: one opaque JSON blob.
 fn portable_blob(settings: &PortableSettings) -> String {
-    crate::backup::portable_blob(&settings.app)
+    crate::files::backup::portable_blob(&settings.app)
 }
 
 /// Writes a new snapshot of the library into the Vault, with its images in the pool, then
@@ -266,7 +266,7 @@ fn prune_after(vault: &Vault, plan: &Plan) {
 /// recorded as the "last backup". Pruning then applies the safety copies' own retention.
 pub fn safety_copy(
     app: &AppHandle,
-    library: &crate::edits::Library<crate::storage::SqliteStorage>,
+    library: &crate::domain::edits::Library<crate::storage::SqliteStorage>,
     kind: Kind,
 ) -> Result<PathBuf, String> {
     debug_assert!(kind.is_safety());

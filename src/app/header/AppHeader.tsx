@@ -16,8 +16,8 @@ import { useChangelogDialog } from "@/modules/personalization/changelog/changelo
 import WindowControls from "@/modules/app-behavior/window/WindowControls";
 import type { NewPanelKind } from "@/modules/workspaces";
 import { LayoutsMenu, PanelsMenu } from "@/modules/workspaces/ui";
-import { useDashboardStore } from "@/stores/dashboard";
-import { useFilterStore } from "@/stores/filter";
+import { useDashboardStore } from "@/stores/workspace/dashboard";
+import { useFilterStore } from "@/stores/library/filter";
 import { isMac } from "../platform";
 
 interface AppHeaderProps {

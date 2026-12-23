@@ -6,10 +6,13 @@ import { Button } from "@/components/ui/button";
 import Notices from "@/modules/personalization/notices/Notices";
 import WindowControls from "@/modules/app-behavior/window/WindowControls";
 import { chooseBackupFolder, defaultBackupFolder } from "@/ipc/backup";
-import { AUTO_BACKUP_MINUTES, MAX_PROFILE_NAME } from "@/model/settings";
-import { useDashboardStore } from "@/stores/dashboard";
-import { pushEvent } from "@/stores/feed";
-import { useSettingsStore } from "@/stores/settings";
+import {
+  AUTO_BACKUP_MINUTES,
+  MAX_PROFILE_NAME,
+} from "@/domain/settings/settings";
+import { useDashboardStore } from "@/stores/workspace/dashboard";
+import { pushEvent } from "@/stores/ui/feed";
+import { useSettingsStore } from "@/stores/settings/settings";
 import { applyRunOnStartup } from "../../app-behavior/lifecycle/actions";
 import appIcon from "@/assets/icon.png";
 

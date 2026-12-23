@@ -1,5 +1,5 @@
 import { fitFontSize } from "@/engine/scene/objects/text/fitText";
-import { parseDrawing, type TextData } from "@/model/annotations";
+import { parseDrawing, type TextData } from "@/domain/canvas/annotations";
 
 export type DrawingData = ReturnType<typeof parseDrawing>;
 

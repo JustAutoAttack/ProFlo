@@ -1,5 +1,5 @@
 import { formatBytes } from "@/lib/format";
-import type { StorageSlice } from "@/model/storage";
+import type { StorageSlice } from "@/modules/safety/storage/storage";
 import { STORAGE_BAR, STORAGE_LABEL } from "./kinds";
 
 /** Everything stored, as one bar split by kind. */

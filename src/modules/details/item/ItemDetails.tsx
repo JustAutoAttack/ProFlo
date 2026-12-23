@@ -9,17 +9,17 @@ import { ImageAdjust } from "@/modules/details/sections/ImageAdjust";
 import { SpaceAppearance } from "@/modules/details/sections/SpaceAppearance";
 import { TagsSection } from "@/modules/details/sections/TagsSection";
 import { TransformSection } from "@/modules/details/sections/TransformSection";
-import { hueFor } from "@/model/deriveSpaceStore";
+import { hueFor } from "@/domain/canvas/deriveSpaceStore";
 import {
   appearancesOf,
   isLinkPlacement,
   ROOT_ID,
   type LibraryObject,
   type Placement,
-} from "@/model/library";
-import { useAssetStore } from "@/stores/assets";
-import { useLibraryStore } from "@/stores/library";
-import { useNavigationStore } from "@/stores/navigation";
+} from "@/domain/library/library";
+import { useAssetStore } from "@/stores/library/assets";
+import { useLibraryStore } from "@/stores/library/library";
+import { useNavigationStore } from "@/stores/canvas/navigation";
 import { ItemActions } from "./ItemActions";
 import { ItemInfo } from "./ItemInfo";
 import { KindHeader } from "./KindHeader";

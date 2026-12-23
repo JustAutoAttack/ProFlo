@@ -1,5 +1,5 @@
-import type { SavedNav } from "@/model/session";
-import { findChildItem, type SpaceStore } from "@/model/space";
+import type { SavedNav } from "@/domain/canvas/session";
+import { findChildItem, type SpaceStore } from "@/domain/canvas/space";
 import type { Camera } from "./camera";
 import type { Size } from "./rebase";
 import { homeCamera } from "./unfold";
@@ -11,10 +11,17 @@ export function currentSpace(store: SpaceStore, path: string[]) {
   return store.spaces[path[path.length - 1]];
 }
 
-/** The part of a path whose spaces still exist, for when an undo removes the space you are in. */
+/** The part of a path that still holds: each space exists and still sits in the one before it. */
 export function validPath(store: SpaceStore, path: string[]): string[] {
-  const missing = path.findIndex((id) => !store.spaces[id]);
-  return missing === -1 ? path : path.slice(0, Math.max(1, missing));
+  let kept = 1;
+  while (
+    kept < path.length &&
+    store.spaces[path[kept]] &&
+    findChildItem(store.spaces[path[kept - 1]], path[kept])
+  ) {
+    kept++;
+  }
+  return kept === path.length ? path : path.slice(0, kept);
 }
 
 /** The path itself if it starts at the root and each space really sits in the one before it. Otherwise null. */

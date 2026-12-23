@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { Switch } from "@/components/Switch";
 import { Button } from "@/components/ui/button";
 import { chooseBackupFolder, defaultBackupFolder } from "@/ipc/backup";
-import { AUTO_BACKUP_MINUTES, type Settings } from "@/model/settings";
-import { openBackupManager } from "@/stores/backupUi";
-import { pushEvent } from "@/stores/feed";
-import { useSettingsStore } from "@/stores/settings";
+import { AUTO_BACKUP_MINUTES, type Settings } from "@/domain/settings/settings";
+import { openBackupManager } from "@/stores/backup/backupUi";
+import { pushEvent } from "@/stores/ui/feed";
+import { useSettingsStore } from "@/stores/settings/settings";
 import SettingRow from "../SettingRow";
 import Subsection from "../Subsection";
 

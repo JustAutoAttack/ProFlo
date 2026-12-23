@@ -1,7 +1,7 @@
 import { useEffect } from "react";
-import { useLookStore } from "@/stores/look";
-import { usePlainColorsStore } from "@/stores/plainColors";
-import { useSettingsStore } from "@/stores/settings";
+import { useLookStore } from "@/stores/settings/look";
+import { usePlainColorsStore } from "@/stores/settings/plainColors";
+import { useSettingsStore } from "@/stores/settings/settings";
 
 /** Hands the default colors and the Plain colors switch to the canvas. Renders nothing. */
 export default function LookSync() {

@@ -1,6 +1,6 @@
 import { Palette } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { usePlainColorsStore } from "@/stores/plainColors";
+import { usePlainColorsStore } from "@/stores/settings/plainColors";
 
 /** Shown in the header while Plain colors is on. Click to bring your colors back. */
 export default function PlainColorsIndicator() {

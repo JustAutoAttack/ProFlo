@@ -1,4 +1,4 @@
-import { strokePath } from "@/model/annotations";
+import { strokePath } from "@/domain/canvas/annotations";
 import type { Point } from "@/engine/camera/camera";
 
 interface Props {

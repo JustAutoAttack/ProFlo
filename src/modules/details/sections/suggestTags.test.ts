@@ -1,6 +1,6 @@
 // suggestTags.test.ts
 import { describe, expect, it } from "vitest";
-import type { Tag } from "@/model/library";
+import type { Tag } from "@/domain/library/library";
 import { suggestTags } from "./suggestTags";
 
 const tag = (id: number, name: string) => ({ id, name }) as unknown as Tag;

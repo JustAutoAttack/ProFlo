@@ -1,6 +1,9 @@
-import { autoLayout, type LayoutMode } from "@/model/autoLayout";
-import { useLibraryStore } from "@/stores/library";
-import { useSelectionStore } from "@/stores/selection";
+import {
+  autoLayout,
+  type LayoutMode,
+} from "@/modules/organization/auto-layout/autoLayout";
+import { useLibraryStore } from "@/stores/library/library";
+import { useSelectionStore } from "@/stores/canvas/selection";
 import { selectedPlacements } from "../../editing/selection/actionHelpers";
 
 /** Arranges the selected items in the current space. One undo step. */

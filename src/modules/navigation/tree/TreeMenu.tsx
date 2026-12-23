@@ -19,10 +19,10 @@ import {
   type Id,
   type LibraryObject,
   type Placement,
-} from "@/model/library";
-import { useClipboardStore } from "@/stores/clipboard";
-import { useDashboardStore } from "@/stores/dashboard";
-import { useLibraryStore } from "@/stores/library";
+} from "@/domain/library/library";
+import { useClipboardStore } from "@/stores/canvas/clipboard";
+import { useDashboardStore } from "@/stores/workspace/dashboard";
+import { useLibraryStore } from "@/stores/library/library";
 import type { MenuState } from "./types";
 
 type Props = {

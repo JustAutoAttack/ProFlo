@@ -1,5 +1,5 @@
 import { invoke } from ".";
-import type { Applied, Id, PlacementMove } from "../model/library";
+import type { Applied, Id, PlacementMove } from "@/domain/library/library";
 
 /** Independent copies, in the spaces and places given. */
 export function copyPlacements(copies: PlacementMove[]): Promise<Applied> {

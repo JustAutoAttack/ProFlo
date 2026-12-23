@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { HardDrive } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { openBackupManager, useBackupUiStore } from "@/stores/backupUi";
-import { useDashboardStore } from "@/stores/dashboard";
+import { openBackupManager, useBackupUiStore } from "@/stores/backup/backupUi";
+import { useDashboardStore } from "@/stores/workspace/dashboard";
 
 /** Opens the storage manager. Red when the backup folder is gone; pulses while saving. */
 export default function BackupMeter() {

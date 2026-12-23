@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useFocusStore } from "@/stores/focus";
+import { useFocusStore } from "@/stores/ui/focus";
 
 /** The header's focus mode toggle. Always available. Its options are in Settings > Workspace. */
 export default function FocusButton() {

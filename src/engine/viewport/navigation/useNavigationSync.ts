@@ -6,10 +6,10 @@ import {
   validChain,
   validPath,
 } from "@/engine/camera/nav";
-import { useNavigationStore } from "@/stores/navigation";
-import { useSelectionStore } from "@/stores/selection";
-import { useSessionStore } from "@/stores/session";
-import { useCanvasStore } from "@/stores/canvas";
+import { useNavigationStore } from "@/stores/canvas/navigation";
+import { useSelectionStore } from "@/stores/canvas/selection";
+import { useSessionStore } from "@/stores/canvas/session";
+import { useCanvasStore } from "@/stores/canvas/canvas";
 import type { ViewportBase } from "@/engine/viewport/baseTypes";
 import { findItem } from "@/engine/scene/itemQueries";
 

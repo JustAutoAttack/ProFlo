@@ -1,4 +1,4 @@
-import type { Camera, Point } from "@/model/geometry";
+import type { Camera, Point } from "@/domain/canvas/geometry";
 
 // Re-exported so every engine importer keeps working unchanged.
 export type { Camera, Point };

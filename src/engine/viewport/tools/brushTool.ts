@@ -1,7 +1,7 @@
 import type { Point } from "@/engine/camera/camera";
 import { validPath } from "@/engine/camera/nav";
-import type { DrawingData } from "@/model/annotations";
-import { useLibraryStore } from "@/stores/library";
+import type { DrawingData } from "@/domain/canvas/annotations";
+import { useLibraryStore } from "@/stores/library/library";
 import type { ViewportController } from "@/engine/viewport/controller";
 
 /** Turns a finished brush stroke into a drawing object in the current space. */

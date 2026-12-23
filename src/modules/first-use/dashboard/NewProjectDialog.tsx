@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { enterNewProject } from "@/modules/workspaces";
-import { useDashboardStore } from "@/stores/dashboard";
-import { useLibraryStore } from "@/stores/library";
+import { useDashboardStore } from "@/stores/workspace/dashboard";
+import { useLibraryStore } from "@/stores/library/library";
 
 /** Asks for a name, creates the project, and opens it. Shown while the store says it is naming. */
 export function NewProjectDialog() {

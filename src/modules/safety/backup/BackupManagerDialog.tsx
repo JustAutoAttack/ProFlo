@@ -26,13 +26,13 @@ import {
   deleteAllContent,
   unusedContent,
 } from "@/ipc/dashboard";
-import { KIND_LABEL, type BackupRow } from "@/model/backupRows";
-import { useBackupUiStore } from "@/stores/backupUi";
-import { useConfirmStore } from "@/stores/confirm";
-import { useDashboardStore } from "@/stores/dashboard";
-import { pushEvent } from "@/stores/feed";
-import { useLibraryStore } from "@/stores/library";
-import { freezeWrites, unfreezeWrites } from "@/stores/persisted";
+import { KIND_LABEL, type BackupRow } from "@/domain/backup/backupRows";
+import { useBackupUiStore } from "@/stores/backup/backupUi";
+import { useConfirmStore } from "@/stores/ui/confirm";
+import { useDashboardStore } from "@/stores/workspace/dashboard";
+import { pushEvent } from "@/stores/ui/feed";
+import { useLibraryStore } from "@/stores/library/library";
+import { freezeWrites, unfreezeWrites } from "@/lib/persisted";
 import BackupLimits from "./BackupLimits";
 import { askReset, askRestore, noteAfterReload } from "./restore";
 import { compactBytes } from "./sizes";

@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useConfirmStore } from "@/stores/confirm";
+import { useConfirmStore } from "@/stores/ui/confirm";
 
 /** The one confirmation modal. Nothing is focused on open (except the type-to-confirm field), so a stray Enter never confirms. */
 export default function ConfirmDialog() {

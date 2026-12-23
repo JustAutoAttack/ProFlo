@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { onLibraryChanged } from "@/ipc/sync";
 import { WINDOW_LABEL } from "@/ipc/windowLabel";
-import { useAssetStore } from "@/stores/assets";
-import { useLibraryStore } from "@/stores/library";
+import { useAssetStore } from "@/stores/library/assets";
+import { useLibraryStore } from "@/stores/library/library";
 
 /** Reloads the library when another window changed it. Renders nothing. */
 export default function WindowSync() {

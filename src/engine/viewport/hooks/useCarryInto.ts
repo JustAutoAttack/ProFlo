@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { screenToWorld } from "@/engine/camera/camera";
 import { coverRect, rebaseIn } from "@/engine/camera/rebase";
 import { realAffine } from "@/engine/camera/unfold";
-import type { ChildSpaceItem, Rect } from "@/model/space";
+import type { ChildSpaceItem, Rect } from "@/domain/canvas/space";
 import type { ViewportBase } from "@/engine/viewport/baseTypes";
 
 /** Glide into the hovered space, then carry the dragged items in with the pointer. */
@@ -27,6 +27,8 @@ export function useCarryInto(base: ViewportBase) {
       hoverRef.current = { id: null, timer: 0 };
       setHoverId(null);
       dragging.suspended = true;
+      // Tell React where the items are, so releasing during the glide resets them
+      setDrag(dragging.rects);
 
       // The items keep their place and size on screen through the glide
       const before = navRef.current.camera;

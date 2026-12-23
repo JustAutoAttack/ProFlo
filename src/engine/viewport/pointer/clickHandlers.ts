@@ -2,7 +2,7 @@ import type { MouseEvent } from "react";
 import { screenToWorld } from "@/engine/camera/camera";
 import { currentSpace, validPath } from "@/engine/camera/nav";
 import { hitItem } from "@/engine/geometry/items";
-import { isLinkPlacement } from "@/model/library";
+import { isLinkPlacement } from "@/domain/library/library";
 import type { ViewportController } from "@/engine/viewport/controller";
 import { fromOverlay } from "./fromOverlay";
 import { withGroups } from "@/engine/scene/itemQueries";
@@ -28,6 +28,7 @@ export function onDoubleClick(
   const hit = hitItem(
     currentSpace(store, validPath(store, current.path)).items,
     world,
+    current.camera.zoom,
   );
 
   if (!hit) return;
@@ -56,7 +57,7 @@ export function onContextMenu(
   const current = navRef.current;
   const world = screenToWorld(current.camera, screen);
   const items = currentSpace(store, validPath(store, current.path)).items;
-  const target = hitItem(items, world);
+  const target = hitItem(items, world, current.camera.zoom);
   if (target && !selectedRef.current.includes(target.id)) {
     select(withGroups(items, [target.id]));
   }

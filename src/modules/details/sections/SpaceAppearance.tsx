@@ -1,8 +1,8 @@
 import { CoverField } from "@/modules/details/fields/CoverField";
 import ColorField from "@/modules/details/fields/ColorField";
 import { ThumbnailField } from "@/modules/details/fields/ThumbnailField";
-import { hslToHex } from "@/model/color";
-import { useLibraryStore } from "@/stores/library";
+import { hslToHex } from "@/domain/settings/color";
+import { useLibraryStore } from "@/stores/library/library";
 import type { SpaceItem } from "@/modules/details/item/itemTypes";
 import { HideInTreeToggle } from "./HideInTreeToggle";
 

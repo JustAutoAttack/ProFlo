@@ -1,5 +1,5 @@
-import type { TextData } from "@/model/annotations";
-import type { LibraryObject } from "@/model/library";
+import type { TextData } from "@/domain/canvas/annotations";
+import type { LibraryObject } from "@/domain/library/library";
 
 export type Annotation = Extract<LibraryObject, { kind: "text" | "drawing" }>;
 export type ApplyText = (patch: Partial<TextData>) => void;

@@ -1,4 +1,4 @@
-import { useLibraryStore } from "@/stores/library";
+import { useLibraryStore } from "@/stores/library/library";
 
 /** Applies on Enter or when you click away. Escape puts the old title back. */
 export function TitleField({ id, title }: { id: number; title: string }) {

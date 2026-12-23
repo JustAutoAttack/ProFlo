@@ -2,9 +2,9 @@ import {
   canRemoveFromSpace,
   isOneGroup,
 } from "@/modules/organization/spaces/spaceRules";
-import { isLinkPlacement, placementsIn } from "@/model/library";
-import type { formatCombo, ShortcutId } from "@/model/shortcuts/registry";
-import type { SpaceItem } from "@/model/space";
+import { isLinkPlacement, placementsIn } from "@/domain/library/library";
+import type { formatCombo, ShortcutId } from "@/domain/shortcuts/registry";
+import type { SpaceItem } from "@/domain/canvas/space";
 import type { ContextMenuProps } from "@/engine/viewport/slots";
 
 type Library = Parameters<typeof canRemoveFromSpace>[0];

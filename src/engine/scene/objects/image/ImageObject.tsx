@@ -1,5 +1,5 @@
-import { useContext, useEffect, useState } from "react";
-import type { Crop, ImageAsset, Rect } from "@/model/space";
+import { memo, useContext, useEffect, useState } from "react";
+import type { Crop, ImageAsset, Rect } from "@/domain/canvas/space";
 import type { Camera } from "@/engine/camera/camera";
 import { useImageVariants } from "./imageLibrary";
 import { ImageNamesContext } from "./imageNamesContext";
@@ -27,7 +27,7 @@ type Props = {
   crop?: Crop | null;
 };
 
-export default function ImageObject({
+function ImageObject({
   rect,
   asset,
   view,
@@ -43,13 +43,23 @@ export default function ImageObject({
   // A cropped picture is drawn larger than its box, so the copy must be sharp for the whole
   const wholeWidth = screenWidth / (crop?.width ?? 1);
 
-  // Show the smallest copy first, then step to the one that fits the screen. The current copy
-  // stays up until the next one is decoded, so nothing blinks.
+  // perf: quantize the width we pick a variant for. A smooth resize/drag
+  // changes screenWidth every frame; without quantizing, pickVariant flips
+  // between copies, the effect re-fires, and every image starts a new
+  // decode() per frame. Snapping to powers of two means the chosen variant
+  // only changes at real scale thresholds.
+  const dpr = window.devicePixelRatio || 1;
+  const bucketedWidth = Math.max(
+    1,
+    Math.pow(2, Math.ceil(Math.log2(wholeWidth * dpr))),
+  );
+
+  // Show the smallest copy first, then step to the one that fits the screen.
   const [shown, setShown] = useState<string | null>(null);
   const nextUrl = variants
     ? shown === null
       ? variants[0].url
-      : pickVariant(variants, wholeWidth, window.devicePixelRatio || 1).url
+      : pickVariant(variants, bucketedWidth, 1).url
     : null;
 
   useEffect(() => {
@@ -107,13 +117,14 @@ export default function ImageObject({
       </div>
       {showNames && name && screenWidth >= MIN_NAMED_WIDTH && (
         <div
-          className="pointer-events-none absolute truncate"
+          className="pointer-events-none absolute origin-top-left truncate"
           style={{
             left: rect.x,
             top: rect.y - NAME_LINE / view.zoom,
-            maxWidth: rect.width,
-            fontSize: NAME_SIZE / view.zoom,
-            lineHeight: `${NAME_LINE / view.zoom}px`,
+            maxWidth: rect.width * view.zoom,
+            fontSize: NAME_SIZE,
+            lineHeight: `${NAME_LINE}px`,
+            transform: `scale(${1 / view.zoom})`,
             color: nameColor,
             opacity: 0.75,
           }}
@@ -124,3 +135,22 @@ export default function ImageObject({
     </>
   );
 }
+
+// perf: custom comparator so an image only re-renders when something it
+// draws actually changed. During a drag of OTHER items, rect/screenWidth/
+// rotation/crop are identical -> bail out.
+export default memo(ImageObject, (prev, next) => {
+  return (
+    prev.asset === next.asset &&
+    prev.name === next.name &&
+    prev.nameColor === next.nameColor &&
+    prev.rotation === next.rotation &&
+    prev.crop === next.crop &&
+    prev.screenWidth === next.screenWidth &&
+    prev.view.zoom === next.view.zoom &&
+    prev.rect.x === next.rect.x &&
+    prev.rect.y === next.rect.y &&
+    prev.rect.width === next.rect.width &&
+    prev.rect.height === next.rect.height
+  );
+});

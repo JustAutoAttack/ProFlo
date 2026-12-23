@@ -2,8 +2,8 @@ import { useState } from "react";
 import { Star, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MAX_NAME, useLayoutsStore } from "@/modules/workspaces";
-import { useConfirmStore } from "@/stores/confirm";
-import { pushEvent } from "@/stores/feed";
+import { useConfirmStore } from "@/stores/ui/confirm";
+import { pushEvent } from "@/stores/ui/feed";
 import SettingRow from "@/modules/personalization/settings/SettingRow";
 
 const KEYWORDS = "layout saved default star rename delete panels docks";

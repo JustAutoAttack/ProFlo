@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
-import type { Tag } from "@/model/library";
-import { useLibraryStore } from "@/stores/library";
+import type { Tag } from "@/domain/library/library";
+import { useLibraryStore } from "@/stores/library/library";
 import { INPUT } from "./tagStyles";
 
 /** One row of the tag manager: the name is editable, and renaming it renames it everywhere. */

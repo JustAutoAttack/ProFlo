@@ -6,10 +6,10 @@ import {
   projectExportSummary,
   type ProjectPreview,
 } from "@/ipc/project";
-import type { Id } from "@/model/library";
-import { useConfirmStore } from "@/stores/confirm";
-import { pushEvent } from "@/stores/feed";
-import { useLibraryStore } from "@/stores/library";
+import type { Id } from "@/domain/library/library";
+import { useConfirmStore } from "@/stores/ui/confirm";
+import { pushEvent } from "@/stores/ui/feed";
+import { useLibraryStore } from "@/stores/library/library";
 
 /** True for a path that names a project file. */
 export function isProjectFile(path: string): boolean {

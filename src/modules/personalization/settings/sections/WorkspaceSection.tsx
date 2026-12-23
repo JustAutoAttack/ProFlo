@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 import { Switch } from "@/components/Switch";
 import { Button } from "@/components/ui/button";
-import { useFocusStore } from "@/stores/focus";
+import { useFocusStore } from "@/stores/ui/focus";
 import { resetDockLayout } from "@/modules/workspaces";
-import { pushEvent } from "@/stores/feed";
+import { pushEvent } from "@/stores/ui/feed";
 import SavedLayouts from "./SavedLayouts";
 import SettingRow from "../SettingRow";
 import Subsection from "../Subsection";

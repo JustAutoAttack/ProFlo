@@ -1,5 +1,5 @@
 import type { DockviewApi, DockviewGroupPanel } from "dockview-react";
-import { PANELS, type PanelId } from "./panelDefs";
+import { PANELS, baseId, type PanelId } from "./panelDefs";
 
 /**
  * The width to ask for when a panel joins an existing dock. Dockview resizes the dock to
@@ -10,6 +10,10 @@ export function widthWithin(
   wanted: number | undefined,
 ): number | undefined {
   return wanted !== undefined && wanted > current ? wanted : undefined;
+}
+
+function anyCanvas(api: DockviewApi) {
+  return api.panels.find((panel) => baseId(panel.id) === "canvas");
 }
 
 /** Opens a panel, or brings it forward if it is already open. */
@@ -28,8 +32,8 @@ export function openPanel(api: DockviewApi, id: PanelId) {
     renderer: id === "canvas" ? "always" : undefined,
     initialWidth: def.width,
     position:
-      def.side && api.getPanel("canvas")
-        ? { referencePanel: "canvas", direction: def.side }
+      def.side && anyCanvas(api)
+        ? { referencePanel: anyCanvas(api)!.id, direction: def.side }
         : undefined,
   });
 }
@@ -83,8 +87,8 @@ export function openNewPanel(
       ? { referenceGroup: group, direction: "within" }
       : sibling
         ? { referenceGroup: sibling.group, direction: "below" }
-        : def.side && api.getPanel("canvas")
-          ? { referencePanel: "canvas", direction: def.side }
+        : def.side && anyCanvas(api)
+          ? { referencePanel: anyCanvas(api)!.id, direction: def.side }
           : undefined,
   });
   return id;

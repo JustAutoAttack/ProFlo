@@ -6,7 +6,7 @@ import {
   Trash2,
   type LucideIcon,
 } from "lucide-react";
-import type { StorageKind } from "@/model/storage";
+import type { StorageKind } from "@/modules/safety/storage/storage";
 import { STORAGE_SWATCH } from "./kinds";
 
 const ICONS: Record<StorageKind, LucideIcon> = {

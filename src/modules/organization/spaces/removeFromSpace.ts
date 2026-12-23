@@ -1,6 +1,6 @@
-import type { Id, Placement } from "@/model/library";
-import { unionRect } from "@/model/space";
-import { noteNext, useLibraryStore } from "@/stores/library";
+import type { Id, Placement } from "@/domain/library/library";
+import { unionRect } from "@/domain/canvas/space";
+import { noteNext, useLibraryStore } from "@/stores/library/library";
 import {
   byStacking,
   items,

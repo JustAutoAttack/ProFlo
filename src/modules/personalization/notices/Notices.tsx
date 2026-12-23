@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { useFeedStore } from "@/stores/feed";
+import { useFeedStore } from "@/stores/ui/feed";
 
 /** Notices at the bottom right: what just happened, with a bar that drains as it fades. */
 export default function Notices() {

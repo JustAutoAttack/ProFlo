@@ -1,9 +1,9 @@
 import { MIN_SIZE } from "@/engine/geometry/items";
-import type { Placement } from "@/model/library";
-import type { Rect } from "@/model/space";
-import { useLibraryStore } from "@/stores/library";
-import { useSelectionStore } from "@/stores/selection";
-import { useStepStore } from "@/stores/steps";
+import type { Placement } from "@/domain/library/library";
+import type { Rect } from "@/domain/canvas/space";
+import { useLibraryStore } from "@/stores/library/library";
+import { useSelectionStore } from "@/stores/canvas/selection";
+import { useStepStore } from "@/stores/canvas/steps";
 
 function chosen(): Placement[] {
   const { library } = useLibraryStore.getState();

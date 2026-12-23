@@ -1,4 +1,4 @@
-import type { ImageVariant } from "@/model/space";
+import type { ImageVariant } from "@/domain/canvas/space";
 
 /**
  * Smallest variant that still has at least one image pixel per screen pixel.

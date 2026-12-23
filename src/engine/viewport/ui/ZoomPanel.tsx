@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Maximize, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { formatCombo } from "@/model/shortcuts/registry";
-import { useShortcutStore } from "@/stores/shortcuts";
+import { formatCombo } from "@/domain/shortcuts/registry";
+import { useShortcutStore } from "@/stores/ui/shortcuts";
 
 type Props = {
   /** Current zoom as a percentage above the zoomed-out floor: 0 is all the way out. */

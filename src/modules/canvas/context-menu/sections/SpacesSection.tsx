@@ -4,7 +4,7 @@ import { moveContentsOut } from "@/modules/organization/spaces/moveContentsOut";
 import { removeFromSpace } from "@/modules/organization/spaces/removeFromSpace";
 import { askExportProject } from "@/modules/safety/project-files/projectFiles";
 import { openInNewViewport } from "@/modules/workspaces";
-import { useLibraryStore } from "@/stores/library";
+import { useLibraryStore } from "@/stores/library/library";
 import { Heading } from "../Heading";
 import type { MenuContext } from "../menuModel";
 

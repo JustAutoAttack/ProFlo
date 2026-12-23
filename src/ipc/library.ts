@@ -6,9 +6,9 @@ import type {
   PlacementMove,
   PlacementRect,
   Snapshot,
-} from "../model/library";
-import type { Crop, Rect } from "../model/space";
-import type { ThumbMode } from "../model/thumbnailMode";
+} from "@/domain/library/library";
+import type { Crop, Rect } from "@/domain/canvas/space";
+import type { ThumbMode } from "@/domain/settings/thumbnailMode";
 
 export function loadSnapshot(): Promise<Snapshot> {
   return invoke<Snapshot>("load_snapshot");

@@ -3,8 +3,8 @@ import {
   NOTICE_KINDS,
   NOTICE_LABELS,
   type ToggleNoticeKind,
-} from "@/model/notices";
-import { useSettingsStore } from "@/stores/settings";
+} from "@/domain/settings/notices";
+import { useSettingsStore } from "@/stores/settings/settings";
 import SettingRow from "../SettingRow";
 import Subsection from "../Subsection";
 

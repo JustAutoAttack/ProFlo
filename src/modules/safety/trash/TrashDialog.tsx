@@ -7,11 +7,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { trashedPlacements, type Id } from "@/model/library";
-import { useConfirmStore } from "@/stores/confirm";
-import { useLibraryStore } from "@/stores/library";
-import { useSelectionStore } from "@/stores/selection";
-import { useTrashUiStore } from "@/stores/trashUi";
+import { trashedPlacements, type Id } from "@/domain/library/library";
+import { useConfirmStore } from "@/stores/ui/confirm";
+import { useLibraryStore } from "@/stores/library/library";
+import { useSelectionStore } from "@/stores/canvas/selection";
+import { useTrashUiStore } from "@/stores/backup/trashUi";
 import { countContents } from "@/modules/safety/trash/deleteActions";
 
 type Row = { id: Id; title: string; detail: string };

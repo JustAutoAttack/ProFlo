@@ -1,5 +1,5 @@
-import { unionRect } from "@/model/space";
-import { useLibraryStore } from "@/stores/library";
+import { unionRect } from "@/domain/canvas/space";
+import { useLibraryStore } from "@/stores/library/library";
 import { selectedPlacements } from "../../editing/selection/actionHelpers";
 
 const MIN_ITEM_SIZE = 20;

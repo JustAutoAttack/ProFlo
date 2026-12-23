@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { CoverImage } from "@/engine/scene/objects/space/CoverImage";
-import { ROOT_ID } from "@/model/library";
-import { useAssetStore } from "@/stores/assets";
-import { useDashboardBgStore } from "@/stores/dashboardBg";
-import { useLibraryStore } from "@/stores/library";
+import { ROOT_ID } from "@/domain/library/library";
+import { useAssetStore } from "@/stores/library/assets";
+import { useDashboardBgStore } from "@/modules/first-use/dashboard/dashboardBg";
+import { useLibraryStore } from "@/stores/library/library";
 
 /** The dashboard's background: the chosen color, with the chosen image over it. */
 export function DashboardBackdrop() {

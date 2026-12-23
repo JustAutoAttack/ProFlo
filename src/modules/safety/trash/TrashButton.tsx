@@ -1,8 +1,8 @@
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { trashedPlacements } from "@/model/library";
-import { useLibraryStore } from "@/stores/library";
-import { openTrash } from "@/stores/trashUi";
+import { trashedPlacements } from "@/domain/library/library";
+import { useLibraryStore } from "@/stores/library/library";
+import { openTrash } from "@/stores/backup/trashUi";
 
 /** Opens the Trash. Looks filled in when there is something in it. */
 export default function TrashButton() {

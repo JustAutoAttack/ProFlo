@@ -1,17 +1,20 @@
-import type { SpaceItem, SpaceStore } from "@/model/space";
+import type { SpaceItem, SpaceStore } from "@/domain/canvas/space";
 
 /** Adds the rest of every group that any of the ids belongs to, so a group is always selected whole. */
 export function withGroups(items: SpaceItem[], ids: string[]): string[] {
+  // perf: Set lookups so a large selection does not make this O(n^2)
+  const wanted = new Set(ids);
   const groups = new Set<number>();
   for (const item of items) {
-    if (ids.includes(item.id) && item.group != null) groups.add(item.group);
+    if (wanted.has(item.id) && item.group != null) groups.add(item.group);
   }
-  return items
-    .filter(
-      (item) =>
-        ids.includes(item.id) || (item.group != null && groups.has(item.group)),
-    )
-    .map((item) => item.id);
+  const out: string[] = [];
+  for (const item of items) {
+    if (wanted.has(item.id) || (item.group != null && groups.has(item.group))) {
+      out.push(item.id);
+    }
+  }
+  return out;
 }
 
 /** The space path down to the space holding an item, and the item itself. */

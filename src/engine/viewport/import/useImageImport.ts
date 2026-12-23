@@ -7,18 +7,18 @@ import {
   scanFolder,
   stageDrop,
 } from "@/ipc/assets";
-import type { SpaceStore } from "@/model/space";
-import { useImportUiStore } from "@/stores/importUi";
-import { useConfirmStore } from "@/stores/confirm";
-import { useUrlImportStore } from "@/stores/urlImport";
-import { useLibraryStore } from "@/stores/library";
-import { pushEvent } from "@/stores/feed";
-import { useSelectionStore } from "@/stores/selection";
+import type { SpaceStore } from "@/domain/canvas/space";
+import { useImportUiStore } from "@/stores/ui/importUi";
+import { useConfirmStore } from "@/stores/ui/confirm";
+import { useUrlImportStore } from "@/stores/ui/urlImport";
+import { useLibraryStore } from "@/stores/library/library";
+import { pushEvent } from "@/stores/ui/feed";
+import { useSelectionStore } from "@/stores/canvas/selection";
 import { screenToWorld, type Point } from "@/engine/camera/camera";
 import { currentSpace, validPath, type Nav } from "@/engine/camera/nav";
 import type { Size } from "@/engine/camera/rebase";
 import { hitItem } from "@/engine/geometry/items";
-import { cursor } from "@/stores/cursor";
+import { cursor } from "@/stores/canvas/cursor";
 import { setImagePaste } from "./imagePaste";
 
 const VIEW_SHARE = 0.25; // an imported image's longest side, as a share of the view
@@ -47,6 +47,7 @@ export function useImageImport(
   element: RefObject<HTMLDivElement | null>,
   navRef: RefObject<Nav>,
   sizeRef: RefObject<Size>,
+  canvasId: string,
 ) {
   const resolveTarget = useCallback(
     (screen: Point, intoFrames: boolean): Target => {
@@ -57,7 +58,7 @@ export function useImageImport(
       let size = (sizeRef.current.width / camera.zoom) * VIEW_SHARE;
 
       // Dropping onto a space frame places the images inside it
-      const hit = intoFrames ? hitItem(space.items, at) : null;
+      const hit = intoFrames ? hitItem(space.items, at, camera.zoom) : null;
       if (hit?.kind === "space") {
         const { bounds, id } = store.spaces[hit.spaceId];
         parent = id;
@@ -99,10 +100,10 @@ export function useImageImport(
     return { parent: space.id, at, size: (width / camera.zoom) * VIEW_SHARE };
   }, [store, navRef, sizeRef]);
 
-  useEffect(() => {
-    setImagePaste((paths) => run(paths, pasteTarget()));
-    return () => setImagePaste(null);
-  }, [run, pasteTarget]);
+  useEffect(
+    () => setImagePaste(canvasId, (paths) => run(paths, pasteTarget())),
+    [canvasId, run, pasteTarget],
+  );
 
   /** Dropped files import at once. A dropped folder is only imported after it is confirmed. */
   const importDrop = useCallback(

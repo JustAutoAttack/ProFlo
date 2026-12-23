@@ -6,9 +6,9 @@ import {
 } from "@/modules/safety/project-files/projectFiles";
 import type { useFootprint } from "@/modules/safety/storage/useFootprint";
 import { formatBytes } from "@/lib/format";
-import type { Id } from "@/model/library";
-import { useAssetStore } from "@/stores/assets";
-import { useDashboardStore } from "@/stores/dashboard";
+import type { Id } from "@/domain/library/library";
+import { useAssetStore } from "@/stores/library/assets";
+import { useDashboardStore } from "@/stores/workspace/dashboard";
 import { NO_SIZES } from "./dashboardStats";
 import { ProjectCard } from "./ProjectCard";
 import { askDeleteProject } from "./projectActions";

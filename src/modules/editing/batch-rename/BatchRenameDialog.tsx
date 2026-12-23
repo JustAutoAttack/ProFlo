@@ -12,8 +12,8 @@ import {
 import {
   useBatchRenameStore,
   type BatchRenameItem,
-} from "@/stores/batchRename";
-import { useLibraryStore } from "@/stores/library";
+} from "@/stores/ui/batchRename";
+import { useLibraryStore } from "@/stores/library/library";
 
 const PREVIEW = 4;
 

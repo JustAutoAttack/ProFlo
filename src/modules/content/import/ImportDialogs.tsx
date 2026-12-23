@@ -1,6 +1,6 @@
 import { usePreviewProgress } from "@/engine/scene/objects/image/imageLibrary";
-import { MAX_EVENTS, useFeedStore } from "@/stores/feed";
-import { useImportUiStore } from "@/stores/importUi";
+import { MAX_EVENTS, useFeedStore } from "@/stores/ui/feed";
+import { useImportUiStore } from "@/stores/ui/importUi";
 
 const CARD =
   "bg-background pointer-events-auto w-64 rounded-lg border px-3 py-2 text-xs shadow-md";

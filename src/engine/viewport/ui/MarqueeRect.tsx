@@ -1,4 +1,4 @@
-import type { Rect } from "@/model/space";
+import type { Rect } from "@/domain/canvas/space";
 
 /** The selection rectangle being dragged, in screen pixels. */
 export function MarqueeRect({ marquee }: { marquee: Rect }) {

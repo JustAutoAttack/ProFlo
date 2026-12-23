@@ -1,14 +1,19 @@
 import { Pencil, Eraser, Hand, MousePointer2, Tag, Type } from "lucide-react";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { useEraserStore } from "@/stores/eraser";
-import { useSettingsStore } from "@/stores/settings";
-import { type Tool } from "@/stores/tool";
-import { setCanvasTool, useCanvasTool, useCanvasStore } from "@/stores/canvas";
+import { useEraserStore } from "@/stores/canvas/eraser";
+import { usePanHeldStore } from "@/stores/canvas/panHeld";
+import { useSettingsStore } from "@/stores/settings/settings";
+import { type Tool } from "@/stores/canvas/tool";
+import {
+  setCanvasTool,
+  useCanvasTool,
+  useCanvasStore,
+} from "@/stores/canvas/canvas";
 import ArrangePanel from "../../organization/auto-layout/ArrangePanel";
 import StepPanel from "../steps/StepPanel";
-import { formatCombo } from "@/model/shortcuts/registry";
-import { useShortcutStore } from "@/stores/shortcuts";
+import { formatCombo } from "@/domain/shortcuts/registry";
+import { useShortcutStore } from "@/stores/ui/shortcuts";
 import BrushOptions from "./BrushOptions";
 import EraserOptions from "./EraserOptions";
 
@@ -44,6 +49,9 @@ const TOOLS: { id: Tool; label: string; key: string; icon: React.ReactNode }[] =
 /** The tool palette at the left of the canvas. */
 export default function Toolbar({ canvasId }: { canvasId: string }) {
   const tool = useCanvasTool(canvasId);
+  const panHeld = usePanHeldStore((state) => state.canvasId === canvasId);
+  // The palette shows the tool in use; the chosen tool's options stay put
+  const inUse = panHeld ? "pan" : tool;
   useEffect(() => {
     void useEraserStore.getState().load();
   }, []);
@@ -71,9 +79,9 @@ export default function Toolbar({ canvasId }: { canvasId: string }) {
               <Button
                 key={entry.id}
                 type="button"
-                variant={tool === entry.id ? "secondary" : "ghost"}
+                variant={inUse === entry.id ? "secondary" : "ghost"}
                 size="icon-sm"
-                aria-pressed={tool === entry.id}
+                aria-pressed={inUse === entry.id}
                 aria-label={entry.label}
                 title={(() => {
                   const combo =

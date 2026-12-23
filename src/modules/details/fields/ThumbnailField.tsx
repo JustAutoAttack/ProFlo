@@ -1,10 +1,13 @@
 import { CoverImage } from "@/engine/scene/objects/space/CoverImage";
 import { Button } from "@/components/ui/button";
-import type { LibraryObject } from "@/model/library";
-import { parseThumbMode, type ThumbMode } from "@/model/thumbnailMode";
-import { useAssetStore } from "@/stores/assets";
-import { useImagePicker } from "@/stores/imagePicker";
-import { useLibraryStore } from "@/stores/library";
+import type { LibraryObject } from "@/domain/library/library";
+import {
+  parseThumbMode,
+  type ThumbMode,
+} from "@/domain/settings/thumbnailMode";
+import { useAssetStore } from "@/stores/library/assets";
+import { useImagePicker } from "@/stores/ui/imagePicker";
+import { useLibraryStore } from "@/stores/library/library";
 import { Label } from "@/components/Label";
 
 type SpaceObject = Extract<LibraryObject, { kind: "space" }>;
@@ -70,7 +73,7 @@ export function ThumbnailField({ space }: { space: SpaceObject }) {
         <div className="mt-2 flex flex-col items-start gap-2">
           {chosen.length === 0 ? (
             <p className="text-muted-foreground text-[11px]">
-              None chosen, so the images in this space are used.
+              No images chosen, so the thumbnail is blank.
             </p>
           ) : (
             <div className="grid w-full grid-cols-4 gap-1">
