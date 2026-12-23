@@ -95,7 +95,8 @@ function updateDragFrame(
   const dy = world.y - dragging.start.y;
 
   const stepState = useStepStore.getState();
-  const snapStep = stepState.snapScale ? stepState.scale : 0;
+  // Shift snaps a resize, as it does a rotation
+  const snapStep = stepState.snapScale || shiftKey ? stepState.scale : 0;
 
   let rects: Record<string, Rect>;
 

@@ -23,13 +23,15 @@ export function ObjectName({
   if (!show || rect.width * zoom < MIN_NAMED_WIDTH) return null;
   return (
     <div
-      className="pointer-events-none absolute truncate"
+      className="pointer-events-none absolute origin-top-left truncate"
       style={{
         left: rect.x,
         top: rect.y - NAME_LINE / zoom,
-        maxWidth: rect.width,
-        fontSize: NAME_SIZE / zoom,
-        lineHeight: `${NAME_LINE / zoom}px`,
+        // Laid out at screen size and scaled back: tiny fonts scaled up look blurry
+        maxWidth: rect.width * zoom,
+        fontSize: NAME_SIZE,
+        lineHeight: `${NAME_LINE}px`,
+        transform: `scale(${1 / zoom})`,
         color,
         opacity: 0.75,
       }}

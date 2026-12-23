@@ -57,16 +57,15 @@ export function useWheel(
     }
 
     function onWheel(event: WheelEvent) {
-      if (fromOverlay(event.target)) return;
+      // The text editor is an overlay, but the wheel still zooms and pans over it
+      const overEditor =
+        event.target instanceof Element &&
+        event.target.closest("[data-text-editor]") !== null;
+      if (fromOverlay(event.target) && !overEditor) return;
 
       event.preventDefault();
 
-      if (
-        transitioningRef.current ||
-        (dragRef.current && dragRef.current.mode !== "move")
-      ) {
-        return;
-      }
+      if (transitioningRef.current) return;
 
       cancelGlide();
 

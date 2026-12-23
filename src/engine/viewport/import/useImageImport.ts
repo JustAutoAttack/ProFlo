@@ -58,7 +58,7 @@ export function useImageImport(
       let size = (sizeRef.current.width / camera.zoom) * VIEW_SHARE;
 
       // Dropping onto a space frame places the images inside it
-      const hit = intoFrames ? hitItem(space.items, at) : null;
+      const hit = intoFrames ? hitItem(space.items, at, camera.zoom) : null;
       if (hit?.kind === "space") {
         const { bounds, id } = store.spaces[hit.spaceId];
         parent = id;

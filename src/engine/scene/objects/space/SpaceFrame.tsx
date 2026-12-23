@@ -163,11 +163,13 @@ export function SpaceFrame({ item, rect, ctx, level }: FrameProps) {
         />
         {showTitle && (
           <div
-            className="absolute whitespace-nowrap"
+            className="absolute origin-top-left whitespace-nowrap"
             style={{
               left: rect.width * 0.05,
               top: rect.height * 0.025,
-              fontSize: titleSize,
+              // Laid out at screen size and scaled back, so it stays sharp
+              fontSize: titleSize * view.zoom,
+              transform: `scale(${1 / view.zoom})`,
               fontWeight: 600,
               color: titleColor(space),
               backgroundColor: pictured ? canvasColor(space) : undefined,

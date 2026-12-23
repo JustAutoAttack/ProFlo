@@ -28,6 +28,7 @@ export function onDoubleClick(
   const hit = hitItem(
     currentSpace(store, validPath(store, current.path)).items,
     world,
+    current.camera.zoom,
   );
 
   if (!hit) return;
@@ -56,7 +57,7 @@ export function onContextMenu(
   const current = navRef.current;
   const world = screenToWorld(current.camera, screen);
   const items = currentSpace(store, validPath(store, current.path)).items;
-  const target = hitItem(items, world);
+  const target = hitItem(items, world, current.camera.zoom);
   if (target && !selectedRef.current.includes(target.id)) {
     select(withGroups(items, [target.id]));
   }

@@ -1,8 +1,11 @@
 import { unionRect, type Rect, type SpaceItem } from "@/domain/canvas/space";
 import type { Point } from "@/engine/camera/camera";
+import { drawingHit } from "./drawing";
 
 export const HANDLE_PX = 10;
 export const MIN_SIZE = 20;
+/** How close, in screen pixels, the pointer must be to a stroke to pick its drawing. */
+const STROKE_REACH_PX = 6;
 const MIN_EDGE_PX = 28;
 
 export type HandleId = "nw" | "ne" | "se" | "sw" | "n" | "e" | "s" | "w";
@@ -26,11 +29,24 @@ export function toItemFrame(point: Point, rect: Rect, rotation: number): Point {
   };
 }
 
-export function hitItem(items: SpaceItem[], world: Point): SpaceItem | null {
+export function hitItem(
+  items: SpaceItem[],
+  world: Point,
+  zoom = 1,
+): SpaceItem | null {
   let hit: SpaceItem | null = null;
 
   for (const item of items) {
     const r = item.home;
+
+    if (item.kind === "drawing") {
+      const reach = STROKE_REACH_PX / zoom;
+      if (drawingHit(r, item.rotation ?? 0, item.drawing, world, reach)) {
+        hit = item;
+      }
+      continue;
+    }
+
     const p = toItemFrame(world, r, item.rotation ?? 0);
 
     if (

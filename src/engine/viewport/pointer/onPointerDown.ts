@@ -179,7 +179,7 @@ export function onPointerDown(
     }
   }
 
-  const hit = hitItem(items, world);
+  const hit = hitItem(items, world, current.camera.zoom);
 
   if (hit) {
     let next = ids;

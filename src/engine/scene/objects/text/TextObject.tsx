@@ -1,8 +1,15 @@
 import { memo } from "react";
-import type { TextData } from "@/domain/canvas/annotations";
+import { wrapStyle, type TextData } from "@/domain/canvas/annotations";
 import type { Rect } from "@/domain/canvas/space";
 import { fitFontSize } from "./fitText";
 import { useDefaultColors } from "@/engine/scene/defaultColors";
+
+/** "safe" keeps the first line in view when the words are taller than the box. */
+const VERTICAL = {
+  top: "flex-start",
+  middle: "safe center",
+  bottom: "safe flex-end",
+};
 
 function TextObject({
   rect,
@@ -41,6 +48,9 @@ function TextObject({
           height: rect.height * k,
           transform: `scale(${1 / k})`,
           boxSizing: "border-box",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: VERTICAL[data.valign ?? "top"],
           padding: size * 0.3 * k,
           fontSize: size * k,
           lineHeight: 1.3,
@@ -48,8 +58,7 @@ function TextObject({
           fontWeight: data.bold ? 700 : 400,
           fontStyle: data.italic ? "italic" : "normal",
           textAlign: data.align,
-          whiteSpace: "pre-wrap",
-          overflowWrap: "anywhere",
+          ...wrapStyle(data.wrap),
           backgroundColor: data.showFill ? colors.fill(data.fill) : undefined,
           border: data.showStroke
             ? `${Math.max(size * 0.06, 0.5) * k}px solid ${colors.outline(data.stroke)}`

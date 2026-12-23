@@ -1,4 +1,4 @@
-import { memo, useMemo } from "react";
+import { memo, useContext, useMemo } from "react";
 import type { Rect, Space, SpaceItem } from "@/domain/canvas/space";
 import { parseDrawing, parseText } from "@/domain/canvas/annotations";
 import { useFiltered } from "@/stores/library/filter";
@@ -7,6 +7,7 @@ import { useLibraryStore } from "@/stores/library/library";
 import DrawingObject from "./drawing/DrawingObject";
 import ImageObject from "./image/ImageObject";
 import { ObjectName } from "./ObjectName";
+import { EditingContext } from "./text/editingContext";
 import {
   isOffScreen,
   toScreen,
@@ -125,19 +126,25 @@ const SpaceItemView = memo(function SpaceItemView({
     [drawingRaw, itemDrawing],
   );
 
-  // While typing: blank under the editor, and the new words everywhere else
-  const typed = useTextDraftStore(({ draft }) =>
+  // While typing: blank under this canvas's editor, and the new words everywhere else,
+  // including the same item shown on another canvas
+  const editedHere = useContext(EditingContext) === item.id;
+  const draft = useTextDraftStore(({ draft }) =>
     item.kind === "text" && draft?.object === item.objectId
-      ? draft.placement === item.id
-        ? ""
-        : draft.text
+      ? draft.text
       : undefined,
   );
+  const typed = editedHere ? "" : draft;
 
   function draw() {
     if (item.kind === "space") {
       return (
-        <SpaceFrame item={item} rect={localRect} ctx={ctx} level={level} />
+        <SpaceFrame
+          item={item}
+          rect={localRect}
+          ctx={frameCtx}
+          level={level}
+        />
       );
     }
 

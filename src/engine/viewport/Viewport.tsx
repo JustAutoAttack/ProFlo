@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { unlockKeyName } from "@/domain/settings/settings";
 import type { SpaceStore } from "@/domain/canvas/space";
 import { useBrushStore } from "@/stores/canvas/brush";
@@ -7,12 +7,14 @@ import { useLibraryStore } from "@/stores/library/library";
 import { useLookStore } from "@/stores/settings/look";
 import { useSettingsStore } from "@/stores/settings/settings";
 import { useCanvasTool } from "@/stores/canvas/canvas";
+import { usePanHeldStore } from "@/stores/canvas/panHeld";
 import { useImageImport } from "@/engine/viewport/import/useImageImport";
 import { useDefaultColors } from "@/engine/scene/defaultColors";
 import { ScreenGrid, gridSteps } from "@/engine/scene/background/GridLines";
 import { ImageNamesContext } from "@/engine/scene/objects/image/imageNamesContext";
 import { RenameInput } from "@/engine/viewport/ui/RenameInput";
 import { SpaceItems } from "@/engine/scene/objects/SpaceItems";
+import { EditingContext } from "@/engine/scene/objects/text/editingContext";
 import {
   GRID_CELL,
   canvasColor,
@@ -30,6 +32,7 @@ import { useViewportKeys } from "./hooks/useViewportKeys";
 import { useViewportSelection } from "./hooks/useViewportSelection";
 import type { ViewportSlots } from "./slots";
 import { useViewport } from "./useViewport";
+import { useSharpAfterZoom } from "./hooks/useSharpAfterZoom";
 import { useCarryInto } from "./hooks/useCarryInto";
 import { useInteractionState } from "./hooks/useInteractionState";
 import { useModifierKeys } from "./hooks/useModifierKeys";
@@ -126,6 +129,12 @@ export default function Viewport({
     rotPreview,
   } = interaction;
 
+  useEffect(() => {
+    if (!panMode) return;
+    usePanHeldStore.setState({ canvasId });
+    return () => usePanHeldStore.setState({ canvasId: null });
+  }, [panMode, canvasId]);
+
   // The scene depends on where we are, not on the camera.
   const navPath = nav.path;
 
@@ -174,6 +183,9 @@ export default function Viewport({
   // Camera remains live even when scene geometry is memoized.
   const camera = nav.camera;
 
+  const worldRef = useRef<HTMLDivElement>(null);
+  useSharpAfterZoom(worldRef, camera.zoom);
+
   const spaceCtx = useMemo(
     () => ({ store, view: camera, viewport: size }),
     [store, camera, size],
@@ -190,7 +202,9 @@ export default function Viewport({
   return (
     <div
       ref={canvasRef}
-      className={`relative h-full w-full touch-none overflow-hidden select-none ${
+      // Clip, not hidden: a hidden box can still be scrolled by the text caret, which shifts
+      // the whole canvas
+      className={`relative h-full w-full touch-none overflow-clip select-none ${
         grabbing
           ? "cursor-grabbing"
           : panMode || tool === "pan"
@@ -225,6 +239,7 @@ export default function Viewport({
 
       {size.width > 0 && (
         <div
+          ref={worldRef}
           className="absolute top-0 left-0 origin-top-left"
           style={{
             transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})`,
@@ -232,7 +247,14 @@ export default function Viewport({
           }}
         >
           <ImageNamesContext.Provider value={showNames}>
-            <SpaceItems space={shown} rects={rects} ctx={spaceCtx} level={0} />
+            <EditingContext.Provider value={editing?.id ?? null}>
+              <SpaceItems
+                space={shown}
+                rects={rects}
+                ctx={spaceCtx}
+                level={0}
+              />
+            </EditingContext.Provider>
           </ImageNamesContext.Provider>
 
           <SelectionOutlines
