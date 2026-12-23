@@ -73,7 +73,7 @@ export function ThumbnailField({ space }: { space: SpaceObject }) {
         <div className="mt-2 flex flex-col items-start gap-2">
           {chosen.length === 0 ? (
             <p className="text-muted-foreground text-[11px]">
-              None chosen, so the images in this space are used.
+              No images chosen, so the thumbnail is blank.
             </p>
           ) : (
             <div className="grid w-full grid-cols-4 gap-1">

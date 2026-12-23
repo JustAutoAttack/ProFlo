@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useRef } from "react";
 import { unlockKeyName } from "@/domain/settings/settings";
 import type { SpaceStore } from "@/domain/canvas/space";
 import { useBrushStore } from "@/stores/canvas/brush";
@@ -6,12 +7,14 @@ import { useLibraryStore } from "@/stores/library/library";
 import { useLookStore } from "@/stores/settings/look";
 import { useSettingsStore } from "@/stores/settings/settings";
 import { useCanvasTool } from "@/stores/canvas/canvas";
+import { usePanHeldStore } from "@/stores/canvas/panHeld";
 import { useImageImport } from "@/engine/viewport/import/useImageImport";
 import { useDefaultColors } from "@/engine/scene/defaultColors";
 import { ScreenGrid, gridSteps } from "@/engine/scene/background/GridLines";
 import { ImageNamesContext } from "@/engine/scene/objects/image/imageNamesContext";
 import { RenameInput } from "@/engine/viewport/ui/RenameInput";
 import { SpaceItems } from "@/engine/scene/objects/SpaceItems";
+import { EditingContext } from "@/engine/scene/objects/text/editingContext";
 import {
   GRID_CELL,
   canvasColor,
@@ -29,6 +32,7 @@ import { useViewportKeys } from "./hooks/useViewportKeys";
 import { useViewportSelection } from "./hooks/useViewportSelection";
 import type { ViewportSlots } from "./slots";
 import { useViewport } from "./useViewport";
+import { useSharpAfterZoom } from "./hooks/useSharpAfterZoom";
 import { useCarryInto } from "./hooks/useCarryInto";
 import { useInteractionState } from "./hooks/useInteractionState";
 import { useModifierKeys } from "./hooks/useModifierKeys";
@@ -62,18 +66,18 @@ export default function Viewport({
   slots?: ViewportSlots;
 }) {
   const core = useViewport(store, canvasId);
-  // Destructured right at the hook boundary so the refs/state split is explicit:
-  // refs (canvasRef, navRef, sizeRef) are only handed to hooks that read them in
-  // handlers and effects; nav, size and gliding are plain state used for rendering.
   const { ref: canvasRef, navRef, sizeRef, nav, size, gliding } = core;
+
   const selection = useViewportSelection();
   const interaction = useInteractionState();
   const base: ViewportBase = { ...core, ...selection, ...interaction };
 
   useNavigationSync(base);
+
   const modsHeld = useModifierKeys();
   const zoom = useZoomNavigation(base, modsHeld);
   useWheel(base, zoom.applyZoom);
+
   const actions = useViewportActions(base);
   const carryInto = useCarryInto(base);
   const brush = useBrushStore();
@@ -87,21 +91,24 @@ export default function Viewport({
     brush,
     library,
   };
+
   useViewportKeys(c);
   useCanvasHandle(c);
 
-  const images = useImageImport(store, canvasRef, navRef, sizeRef);
+  const images = useImageImport(store, canvasRef, navRef, sizeRef, canvasId);
   const tool = useCanvasTool(canvasId);
   const colors = useDefaultColors();
-  // Redraw the current space when a space color or Plain colors changes
+
   useLookStore((state) => state.version);
+
   const showNames = useSettingsStore((state) => state.settings.showNames);
   const unlockKey = useSettingsStore((state) => state.settings.zoomUnlockKey);
   const gridOn = useSettingsStore((state) => state.settings.showGrid);
   const gridLevel = useSettingsStore((state) => state.settings.gridLevel);
-  const { flat, selectColor } = useSelectionColor();
 
+  const { flat, selectColor } = useSelectionColor();
   const { selected } = selection;
+
   const {
     hoverId,
     carry,
@@ -122,35 +129,72 @@ export default function Viewport({
     rotPreview,
   } = interaction;
 
-  const view = computeScene({
-    store,
-    nav,
-    size,
-    library,
-    selected,
-    linking,
-    drag,
-    rotPreview,
-    editing,
-  });
+  useEffect(() => {
+    if (!panMode) return;
+    usePanHeldStore.setState({ canvasId });
+    return () => usePanHeldStore.setState({ canvasId: null });
+  }, [panMode, canvasId]);
+
+  // The scene depends on where we are, not on the camera.
+  const navPath = nav.path;
+
+  // Scene geometry is recomputed only when scene inputs change.
+  const view = useMemo(
+    () =>
+      computeScene({
+        store,
+        path: navPath,
+        size,
+        library,
+        selected,
+        linking,
+        drag,
+        rotPreview,
+        editing,
+      }),
+    [
+      store,
+      navPath,
+      size,
+      library,
+      selected,
+      linking,
+      drag,
+      rotPreview,
+      editing,
+    ],
+  );
+
   const {
     path,
     space,
-    camera,
     zoomFloor,
     rotOf,
     shown,
     linked,
     rects,
     groupRects,
+    groupRectIds,
     selectedItems,
     handleIndex,
     groupBox,
   } = view;
 
+  // Camera remains live even when scene geometry is memoized.
+  const camera = nav.camera;
+
+  const worldRef = useRef<HTMLDivElement>(null);
+  useSharpAfterZoom(worldRef, camera.zoom);
+
+  const spaceCtx = useMemo(
+    () => ({ store, view: camera, viewport: size }),
+    [store, camera, size],
+  );
+
   const steps = gridOn
     ? gridSteps(GRID_CELL * gridScale(gridLevel) * camera.zoom)
     : null;
+
   const hoverIndex = hoverId
     ? space.items.findIndex((item) => item.id === hoverId)
     : -1;
@@ -158,7 +202,9 @@ export default function Viewport({
   return (
     <div
       ref={canvasRef}
-      className={`relative h-full w-full touch-none overflow-hidden select-none ${
+      // Clip, not hidden: a hidden box can still be scrolled by the text caret, which shifts
+      // the whole canvas
+      className={`relative h-full w-full touch-none overflow-clip select-none ${
         grabbing
           ? "cursor-grabbing"
           : panMode || tool === "pan"
@@ -175,6 +221,7 @@ export default function Viewport({
       onPointerUp={() => endPointer(c)}
       onPointerCancel={() => endPointer(c)}
       onPointerLeave={() => {
+        cursor.canvas = null;
         cursor.space = null;
         cursor.world = null;
       }}
@@ -189,8 +236,10 @@ export default function Viewport({
           color={gridColor(space)}
         />
       )}
+
       {size.width > 0 && (
         <div
+          ref={worldRef}
           className="absolute top-0 left-0 origin-top-left"
           style={{
             transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})`,
@@ -198,13 +247,16 @@ export default function Viewport({
           }}
         >
           <ImageNamesContext.Provider value={showNames}>
-            <SpaceItems
-              space={shown}
-              rects={rects}
-              ctx={{ store, view: camera, viewport: size }}
-              level={0}
-            />
+            <EditingContext.Provider value={editing?.id ?? null}>
+              <SpaceItems
+                space={shown}
+                rects={rects}
+                ctx={spaceCtx}
+                level={0}
+              />
+            </EditingContext.Provider>
           </ImageNamesContext.Provider>
+
           <SelectionOutlines
             items={space.items}
             rects={rects}
@@ -213,6 +265,7 @@ export default function Viewport({
             zoom={camera.zoom}
             flat={flat}
           />
+
           <LinkBadges
             items={space.items}
             rects={rects}
@@ -220,12 +273,19 @@ export default function Viewport({
             rotOf={rotOf}
             zoom={camera.zoom}
           />
-          <GroupOutlines groupRects={groupRects} zoom={camera.zoom} />
+
+          <GroupOutlines
+            groupRects={groupRects}
+            groupRectIds={groupRectIds}
+            zoom={camera.zoom}
+          />
+
           <HoverHighlight
             rect={hoverIndex === -1 ? null : rects[hoverIndex]}
             zoom={camera.zoom}
             color={selectColor}
           />
+
           <EraseHighlights
             items={space.items}
             rects={rects}
@@ -233,6 +293,7 @@ export default function Viewport({
             rotOf={rotOf}
             zoom={camera.zoom}
           />
+
           {carry && (
             <CarryGhost
               store={store}
@@ -243,6 +304,7 @@ export default function Viewport({
               flat={flat}
             />
           )}
+
           {live && (
             <LiveStroke
               points={live}
@@ -251,6 +313,7 @@ export default function Viewport({
               zoom={camera.zoom}
             />
           )}
+
           {handleIndex !== -1 && (
             <SelectionHandles
               rect={rects[handleIndex]}
@@ -259,6 +322,7 @@ export default function Viewport({
               color={selectColor}
             />
           )}
+
           {groupBox && (
             <SelectionHandles
               rect={groupBox}

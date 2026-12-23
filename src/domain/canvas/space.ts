@@ -81,6 +81,8 @@ export type Space = {
   border?: string | null;
   /** Asset shown instead of the generated preview. */
   cover?: string | null;
+  /** Images chosen for "Use images". Empty means none; missing means another mode. */
+  mosaic?: string[];
   items: SpaceItem[];
   /** Bounding box of the items' real positions. */
   bounds: Rect;

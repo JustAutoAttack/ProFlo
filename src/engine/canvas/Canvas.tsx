@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { Profiler, useEffect, useMemo } from "react";
 import { deriveSpaceStore } from "@/domain/canvas/deriveSpaceStore";
 import { useAssetStore } from "@/stores/library/assets";
 import { useDashboardStore } from "@/stores/workspace/dashboard";
@@ -10,6 +10,15 @@ import type { ViewportSlots } from "@/engine/viewport/slots";
 
 // The library is loaded once, however many canvases there are
 let booting: Promise<void> | null = null;
+
+// Temporary timing log, to go with the one in libraryRunner. Outside the component,
+// because reading the clock during render is not allowed there.
+function timedDerive(...args: Parameters<typeof deriveSpaceStore>) {
+  const start = performance.now();
+  const derived = deriveSpaceStore(...args);
+  console.log(`[perf] rebuild ${Math.round(performance.now() - start)}ms`);
+  return derived;
+}
 
 export default function Canvas({
   canvasId = "canvas",
@@ -40,13 +49,10 @@ export default function Canvas({
   }, [canvasId]);
 
   // The canvas shows one project: its root space is the project itself
-  const store = useMemo(
-    () =>
-      ready && project !== null && library.objects[project]
-        ? deriveSpaceStore(library, assets, project)
-        : null,
-    [ready, assets, library, project],
-  );
+  const store = useMemo(() => {
+    if (!ready || project === null || !library.objects[project]) return null;
+    return timedDerive(library, assets, project);
+  }, [ready, assets, library, project]);
 
   // The saved session must be read before the canvas starts, so it can open where you left off
   if (!store || !sessionLoaded) {
@@ -57,6 +63,18 @@ export default function Canvas({
     );
   }
   return (
-    <Viewport key={project} store={store} canvasId={canvasId} slots={slots} />
+    // Temporary: time React spends on this canvas, to compare with "settled"
+    <Profiler
+      id={canvasId}
+      onRender={(id, phase, actualDuration) => {
+        if (actualDuration > 10) {
+          console.log(
+            `[perf] react ${id} ${phase} ${Math.round(actualDuration)}ms`,
+          );
+        }
+      }}
+    >
+      <Viewport key={project} store={store} canvasId={canvasId} slots={slots} />
+    </Profiler>
   );
 }

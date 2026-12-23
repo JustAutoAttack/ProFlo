@@ -1,5 +1,7 @@
+import { memo, useMemo } from "react";
 import type { Rect, SpaceItem } from "@/domain/canvas/space";
-import { gradientBorder } from "./gradientBorder";
+import { gradientEdges } from "./gradientBorder";
+import { registerDraggedElement } from "@/engine/scene/objects/draggedElements";
 
 interface Props {
   items: SpaceItem[];
@@ -10,8 +12,7 @@ interface Props {
   flat: string | null;
 }
 
-/** The outline around every selected item. */
-export function SelectionOutlines({
+function SelectionOutlinesImpl({
   items,
   rects,
   selected,
@@ -19,24 +20,47 @@ export function SelectionOutlines({
   zoom,
   flat,
 }: Props) {
+  const indexById = useMemo(() => {
+    const map = new Map<string, number>();
+    for (let i = 0; i < items.length; i++) {
+      map.set(items[i].id, i);
+    }
+    return map;
+  }, [items]);
+
   return (
     <>
-      {items.map((item, i) =>
-        selected.includes(item.id) ? (
+      {selected.map((id) => {
+        const i = indexById.get(id);
+        if (i === undefined) return null;
+
+        const item = items[i];
+        const rect = rects[i];
+        if (!rect) return null;
+
+        const rotation = rotOf(item);
+
+        return (
           <div
-            key={item.id}
+            key={id}
+            ref={(element) => registerDraggedElement(id, element, "outline")}
             className="pointer-events-none absolute"
             style={{
-              left: rects[i].x,
-              top: rects[i].y,
-              width: rects[i].width,
-              height: rects[i].height,
-              transform: rotOf(item) ? `rotate(${rotOf(item)}deg)` : undefined,
-              ...gradientBorder(2 / zoom, flat),
+              left: rect.x,
+              top: rect.y,
+              width: rect.width,
+              height: rect.height,
+              transform: rotation ? `rotate(${rotation}deg)` : undefined,
             }}
-          />
-        ) : null,
-      )}
+          >
+            {gradientEdges(2 / zoom, rect, flat).map((style, edge) => (
+              <div key={edge} className="absolute" style={style} />
+            ))}
+          </div>
+        );
+      })}
     </>
   );
 }
+
+export const SelectionOutlines = memo(SelectionOutlinesImpl);

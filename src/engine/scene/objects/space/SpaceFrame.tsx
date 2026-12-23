@@ -1,4 +1,5 @@
 import { useContext, type CSSProperties } from "react";
+import { Image as ImageIcon } from "lucide-react";
 import type { ChildSpaceItem, Rect } from "@/domain/canvas/space";
 import {
   applyAffine,
@@ -32,6 +33,8 @@ import { FrameGrid, gridSteps } from "@/engine/scene/background/GridLines";
 const MIN_DETAIL_PX = 40;
 /** Safety cap on how many frames deep thumbnails are drawn. */
 const MAX_LEVELS = 4;
+/** How much faster than the unfold a picture gives way to the contents. */
+const REVEAL_SPEED = 4;
 
 type FrameProps = {
   item: ChildSpaceItem;
@@ -59,12 +62,16 @@ export function SpaceFrame({ item, rect, ctx, level }: FrameProps) {
   const detailed = s.width >= MIN_DETAIL_PX && level < MAX_LEVELS;
   const real = u > 0 ? realAffine(space, rect, viewport) : null;
 
-  const mosaic = ((space as { mosaic?: string[] }).mosaic ?? [])
+  const mosaic = (space.mosaic ?? [])
     .map((id) => store.assets[id])
     .filter(Boolean);
   const cover =
     mosaic.length === 0 && space.cover ? store.assets[space.cover] : undefined;
-  const pictured = Boolean(cover) || mosaic.length > 0;
+  // "Use images" with nothing to show
+  const blank = space.mosaic !== undefined && mosaic.length === 0 && !cover;
+  const pictured = Boolean(cover) || mosaic.length > 0 || blank;
+  // The contents take over from the picture early, so the two are not left half faded
+  const reveal = Math.min(1, u * REVEAL_SPEED);
   const radius = Math.min(rect.width, rect.height) * 0.02;
   const paper: CSSProperties = {
     left: rect.x,
@@ -105,22 +112,33 @@ export function SpaceFrame({ item, rect, ctx, level }: FrameProps) {
       }
     >
       <div className="pointer-events-none absolute" style={paper}>
-        {cover && u < 1 && (
+        {cover && reveal < 1 && (
           <CoverImage
             asset={cover}
             screenWidth={s.width}
-            opacity={1 - u}
+            opacity={1 - reveal}
             radius={radius}
           />
         )}
-        {mosaic.length > 0 && u < 1 && (
+        {mosaic.length > 0 && reveal < 1 && (
           <Mosaic
             assets={mosaic}
             width={rect.width}
             height={rect.height}
             screenWidth={s.width}
-            opacity={1 - u}
+            opacity={1 - reveal}
           />
+        )}
+        {blank && reveal < 1 && (
+          <div
+            className="absolute inset-0 flex items-center justify-center"
+            style={{ color: titleColor(space), opacity: 0.45 * (1 - reveal) }}
+          >
+            <ImageIcon
+              size={Math.min(rect.width, rect.height) * 0.3}
+              strokeWidth={1.5}
+            />
+          </div>
         )}
         {steps && real && (
           <FrameGrid
@@ -145,11 +163,13 @@ export function SpaceFrame({ item, rect, ctx, level }: FrameProps) {
         />
         {showTitle && (
           <div
-            className="absolute whitespace-nowrap"
+            className="absolute origin-top-left whitespace-nowrap"
             style={{
               left: rect.width * 0.05,
               top: rect.height * 0.025,
-              fontSize: titleSize,
+              // Laid out at screen size and scaled back, so it stays sharp
+              fontSize: titleSize * view.zoom,
+              transform: `scale(${1 / view.zoom})`,
               fontWeight: 600,
               color: titleColor(space),
               backgroundColor: pictured ? canvasColor(space) : undefined,
@@ -162,13 +182,27 @@ export function SpaceFrame({ item, rect, ctx, level }: FrameProps) {
       </div>
       {/* A cover hides the contents until you get close enough for them to unfold */}
       {detailed && (!pictured || u > 0) && (
-        <div style={{ opacity: pictured ? u : 1 }}>
-          <SpaceItems
-            space={space}
-            rects={childRects}
-            ctx={ctx}
-            level={level + 1}
-          />
+        // Clipped to the frame. The inner div undoes the offset, so the children
+        // stay in the same coordinates as the frame itself.
+        <div
+          className="absolute overflow-hidden"
+          style={{ ...paper, backgroundColor: undefined }}
+        >
+          <div
+            className="absolute"
+            style={{
+              left: -rect.x,
+              top: -rect.y,
+              opacity: pictured ? reveal : 1,
+            }}
+          >
+            <SpaceItems
+              space={space}
+              rects={childRects}
+              ctx={ctx}
+              level={level + 1}
+            />
+          </div>
         </div>
       )}
     </div>

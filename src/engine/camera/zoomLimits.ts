@@ -4,7 +4,7 @@ import { fitRect, type Size } from "./rebase";
 
 export const ROOT_FLOOR = 0.4; // the root may zoom out to this fraction of "everything fits"
 export const INNER_FLOOR = 0.1; // inside a space you may zoom out well past its contents
-export const MAX_REL_ZOOM = 32; // hard stop inside a space: 3200% of its home view
+export const MAX_REL_ZOOM = 4096; // hard stop, as a multiple of the home view
 
 /** The lowest zoom allowed in the space at the end of `path`. */
 export function zoomFloorFor(

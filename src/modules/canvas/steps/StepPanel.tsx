@@ -18,6 +18,7 @@ import {
 } from "@/modules/editing/transform/transform";
 import { useSelectionStore } from "@/stores/canvas/selection";
 import { useStepStore } from "@/stores/canvas/steps";
+import { useShiftHeld } from "./useShiftHeld";
 
 const ROTATE_PRESETS = [5, 10, 15, 30, 45, 90];
 const SCALE_PRESETS = [5, 10, 25, 50];
@@ -149,6 +150,7 @@ function Snap({
 /** Snap settings at the top right of the canvas, laid out like a 3D editor's viewport bar. */
 export default function StepPanel() {
   const steps = useStepStore();
+  const shift = useShiftHeld();
   const [open, setOpen] = useState<Which | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const toggle = (which: Which) =>
@@ -189,7 +191,7 @@ export default function StepPanel() {
         name="Rotation"
         unit="°"
         icon={<RotateCw className="size-4" />}
-        on={steps.snapRotate}
+        on={steps.snapRotate || shift}
         value={steps.rotate}
         presets={ROTATE_PRESETS}
         open={open === "rotate"}
@@ -215,7 +217,7 @@ export default function StepPanel() {
         name="Scale"
         unit="%"
         icon={<Scaling className="size-4" />}
-        on={steps.snapScale}
+        on={steps.snapScale || shift}
         value={steps.scale}
         presets={SCALE_PRESETS}
         open={open === "scale"}

@@ -4,7 +4,7 @@ import { packThumbnail } from "./thumbnailLayout";
 /**
  * How a space's thumbnail is made.
  * - arrange: every item packed snug.
- * - images: chosen library images as a mosaic. None chosen means the images in the space.
+ * - images: chosen library images as a mosaic. None chosen means a blank thumbnail.
  * - preserve: the space's own layout, as it is.
  */
 export const THUMB_LAYOUTS = ["preserve", "arrange", "images"] as const;

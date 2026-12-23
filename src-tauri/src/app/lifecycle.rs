@@ -97,11 +97,11 @@ pub fn flag(app: &AppHandle, key: &str, default: bool) -> bool {
     let Ok(library) = state.lock() else {
         return default;
     };
-    let value = app_settings(&library)
+    
+    app_settings(&library)
         .get(key)
         .and_then(Value::as_bool)
-        .unwrap_or(default);
-    value
+        .unwrap_or(default)
 }
 
 pub fn close_to_tray(app: &AppHandle) -> bool {
@@ -132,11 +132,10 @@ pub fn quit(app: AppHandle) {
 
 fn note_first_hide(app: &AppHandle) {
     let state = app.state::<SharedLibrary>();
-    if let Ok(mut library) = state.lock() {
-        if library.setting(TRAY_NOTICE_KEY).ok().flatten().is_none() {
+    if let Ok(mut library) = state.lock()
+        && library.setting(TRAY_NOTICE_KEY).ok().flatten().is_none() {
             let _ = library.put_setting(TRAY_NOTICE_KEY, "pending");
-        }
-    };
+        };
 }
 
 /// True once, the first time the window comes back after being hidden to the tray.

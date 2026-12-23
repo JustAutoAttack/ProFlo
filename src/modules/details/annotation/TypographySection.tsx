@@ -2,6 +2,9 @@ import {
   AlignCenter,
   AlignLeft,
   AlignRight,
+  AlignVerticalJustifyCenter,
+  AlignVerticalJustifyEnd,
+  AlignVerticalJustifyStart,
   Bold,
   Italic,
   Maximize2,
@@ -11,10 +14,22 @@ import { Label } from "@/components/Label";
 import { Section } from "@/components/Section";
 import { Button } from "@/components/ui/button";
 import ColorField from "@/modules/details/fields/ColorField";
-import type { TextData } from "@/domain/canvas/annotations";
+import type { TextData, TextWrap } from "@/domain/canvas/annotations";
 import { FIELDSET, type ApplyText } from "./annotationShared";
 
 const on = (active: boolean) => (active ? ACTIVE : undefined);
+
+const VERTICALS = [
+  { value: "top", label: "Align top", Icon: AlignVerticalJustifyStart },
+  { value: "middle", label: "Align middle", Icon: AlignVerticalJustifyCenter },
+  { value: "bottom", label: "Align bottom", Icon: AlignVerticalJustifyEnd },
+] as const;
+
+const WRAPS: { value: TextWrap; label: string; hint: string }[] = [
+  { value: "auto", label: "Auto", hint: "Wrap, splitting only very long words" },
+  { value: "words", label: "Words", hint: "Never split a word" },
+  { value: "none", label: "Off", hint: "Break lines only where you do" },
+];
 
 export function TypographySection({
   data,
@@ -125,6 +140,41 @@ export function TypographySection({
           >
             <AlignRight className="size-3.5" />
           </Button>
+          <span className="bg-border mx-1 h-5 w-px" />
+          {VERTICALS.map(({ value, label, Icon }) => (
+            <Button
+              key={value}
+              type="button"
+              size="icon-sm"
+              variant="outline"
+              aria-label={label}
+              title={label}
+              aria-pressed={(data.valign ?? "top") === value}
+              className={on((data.valign ?? "top") === value)}
+              onClick={() => apply({ valign: value })}
+            >
+              <Icon className="size-3.5" />
+            </Button>
+          ))}
+        </div>
+        <div className="mb-3">
+          <Label>Wrapping</Label>
+          <div className="flex gap-1">
+            {WRAPS.map(({ value, label, hint }) => (
+              <Button
+                key={value}
+                type="button"
+                size="sm"
+                variant="outline"
+                title={hint}
+                aria-pressed={(data.wrap ?? "auto") === value}
+                className={on((data.wrap ?? "auto") === value)}
+                onClick={() => apply({ wrap: value })}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
         </div>
         <ColorField
           label="Text color"

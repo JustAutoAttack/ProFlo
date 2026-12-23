@@ -1,3 +1,6 @@
+/** "auto" wraps at spaces and splits only words too long for a line. */
+export type TextWrap = "auto" | "words" | "none";
+
 export type TextData = {
   text: string;
   /** Font size in the space's own units. Ignored while `autoFit` is on. */
@@ -8,6 +11,10 @@ export type TextData = {
   bold: boolean;
   italic: boolean;
   align: "left" | "center" | "right";
+  /** Left out means "auto". */
+  wrap?: TextWrap;
+  /** Left out means "top". */
+  valign?: "top" | "middle" | "bottom";
   fill: string;
   showFill: boolean;
   stroke: string;
@@ -22,6 +29,8 @@ export const DEFAULT_TEXT: TextData = {
   bold: false,
   italic: false,
   align: "left",
+  wrap: "auto",
+  valign: "top",
   fill: "#fef3c7",
   showFill: false,
   stroke: "#111827",
@@ -35,6 +44,13 @@ const num = (v: unknown, fallback: number) =>
   typeof v === "number" && Number.isFinite(v) && v > 0 ? v : fallback;
 const bool = (v: unknown, fallback: boolean) =>
   typeof v === "boolean" ? v : fallback;
+
+/** The CSS for a wrapping choice, shared by the drawn text, the editor and the size fitting. */
+export const wrapStyle = (wrap: TextWrap = "auto") => ({
+  whiteSpace: wrap === "none" ? ("pre" as const) : ("pre-wrap" as const),
+  overflowWrap:
+    wrap === "auto" ? ("anywhere" as const) : ("normal" as const),
+});
 
 function parseJson(raw: string | null | undefined): Record<string, unknown> {
   if (!raw) return {};
@@ -60,6 +76,8 @@ export function parseText(raw: string | null | undefined): TextData {
     bold: bool(d.bold, d0.bold),
     italic: bool(d.italic, d0.italic),
     align: d.align === "center" || d.align === "right" ? d.align : "left",
+    wrap: d.wrap === "words" || d.wrap === "none" ? d.wrap : "auto",
+    valign: d.valign === "middle" || d.valign === "bottom" ? d.valign : "top",
     fill: hex(d.fill, d0.fill),
     showFill: bool(d.showFill, d0.showFill),
     stroke: hex(d.stroke, d0.stroke),

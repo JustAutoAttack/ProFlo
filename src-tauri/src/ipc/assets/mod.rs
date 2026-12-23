@@ -20,7 +20,7 @@ pub mod staging;
 #[cfg(test)]
 mod tests;
 
-pub(crate) use import::{ImportResult, Point, import_images, place};
+pub(crate) use import::{ImportResult, Point, place};
 pub(crate) use staging::{stage_file, is_staged, remove_staged, clear_staged};
 #[cfg(test)]
 use staging::{safe_file_name};

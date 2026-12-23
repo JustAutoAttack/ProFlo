@@ -26,10 +26,10 @@ pub mod write;
 #[cfg(test)]
 mod manager_tests;
 
-pub(crate) use write::{Gathered, gather, backup_to, backup_into_folder, backup_status};
+pub(crate) use write::{Gathered, gather, backup_to, backup_into_folder};
 #[cfg(test)]
 use write::{manual_kind};
-pub(crate) use library_file::{Preview, open_file, inspect_backup, restore_backup};
+pub(crate) use library_file::{Preview, open_file};
 pub(crate) use pending::{PendingOpen, offer_file};
 pub(crate) use reset::{save_safety_copy};
 pub(crate) use manager::{is_snapshot_file, inspect_snapshot, restore_snapshot};
@@ -102,6 +102,6 @@ pub(crate) fn backup_folder(app: &AppHandle, library: &Lib) -> Result<PathBuf, S
 pub(crate) fn current_folder(app: &AppHandle) -> Option<PathBuf> {
     let state = app.state::<SharedLibrary>();
     let library = state.lock().ok()?;
-    let folder = backup_folder(app, &library).ok();
-    folder
+    
+    backup_folder(app, &library).ok()
 }

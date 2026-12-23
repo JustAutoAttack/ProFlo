@@ -18,6 +18,7 @@ import {
 } from "@/domain/library/library";
 import { emptyTags, tagsFromSnapshot } from "@/domain/library/tags";
 import { useAssetStore } from "./assets";
+import { useSelectionStore } from "@/stores/canvas/selection";
 import { pushEvent } from "@/stores/ui/feed";
 import { useImagePicker } from "@/stores/ui/imagePicker";
 import { enqueue } from "./libraryQueue";
@@ -29,6 +30,17 @@ export { noteNext } from "./libraryQueue";
 
 export const useLibraryStore = create<LibraryStore>()((set, get) => {
   const { fetchSnapshot, run, purge } = createRunner(set);
+
+  /** Selects the frame of a space that an action has just made. */
+  function selectNewSpace(created: number[]) {
+    const { placements, objects } = get().library;
+    const frame = created.find(
+      (id) => objects[placements[id]?.object]?.kind === "space",
+    );
+    if (frame !== undefined) {
+      useSelectionStore.getState().setSelected([String(frame)]);
+    }
+  }
 
   return {
     ready: false,
@@ -135,7 +147,8 @@ export const useLibraryStore = create<LibraryStore>()((set, get) => {
       await run(() => ipc.restackPlacements(placements, toFront));
     },
     convertToSpace: async (placement) => {
-      await run(() => ipc.convertToSpace(placement));
+      const applied = await run(() => ipc.convertToSpace(placement));
+      if (applied) selectNewSpace(createdPlacementIds(applied));
     },
     chooseCover: async (object) => {
       const picked = await useImagePicker
@@ -208,6 +221,7 @@ export const useLibraryStore = create<LibraryStore>()((set, get) => {
     },
     moveToNewSpace: async (placements, title) => {
       const applied = await run(() => ipc.moveToNewSpace(placements, title));
+      if (applied) selectNewSpace(createdPlacementIds(applied));
       return applied && createdObjectId(applied);
     },
     moveItems: async (moves) => {

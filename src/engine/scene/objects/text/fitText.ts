@@ -1,33 +1,34 @@
-import type { TextData } from "@/domain/canvas/annotations";
+import { wrapStyle, type TextData } from "@/domain/canvas/annotations";
 
-let probe: HTMLDivElement | null = null;
+/** Text is measured with the box's longer side at this many pixels, whatever its real size. */
+const MEASURE_PX = 1000;
+
+let probe: { box: HTMLDivElement; words: HTMLDivElement } | null = null;
 const cache = new Map<string, number>();
 
-/** A hidden box with the same text rules as the drawn one, used only to measure. */
-function node(): HTMLDivElement {
-  if (probe && probe.isConnected) return probe;
-  const el = document.createElement("div");
-  el.setAttribute("aria-hidden", "true");
-  Object.assign(el.style, {
+/** A hidden copy of the drawn text, used only to measure. */
+function nodes() {
+  if (probe && probe.box.isConnected) return probe;
+  const box = document.createElement("div");
+  box.setAttribute("aria-hidden", "true");
+  Object.assign(box.style, {
     position: "fixed",
     left: "-100000px",
     top: "0",
     visibility: "hidden",
     pointerEvents: "none",
-    boxSizing: "border-box",
-    overflow: "hidden",
-    whiteSpace: "pre-wrap",
-    overflowWrap: "anywhere",
-    lineHeight: "1.3",
   });
-  document.body.appendChild(el);
-  probe = el;
-  return el;
+  const words = document.createElement("div");
+  words.style.lineHeight = "1.3";
+  box.appendChild(words);
+  document.body.appendChild(box);
+  probe = { box, words };
+  return probe;
 }
 
 /**
- * The largest font size, in the box's own units, at which the text still fits the box.
- * Empty text keeps the stored size. Padding and border scale with the font, as when drawn.
+ * The largest font size, in the box's own units, at which the text fits the box both across
+ * and down. Empty text keeps the stored size. Padding and border scale with the font, as when drawn.
  */
 export function fitFontSize(
   data: TextData,
@@ -46,46 +47,55 @@ export function fitFontSize(
     data.bold ? 1 : 0,
     data.italic ? 1 : 0,
     data.showStroke ? 1 : 0,
-    width.toFixed(2),
-    height.toFixed(2),
+    data.wrap ?? "auto",
+    width.toPrecision(7),
+    height.toPrecision(7),
     data.text,
   ].join("|");
   const hit = cache.get(key);
   if (hit !== undefined) return hit;
 
-  const el = node();
-  el.textContent = data.text;
-  el.style.width = `${width}px`;
-  el.style.height = `${height}px`;
-  el.style.fontWeight = data.bold ? "700" : "400";
-  el.style.fontStyle = data.italic ? "italic" : "normal";
+  // A box made at high zoom is tiny in its own units, too small for the browser to measure
+  const scale = MEASURE_PX / Math.max(width, height);
+  const across = width * scale;
+  const down = height * scale;
+
+  const { words } = nodes();
+  words.textContent = data.text;
+  words.style.fontWeight = data.bold ? "700" : "400";
+  words.style.fontStyle = data.italic ? "italic" : "normal";
+  Object.assign(words.style, wrapStyle(data.wrap));
 
   const fits = (size: number) => {
-    el.style.fontSize = `${size}px`;
-    el.style.padding = `${size * 0.3}px`;
-    el.style.border = data.showStroke
-      ? `${Math.max(size * 0.06, 0.5)}px solid transparent`
-      : "none";
-    return (
-      el.scrollHeight <= el.clientHeight + 0.5 &&
-      el.scrollWidth <= el.clientWidth + 0.5
-    );
+    const border = data.showStroke ? Math.max(size * 0.06, 0.5 * scale) : 0;
+    const inset = 2 * (size * 0.3 + border);
+    const room = across - inset;
+    if (room <= 0) return false;
+    words.style.fontSize = `${size}px`;
+    // Without wrapping the words take their own width, so that it can be compared
+    words.style.width = data.wrap === "none" ? "max-content" : `${room}px`;
+    const wide =
+      data.wrap === "none"
+        ? words.getBoundingClientRect().width
+        : words.scrollWidth;
+    const tall = words.getBoundingClientRect().height;
+    return wide <= room + 0.5 && tall <= down - inset + 0.5;
   };
 
   let lo = 1;
-  let hi = Math.max(height, 8);
+  let hi = down;
   let best: number;
   if (fits(hi)) best = hi;
   else if (!fits(lo)) best = lo;
   else {
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 20; i++) {
       const mid = (lo + hi) / 2;
       if (fits(mid)) lo = mid;
       else hi = mid;
     }
     best = lo;
   }
-  best = Math.floor(best * 100) / 100;
+  best /= scale;
 
   if (cache.size > 800) cache.clear();
   cache.set(key, best);

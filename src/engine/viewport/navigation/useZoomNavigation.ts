@@ -44,6 +44,14 @@ import {
 
 type Mods = { alt: boolean; ctrl: boolean; meta: boolean };
 
+/** Saves open text before we move to another space, where its editor is not drawn. */
+function finishTextEdit() {
+  const focused = document.activeElement;
+  if (focused instanceof HTMLElement && "textEditor" in focused.dataset) {
+    focused.blur();
+  }
+}
+
 /** Zooming, fitting, entering and leaving spaces, and the pressure that unlocks leaving. */
 export function useZoomNavigation(
   base: ViewportBase,
@@ -110,6 +118,7 @@ export function useZoomNavigation(
       child.id,
     );
     if (!item) return;
+    finishTextEdit();
 
     const viewport = sizeRef.current;
     const map = realAffine(child, item.home, viewport);
@@ -155,7 +164,7 @@ export function useZoomNavigation(
         applied = Math.min(1, Math.max(factor, floor / current.camera.zoom));
         const unlocked =
           modsHeld.current[useSettingsStore.getState().settings.zoomUnlockKey];
-        if (inSpace && unlocked && now >= state.lockUntil) {
+        if (inSpace && unlocked && !dragRef.current && now >= state.lockUntil) {
           if (now - state.at > PRESSURE_RESET_MS) state.value = 0;
           state.at = now;
           state.value += Math.log(applied / factor);
@@ -173,16 +182,19 @@ export function useZoomNavigation(
         showPressure(0);
       }
 
-      // Hard stop at 3200% of the space's home view, except while aiming at a child space,
+      // Hard stop at MAX_REL_ZOOM times the home view, except while aiming at a child space,
       // which has to stay reachable however small it is
       const baseZoom = zoomBaseFor(store, current.path, viewport);
       const overSpace =
         hitItem(
           currentSpace(store, current.path).items,
           screenToWorld(current.camera, anchor),
+          current.camera.zoom,
         )?.kind === "space";
       const ceiling = Math.max(
-        overSpace ? MAX_ZOOM : baseZoom * MAX_REL_ZOOM,
+        overSpace
+          ? Math.max(MAX_ZOOM, baseZoom * MAX_REL_ZOOM)
+          : baseZoom * MAX_REL_ZOOM,
         current.camera.zoom,
       );
 
@@ -199,7 +211,8 @@ export function useZoomNavigation(
       let path = current.path;
 
       // Zoomed far enough into a child that it fills the viewport: step inside it
-      for (let i = 0; i < 4; i++) {
+      // Not during a drag: the dragged items would be left behind in the outer space
+      for (let i = 0; i < 4 && !dragRef.current; i++) {
         const space = currentSpace(store, path);
 
         let hit: ChildSpaceItem | null = null;
@@ -218,9 +231,31 @@ export function useZoomNavigation(
         path = [...path, hit.spaceId];
       }
 
+      // Rebase an active move drag after wheel zoom. Without this, the next
+      // pointer event compares coordinates from two different camera transforms
+      // and the selected objects jump.
+      const activeDrag = dragRef.current;
+      const stayedInSameSpace =
+        path.length === current.path.length &&
+        path.every((id, index) => id === current.path[index]);
+      if (stayedInSameSpace && activeDrag?.mode === "move") {
+        activeDrag.origins = { ...activeDrag.rects };
+        activeDrag.start = screenToWorld(camera, activeDrag.screen);
+      }
+
+      if (!stayedInSameSpace) finishTextEdit();
       commit({ path, camera });
     },
-    [commit, exitSpace, showPressure, store, navRef, sizeRef, modsHeld],
+    [
+      commit,
+      exitSpace,
+      showPressure,
+      store,
+      navRef,
+      sizeRef,
+      dragRef,
+      modsHeld,
+    ],
   );
 
   /** Zooms all the way out to the home view, staying in the current space. */
@@ -241,7 +276,7 @@ export function useZoomNavigation(
     (factor: number) => {
       const viewport = sizeRef.current;
       if (viewport.width === 0) return;
-      if (transitioningRef.current || dragRef.current) return;
+      if (transitioningRef.current) return;
       cancelGlide();
       const anchor = { x: viewport.width / 2, y: viewport.height / 2 };
       if (factor >= 1) {
@@ -255,10 +290,14 @@ export function useZoomNavigation(
         viewport,
       );
       const min = Math.min(floor, current.camera.zoom);
-      commit({
-        ...current,
-        camera: zoomAt(current.camera, anchor, factor, min),
-      });
+      const camera = zoomAt(current.camera, anchor, factor, min);
+      // Keeps a moved item from jumping when the pointer next moves
+      const drag = dragRef.current;
+      if (drag?.mode === "move") {
+        drag.origins = { ...drag.rects };
+        drag.start = screenToWorld(camera, drag.screen);
+      }
+      commit({ ...current, camera });
     },
     [
       applyZoom,

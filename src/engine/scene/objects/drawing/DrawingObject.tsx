@@ -1,8 +1,9 @@
+import { memo } from "react";
 import { strokePath, type DrawingData } from "@/domain/canvas/annotations";
 import type { Rect } from "@/domain/canvas/space";
 import { useDefaultColors } from "@/engine/scene/defaultColors";
 
-export default function DrawingObject({
+function DrawingObject({
   rect,
   data,
   rotation = 0,
@@ -40,3 +41,5 @@ export default function DrawingObject({
     </svg>
   );
 }
+
+export default memo(DrawingObject);

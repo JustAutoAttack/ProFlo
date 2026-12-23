@@ -67,13 +67,16 @@ export function createRunner(set: StoreApi<LibraryStore>["setState"]) {
     const queuedNote = takeNote();
     const note = options.note ?? queuedNote;
     const kind = options.kind ?? "do";
+    const asked = performance.now();
     return enqueue(async () => {
+      const started = performance.now();
       const applied = await call().catch((error) => {
         set({ error: String(error) }); // Rust refused it and changed nothing
         pushEvent(String(error), "error");
         return null;
       });
       if (!applied) return null;
+      const saved = performance.now();
       const prefix =
         kind === "undo" ? "Undo: " : kind === "redo" ? "Redo: " : "";
       const label = note ?? describe(applied, prefix);
@@ -98,6 +101,20 @@ export function createRunner(set: StoreApi<LibraryStore>["setState"]) {
         set({ error: String(error) });
         await fetchSnapshot(true); // out of sync: take Rust's version
       }
+      // Temporary timing log. "update" covers applying the edits and the
+      // re-rendering that happens immediately; "settled" is two frames later.
+      const updated = performance.now();
+      const ms = (from: number, to: number) => `${Math.round(to - from)}ms`;
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() =>
+          console.log(
+            `[perf] ${applied.label}: queued ${ms(asked, started)}, ` +
+              `rust ${ms(started, saved)}, update ${ms(saved, updated)}, ` +
+              `settled ${ms(updated, performance.now())}, ` +
+              `edits ${applied.edits.length}`,
+          ),
+        ),
+      );
       if (applied.edits.length > 0) {
         void announceLibraryChanged(WINDOW_LABEL).catch(() => undefined);
       }

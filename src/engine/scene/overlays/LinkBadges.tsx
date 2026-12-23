@@ -1,7 +1,9 @@
+import { memo, useMemo } from "react";
 import { Link2 } from "lucide-react";
 import { DashedRect } from "@/engine/scene/overlays/DashedRect";
 import type { Rect, SpaceItem } from "@/domain/canvas/space";
 import { LINK_COLOR } from "./constants";
+import { registerDraggedElement } from "@/engine/scene/objects/draggedElements";
 
 interface Props {
   items: SpaceItem[];
@@ -11,26 +13,41 @@ interface Props {
   zoom: number;
 }
 
-/** A dashed outline and a "Linked" label on every item that is a link. */
-export function LinkBadges({ items, rects, linked, rotOf, zoom }: Props) {
+function LinkBadgesImpl({ items, rects, linked, rotOf, zoom }: Props) {
+  const indexById = useMemo(() => {
+    const map = new Map<string, number>();
+    for (let i = 0; i < items.length; i++) map.set(items[i].id, i);
+    return map;
+  }, [items]);
+
+  if (linked.size === 0) return null;
+
   return (
     <>
-      {items.map((item, i) =>
-        linked.has(item.id) ? (
+      {[...linked].map((id) => {
+        const i = indexById.get(id);
+        if (i === undefined) return null;
+
+        const item = items[i];
+        const rect = rects[i];
+        const rotation = rotOf(item);
+
+        return (
           <div
-            key={`link-${item.id}`}
+            key={`link-${id}`}
+            ref={(element) => registerDraggedElement(id, element, "outline")}
             className="pointer-events-none absolute"
             style={{
-              left: rects[i].x,
-              top: rects[i].y,
-              width: rects[i].width,
-              height: rects[i].height,
-              transform: rotOf(item) ? `rotate(${rotOf(item)}deg)` : undefined,
+              left: rect.x,
+              top: rect.y,
+              width: rect.width,
+              height: rect.height,
+              transform: rotation ? `rotate(${rotation}deg)` : undefined,
             }}
           >
             <DashedRect
-              width={rects[i].width}
-              height={rects[i].height}
+              width={rect.width}
+              height={rect.height}
               color={LINK_COLOR}
               pad={2 / zoom}
             />
@@ -51,8 +68,10 @@ export function LinkBadges({ items, rects, linked, rotOf, zoom }: Props) {
               Linked
             </div>
           </div>
-        ) : null,
-      )}
+        );
+      })}
     </>
   );
 }
+
+export const LinkBadges = memo(LinkBadgesImpl);
