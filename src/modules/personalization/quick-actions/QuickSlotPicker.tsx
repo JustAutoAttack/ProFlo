@@ -297,6 +297,14 @@ export default function QuickSlotPicker({ slot }: { slot: number }) {
               </Item>
             ))}
 
+            <Heading>Navigate</Heading>
+            <ActionItem
+              action={{ type: "exit" }}
+              ctx={ctx}
+              current={current}
+              pick={pick}
+            />
+
             <Heading>Open</Heading>
             {OPEN_TARGETS.map((target) => (
               <ActionItem

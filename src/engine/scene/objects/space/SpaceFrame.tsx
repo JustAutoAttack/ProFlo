@@ -185,7 +185,7 @@ export function SpaceFrame({ item, rect, ctx, level }: FrameProps) {
         // Clipped to the frame. The inner div undoes the offset, so the children
         // stay in the same coordinates as the frame itself.
         <div
-          className="absolute overflow-hidden"
+          className="absolute overflow-visible"
           style={{ ...paper, backgroundColor: undefined }}
         >
           <div

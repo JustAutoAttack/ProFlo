@@ -42,7 +42,7 @@ export function useInteractionState() {
   const [menu, setMenu] = useState<Menu | null>(null);
 
   // Alt-drag links instead of moving: the originals stay put and a ghost follows the pointer
-  const linkRef = useRef(false);
+  const linkRef = useRef<false | "link" | "copy">(false);
   const [linking, setLinking] = useState(false);
 
   // Dragging the rotation knob: the live angle is drawn, and saved once on release

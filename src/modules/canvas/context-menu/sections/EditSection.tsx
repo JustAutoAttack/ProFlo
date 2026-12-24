@@ -4,6 +4,7 @@ import {
   cutSelection,
   duplicateSelection,
   duplicateSelectionAsLink,
+  moveSelectionHere,
   pasteAsLink,
   pasteClipboard,
 } from "@/modules/editing/clipboard/clipboardActions";
@@ -46,6 +47,12 @@ export function EditSection({ c }: { c: MenuContext }) {
             onClick={withTarget(cutSelection)}
           />
         </>
+      )}
+      {!target && hasTarget && (
+        <MenuItem
+          label="Move here"
+          onClick={run(() => void moveSelectionHere(menu.world))}
+        />
       )}
       {canPaste && (
         <>

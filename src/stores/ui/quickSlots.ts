@@ -39,11 +39,13 @@ export type SlotAction =
   | { type: "create"; kind: CreateKind }
   | { type: "rotate"; degrees: number }
   | { type: "scale"; factor: number }
-  | { type: "zoom"; percent: number };
+  | { type: "zoom"; percent: number }
+  | { type: "exit" };
 
 function parseAction(value: unknown): SlotAction | null {
   const a = value as Record<string, unknown> | null;
   if (!a || typeof a !== "object") return null;
+  if (a.type === "exit") return { type: "exit" };
   if (a.type === "brush" && typeof a.name === "string")
     return { type: "brush", name: a.name };
   if (a.type === "layout" && typeof a.name === "string")

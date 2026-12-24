@@ -4,6 +4,7 @@ import {
   Eraser,
   Target,
   Folder,
+  LogOut,
   Box,
   LayoutDashboard,
   LayoutTemplate,
@@ -40,6 +41,8 @@ export type DescribeContext = {
 export function encodeAction(action: SlotAction | null): string {
   if (!action) return "";
   switch (action.type) {
+    case "exit":
+      return "exit:space";
     case "brush":
       return `brush:${action.name}`;
     case "layout":
@@ -91,6 +94,13 @@ export function describeSlot(
   if (!action) return null;
   const cls = `${iconClass} shrink-0`;
   switch (action.type) {
+    case "exit":
+      return {
+        icon: <LogOut className={cls} />,
+        kind: "Go",
+        name: "Exit current space",
+        missing: false,
+      };
     case "brush": {
       const preset = ctx.presets.find((p) => p.name === action.name);
       return {
@@ -183,6 +193,7 @@ export function decodeAction(value: string): SlotAction | null {
   if (at < 0) return null;
   const kind = value.slice(0, at);
   const rest = value.slice(at + 1);
+  if (kind === "exit") return { type: "exit" };
   if (kind === "brush") return { type: "brush", name: rest };
   if (kind === "layout") return { type: "layout", name: rest };
   if (kind === "eraser") return { type: "eraser", size: Number(rest) };

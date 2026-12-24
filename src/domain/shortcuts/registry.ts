@@ -150,6 +150,25 @@ export const DEFINITIONS = [
   },
 
   {
+    id: "arrange.grid",
+    label: "Arrange as grid",
+    category: "Arrange",
+    combo: "Alt+KeyG",
+  },
+  {
+    id: "arrange.row",
+    label: "Arrange as row",
+    category: "Arrange",
+    combo: "Alt+KeyR",
+  },
+  {
+    id: "arrange.column",
+    label: "Arrange as column",
+    category: "Arrange",
+    combo: "Alt+KeyC",
+  },
+
+  {
     id: "nav.back",
     label: "Back one breadcrumb",
     category: "Navigation",
@@ -230,15 +249,6 @@ export type ShortcutId = (typeof DEFINITIONS)[number]["id"];
 export const DEFAULTS = Object.fromEntries(
   DEFINITIONS.map((def) => [def.id, def.combo]),
 ) as Record<ShortcutId, string>;
-
-/** Shown in Settings but not changeable. */
-export const FIXED: { label: string; combos: string[]; display?: string }[] = [
-  { label: "Return to Select, or leave the space", combos: ["Escape"] },
-  { label: "Undo", combos: ["Mod+KeyZ"] },
-  { label: "Redo", combos: ["Mod+Shift+KeyZ", "Mod+KeyY"] },
-  { label: "Delete (alternate key)", combos: ["Backspace"] },
-  { label: "Open Settings", combos: ["Mod+Comma"] },
-];
 
 const isMac =
   typeof navigator !== "undefined" &&
@@ -362,6 +372,25 @@ export function modifierLabel(mod: string): string {
   if (mod === "Shift") return isMac ? "⇧" : "Shift";
   return mod;
 }
+
+/** Shown in Settings but not changeable. */
+export const FIXED: { label: string; combos: string[]; display?: string }[] = [
+  { label: "Return to Select, or leave the space", combos: ["Escape"] },
+  { label: "Undo", combos: ["Mod+KeyZ"] },
+  { label: "Redo", combos: ["Mod+Shift+KeyZ", "Mod+KeyY"] },
+  { label: "Delete (alternate key)", combos: ["Backspace"] },
+  { label: "Open Settings", combos: ["Mod+Comma"] },
+  {
+    label: "Drag to create a link",
+    combos: [],
+    display: `${modifierLabel("Alt")} + drag`,
+  },
+  {
+    label: "Drag to make a copy",
+    combos: [],
+    display: `${modifierLabel("Mod")} + ${modifierLabel("Alt")} + drag`,
+  },
+];
 
 /** A combo as people read it, for example "Ctrl + Shift + V". */
 export function formatCombo(combo: string): string {

@@ -185,3 +185,39 @@ export async function duplicateSelectionAsLink() {
   );
   if (created.length > 0) select(created);
 }
+
+/** Moves the selection to a point in the current space, keeping its arrangement. */
+export async function moveSelectionHere(at: Point) {
+  const sources = selectedPlacements();
+  if (sources.length === 0) return;
+  const { target } = destination(undefined, at);
+  const store = useLibraryStore.getState();
+  const rects = layoutRight(
+    store.library,
+    target,
+    sources.map((placement) => placement.rect),
+    [],
+    at,
+  );
+  noteNext(`Moved ${items(sources.length)}`);
+  // One call for everything, so it is one undo step
+  if (sources.some((placement) => placement.space !== target)) {
+    await store.moveItems(
+      sources.map((placement, i) => ({
+        placement: placement.id,
+        space: target,
+        rect: rects[i],
+      })),
+    );
+  } else {
+    await store.setRects(
+      sources.map((placement, i) => ({
+        placement: placement.id,
+        rect: rects[i],
+      })),
+    );
+  }
+  if (!useLibraryStore.getState().error) {
+    select(sources.map((placement) => placement.id));
+  }
+}

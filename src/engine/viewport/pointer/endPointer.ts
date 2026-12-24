@@ -137,23 +137,23 @@ export function endPointer(c: ViewportController) {
   const library = useLibraryStore.getState();
 
   if (linkMode) {
-    void library
-      .linkItems(
-        changed.map(([id, rect]) => ({
-          placement: Number(id),
-          space: Number(dragging.space),
-          rect,
-        })),
-      )
-      .then((created) => {
-        restore();
-        setDrag(null);
-        setCarry(null);
+    const place = linkMode === "copy" ? library.copyItems : library.linkItems;
 
-        if (!cross && created.length > 0) {
-          select(created.map(String));
-        }
-      });
+    void place(
+      changed.map(([id, rect]) => ({
+        placement: Number(id),
+        space: Number(dragging.space),
+        rect,
+      })),
+    ).then((created) => {
+      restore();
+      setDrag(null);
+      setCarry(null);
+
+      if (!cross && created.length > 0) {
+        select(created.map(String));
+      }
+    });
 
     return;
   }

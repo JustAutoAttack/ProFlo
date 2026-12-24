@@ -66,6 +66,16 @@ pub fn set_object_border(
     })
 }
 
+/// Sets a space's grid line color as a hex code, or clears it with null.
+#[tauri::command]
+pub fn set_object_grid(
+    state: State<'_, SharedLibrary>,
+    object: Id,
+    color: Option<String>,
+) -> Result<Applied, String> {
+    run(&state, |library| library.set_grid(object, color.as_deref()))
+}
+
 #[tauri::command]
 pub fn set_object_data(
     state: State<'_, SharedLibrary>,

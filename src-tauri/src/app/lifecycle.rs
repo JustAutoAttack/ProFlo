@@ -1,6 +1,7 @@
 //! Close to tray, the tray menu, quitting, and bringing the window forward.
 
 use crate::app::autobackup;
+use crate::app::updates::TrayUpdates;
 use crate::ipc::backup::app_settings;
 use crate::ipc::library::SharedLibrary;
 use serde_json::Value;
@@ -209,6 +210,7 @@ pub fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
     let menu = MenuBuilder::new(app)
         .items(&[&open, &new_win, &backup, &updates, &quit_item])
         .build()?;
+    app.manage(TrayUpdates(updates));
 
     let mut builder = TrayIconBuilder::with_id("main")
         .tooltip("ProFlo")

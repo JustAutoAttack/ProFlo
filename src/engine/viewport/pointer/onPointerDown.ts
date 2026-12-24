@@ -96,7 +96,10 @@ export function onPointerDown(
 
   const spaceId = validPath(store, current.path).slice(-1)[0];
   const items = currentSpace(store, validPath(store, current.path)).items;
-  const additive = event.ctrlKey || event.metaKey || event.shiftKey;
+  // Ctrl/Cmd + Alt + drag copies, so there Ctrl/Cmd doesn't mean "add to selection"
+  const copying = event.altKey && (event.ctrlKey || event.metaKey);
+  const additive =
+    !copying && (event.ctrlKey || event.metaKey || event.shiftKey);
   const ids = selectedRef.current;
 
   const only =
@@ -225,7 +228,7 @@ export function onPointerDown(
     };
 
     if (event.altKey && !additive) {
-      linkRef.current = true;
+      linkRef.current = copying ? "copy" : "link";
       setLinking(true);
       setCarry({ items: carried, from: spaceId });
     }

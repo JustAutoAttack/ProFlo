@@ -9,6 +9,7 @@ import {
 import { idForEvent, idForMouseEvent } from "@/stores/ui/shortcuts";
 import { QUICK_SLOTS, useQuickSlots } from "@/stores/ui/quickSlots";
 import { runQuickSlot } from "@/modules/personalization/quick-actions/runQuickSlot";
+import { arrangeSelection } from "@/modules/organization/auto-layout/arrangeSelection";
 import { useLibraryStore } from "@/stores/library/library";
 import { usePlainColorsStore } from "@/stores/settings/plainColors";
 import { useNavigationStore } from "@/stores/canvas/navigation";
@@ -73,6 +74,9 @@ export default function Hotkeys() {
       "organize.newSpaceFrom": newSpaceFromSelection,
       "arrange.front": () => restack(true),
       "arrange.back": () => restack(false),
+      "arrange.grid": () => arrangeSelection("grid"),
+      "arrange.row": () => arrangeSelection("row"),
+      "arrange.column": () => arrangeSelection("column"),
       "nav.back": () => {
         const navigation = useNavigationStore.getState();
         const path = navigation.path;

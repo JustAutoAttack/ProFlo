@@ -156,6 +156,7 @@ function deriveSpace(
       ? {
           ...(object.background ? { background: object.background } : {}),
           ...(object.border ? { border: object.border } : {}),
+          ...(object.grid ? { grid: object.grid } : {}),
           ...(object.cover ? { cover: object.cover } : {}),
           ...(mosaic ? { mosaic } : {}),
         }

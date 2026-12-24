@@ -52,6 +52,11 @@ impl Edit {
                 from: to.clone(),
                 to: from.clone(),
             },
+            Edit::SetGrid { object, from, to } => Edit::SetGrid {
+                object: *object,
+                from: to.clone(),
+                to: from.clone(),
+            },
             Edit::SetRect {
                 placement,
                 from,
@@ -210,6 +215,9 @@ impl Edit {
             }
             Edit::SetBackground { object, to, .. } => {
                 set_space_color(storage, *object, to, |o, color| o.background = color)?;
+            }
+            Edit::SetGrid { object, to, .. } => {
+                set_space_color(storage, *object, to, |o, color| o.grid = color)?;
             }
             Edit::SetBorder { object, to, .. } => {
                 set_space_color(storage, *object, to, |o, color| o.border = color)?;

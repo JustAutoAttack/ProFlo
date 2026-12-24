@@ -33,7 +33,14 @@ export function canvasColor(space: Space): string {
   return chosenBackground(space) ?? `hsl(${space.hue} 6% 94%)`;
 }
 
+/**
+ * A space's own grid color (unless Plain colors is on), otherwise the default from Settings,
+ * otherwise one that stays quiet on its canvas.
+ */
 export function gridColor(space: Space): string {
+  const look = useLookStore.getState();
+  const chosen = (look.plain ? null : space.grid) ?? look.gridColor;
+  if (chosen) return chosen;
   const background = chosenBackground(space);
   return background ? gridOn(background) : `hsl(${space.hue} 5% 86%)`;
 }

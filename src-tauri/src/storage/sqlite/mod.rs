@@ -16,14 +16,17 @@ pub(crate) use rows::{insert_object, insert_placement, object_from_row, placemen
 
 /// Schema versions, oldest first. The index plus one is the version stored in `user_version`.
 /// 1.0.0 ships version 1. From then on: never edit a released migration, add a new file.
-const MIGRATIONS: &[&str] = &[include_str!("../../../migrations/0001_init.sql")];
+const MIGRATIONS: &[&str] = &[
+    include_str!("../../../migrations/0001_init.sql"),
+    include_str!("../../../migrations/0002_grid_color.sql"),
+];
 
 /// WAL keeps readers and the writer apart and survives a forced quit. FULL waits for the disk
 /// at every commit, so a finished action is on disk when it returns.
 const SETTINGS: &str =
     "PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL; PRAGMA foreign_keys = ON;";
 
-const SELECT_OBJECT: &str = "SELECT id, kind, title, asset_id, background, border, cover, trash, data, project, hide_in_tree, thumb_mode, thumb_items FROM objects";
+const SELECT_OBJECT: &str = "SELECT id, kind, title, asset_id, background, border, cover, trash, data, project, hide_in_tree, thumb_mode, thumb_items, grid FROM objects";
 
 const SELECT_PLACEMENT: &str =
     "SELECT id, space_id, object_id, x, y, width, height, group_id, z, rotation, crop_x, crop_y, crop_w, crop_h, link_mode, pile_dx, pile_dy, pile_group FROM placements";
