@@ -57,6 +57,7 @@ export type Settings = {
   defaultThumbnail: ThumbLayoutChoice;
   spaceBackground: string;
   spaceBorder: string;
+  gridColor: string;
   textColor: string;
   textFill: string;
   textOutline: string;
@@ -91,6 +92,7 @@ export const DEFAULT_SETTINGS: Settings = {
   defaultThumbnail: "preserve",
   spaceBackground: "",
   spaceBorder: "",
+  gridColor: "",
   textColor: "",
   textFill: "",
   textOutline: "",
@@ -125,6 +127,7 @@ export const PORTABLE_KEYS = [
   "defaultThumbnail",
   "spaceBackground",
   "spaceBorder",
+  "gridColor",
   "textColor",
   "textFill",
   "textOutline",
@@ -321,6 +324,7 @@ export function parseSettings(text: string | null): Settings {
       : DEFAULT_SETTINGS.defaultThumbnail,
     spaceBackground: hexOrEmpty(data.spaceBackground),
     spaceBorder: hexOrEmpty(data.spaceBorder),
+    gridColor: hexOrEmpty(data.gridColor),
     textColor: hexOrEmpty(data.textColor),
     textFill: hexOrEmpty(data.textFill),
     textOutline: hexOrEmpty(data.textOutline),

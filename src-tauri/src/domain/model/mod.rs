@@ -83,6 +83,9 @@ pub struct Object {
     /// A space's frame border color as "#rrggbb". None means the default look.
     #[serde(default)]
     pub border: Option<String>,
+    /// A space's grid line color as "#rrggbb". None means the default look.
+    #[serde(default)]
+    pub grid: Option<String>,
     /// An asset shown instead of a space's generated preview.
     #[serde(default)]
     pub cover: Option<String>,
@@ -141,6 +144,7 @@ impl Object {
             title: title.into(),
             background: None,
             border: None,
+            grid: None,
             cover: None,
             trash: false,
             data: None,

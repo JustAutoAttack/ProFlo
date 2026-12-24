@@ -89,6 +89,14 @@ export function setObjectBorder(
   return invoke<Applied>("set_object_border", { object, color });
 }
 
+/** A hex color, or null to go back to the default. */
+export function setObjectGrid(
+  object: Id,
+  color: string | null,
+): Promise<Applied> {
+  return invoke<Applied>("set_object_grid", { object, color });
+}
+
 /** Leaves a space's contents out of the tree, or puts them back. */
 export function setHideInTree(object: Id, hide: boolean): Promise<Applied> {
   return invoke<Applied>("set_hide_in_tree", { object, hide });
