@@ -41,6 +41,7 @@ pub fn run() {
                 &format!("ProFlo {} started", env!("CARGO_PKG_VERSION")),
             );
             app.manage(diagnostics::Unclean(Mutex::new(unclean)));
+            app.manage(ipc::feedback::commands::Previewed::default());
 
             let storage = SqliteStorage::open(dir.join("library.db"))?;
             let mut library = Library::new(storage)?;
@@ -153,8 +154,6 @@ pub fn run() {
             ipc::dashboard::last_backup_time,
             ipc::dashboard::clear_previews,
             ipc::dashboard::clear_unused_content,
-            ipc::dashboard::clear_previews,
-            ipc::dashboard::clear_unused_content,
             ipc::session::load_session,
             ipc::session::save_session,
             ipc::settings::load_settings,
@@ -168,6 +167,9 @@ pub fn run() {
             ipc::diagnostics::diagnostics_summary,
             ipc::diagnostics::set_run_on_startup,
             ipc::diagnostics::prepare_update_restart,
+            ipc::feedback::commands::list_feedback_areas,
+            ipc::feedback::commands::preview_feedback,
+            ipc::feedback::commands::send_feedback,
             lifecycle::new_window,
             lifecycle::list_windows,
             lifecycle::focus_window,

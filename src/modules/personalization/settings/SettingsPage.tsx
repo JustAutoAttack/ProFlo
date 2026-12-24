@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useFeedbackStore } from "@/stores/ui/feedbackDialog";
 import { useUpdateStore } from "@/stores/workspace/updates";
 import { useSettingsPage } from "./pageStore";
 import AboutSection from "./sections/AboutSection";
@@ -201,6 +202,14 @@ export default function SettingsPage({ version }: { version: string }) {
           </button>
         ))}
         <div className="mt-auto flex shrink-0 flex-col gap-2 border-t pt-3">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => useFeedbackStore.getState().open()}
+          >
+            Send feedback
+          </Button>
           <Button
             type="button"
             variant="outline"

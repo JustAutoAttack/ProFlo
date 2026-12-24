@@ -1,9 +1,10 @@
 pub mod app;
 pub mod assets;
 pub mod backup;
+pub mod dashboard;
+pub mod diagnostics;
+pub mod feedback;
+pub mod kv;
 pub mod library;
 pub mod session;
 pub mod settings;
-pub mod kv;
-pub mod dashboard;
-pub mod diagnostics;

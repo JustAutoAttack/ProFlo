@@ -5,7 +5,7 @@
   "windows": ["main", "window-*"],
   "permissions": [
     "core:default",
-    "opener:default",
+    "opener:allow-reveal-item-in-dir",
     "updater:default",
     "process:allow-restart",
     "core:window:allow-minimize",

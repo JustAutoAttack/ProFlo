@@ -48,8 +48,7 @@ const bool = (v: unknown, fallback: boolean) =>
 /** The CSS for a wrapping choice, shared by the drawn text, the editor and the size fitting. */
 export const wrapStyle = (wrap: TextWrap = "auto") => ({
   whiteSpace: wrap === "none" ? ("pre" as const) : ("pre-wrap" as const),
-  overflowWrap:
-    wrap === "auto" ? ("anywhere" as const) : ("normal" as const),
+  overflowWrap: wrap === "auto" ? ("anywhere" as const) : ("normal" as const),
 });
 
 function parseJson(raw: string | null | undefined): Record<string, unknown> {

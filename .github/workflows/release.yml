@@ -36,6 +36,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          PROFLO_FEEDBACK_EMAIL: ${{ vars.PROFLO_FEEDBACK_EMAIL }}
         with:
           tagName: v__VERSION__
           releaseName: ProFlo v__VERSION__

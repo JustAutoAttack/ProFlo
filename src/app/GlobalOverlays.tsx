@@ -8,6 +8,7 @@ import ClipboardShortcuts from "@/modules/editing/clipboard/ClipboardShortcuts";
 import DeleteShortcut from "@/modules/safety/trash/DeleteShortcut";
 import TrashDialog from "@/modules/safety/trash/TrashDialog";
 import Hotkeys from "@/modules/canvas/toolbar/Hotkeys";
+import FeedbackDialog from "@/modules/integrations/feedback/FeedbackDialog";
 
 /** Dialogs and keyboard listeners that live above every page. */
 export default function GlobalOverlays() {
@@ -22,6 +23,7 @@ export default function GlobalOverlays() {
       <Hotkeys />
       <BatchRenameDialog />
       <TrashDialog />
+      <FeedbackDialog />
       <Notices />
     </>
   );

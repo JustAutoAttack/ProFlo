@@ -139,12 +139,7 @@ const SpaceItemView = memo(function SpaceItemView({
   function draw() {
     if (item.kind === "space") {
       return (
-        <SpaceFrame
-          item={item}
-          rect={localRect}
-          ctx={frameCtx}
-          level={level}
-        />
+        <SpaceFrame item={item} rect={localRect} ctx={frameCtx} level={level} />
       );
     }
 
