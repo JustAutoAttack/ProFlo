@@ -145,15 +145,14 @@ fn scrub_line(line: &str) -> String {
                 .char_indices()
                 .find(|(_, c)| matches!(c, '"' | '\'' | '`'))
                 .filter(|(i, _)| !word[..*i].contains(['/', '\\']));
-            if let Some((start, q)) = quote {
-                if let Some(end) = closing_quote(&rest[start..], q) {
+            if let Some((start, q)) = quote
+                && let Some(end) = closing_quote(&rest[start..], q) {
                     out.push_str(&rest[..=start]);
                     out.push_str("<path>");
                     out.push(q);
                     rest = &rest[start + end + 1..];
                     continue;
                 }
-            }
             out.push_str("<path>");
             if let Some(i) = rest.find(" (os error ") {
                 out.push_str(&rest[i..]);
