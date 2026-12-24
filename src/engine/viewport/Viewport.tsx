@@ -173,6 +173,7 @@ export default function Viewport({
     shown,
     linked,
     rects,
+    selectionRectsByIndex,
     groupRects,
     groupRectIds,
     selectedItems,
@@ -259,7 +260,7 @@ export default function Viewport({
 
           <SelectionOutlines
             items={space.items}
-            rects={rects}
+            rects={selectionRectsByIndex}
             selected={selected}
             rotOf={rotOf}
             zoom={camera.zoom}
@@ -316,7 +317,7 @@ export default function Viewport({
 
           {handleIndex !== -1 && (
             <SelectionHandles
-              rect={rects[handleIndex]}
+              rect={selectionRectsByIndex[handleIndex]}
               degrees={rotOf(selectedItems[0])}
               zoom={camera.zoom}
               color={selectColor}

@@ -120,6 +120,8 @@ export function computeScene(input: SceneInput) {
   const chosen = new Set(selected);
 
   const rects: Rect[] = [];
+  // Where the selection is drawn. In a move, link or copy it follows the pointer.
+  const selectionRectsByIndex: Rect[] = [];
   const groupRects = new Map<number, Rect[]>();
   const groupRectIds = new Map<number, string[]>();
   const selectedItems: SpaceItem[] = [];
@@ -136,6 +138,10 @@ export function computeScene(input: SceneInput) {
 
     rects.push(rect);
 
+    // Link and copy leave the objects in place, but the selection still follows
+    const selectionRect = drag?.[item.id] ?? item.home;
+    selectionRectsByIndex.push(selectionRect);
+
     if (item.group != null && (!moved || moved.has(item.id))) {
       const list = groupRects.get(item.group);
       const ids = groupRectIds.get(item.group);
@@ -151,9 +157,9 @@ export function computeScene(input: SceneInput) {
 
     if (chosen.has(item.id)) {
       selectedItems.push(item);
-      selectedRects.push(rect);
+      selectedRects.push(selectionRect);
       selectionParts.push({
-        rect,
+        rect: selectionRect,
         rotation: rotOf(item),
       });
 
@@ -179,6 +185,7 @@ export function computeScene(input: SceneInput) {
     shown,
     linked,
     rects,
+    selectionRectsByIndex,
     groupRects,
     groupRectIds,
     selectedItems,

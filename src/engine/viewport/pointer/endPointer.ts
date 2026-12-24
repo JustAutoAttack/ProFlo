@@ -101,14 +101,17 @@ export function endPointer(c: ViewportController) {
 
   const linkMode = linkRef.current;
   linkRef.current = false;
-  setLinking(false);
 
   const dragging = dragRef.current;
   dragRef.current = null;
 
-  if (!dragging) return;
+  if (!dragging) {
+    setLinking(false);
+    return;
+  }
 
   if (dragging.suspended) {
+    setLinking(false);
     setDrag(null);
     setCarry(null);
     return;
@@ -129,6 +132,7 @@ export function endPointer(c: ViewportController) {
 
   if (changed.length === 0) {
     restore();
+    setLinking(false);
     setDrag(null);
     setCarry(null);
     return;
@@ -146,17 +150,18 @@ export function endPointer(c: ViewportController) {
         rect,
       })),
     ).then((created) => {
-      restore();
+      // `linking` stays on until here, so the originals never jump to the drop
+      // point. A link drag writes nothing to the DOM, so there is no restore.
+      if (created.length > 0) select(created.map(String));
+      setLinking(false);
       setDrag(null);
       setCarry(null);
-
-      if (!cross && created.length > 0) {
-        select(created.map(String));
-      }
     });
 
     return;
   }
+
+  setLinking(false);
 
   const done = cross
     ? library.moveItems(
