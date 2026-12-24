@@ -74,7 +74,6 @@ export type LibraryStore = {
   /** A hex color, or null for the default look. */
   setBackground: (object: Id, color: string | null) => Promise<void>;
   setBorder: (object: Id, color: string | null) => Promise<void>;
-  setGrid: (object: Id, color: string | null) => Promise<void>;
   /** Leaves a space's contents out of the tree, or puts them back. */
   setHideInTree: (object: Id, hide: boolean) => Promise<void>;
   /** How a space's thumbnail is made. `items` are the images chosen for "images" mode. */

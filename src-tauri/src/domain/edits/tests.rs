@@ -48,11 +48,6 @@ fn inverse_of_inverse_is_the_original() {
             from: Some("#112233".into()),
             to: None,
         },
-        Edit::SetGrid {
-            object: 2,
-            from: None,
-            to: Some("#445566".into()),
-        },
         Edit::SetRect {
             placement: 3,
             from: rect(0.0),

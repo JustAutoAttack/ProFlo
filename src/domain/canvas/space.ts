@@ -79,8 +79,6 @@ export type Space = {
   background?: string | null;
   /** Chosen frame border color as "#rrggbb". Missing means the default look. */
   border?: string | null;
-  /** Chosen grid line color as "#rrggbb". Missing means the default look. */
-  grid?: string | null;
   /** Asset shown instead of the generated preview. */
   cover?: string | null;
   /** Images chosen for "Use images". Empty means none; missing means another mode. */

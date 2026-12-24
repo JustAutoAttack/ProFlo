@@ -175,9 +175,6 @@ export const useLibraryStore = create<LibraryStore>()((set, get) => {
     setBorder: async (object, color) => {
       await run(() => ipc.setObjectBorder(object, color));
     },
-    setGrid: async (object, color) => {
-      await run(() => ipc.setObjectGrid(object, color));
-    },
     setHideInTree: async (object, hide) => {
       await run(() => ipc.setHideInTree(object, hide));
     },

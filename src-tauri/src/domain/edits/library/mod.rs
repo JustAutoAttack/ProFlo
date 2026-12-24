@@ -128,7 +128,7 @@ pub fn validate_library(objects: &[Object], placements: &[Placement]) -> Result<
         if object.id > MAX_ID {
             return Err(EditError::Invalid(format!("id {} is too large", object.id)));
         }
-        for color in [&object.background, &object.border, &object.grid].into_iter().flatten() {
+        for color in [&object.background, &object.border].into_iter().flatten() {
             if !is_valid_color(color) {
                 return Err(EditError::InvalidColor(color.clone()));
             }

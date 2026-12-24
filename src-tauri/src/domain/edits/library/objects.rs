@@ -232,25 +232,6 @@ impl<S: Storage> Library<S> {
         self.commit("Change border", edits)
     }
 
-    /// Sets a space's grid line color, or clears it with None.
-    pub fn set_grid(&mut self, object: Id, color: Option<&str>) -> Result<Applied, EditError> {
-        let to = normalized(color)?;
-        let current = self
-            .storage
-            .object(object)?
-            .ok_or(EditError::Missing(object))?;
-        let edits = if current.grid == to {
-            Vec::new()
-        } else {
-            vec![Edit::SetGrid {
-                object,
-                from: current.grid,
-                to,
-            }]
-        };
-        self.commit("Change grid color", edits)
-    }
-
     /// Sets or clears the picture shown for a space from outside.
     pub fn set_cover(&mut self, object: Id, to: Option<String>) -> Result<Applied, EditError> {
         let current = self

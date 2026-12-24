@@ -33,7 +33,6 @@ export function developerRows({
     rows.push(
       ["background", space.background ?? "null"],
       ["border", space.border ?? "null"],
-      ["grid", space.grid ?? "null"],
       ["hue", String(hue)],
       ["contents", String(placementsIn(library, object.id).length)],
     );

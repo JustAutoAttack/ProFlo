@@ -14,7 +14,6 @@ export type LibraryObject =
       /** "#rrggbb". Missing or null means the default look. */
       background?: string | null;
       border?: string | null;
-      grid?: string | null;
       cover?: string | null;
       /** True for a project: the root space of its own world, never placed anywhere. */
       project?: boolean;
@@ -77,7 +76,6 @@ export type Edit =
       to: string | null;
     }
   | { type: "setBorder"; object: Id; from: string | null; to: string | null }
-  | { type: "setGrid"; object: Id; from: string | null; to: string | null }
   | { type: "setRect"; placement: Id; from: Rect; to: Rect }
   | { type: "setGroup"; placement: Id; from: Id | null; to: Id | null }
   | { type: "setSpace"; placement: Id; from: Id; to: Id }
@@ -171,12 +169,6 @@ export function applyEdits(state: LibraryState, edits: Edit[]): LibraryState {
         const object = objects[edit.object];
         if (!object || object.kind !== "space") throw outOfSync(edit.object);
         objects[edit.object] = { ...object, border: edit.to };
-        break;
-      }
-      case "setGrid": {
-        const object = objects[edit.object];
-        if (!object || object.kind !== "space") throw outOfSync(edit.object);
-        objects[edit.object] = { ...object, grid: edit.to };
         break;
       }
       case "setRect": {

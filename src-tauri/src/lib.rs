@@ -5,7 +5,7 @@ mod ipc;
 mod storage;
 mod vault;
 
-use app::{autobackup, diagnostics, lifecycle, updates};
+use app::{autobackup, diagnostics, lifecycle};
 use domain::edits::Library;
 use std::sync::Mutex;
 use storage::SqliteStorage;
@@ -27,7 +27,6 @@ pub fn run() {
         ))
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
-        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
@@ -61,7 +60,6 @@ pub fn run() {
                 lifecycle::hide_main(app.handle());
             }
             autobackup::start(app.handle().clone());
-            updates::start(app.handle().clone());
             Ok(())
         })
         .on_window_event(|window, event| match event {
@@ -113,7 +111,6 @@ pub fn run() {
             ipc::library::objects::rename_objects,
             ipc::library::objects::set_object_background,
             ipc::library::objects::set_object_border,
-            ipc::library::objects::set_object_grid,
             ipc::library::placements::set_placement_rect,
             ipc::library::placements::set_placement_rects,
             ipc::library::placements::delete_placement,

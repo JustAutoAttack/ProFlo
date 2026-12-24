@@ -37,18 +37,6 @@ describe("color edits", () => {
     });
   });
 
-  it("sets and clears a space's grid color", () => {
-    const set = applyEdits(withSpace(), [
-      { type: "setGrid", object: 1, from: null, to: "#445566" },
-    ]);
-    expect(set.objects[1]).toMatchObject({ grid: "#445566" });
-
-    const cleared = applyEdits(set, [
-      { type: "setGrid", object: 1, from: "#445566", to: null },
-    ]);
-    expect(cleared.objects[1]).toMatchObject({ grid: null });
-  });
-
   it("keeps colors through a rename", () => {
     const colored = applyEdits(withSpace(), [
       { type: "setBorder", object: 1, from: null, to: "#00ff00" },

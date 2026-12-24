@@ -7,8 +7,6 @@ export type Look = {
   /** The color of a space that has none of its own, or null for the built-in tint. */
   spaceBackground: string | null;
   spaceBorder: string | null;
-  /** The grid color of a space that has none of its own, or null to suit its canvas. */
-  gridColor: string | null;
 };
 
 type LookStore = Look & {
@@ -21,7 +19,6 @@ export const useLookStore = create<LookStore>()((set) => ({
   plain: false,
   spaceBackground: null,
   spaceBorder: null,
-  gridColor: null,
   version: 0,
   setLook: (look) => set((state) => ({ ...look, version: state.version + 1 })),
 }));

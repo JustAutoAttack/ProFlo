@@ -48,11 +48,6 @@ pub enum Edit {
         from: Option<String>,
         to: Option<String>,
     },
-    SetGrid {
-        object: Id,
-        from: Option<String>,
-        to: Option<String>,
-    },
     SetRect {
         placement: Id,
         from: Rect,

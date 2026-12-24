@@ -119,19 +119,6 @@ fn saved_work_survives_a_restart() {
 }
 
 #[test]
-fn a_library_without_grid_colors_is_upgraded() {
-    let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("library.db");
-    {
-        let mut conn = Connection::open(&path).unwrap();
-        migrate(&mut conn, &MIGRATIONS[..1]).unwrap();
-    }
-    let mut library = open(&path);
-    library.set_grid(ROOT_ID, Some("#abcdef")).unwrap();
-    assert!(dir.path().join("library.db.v1.bak").exists());
-}
-
-#[test]
 fn colors_survive_a_restart() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("library.db");
@@ -139,13 +126,11 @@ fn colors_survive_a_restart() {
         let mut library = open(&path);
         library.set_background(ROOT_ID, Some("#102030")).unwrap();
         library.set_border(ROOT_ID, Some("#fedcba")).unwrap();
-        library.set_grid(ROOT_ID, Some("#abcdef")).unwrap();
     }
     let snapshot = open(&path).snapshot().unwrap();
     let home = snapshot.objects.iter().find(|o| o.id == ROOT_ID).unwrap();
     assert_eq!(home.background.as_deref(), Some("#102030"));
     assert_eq!(home.border.as_deref(), Some("#fedcba"));
-    assert_eq!(home.grid.as_deref(), Some("#abcdef"));
 }
 
 #[test]

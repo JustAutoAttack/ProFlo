@@ -8,14 +8,14 @@ pub(crate) fn insert_object(conn: &Connection, object: &Object) -> StorageResult
         ObjectKind::Image { asset_id } => ("image", Some(asset_id.as_str())),
     };
     conn.prepare_cached(
-        "INSERT INTO objects (id, kind, title, asset_id, background, border, cover, trash, data, project, hide_in_tree, thumb_mode, thumb_items, grid)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)
+        "INSERT INTO objects (id, kind, title, asset_id, background, border, cover, trash, data, project, hide_in_tree, thumb_mode, thumb_items)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
          ON CONFLICT(id) DO UPDATE SET
              kind = excluded.kind, title = excluded.title, asset_id = excluded.asset_id,
              background = excluded.background, border = excluded.border, cover = excluded.cover,
              trash = excluded.trash, data = excluded.data, project = excluded.project,
              hide_in_tree = excluded.hide_in_tree,
-             thumb_mode = excluded.thumb_mode, thumb_items = excluded.thumb_items, grid = excluded.grid",
+             thumb_mode = excluded.thumb_mode, thumb_items = excluded.thumb_items",
     )?
     .execute(params![
         object.id as i64,
@@ -31,7 +31,6 @@ pub(crate) fn insert_object(conn: &Connection, object: &Object) -> StorageResult
         object.hide_in_tree as i64,
         object.thumb_mode,
         thumb_items_json(&object.thumb_items),
-        object.grid,
     ])?;
     Ok(())
 }
@@ -98,7 +97,6 @@ pub(crate) fn object_from_row(row: &Row<'_>) -> rusqlite::Result<Object> {
     let hide_in_tree: i64 = row.get(10)?;
     let thumb_mode: String = row.get(11)?;
     let thumb_items: Option<String> = row.get(12)?;
-    let grid: Option<String> = row.get(13)?;
     let kind = match (kind.as_str(), asset_id) {
         ("space", _) => ObjectKind::Space,
         ("text", _) => ObjectKind::Text,
@@ -118,7 +116,6 @@ pub(crate) fn object_from_row(row: &Row<'_>) -> rusqlite::Result<Object> {
         title,
         background,
         border,
-        grid,
         cover,
         trash: trash != 0,
         project: project != 0,

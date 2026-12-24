@@ -277,17 +277,6 @@ macro_rules! library_tests {
             }
 
             #[test]
-            fn a_grid_color_is_set_and_undone() {
-                let mut lib = library();
-                let grid = |lib: &Library<$storage>| lib.storage().object(ROOT_ID).unwrap().unwrap().grid;
-                lib.set_grid(ROOT_ID, Some("#112233")).unwrap();
-                assert_eq!(grid(&lib).as_deref(), Some("#112233"));
-                lib.undo().unwrap();
-                assert_eq!(grid(&lib), None);
-                assert!(lib.set_grid(ROOT_ID, Some("red")).is_err());
-            }
-
-            #[test]
             fn a_title_change_keeps_the_colors() {
                 let mut lib = library();
                 let (space, _) = created(
