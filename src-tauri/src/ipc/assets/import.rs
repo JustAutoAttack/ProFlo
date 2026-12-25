@@ -58,7 +58,7 @@ pub async fn list_assets(
 
 /// A file from disk becomes live content. A dropped or pasted picture only exists as a
 /// temporary file, so it has to be copied.
-fn bring_in(from: &Path, dir: &Path) -> Result<Asset, String> {
+pub(crate) fn bring_in(from: &Path, dir: &Path) -> Result<Asset, String> {
     let dropped = is_staged(from);
     if !dropped && !from.starts_with(std::env::temp_dir()) {
         return crate::files::assets::link(from);
@@ -147,7 +147,7 @@ pub async fn import_images(
         .map_err(|error| error.to_string())?
     };
 
-    place(&app, &state, &dir, parent, imported, failed, &at, size)
+    place(&app, &state, &dir, parent, imported, failed, &at, size, "Import images")
 }
 
 /// Places imported assets in a block centered on `at`, as one undo step.
@@ -160,7 +160,15 @@ pub(crate) fn place(
     failed: Vec<String>,
     at: &Point,
     size: f64,
+    label: &str,
 ) -> Result<ImportResult, String> {
+    // Importing the same file again gives back the record already held for it
+    let imported = run(state, |library| {
+        imported
+            .into_iter()
+            .map(|asset| library.adopt(asset))
+            .collect::<Result<Vec<_>, _>>()
+    })?;
     let columns = (imported.len() as f64).sqrt().ceil().max(1.0);
     let rows = (imported.len() as f64 / columns).ceil();
     let cell = size * 1.05;
@@ -191,12 +199,7 @@ pub(crate) fn place(
     let applied = if nodes.is_empty() {
         None
     } else {
-        Some(run(state, |library| {
-            for asset in &imported {
-                library.add_asset(asset)?;
-            }
-            library.create_tree(parent, "Import images", &nodes)
-        })?)
+        Some(run(state, |library| library.create_tree(parent, label, &nodes))?)
     };
     let assets = imported.into_iter().map(|a| info(app, dir, a)).collect();
     Ok(ImportResult {
@@ -223,11 +226,8 @@ pub async fn add_library_images(
     let mut failed = Vec::new();
     for path in picked.into_iter().filter_map(|file| file.into_path().ok()) {
         match bring_in(&path, &dir) {
-            Ok(asset) => {
-                run(&state, |library| {
-                    library.add_asset(&asset)?;
-                    Ok(())
-                })?;
+            Ok(found) => {
+                let asset = run(&state, |library| library.adopt(found))?;
                 assets.push(info(&app, &dir, asset));
             }
             Err(message) => failed.push(message),

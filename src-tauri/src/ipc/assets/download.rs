@@ -226,7 +226,7 @@ pub async fn import_url(
             .map_err(|error| error.to_string())?
     };
     match fetched {
-        Ok(asset) => place(&app, &state, &dir, parent, vec![asset], Vec::new(), &at, size),
+        Ok(asset) => place(&app, &state, &dir, parent, vec![asset], Vec::new(), &at, size, "Import images"),
         Err(message) => Ok(ImportResult {
             applied: None,
             assets: Vec::new(),

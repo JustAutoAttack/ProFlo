@@ -8,6 +8,7 @@ use crate::storage::Storage;
 use serde::Serialize;
 
 mod arrange;
+mod content;
 mod copies;
 mod frame;
 mod objects;

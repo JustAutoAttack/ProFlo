@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { RefreshCw, Snowflake, TriangleAlert } from "lucide-react";
+import { CONTENT_KINDS } from "@/components/contentKind";
 import type { ImageAsset } from "@/domain/canvas/space";
 import { CONTENT_DRAG } from "@/engine/viewport/import/contentDrag";
 import { CoverImage } from "@/engine/scene/objects/space/CoverImage";
+import NameInput from "./NameInput";
 
 /** True once the element has come near the screen, so off-screen previews are not made. */
 function useSeen() {
@@ -25,60 +26,84 @@ function useSeen() {
   return { ref, seen };
 }
 
-/** One imported item: preview, name and a mark for what kind it is. Drag it onto a canvas. */
+/** One imported item: preview, name and a mark for what kind it is. Drag it to a canvas or folder. */
 export default function ContentTile({
   asset,
   selected,
+  renaming,
+  size,
   onSelect,
+  onDragIds,
+  onMenu,
+  onRename,
 }: {
   asset: ImageAsset;
   selected: boolean;
-  onSelect: () => void;
+  renaming: boolean;
+  size: number;
+  onSelect: (keys: { toggle: boolean; range: boolean }) => void;
+  /** The ids a drag starting here carries: the whole selection, or just this one. */
+  onDragIds: () => string[];
+  onMenu: (at: { x: number; y: number }) => void;
+  /** Null when the rename was cancelled. */
+  onRename: (name: string | null) => void;
 }) {
   const { ref, seen } = useSeen();
-  const kind = asset.missing ? "Missing" : asset.live ? "Live" : "Copy";
-  const Icon = asset.missing
-    ? TriangleAlert
-    : asset.live
-      ? RefreshCw
-      : Snowflake;
+  const kind =
+    CONTENT_KINDS[asset.missing ? "missing" : asset.live ? "live" : "clone"];
+
+  const look = `flex min-w-0 flex-col gap-1 rounded-md border-2 p-1 text-left ${
+    selected ? "border-primary bg-accent" : "border-transparent"
+  }`;
 
   return (
+    <div className={look}>
     <button
       ref={ref}
       type="button"
-      title={`${asset.name} · ${kind}`}
+      title={`${asset.name} · ${kind.hint}`}
       aria-pressed={selected}
-      draggable={!asset.missing}
+      draggable
       onDragStart={(event) => {
-        event.dataTransfer.setData(CONTENT_DRAG, asset.id);
-        event.dataTransfer.effectAllowed = "copy";
+        event.dataTransfer.setData(CONTENT_DRAG, onDragIds().join("\n"));
+        event.dataTransfer.effectAllowed = "copyMove";
       }}
-      onClick={onSelect}
-      className={`flex min-w-0 flex-col gap-1 rounded-md border-2 p-1 text-left ${
-        selected ? "border-primary bg-accent" : "border-transparent"
-      }`}
+      onClick={(event) =>
+        onSelect({
+          toggle: event.ctrlKey || event.metaKey,
+          range: event.shiftKey,
+        })
+      }
+      onContextMenu={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        onMenu({ x: event.clientX, y: event.clientY });
+      }}
+      className="block w-full"
     >
       <span className="bg-muted relative block aspect-square w-full overflow-hidden rounded">
         {seen && (
           <CoverImage
             asset={asset}
-            screenWidth={128}
+            screenWidth={size}
             opacity={asset.missing ? 0.4 : 1}
             radius={0}
             fit="contain"
           />
         )}
         <span
-          className={`bg-popover/90 absolute right-1 bottom-1 flex size-5 items-center justify-center rounded ${
-            asset.missing ? "text-destructive" : ""
-          }`}
+          className={`absolute bottom-1 left-1 flex items-center gap-1 rounded px-1 py-0.5 text-[10px] leading-none font-medium ${kind.badge}`}
         >
-          <Icon aria-hidden className="size-3" />
-          <span className="sr-only">{kind}</span>
+          <kind.Icon aria-hidden className="size-3" />
+          <span className={size < 96 ? "sr-only" : ""}>{kind.label}</span>
         </span>
       </span>
-      <span className="truncate text-xs">{asset.name}</span>
     </button>
+      {renaming ? (
+        <NameInput name={asset.name} onDone={onRename} />
+      ) : (
+        <span className="truncate text-xs">{asset.name}</span>
+      )}
+    </div>
   );
 }

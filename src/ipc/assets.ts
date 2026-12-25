@@ -127,3 +127,70 @@ export function readClipboardImages(): Promise<string[]> {
 export function clearSystemClipboard(): Promise<void> {
   return invoke<void>("clear_clipboard");
 }
+
+export async function renameContent(id: string, name: string) {
+  return toAsset(await invoke<AssetInfo>("rename_content", { id, name }));
+}
+
+/** Asks for the new file. Resolves to null if the dialog was cancelled. */
+export async function relinkContent(id: string) {
+  const info = await invoke<AssetInfo | null>("relink_content", { id });
+  return info && toAsset(info);
+}
+
+/**
+ * Asks for a folder and searches it for the missing files of these items. Resolves to null
+ * if the dialog was cancelled.
+ */
+export async function relinkFromFolder(ids: string[]) {
+  const result = await invoke<{
+    assets: AssetInfo[];
+    notFound: string[];
+    failed: string[];
+  } | null>("relink_from_folder", { ids });
+  return result && { ...result, assets: result.assets.map(toAsset) };
+}
+
+export async function makeClone(id: string) {
+  return toAsset(await invoke<AssetInfo>("make_clone", { id }));
+}
+
+export async function convertToClone(id: string) {
+  return toAsset(await invoke<AssetInfo>("convert_to_clone", { id }));
+}
+
+/** Removes what nothing uses. Resolves to the ids that went. */
+export function removeContent(ids: string[]): Promise<string[]> {
+  return invoke<string[]>("remove_content", { ids });
+}
+
+/** The images in a folder and its subfolders, grouped by folder. */
+export function scanFolderTree(path: string) {
+  return invoke<{ path: string[]; files: string[] }[]>("scan_folder_tree", {
+    path,
+  });
+}
+
+export async function addLibraryPaths(paths: string[]) {
+  const result = await invoke<{ assets: AssetInfo[]; failed: string[] }>(
+    "add_library_paths",
+    { paths },
+  );
+  return { ...result, assets: result.assets.map(toAsset) };
+}
+
+/** Places several library items as one undo step. */
+export async function placeContent(
+  parent: Id,
+  ids: string[],
+  at: { x: number; y: number },
+  size: number,
+): Promise<Applied | null> {
+  const result = await invoke<{ applied: Applied | null }>("place_content", {
+    parent,
+    ids,
+    at,
+    size,
+  });
+  return result.applied;
+}

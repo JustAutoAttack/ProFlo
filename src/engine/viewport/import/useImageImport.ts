@@ -20,7 +20,10 @@ import type { Size } from "@/engine/camera/rebase";
 import { hitItem } from "@/engine/geometry/items";
 import { cursor } from "@/stores/canvas/cursor";
 import { useAssetStore } from "@/stores/library/assets";
-import { CONTENT_DRAG } from "./contentDrag";
+import { folderOf, isWithin } from "@/domain/content/folders";
+import { useContentFolderStore } from "@/stores/library/contentFolders";
+import { CONTENT_DRAG, FOLDER_DRAG } from "./contentDrag";
+import { droppedFolders, readFolders } from "./droppedFolders";
 import { setImagePaste } from "./imagePaste";
 
 const VIEW_SHARE = 0.25; // an imported image's longest side, as a share of the view
@@ -300,6 +303,19 @@ export function useImageImport(
     [resolveTarget],
   );
 
+  /** Several library items go in as one block and one undo step. */
+  const placeMany = useCallback(
+    async (ids: string[], screen: Point) => {
+      const { parent, at, size } = resolveTarget(screen, true);
+      await useLibraryStore
+        .getState()
+        .placeContent(Number(parent), ids, at, size, (placements) =>
+          selectImported(parent, placements),
+        );
+    },
+    [resolveTarget],
+  );
+
   // Files and images dragged in through the web view. Files have no path here, and images
   // dragged from a web page carry an address instead of a file.
   useEffect(() => {
@@ -321,7 +337,7 @@ export function useImageImport(
 
     function onDragOver(event: DragEvent) {
       const types = Array.from(event.dataTransfer?.types ?? []);
-      if (types.includes(CONTENT_DRAG)) {
+      if (types.includes(CONTENT_DRAG) || types.includes(FOLDER_DRAG)) {
         event.preventDefault();
         if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
         return;
@@ -348,10 +364,51 @@ export function useImageImport(
         x: event.clientX - bounds.left,
         y: event.clientY - bounds.top,
       };
-      const content = event.dataTransfer?.getData(CONTENT_DRAG);
+      const folder = event.dataTransfer?.getData(FOLDER_DRAG);
+      let content = event.dataTransfer?.getData(CONTENT_DRAG);
+      if (folder) {
+        // Everything in the folder and its subfolders
+        const { tree } = useContentFolderStore.getState();
+        content = Object.keys(useAssetStore.getState().assets)
+          .filter((id) => isWithin(tree, folderOf(tree, id), folder))
+          .join("\n");
+        if (!content) {
+          event.preventDefault();
+          setNotice("That folder has no images.");
+          return;
+        }
+      }
       if (content) {
         event.preventDefault();
-        void placeContent(content, screen);
+        const { assets } = useAssetStore.getState();
+        const ids = content.split("\n").filter((id) => !assets[id]?.missing);
+        if (ids.length === 0) return;
+        if (ids.length === 1) void placeContent(ids[0], screen);
+        else void placeMany(ids, screen);
+        return;
+      }
+      const dropped = droppedFolders(event.dataTransfer);
+      if (dropped) {
+        event.preventDefault();
+        // As with choosing a folder, subfolders are left out and the count is confirmed
+        void readFolders(dropped.folders, false)
+          .then((folders) => {
+            const all = [
+              ...dropped.files,
+              ...folders.flatMap((entry) => entry.files),
+            ];
+            if (all.length === 0) {
+              setNotice("The dropped folder has no images to import.");
+              return;
+            }
+            useConfirmStore.getState().ask({
+              title: "Import from this folder?",
+              description: `${all.length} image${all.length === 1 ? "" : "s"}. Images inside subfolders are not included.`,
+              confirmLabel: `Import ${all.length}`,
+              onConfirm: () => void importFiles(all, screen),
+            });
+          })
+          .catch((error) => setNotice(String(error)));
         return;
       }
       const files = Array.from(event.dataTransfer?.files ?? []);
@@ -372,7 +429,7 @@ export function useImageImport(
       node.removeEventListener("dragover", onDragOver);
       node.removeEventListener("drop", onDrop);
     };
-  }, [element, importUrl, importFiles, placeContent]);
+  }, [element, importUrl, importFiles, placeContent, placeMany]);
 
   return {
     pickFilesAt,

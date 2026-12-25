@@ -12,6 +12,7 @@ use std::io::Cursor;
 use tauri_plugin_dialog::DialogExt;
 
 pub mod clipboard;
+pub mod content;
 pub mod covers;
 pub mod download;
 pub mod folders;

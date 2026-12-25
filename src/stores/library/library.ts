@@ -3,8 +3,7 @@ import {
   clearCover,
   importImages,
   importUrl as importUrlIpc,
-  setCover,
-} from "@/ipc/assets";
+  setCover, placeContent } from "@/ipc/assets";
 import * as backupIpc from "@/ipc/backup";
 import * as ipc from "@/ipc/library";
 import * as organizeIpc from "@/ipc/organize";
@@ -17,6 +16,7 @@ import {
   fromSnapshot,
 } from "@/domain/library/library";
 import { emptyTags, tagsFromSnapshot } from "@/domain/library/tags";
+import { useContentFolderStore } from "./contentFolders";
 import { useAssetStore } from "./assets";
 import { useSelectionStore } from "@/stores/canvas/selection";
 import { pushEvent } from "@/stores/ui/feed";
@@ -96,6 +96,10 @@ export const useLibraryStore = create<LibraryStore>()((set, get) => {
         ipc.createImage(parent, title, assetId, rect),
       );
       return applied && createdObjectId(applied);
+    },
+    placeContent: async (parent, ids, at, size, onPlaced) => {
+      const applied = await run(() => placeContent(parent, ids, at, size));
+      if (applied) onPlaced?.(createdPlacementIds(applied));
     },
     importImages: async (parent, paths, at, size, onProgress, onPlaced) => {
       let failed: string[] = [];
@@ -309,6 +313,7 @@ export const useLibraryStore = create<LibraryStore>()((set, get) => {
           const snapshot = await backupIpc.restoreBackup(path);
           if (!snapshot) return false;
           await useAssetStore.getState().load();
+          await useContentFolderStore.getState().load(true);
           set({
             ready: true,
             library: fromSnapshot(snapshot),

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Copy, FolderOpen, RefreshCw, Snowflake } from "lucide-react";
+import { Clipboard, FolderOpen } from "lucide-react";
+import { CONTENT_KINDS } from "@/components/contentKind";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/Label";
@@ -7,7 +8,7 @@ import { Label } from "@/components/Label";
 const isUrl = (text: string) => /^[a-z][a-z0-9+.-]*:\/\//i.test(text);
 
 /**
- * Where an image comes from, and whether it is live (read from that file) or a copy (kept
+ * Where an image comes from, and whether it is live (read from that file) or a clone (kept
  * inside ProFlo, where the path is only a record). Each has its own icon and words.
  */
 export function ImportedFrom({
@@ -21,6 +22,7 @@ export function ImportedFrom({
 }) {
   const [note, setNote] = useState<string | null>(null);
   const url = isUrl(path);
+  const kind = CONTENT_KINDS[live ? "live" : "clone"];
 
   function flash(message: string) {
     setNote(message);
@@ -47,12 +49,12 @@ export function ImportedFrom({
   return (
     <div className="mt-3">
       <p className="mb-2 flex items-center gap-1.5 text-sm font-medium">
-        {live ? (
-          <RefreshCw aria-hidden className="size-3.5" />
-        ) : (
-          <Snowflake aria-hidden className="size-3.5" />
-        )}
-        {live ? "Live" : "Copy"}
+        <span
+          className={`flex items-center gap-1 rounded px-1.5 py-0.5 text-xs ${kind.badge}`}
+        >
+          <kind.Icon aria-hidden className="size-3" />
+          {kind.label}
+        </span>
         {missing && <span className="text-destructive">· Missing</span>}
       </p>
       <Label>{live ? "File" : url ? "Source address" : "Imported from"}</Label>
@@ -64,7 +66,7 @@ export function ImportedFrom({
           size="sm"
           onClick={() => void copy()}
         >
-          <Copy className="size-3.5" />
+          <Clipboard className="size-3.5" />
           Copy path
         </Button>
         {!url && (
@@ -82,7 +84,7 @@ export function ImportedFrom({
       </div>
       <p className="text-muted-foreground mt-1.5 text-[11px]">
         {missing
-          ? "The file was moved, renamed or deleted. Put it back to reconnect."
+          ? "The file was moved, renamed or deleted. Put it back, or relink it in Content."
           : live
             ? "Updates when the file changes. Moving or deleting it breaks the connection."
             : "Stored inside ProFlo. Changing the original changes nothing here."}

@@ -25,6 +25,8 @@ export const useAssetStore = create<AssetStore>()((set, get) => ({
         if (
           known &&
           known.url === asset.url &&
+          known.name === asset.name &&
+          known.sourcePath === asset.sourcePath &&
           known.missing === asset.missing
         ) {
           continue;

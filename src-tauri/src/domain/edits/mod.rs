@@ -143,6 +143,8 @@ pub enum EditError {
     WouldNest(Id),
     /// A whole library, such as one read from a backup, breaks the rules.
     Invalid(String),
+    /// An action that is not allowed, in words meant for the person.
+    Refused(String),
     Storage(String),
 }
 
@@ -163,6 +165,7 @@ impl fmt::Display for EditError {
             EditError::DifferentSpaces => write!(f, "the items are in different spaces"),
             EditError::WouldNest(id) => write!(f, "space {id} cannot be placed inside itself"),
             EditError::Invalid(message) => write!(f, "the library is not valid: {message}"),
+            EditError::Refused(message) => write!(f, "{message}"),
             EditError::Storage(message) => write!(f, "storage error: {message}"),
         }
     }

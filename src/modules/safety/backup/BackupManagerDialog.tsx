@@ -515,7 +515,7 @@ export default function BackupManagerDialog() {
         <Section
           icon={<StorageSwatch kind="content" />}
           title={STORAGE_LABEL.content}
-          hint="Copies kept inside ProFlo. Live files stay where they are."
+          hint="Clones kept inside ProFlo. Live files stay where they are."
           amount={amount("content")}
         >
           <Line label="Unused" value={unused ? formatBytes(unused.bytes) : "…"}>

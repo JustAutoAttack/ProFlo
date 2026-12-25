@@ -37,6 +37,14 @@ export type LibraryStore = {
     assetId: string,
     rect: Rect,
   ) => Promise<Id | null>;
+  /** Places items already in the library, as one undo step. */
+  placeContent: (
+    parent: Id,
+    ids: string[],
+    at: { x: number; y: number },
+    size: number,
+    onPlaced?: (placements: Id[]) => void,
+  ) => Promise<void>;
   /** Returns a message for each file that could not be imported. */
   importImages: (
     parent: Id,

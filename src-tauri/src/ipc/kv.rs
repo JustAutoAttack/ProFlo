@@ -2,7 +2,7 @@ use super::library::{SharedLibrary, run};
 use tauri::State;
 
 /// Interface state that should survive a restart (dock layout, brush, tree rows). Stored beside
-/// the app settings: not part of the library, so not undoable and not backed up.
+/// the app settings: not part of the library, so not undoable. Full backups carry it.
 const MAX_BYTES: usize = 1024 * 1024;
 
 /// Only keys the interface owns: `ui.` then lowercase letters, digits, dot, dash or underscore.
