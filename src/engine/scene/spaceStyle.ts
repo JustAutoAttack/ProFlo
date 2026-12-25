@@ -20,6 +20,14 @@ export function gridScale(level: number): number {
 }
 
 /**
+ * The closest the lines may get on screen at a level before the grid thins out. Each level
+ * below the standard doubles it, so a sparse grid stays sparse however far you zoom out.
+ */
+export function minGridPx(level: number): number {
+  return MIN_GRID_PX * 2 ** Math.max(0, GRID_LEVEL_DEFAULT - level);
+}
+
+/**
  * The color a space's canvas really has: its own if it chose one (unless Plain colors is on),
  * otherwise the default from Settings, otherwise null for the built-in tint.
  */

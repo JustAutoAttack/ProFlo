@@ -5,7 +5,8 @@ pub type Id = u64;
 /// The global space. It exists from the start and is never created or deleted by an edit.
 pub const ROOT_ID: Id = 1;
 
-/// A file copied into the library. Not undoable: an undone import keeps its file, so redo works.
+/// Imported content. Live content is only a path to a file the person owns. A copy is kept
+/// inside ProFlo and never follows the original. Not undoable, so redo keeps working.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Asset {
     pub id: String,
@@ -13,8 +14,21 @@ pub struct Asset {
     pub file: String,
     pub width: u32,
     pub height: u32,
-    /// Where it came from, for a future relink feature.
+    /// Live content: the file itself. A copy: where it came from, as a record only.
     pub source_path: String,
+    #[serde(default)]
+    pub live: bool,
+}
+
+impl Asset {
+    /// Where the file is read from. `dir` holds the copies.
+    pub fn location(&self, dir: &std::path::Path) -> std::path::PathBuf {
+        if self.live {
+            std::path::PathBuf::from(&self.source_path)
+        } else {
+            dir.join(&self.file)
+        }
+    }
 }
 
 /// A label that can be put on spaces and images. Objects refer to it by id, so renaming

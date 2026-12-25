@@ -192,6 +192,7 @@ fn a_project_with_an_image_and_a_cover_carries_both_into_a_clean_library() {
         width: 4,
         height: 4,
         source_path: String::new(),
+        live: false,
     };
 
     let mut library = Library::new(SqliteStorage::in_memory().unwrap()).unwrap();

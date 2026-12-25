@@ -631,6 +631,7 @@ macro_rules! library_tests {
                         width: 1,
                         height: 1,
                         source_path: String::new(),
+                        live: false,
                     })
                     .unwrap();
                 }

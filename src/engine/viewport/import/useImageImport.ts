@@ -19,6 +19,8 @@ import { currentSpace, validPath, type Nav } from "@/engine/camera/nav";
 import type { Size } from "@/engine/camera/rebase";
 import { hitItem } from "@/engine/geometry/items";
 import { cursor } from "@/stores/canvas/cursor";
+import { useAssetStore } from "@/stores/library/assets";
+import { CONTENT_DRAG } from "./contentDrag";
 import { setImagePaste } from "./imagePaste";
 
 const VIEW_SHARE = 0.25; // an imported image's longest side, as a share of the view
@@ -272,6 +274,32 @@ export function useImageImport(
     [importUrl],
   );
 
+  /** Places content that is already imported, at the pointer or inside the frame under it. */
+  const placeContent = useCallback(
+    async (assetId: string, screen: Point) => {
+      const asset = useAssetStore.getState().assets[assetId];
+      if (!asset) return;
+      const { parent, at, size } = resolveTarget(screen, true);
+      const scale = size / Math.max(asset.width, asset.height);
+      const width = asset.width * scale;
+      const height = asset.height * scale;
+      const object = await useLibraryStore
+        .getState()
+        .createImage(Number(parent), asset.name, asset.id, {
+          x: at.x - width / 2,
+          y: at.y - height / 2,
+          width,
+          height,
+        });
+      if (object === null) return;
+      const placed = Object.values(
+        useLibraryStore.getState().library.placements,
+      ).find((placement) => placement.object === object);
+      if (placed) selectImported(parent, [placed.id]);
+    },
+    [resolveTarget],
+  );
+
   // Files and images dragged in through the web view. Files have no path here, and images
   // dragged from a web page carry an address instead of a file.
   useEffect(() => {
@@ -293,6 +321,11 @@ export function useImageImport(
 
     function onDragOver(event: DragEvent) {
       const types = Array.from(event.dataTransfer?.types ?? []);
+      if (types.includes(CONTENT_DRAG)) {
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+        return;
+      }
       // Without preventDefault here the browser never sends a drop, and may open the file
       if (types.includes("Files")) {
         event.preventDefault();
@@ -315,6 +348,12 @@ export function useImageImport(
         x: event.clientX - bounds.left,
         y: event.clientY - bounds.top,
       };
+      const content = event.dataTransfer?.getData(CONTENT_DRAG);
+      if (content) {
+        event.preventDefault();
+        void placeContent(content, screen);
+        return;
+      }
       const files = Array.from(event.dataTransfer?.files ?? []);
       if (files.length > 0) {
         event.preventDefault();
@@ -333,7 +372,7 @@ export function useImageImport(
       node.removeEventListener("dragover", onDragOver);
       node.removeEventListener("drop", onDrop);
     };
-  }, [element, importUrl, importFiles]);
+  }, [element, importUrl, importFiles, placeContent]);
 
   return {
     pickFilesAt,

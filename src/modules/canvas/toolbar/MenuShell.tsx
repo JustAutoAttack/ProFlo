@@ -22,7 +22,7 @@ export default function MenuShell({
     setCollapsed(!collapsed);
   };
   return (
-    <div className="bg-popover text-popover-foreground w-56 rounded-md border p-3 text-xs shadow-md">
+    <div className="bg-popover text-popover-foreground pointer-events-auto w-56 rounded-md border p-3 text-xs shadow-md">
       <button
         type="button"
         aria-expanded={!collapsed}

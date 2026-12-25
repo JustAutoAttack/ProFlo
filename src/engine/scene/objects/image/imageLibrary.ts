@@ -47,16 +47,26 @@ function subscribe(listener: () => void) {
 
 /** Small images need no copies: the original is the only variant. */
 function snapshot(asset: ImageAsset): ImageVariant[] | undefined {
-  let variants = ready.get(asset.id);
-  if (!variants && asset.width <= SMALLEST) {
+  let variants = ready.get(asset.url);
+  if (!variants && !asset.missing && asset.width <= SMALLEST) {
     variants = [{ url: asset.url, width: asset.width }];
-    ready.set(asset.id, variants);
+    ready.set(asset.url, variants);
   }
   return variants;
 }
 
 async function generate(asset: ImageAsset): Promise<ImageVariant[]> {
   const made: ImageVariant[] = [];
+  // The file is gone, so show whatever previews were kept
+  if (asset.missing) {
+    for (const width of SIZES.filter((size) => size < asset.width)) {
+      await imageVariant(asset.id, width).then(
+        (url) => made.push({ url, width }),
+        () => undefined,
+      );
+    }
+    return made;
+  }
   for (const width of SIZES.filter((size) => size < asset.width)) {
     made.push({ url: await imageVariant(asset.id, width), width });
   }
@@ -66,25 +76,26 @@ async function generate(asset: ImageAsset): Promise<ImageVariant[]> {
 function pump() {
   while (active < MAX_ACTIVE && queue.length > 0) {
     const asset = queue.pop()!; // newest request first: that is what is on screen now
-    queued.delete(asset.id);
-    if ((wanted.get(asset.id) ?? 0) === 0 || ready.has(asset.id)) {
+    queued.delete(asset.url);
+    if ((wanted.get(asset.url) ?? 0) === 0 || ready.has(asset.url)) {
       total--;
       report();
       continue;
     }
     active++;
-    running.add(asset.id);
+    running.add(asset.url);
     generate(asset)
       .then((variants) => {
-        ready.set(asset.id, variants);
+        // Nothing to show leaves the placeholder
+        if (variants.length > 0) ready.set(asset.url, variants);
       })
       .catch((error) => {
         console.warn(`Could not make copies of ${asset.name}`, error);
-        ready.set(asset.id, [{ url: asset.url, width: asset.width }]);
+        ready.set(asset.url, [{ url: asset.url, width: asset.width }]);
       })
       .finally(() => {
         active--;
-        running.delete(asset.id);
+        running.delete(asset.url);
         done++;
         report();
         pump();
@@ -104,36 +115,30 @@ export function useImageVariants(
   const variants = useSyncExternalStore(subscribe, () => snapshot(asset));
 
   useEffect(() => {
-    wanted.set(asset.id, (wanted.get(asset.id) ?? 0) + 1);
+    wanted.set(asset.url, (wanted.get(asset.url) ?? 0) + 1);
     if (
-      !ready.has(asset.id) &&
-      !queued.has(asset.id) &&
-      !running.has(asset.id) &&
+      !ready.has(asset.url) &&
+      !queued.has(asset.url) &&
+      !running.has(asset.url) &&
       asset.width > SMALLEST
     ) {
-      queued.add(asset.id);
+      queued.add(asset.url);
       queue.push(asset);
       total++;
       report();
       pump();
     }
     return () => {
-      wanted.set(asset.id, (wanted.get(asset.id) ?? 1) - 1);
+      wanted.set(asset.url, (wanted.get(asset.url) ?? 1) - 1);
     };
   }, [asset]);
 
   return variants;
 }
 
-/** Forgets the previews of images that were deleted. */
-function forgetImages(ids: string[]) {
-  for (const id of ids) ready.delete(id);
-}
-
-// The asset store drops deleted images; their previews go with them.
+// The asset store drops deleted images and replaces changed ones; old previews go with them.
 useAssetStore.subscribe((state, previous) => {
-  const gone = Object.keys(previous.assets).filter(
-    (id) => !(id in state.assets),
-  );
-  if (gone.length > 0) forgetImages(gone);
+  for (const [id, asset] of Object.entries(previous.assets)) {
+    if (state.assets[id]?.url !== asset.url) ready.delete(asset.url);
+  }
 });

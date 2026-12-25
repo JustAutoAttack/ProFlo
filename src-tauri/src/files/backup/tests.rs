@@ -86,7 +86,7 @@ fn a_library_and_its_settings_survive_a_round_trip() {
 
 #[test]
 fn the_format_starts_at_version_one() {
-    assert_eq!(FORMAT_VERSION, 1);
+    assert_eq!(FORMAT_VERSION, 2);
 }
 
 #[test]
@@ -114,6 +114,7 @@ fn image_files_survive_a_round_trip() {
         width: 1,
         height: 1,
         source_path: String::new(),
+        live: false,
     }];
     let bytes = write_archive(
         Cursor::new(Vec::new()),

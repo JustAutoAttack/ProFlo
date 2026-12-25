@@ -1,21 +1,37 @@
-# 1.2.0
+# Changelog
 
----
+All notable changes to ProFlo are documented in this file.
 
-# 1.1.2
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Added
+## [1.2.0]
+
+### Added
+
+- **In-app feedback** — Report issues and send feedback from inside the app, delivered directly to the developer. Always started by you.
+- **Grid color setting** — Change the color of the canvas background grid in Settings > Appearance.
+
+### Changed
+
+- **Selection arrangement shortcuts** — Grid, column, and row auto-layout modes can now be triggered from the keyboard as well as the menu.
+- **Quick action to exit the current space** — Leave the current space from the quick-action radial menu.
+- **Duplicate on move shortcut** — Holding the bound modifier while moving creates a duplicate and leaves the original in place.
+
+## [1.1.2]
+
+### Added
 
 - **Text wrapping** — Text objects can wrap onto multiple lines, with wrapping options in the text tool.
 - **Text vertical alignment** — Text layout options now include vertical alignment.
 - **Zoom while dragging** — You can zoom in and out with the scroll wheel while dragging an image, without letting go.
 
-## Changed
+### Changed
 
 - **Drawing selection** — Drawings are now selected by how close the cursor is to a stroke's pixels rather than its bounding box, so thin or diagonal strokes are no longer picked up from empty space.
 - **Faster moving with many objects** — Moving a large selection is now faster and no longer slows down as the selection grows.
 
-## Fixed
+### Fixed
 
 - **Pan tool indicator** — The toolbar now shows the pan tool as active while the pan shortcut is held.
 - **Snap indicator during rotation and resizing** — The snap indicator now appears when the snap modifier key is held for both rotation and resizing.
@@ -31,20 +47,16 @@
 - **Selection after Convert to space** — Convert to space now deselects the original objects and selects the new space.
 - **Leaving a deleted space** — Deleting a space while inside it now moves you out of the space.
 
----
+## [1.1.1]
 
-# 1.1.1
-
-## Changed
+### Changed
 
 - **Resize a selection by dragging** — Select several objects and drag a corner to scale them together, keeping their proportions and arrangement.
 - **Temporary pan is rebindable** — The hold-to-pan key can be changed in Settings > Shortcuts. Space is still the default.
 
----
+## [1.1.0]
 
-# 1.1.0
-
-## Added
+### Added
 
 - **Auto-sizing spaces** — Spaces now size themselves from the objects placed in them instead of being a fixed size.
 - **Paste images from your file browser** — Copy image files in Finder or Explorer and paste them onto the canvas. Pasting with nothing focused creates a new image object at the cursor.
@@ -54,15 +66,35 @@
 - **Mouse button shortcuts** — Shortcut bindings now support mouse buttons in addition to keyboard keys.
 - **Clearer storage management** — Storage is presented more clearly, and individual storages can be managed.
 
-## Changed
+### Changed
 
 - **Zooming out of a space** — Zooming all the way out in a space now lands at camera zoom 0% instead of leaving the space. A held key, adjustable in Settings > Shortcuts, unlocks leaving the space by zooming out.
 - **Quick actions menu is rebindable** — The quick actions menu shortcut can be reassigned in Settings.
 
-## Fixed
+### Fixed
 
 - **Hit testing on rotated objects** — Clicking a rotated object now uses its rotated shape, not its unrotated area.
 - **Image drag and drop on the canvas** — Dropping image files onto the canvas works again.
 - **Blocked shortcut keys are listed** — Settings now shows which keys cannot be bound.
 
----
+## [1.0.0]
+
+### Added
+
+- **Tag manager** — Create, rename, and delete tags from Settings, and see which items use them.
+- **Reset all data** — Wipe the library and start fresh. Takes a safety backup first.
+- **Changelog** — Open release notes from the Dashboard or About.
+- **Settings search** — Full-page Settings with search, reorganised sections, and new Workspace and Tags sections.
+- **First-launch setup** — Stepped flow: profile → backup → tray → updates → first project.
+- **Accent color** — Sampled from the app icon by default; Neutral or a custom color can be set.
+- **Update pill** — Appears in the footer when a new build is ready.
+
+### Changed
+
+- **Footer** — Now shows version and time alongside the update pill.
+
+### Fixed
+
+- Shortcut capture no longer drops the last key.
+- Auto-backup no longer fails after a full data reset.
+- Reset all data now clears all user data, including tags and settings.

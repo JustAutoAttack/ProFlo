@@ -3,11 +3,12 @@ import { getCurrentWebview } from "@tauri-apps/api/webview";
 import type { Applied, Id } from "@/domain/library/library";
 import type { ImageAsset } from "@/domain/canvas/space";
 
-type AssetInfo = Omit<ImageAsset, "url"> & { path: string };
+type AssetInfo = Omit<ImageAsset, "url"> & { path: string; stamp?: string };
 
-const toAsset = ({ path, ...rest }: AssetInfo): ImageAsset => ({
+// The stamp changes the address when a live file changes, so nothing shows a stale copy
+const toAsset = ({ path, stamp, ...rest }: AssetInfo): ImageAsset => ({
   ...rest,
-  url: convertFileSrc(path),
+  url: stamp ? `${convertFileSrc(path)}?v=${stamp}` : convertFileSrc(path),
 });
 
 export async function listAssets(): Promise<ImageAsset[]> {
@@ -48,7 +49,7 @@ export function onFilesDropped(
   return () => void listening.then((stop) => stop());
 }
 
-/** Copies picked files into the library without placing them on a canvas. */
+/** Adds picked files to the library without placing them on a canvas. */
 export async function addLibraryImages() {
   const result = await invoke<{ assets: AssetInfo[]; failed: string[] }>(
     "add_library_images",

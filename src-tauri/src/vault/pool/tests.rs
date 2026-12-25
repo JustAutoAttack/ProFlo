@@ -10,6 +10,7 @@ fn asset_of(bytes: &[u8]) -> Asset {
         width: 1,
         height: 1,
         source_path: String::new(),
+        live: false,
     }
 }
 

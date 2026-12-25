@@ -13,7 +13,7 @@ pub type BackupError = ArchiveError;
 
 pub const FORMAT: &str = "proflo-backup";
 /// Bump when the layout changes, and teach `read_archive` to read the old one too.
-pub const FORMAT_VERSION: u32 = 1;
+pub const FORMAT_VERSION: u32 = 2;
 
 const LIBRARY: &str = "library.json";
 const SETTINGS: &str = "settings.json";

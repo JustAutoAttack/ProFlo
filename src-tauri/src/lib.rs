@@ -46,7 +46,7 @@ pub fn run() {
 
             let storage = SqliteStorage::open(dir.join("library.db"))?;
             let mut library = Library::new(storage)?;
-            let _ = ipc::library::reclaim(&mut library, &dir.join("assets"));
+            let _ = library.compact();
             app.manage(Mutex::new(library));
             app.manage(ipc::backup::PendingOpen(Mutex::new(None)));
             // A backup opened from the desktop arrives as an argument (Windows and Linux)

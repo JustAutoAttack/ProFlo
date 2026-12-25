@@ -126,6 +126,7 @@ fn with_image(pixels: &[u8]) -> (Vec<u8>, Vec<Asset>, tempfile::TempDir) {
         width: 1,
         height: 1,
         source_path: String::new(),
+        live: false,
     }];
     let bytes = write(
         Cursor::new(Vec::new()),

@@ -299,6 +299,24 @@ impl<S: Storage> Library<S> {
         Ok(unused)
     }
 
+    /// Forgets every image that is not in `listed`, and returns them. For right after a
+    /// restore, when there is no history that could need them.
+    pub fn drop_assets_except(
+        &mut self,
+        listed: &HashSet<String>,
+    ) -> Result<Vec<Asset>, EditError> {
+        let dropped: Vec<Asset> = self
+            .storage
+            .all_assets()?
+            .into_iter()
+            .filter(|asset| !listed.contains(&asset.id))
+            .collect();
+        for asset in &dropped {
+            self.storage.remove_asset(&asset.id)?;
+        }
+        Ok(dropped)
+    }
+
     pub fn compact(&mut self) -> Result<(), EditError> {
         Ok(self.storage.compact()?)
     }

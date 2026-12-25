@@ -13,7 +13,7 @@ pub use crate::files::archive::{check_assets, extract_assets};
 
 pub const FORMAT: &str = "proflo-project";
 /// Bump when the layout changes, and teach `read_archive` to read the old one too.
-pub const FORMAT_VERSION: u32 = 1;
+pub const FORMAT_VERSION: u32 = 2;
 
 const PROJECT: &str = "project.json";
 

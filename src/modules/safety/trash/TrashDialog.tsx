@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { trashedPlacements, type Id } from "@/domain/library/library";
+import { useLastShown } from "@/lib/useLastShown";
 import { useConfirmStore } from "@/stores/ui/confirm";
 import { useLibraryStore } from "@/stores/library/library";
 import { useSelectionStore } from "@/stores/canvas/selection";
@@ -28,7 +29,7 @@ export default function TrashDialog() {
   const library = useLibraryStore((state) => state.library);
   const space = useSelectionStore((state) => state.space);
 
-  const rows = useMemo<Row[]>(
+  const current = useMemo<Row[]>(
     () =>
       trashedPlacements(library).map((placement) => {
         const object = library.objects[placement.object];
@@ -49,6 +50,8 @@ export default function TrashDialog() {
       }),
     [library],
   );
+  // Emptying closes this dialog, so keep the list as it was while it fades out
+  const rows = useLastShown(current, open);
 
   function restore(id: Id) {
     void useLibraryStore.getState().restoreFromTrash([id], space);

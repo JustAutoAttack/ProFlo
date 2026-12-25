@@ -18,9 +18,21 @@ export const useAssetStore = create<AssetStore>()((set, get) => ({
   add: (list) =>
     set((state) => {
       const assets = { ...state.assets };
-      // Keep the existing object for a known asset, so its thumbnails are not remade
-      for (const asset of list) assets[asset.id] ??= asset;
-      return { assets };
+      let changed = false;
+      // Keep the existing object for an unchanged asset, so its thumbnails are not remade
+      for (const asset of list) {
+        const known = assets[asset.id];
+        if (
+          known &&
+          known.url === asset.url &&
+          known.missing === asset.missing
+        ) {
+          continue;
+        }
+        assets[asset.id] = asset;
+        changed = true;
+      }
+      return changed ? { assets } : state;
     }),
   sync: async () => {
     const kept = new Set((await listAssets()).map((asset) => asset.id));
@@ -34,6 +46,16 @@ export const useAssetStore = create<AssetStore>()((set, get) => ({
     }));
   },
 }));
+
+// Live files are usually edited in another app, so look again on the way back
+if (typeof window !== "undefined") {
+  window.addEventListener("focus", () => {
+    void useAssetStore
+      .getState()
+      .load()
+      .catch((error) => console.warn("Could not refresh images", error));
+  });
+}
 
 // A new default thumbnail has to rebuild what the canvas draws, which follows this store
 useSettingsStore.subscribe((state) => {

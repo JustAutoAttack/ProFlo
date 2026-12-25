@@ -22,6 +22,7 @@ import { SpaceItems } from "@/engine/scene/objects/SpaceItems";
 import {
   GRID_CELL,
   gridScale,
+  minGridPx,
   canvasColor,
   frameBorderColor,
   gridColor,
@@ -87,7 +88,10 @@ export function SpaceFrame({ item, rect, ctx, level }: FrameProps) {
     showNames && detailed && titleSize * view.zoom >= 7 && u < 0.99;
   const steps =
     gridOn && real !== null && u > 0.01
-      ? gridSteps(GRID_CELL * gridScale(gridLevel) * real.scale * view.zoom)
+      ? gridSteps(
+          GRID_CELL * gridScale(gridLevel) * real.scale * view.zoom,
+          minGridPx(gridLevel),
+        )
       : null;
 
   let childRects: Rect[] = [];

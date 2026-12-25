@@ -20,14 +20,59 @@ pub struct Point {
     pub(crate) y: f64,
 }
 
+/// Every imported item. Live files are looked at again, so an edited one reports its new size.
 #[tauri::command]
-pub fn list_assets(
+pub async fn list_assets(
     app: AppHandle,
     state: State<'_, SharedLibrary>,
 ) -> Result<Vec<AssetInfo>, String> {
     let dir = assets_dir(&app)?;
     let assets = run(&state, |library| library.assets())?;
-    Ok(assets.into_iter().map(|a| info(&dir, a)).collect())
+    let (assets, changed) = tauri::async_runtime::spawn_blocking(move || {
+        let mut assets = assets;
+        let mut changed = Vec::new();
+        for asset in assets.iter_mut().filter(|asset| asset.live) {
+            let path = Path::new(&asset.source_path);
+            if let Some((width, height)) = crate::files::assets::dimensions(path)
+                && (width, height) != (asset.width, asset.height)
+            {
+                asset.width = width;
+                asset.height = height;
+                changed.push(asset.clone());
+            }
+        }
+        (assets, changed)
+    })
+    .await
+    .map_err(|error| error.to_string())?;
+    if !changed.is_empty() {
+        run(&state, |library| {
+            for asset in &changed {
+                library.add_asset(asset)?;
+            }
+            Ok(())
+        })?;
+    }
+    Ok(assets.into_iter().map(|a| info(&app, &dir, a)).collect())
+}
+
+/// A file from disk becomes live content. A dropped or pasted picture only exists as a
+/// temporary file, so it has to be copied.
+fn bring_in(from: &Path, dir: &Path) -> Result<Asset, String> {
+    let dropped = is_staged(from);
+    if !dropped && !from.starts_with(std::env::temp_dir()) {
+        return crate::files::assets::link(from);
+    }
+    let result = crate::files::assets::import(from, dir).map(|mut asset| {
+        asset.source_path = if dropped {
+            "dropped file".to_string()
+        } else {
+            "pasted image".to_string()
+        };
+        asset
+    });
+    remove_staged(from);
+    result
 }
 
 /// Async so the blocking dialog stays off the main thread.
@@ -46,7 +91,7 @@ pub async fn pick_images(app: AppHandle) -> Result<Vec<String>, String> {
         .collect())
 }
 
-/// Copies the files in, then places them in a block centered on `at`, as one undo step.
+/// Imports the files, then places them in a block centered on `at`, as one undo step.
 /// `size` is the longest side of each image in the space's units.
 #[tauri::command]
 pub async fn import_images(
@@ -60,7 +105,7 @@ pub async fn import_images(
 ) -> Result<ImportResult, String> {
     let dir = assets_dir(&app)?;
     let total = paths.len();
-    // Copying files is slow, so it runs off the async threads, a few files at once
+    // Reading files is slow, so it runs off the async threads, a few files at once
     let (imported, failed) = {
         let dir = dir.clone();
         tauri::async_runtime::spawn_blocking(move || {
@@ -78,15 +123,7 @@ pub async fn import_images(
                         loop {
                             let i = next.fetch_add(1, Ordering::Relaxed);
                             let Some(path) = paths.get(i) else { break };
-                            let from = Path::new(path);
-                            let mut result = crate::files::assets::import(from, &dir);
-                            if is_staged(from) {
-                                // A dropped file has no folder to point back to
-                                if let Ok(asset) = result.as_mut() {
-                                    asset.source_path = "dropped file".to_string();
-                                }
-                                remove_staged(from);
-                            }
+                            let result = bring_in(Path::new(path), &dir);
                             *slots[i].lock().unwrap() = Some(result);
                             let mut count = done.lock().unwrap();
                             *count += 1;
@@ -110,11 +147,12 @@ pub async fn import_images(
         .map_err(|error| error.to_string())?
     };
 
-    place(&state, &dir, parent, imported, failed, &at, size)
+    place(&app, &state, &dir, parent, imported, failed, &at, size)
 }
 
 /// Places imported assets in a block centered on `at`, as one undo step.
 pub(crate) fn place(
+    app: &AppHandle,
     state: &State<'_, SharedLibrary>,
     dir: &Path,
     parent: Id,
@@ -160,7 +198,7 @@ pub(crate) fn place(
             library.create_tree(parent, "Import images", &nodes)
         })?)
     };
-    let assets = imported.into_iter().map(|a| info(dir, a)).collect();
+    let assets = imported.into_iter().map(|a| info(app, dir, a)).collect();
     Ok(ImportResult {
         applied,
         assets,
@@ -168,7 +206,7 @@ pub(crate) fn place(
     })
 }
 
-/// Copies picked images into the library without placing them.
+/// Adds picked images to the library without placing them.
 #[tauri::command]
 pub async fn add_library_images(
     app: AppHandle,
@@ -184,13 +222,13 @@ pub async fn add_library_images(
     let mut assets = Vec::new();
     let mut failed = Vec::new();
     for path in picked.into_iter().filter_map(|file| file.into_path().ok()) {
-        match crate::files::assets::import(&path, &dir) {
+        match bring_in(&path, &dir) {
             Ok(asset) => {
                 run(&state, |library| {
                     library.add_asset(&asset)?;
                     Ok(())
                 })?;
-                assets.push(info(&dir, asset));
+                assets.push(info(&app, &dir, asset));
             }
             Err(message) => failed.push(message),
         }

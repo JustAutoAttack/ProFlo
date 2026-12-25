@@ -111,7 +111,8 @@ pub fn write<W: Write + Seek>(
     }
 
     zip.add_directory(ASSETS_DIR, deflated).map_err(fail)?;
-    for asset in assets {
+    // Live content is only its path, so there are no bytes to carry
+    for asset in assets.iter().filter(|asset| !asset.live) {
         match fs::read(assets_dir.join(&asset.file)) {
             Ok(bytes) => {
                 zip.start_file(format!("{ASSETS_DIR}{}", asset.file), stored)
@@ -227,6 +228,9 @@ pub fn check_assets<R: Read + Seek>(
                 asset.name
             )));
         }
+        if asset.live {
+            continue;
+        }
         let mut entry = zip
             .by_name(&format!("{ASSETS_DIR}{}", asset.file))
             .map_err(|_| ArchiveError(format!("the file is missing image {}", asset.name)))?;
@@ -266,7 +270,7 @@ pub fn extract_assets<R: Read + Seek>(
             )));
         }
         let target = dir.join(&asset.file);
-        if target.exists() {
+        if asset.live || target.exists() {
             continue;
         }
         let entry = zip

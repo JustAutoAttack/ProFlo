@@ -168,7 +168,10 @@ impl<S: Storage> Library<S> {
             .filter(|asset| used.contains(&asset.id))
             .map(|mut asset| {
                 // Where the file came from on this computer is nobody else's business
-                asset.source_path = "imported project".to_string();
+                // Live content is its path, so that one has to travel
+                if !asset.live {
+                    asset.source_path = "imported project".to_string();
+                }
                 asset
             })
             .collect();

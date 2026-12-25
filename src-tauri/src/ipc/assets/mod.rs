@@ -36,6 +36,11 @@ pub struct AssetInfo {
     height: u32,
     has_alpha: bool,
     source_path: String,
+    live: bool,
+    /// A live file that is not where it was.
+    missing: bool,
+    /// Changes when a live file does, so the interface reloads it.
+    stamp: String,
 }
 
 fn assets_dir(app: &AppHandle) -> Result<PathBuf, String> {
@@ -46,10 +51,22 @@ fn assets_dir(app: &AppHandle) -> Result<PathBuf, String> {
         .join("assets"))
 }
 
-fn info(dir: &Path, asset: Asset) -> AssetInfo {
+fn info(app: &AppHandle, dir: &Path, asset: Asset) -> AssetInfo {
+    let location = asset.location(dir);
+    let stamp = asset
+        .live
+        .then(|| crate::files::assets::stamp(&location))
+        .flatten();
+    if asset.live {
+        // The web view may only read the files it has been told about
+        let _ = app.asset_protocol_scope().allow_file(&location);
+    }
     AssetInfo {
-        path: dir.join(&asset.file).to_string_lossy().into_owned(),
+        path: location.to_string_lossy().into_owned(),
         has_alpha: !asset.file.ends_with(".jpg"),
+        missing: asset.live && stamp.is_none(),
+        stamp: stamp.unwrap_or_default(),
+        live: asset.live,
         source_path: asset.source_path,
         id: asset.id,
         name: asset.name,

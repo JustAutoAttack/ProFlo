@@ -103,7 +103,7 @@ pub(crate) fn inspect_snapshot(path: &Path) -> Result<Preview, String> {
 /// Copies one image from the pool into the library's image folder, unless it is there.
 pub(crate) fn restore_image(pool: &Path, dir: &Path, asset: &crate::domain::model::Asset) -> Result<(), String> {
     let target = dir.join(&asset.file);
-    if target.is_file() {
+    if asset.live || target.is_file() {
         return Ok(());
     }
     let from = crate::vault::pool::path_for(pool, asset)?;
@@ -165,10 +165,11 @@ pub(crate) async fn restore_snapshot(
         tag_links,
         assets,
     } = data;
+    let listed = assets.iter().map(|asset| asset.id.clone()).collect();
     let snapshot = library
         .restore_all(objects, placements, tags, tag_links, assets, stored)
         .map_err(err)?;
-    let _ = crate::ipc::library::reclaim(&mut library, &dir);
+    let _ = crate::ipc::library::keep_only(&mut library, &dir, &listed);
     Ok(snapshot)
 }
 

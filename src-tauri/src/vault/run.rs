@@ -167,7 +167,7 @@ fn write_snapshot(
     // What it needs, with sizes: from the pool if it is there, else from the library
     let scan = vault.scan();
     let mut images = Vec::new();
-    for asset in &data.library.assets {
+    for asset in data.library.assets.iter().filter(|asset| !asset.live) {
         let size = match scan.pool.get(&asset.id) {
             Some(size) => *size,
             None => fs::metadata(assets.join(&asset.file))

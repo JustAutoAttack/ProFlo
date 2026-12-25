@@ -1,14 +1,15 @@
 import type { ReactNode } from "react";
-import { Layers3, Library, SlidersHorizontal } from "lucide-react";
+import { Images, Layers3, Library, SlidersHorizontal } from "lucide-react";
 
-export type PanelId = "canvas" | "library" | "details";
+export type PanelId = "canvas" | "library" | "details" | "content";
 
 export type PanelDef = {
   title: string;
   icon: ReactNode;
   /** Which side of the canvas it first opens on. */
-  side?: "left" | "right";
+  side?: "left" | "right" | "below";
   width?: number;
+  height?: number;
   /** A fixed panel has no close button. */
   fixed?: boolean;
 };
@@ -31,6 +32,12 @@ export const PANELS: Record<PanelId, PanelDef> = {
     icon: <SlidersHorizontal className="size-4" />,
     side: "right",
     width: 300,
+  },
+  content: {
+    title: "Content",
+    icon: <Images className="size-4" />,
+    side: "below",
+    height: 260,
   },
 };
 

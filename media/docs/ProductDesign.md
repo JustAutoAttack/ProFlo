@@ -459,7 +459,7 @@ produces a notice that stays. "Back up now" is reachable in Settings and from
 the tray menu.
 
 **Backup (.pflob).** A single file holding the whole app: the library, the
-portable settings, and every image file. Restoring validates the whole file
+portable settings, and every copied file. Live content is saved as its path only. Restoring validates the whole file
 first, shows a confirmation, saves a safety copy, and then replaces everything.
 Machine-local settings are kept, newer format versions are refused, and older
 backups are accepted.

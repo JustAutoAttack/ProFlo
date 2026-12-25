@@ -193,15 +193,17 @@ impl Storage for SqliteStorage {
 
     fn put_asset(&mut self, asset: &Asset) -> StorageResult<()> {
         self.conn.execute(
-            "INSERT OR IGNORE INTO assets (id, name, file, width, height, source_path)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            "INSERT INTO assets (id, name, file, width, height, source_path, live)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+             ON CONFLICT (id) DO UPDATE SET width = excluded.width, height = excluded.height",
             params![
                 asset.id,
                 asset.name,
                 asset.file,
                 asset.width,
                 asset.height,
-                asset.source_path
+                asset.source_path,
+                asset.live
             ],
         )?;
         Ok(())
@@ -222,7 +224,7 @@ impl Storage for SqliteStorage {
     fn all_assets(&self) -> StorageResult<Vec<Asset>> {
         let mut statement = self
             .conn
-            .prepare("SELECT id, name, file, width, height, source_path FROM assets")?;
+            .prepare("SELECT id, name, file, width, height, source_path, live FROM assets")?;
         let rows = statement.query_map([], |row| {
             Ok(Asset {
                 id: row.get(0)?,
@@ -231,6 +233,7 @@ impl Storage for SqliteStorage {
                 width: row.get(3)?,
                 height: row.get(4)?,
                 source_path: row.get(5)?,
+                live: row.get(6)?,
             })
         })?;
         Ok(rows.collect::<Result<Vec<_>, rusqlite::Error>>()?)

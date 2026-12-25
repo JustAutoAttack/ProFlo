@@ -36,6 +36,7 @@ pub fn path_for(pool: &Path, asset: &Asset) -> Result<PathBuf, String> {
 pub fn missing<'a>(pool: &Path, assets: &'a [Asset]) -> Vec<&'a Asset> {
     assets
         .iter()
+        .filter(|asset| !asset.live)
         .filter(|asset| path_for(pool, asset).map(|path| !path.is_file()).unwrap_or(true))
         .collect()
 }
@@ -95,7 +96,7 @@ pub fn add_missing(
 /// Checks that every image is in the pool. With `hash`, each file is read and compared with
 /// the hash in its name, which catches a changed or cut-off file. Changes nothing.
 pub fn check(pool: &Path, assets: &[Asset], hash: bool) -> Result<(), String> {
-    for asset in assets {
+    for asset in assets.iter().filter(|asset| !asset.live) {
         let path = path_for(pool, asset)?;
         if !path.is_file() {
             return Err(format!("the pool is missing image {}", asset.name));

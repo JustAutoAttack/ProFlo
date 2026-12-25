@@ -7,34 +7,27 @@ use std::fs;
 use std::io::{Cursor, ErrorKind};
 use std::path::{Path, PathBuf};
 
-/// Checks an image, copies it into `dir` and describes it. The same contents are stored once.
-pub fn import(source: &Path, dir: &Path) -> Result<Asset, String> {
-    let name = source
-        .file_stem()
-        .unwrap_or_default()
-        .to_string_lossy()
-        .into_owned();
-    let fail = |why: String| format!("{name}: {why}");
-    let bytes = fs::read(source).map_err(|e| {
-        fail(match e.kind() {
-            ErrorKind::NotFound => "the file was moved or deleted".into(),
-            ErrorKind::PermissionDenied => "ProFlo is not allowed to read it".into(),
-            _ => e.to_string(),
-        })
-    })?;
-    let reader = ImageReader::new(Cursor::new(&bytes))
-        .with_guessed_format()
-        .map_err(|e| fail(e.to_string()))?;
+/// What the header of an image file says about it.
+struct Described {
+    extension: &'static str,
+    width: u32,
+    height: u32,
+}
+
+fn describe<R: std::io::BufRead + std::io::Seek>(
+    reader: ImageReader<R>,
+) -> Result<Described, String> {
+    let reader = reader.with_guessed_format().map_err(|e| e.to_string())?;
     let extension = match reader.format() {
         Some(ImageFormat::Png) => "png",
         Some(ImageFormat::Jpeg) => "jpg",
         Some(ImageFormat::WebP) => "webp",
         Some(ImageFormat::Gif) => "gif",
-        _ => return Err(fail("it is not a PNG, JPEG, WebP or GIF. Convert it and try again".into())),
+        _ => return Err("it is not a PNG, JPEG, WebP or GIF. Convert it and try again".into()),
     };
     let mut decoder = reader
         .into_decoder()
-        .map_err(|e| fail(format!("the file looks damaged ({e})")))?;
+        .map_err(|e| format!("the file looks damaged ({e})"))?;
     let (mut width, mut height) = decoder.dimensions();
     // The webview rotates by EXIF, so the stored size must match what it shows
     if matches!(
@@ -46,6 +39,76 @@ pub fn import(source: &Path, dir: &Path) -> Result<Asset, String> {
     ) {
         std::mem::swap(&mut width, &mut height);
     }
+    Ok(Described {
+        extension,
+        width,
+        height,
+    })
+}
+
+fn title_of(source: &Path) -> String {
+    source
+        .file_stem()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into_owned()
+}
+
+fn read_problem(error: &std::io::Error) -> String {
+    match error.kind() {
+        ErrorKind::NotFound => "the file was moved or deleted".into(),
+        ErrorKind::PermissionDenied => "ProFlo is not allowed to read it".into(),
+        _ => error.to_string(),
+    }
+}
+
+/// Checks an image and describes it as live content. Nothing is copied. The id comes from the
+/// path, so importing the same file again is the same content.
+pub fn link(source: &Path) -> Result<Asset, String> {
+    let name = title_of(source);
+    let fail = |why: String| format!("{name}: {why}");
+    let reader = ImageReader::open(source).map_err(|e| fail(read_problem(&e)))?;
+    let found = describe(reader).map_err(fail)?;
+    let path = source.to_string_lossy().into_owned();
+    let id = format!("{:x}", Sha256::digest(format!("live\0{path}").as_bytes()));
+    Ok(Asset {
+        file: format!("{id}.{}", found.extension),
+        id,
+        name,
+        width: found.width,
+        height: found.height,
+        source_path: path,
+        live: true,
+    })
+}
+
+/// The size of a live file as it is now, or None while it cannot be read.
+pub fn dimensions(path: &Path) -> Option<(u32, u32)> {
+    let found = describe(ImageReader::open(path).ok()?).ok()?;
+    Some((found.width, found.height))
+}
+
+/// Changes whenever the file does. None if it is not there.
+pub fn stamp(path: &Path) -> Option<String> {
+    let meta = fs::metadata(path).ok().filter(|meta| meta.is_file())?;
+    let modified = meta
+        .modified()
+        .ok()
+        .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok())
+        .map_or(0, |since| since.as_millis());
+    Some(format!("{modified}-{}", meta.len()))
+}
+
+/// Checks an image, copies it into `dir` and describes it. The same contents are stored once.
+pub fn import(source: &Path, dir: &Path) -> Result<Asset, String> {
+    let name = title_of(source);
+    let fail = |why: String| format!("{name}: {why}");
+    let bytes = fs::read(source).map_err(|e| fail(read_problem(&e)))?;
+    let Described {
+        extension,
+        width,
+        height,
+    } = describe(ImageReader::new(Cursor::new(&bytes))).map_err(fail)?;
 
     let id = format!("{:x}", Sha256::digest(&bytes));
     let file = format!("{id}.{extension}");
@@ -65,6 +128,7 @@ pub fn import(source: &Path, dir: &Path) -> Result<Asset, String> {
         width,
         height,
         source_path: source.to_string_lossy().into_owned(),
+        live: false,
     })
 }
 
@@ -77,14 +141,28 @@ pub fn variant(asset: &Asset, dir: &Path, width: u32) -> Result<PathBuf, String>
     let has_alpha = !asset.file.ends_with(".jpg");
     let extension = if has_alpha { "png" } else { "jpg" };
     let folder = dir.join("thumbs");
-    let path_for = |w: u32| folder.join(format!("{}_{w}.{extension}", asset.id));
     let requested = width.max(1);
+    let original = asset.location(dir);
+    // A live file's copies carry its stamp, so an edited file gets new ones
+    let key = if asset.live {
+        match stamp(&original) {
+            Some(stamp) => format!("{}_{stamp}", asset.id),
+            // Gone: the last preview made is all there is
+            None => {
+                return last_copy(&folder, &asset.id, &format!("_{requested}.{extension}"))
+                    .ok_or_else(|| fail("the file was moved or deleted".into()));
+            }
+        }
+    } else {
+        asset.id.clone()
+    };
+    let path_for = |w: u32| folder.join(format!("{key}_{w}.{extension}"));
     let target = path_for(requested);
     if target.exists() {
         return Ok(target);
     }
 
-    let mut decoder = ImageReader::open(dir.join(&asset.file))
+    let mut decoder = ImageReader::open(&original)
         .and_then(|reader| reader.with_guessed_format())
         .map_err(|e| fail(e.to_string()))?
         .into_decoder()
@@ -123,28 +201,63 @@ pub fn variant(asset: &Asset, dir: &Path, width: u32) -> Result<PathBuf, String>
         }
         // Write aside first, so a forced quit never leaves half a file under the real name
         let partial = folder.join(format!(
-            "{}_{w}.{:?}.part",
-            asset.id,
+            "{key}_{w}.{:?}.part",
             std::thread::current().id()
         ));
         fs::write(&partial, &bytes)
             .and_then(|_| fs::rename(&partial, &path))
             .map_err(|e| fail(e.to_string()))?;
     }
+    if asset.live {
+        drop_old_copies(&folder, &asset.id, &key);
+    }
     Ok(target)
 }
 
-/// Deletes an image's file and its smaller copies.
-pub fn remove(asset: &Asset, dir: &Path) {
-    let _ = fs::remove_file(dir.join(&asset.file));
-    let prefix = format!("{}_", asset.id);
-    let Ok(entries) = fs::read_dir(dir.join("thumbs")) else {
-        return;
+/// The files in `folder` made for the image with this id.
+fn copies_of(folder: &Path, id: &str) -> Vec<(String, PathBuf)> {
+    let prefix = format!("{id}_");
+    let Ok(entries) = fs::read_dir(folder) else {
+        return Vec::new();
     };
-    for entry in entries.flatten() {
-        if entry.file_name().to_string_lossy().starts_with(&prefix) {
-            let _ = fs::remove_file(entry.path());
+    entries
+        .flatten()
+        .map(|entry| {
+            (
+                entry.file_name().to_string_lossy().into_owned(),
+                entry.path(),
+            )
+        })
+        .filter(|(name, _)| name.starts_with(&prefix))
+        .collect()
+}
+
+fn last_copy(folder: &Path, id: &str, suffix: &str) -> Option<PathBuf> {
+    copies_of(folder, id)
+        .into_iter()
+        .filter(|(name, _)| name.ends_with(suffix))
+        .max_by_key(|(_, path)| fs::metadata(path).and_then(|meta| meta.modified()).ok())
+        .map(|(_, path)| path)
+}
+
+/// Removes the previews of earlier versions of a live file.
+fn drop_old_copies(folder: &Path, id: &str, key: &str) {
+    let current = format!("{key}_");
+    for (name, path) in copies_of(folder, id) {
+        if !name.starts_with(&current) {
+            let _ = fs::remove_file(path);
         }
+    }
+}
+
+/// Deletes ProFlo's own files for an image: its copy, if it has one, and its previews.
+/// A live file belongs to the person and is never touched.
+pub fn remove(asset: &Asset, dir: &Path) {
+    if !asset.live {
+        let _ = fs::remove_file(dir.join(&asset.file));
+    }
+    for (_, path) in copies_of(&dir.join("thumbs"), &asset.id) {
+        let _ = fs::remove_file(path);
     }
 }
 

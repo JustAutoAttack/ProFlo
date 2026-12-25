@@ -17,9 +17,11 @@ type Span = { x0: number; y0: number; x1: number; y1: number };
 /** Safety cap on lines per direction. Real grids stay far below it. */
 const MAX_LINES = 2000;
 
-export function gridSteps(rawPx: number): GridSteps | null {
+export function gridSteps(
+  rawPx: number,
+  min: number = MIN_GRID_PX,
+): GridSteps | null {
   if (!(rawPx > 0) || !Number.isFinite(rawPx)) return null;
-  const min = MIN_GRID_PX;
   // Big enough to read: every line, nothing fading
   if (rawPx >= 2 * min) return { cell: rawPx, oddAlpha: 1 };
   // Doubling keeps every kept line on a line of the finer grid

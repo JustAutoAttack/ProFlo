@@ -20,6 +20,7 @@ import {
   canvasColor,
   gridColor,
   gridScale,
+  minGridPx,
 } from "@/engine/scene/spaceStyle";
 import ZoomPanel from "@/engine/viewport/ui/ZoomPanel";
 import EraserCursor from "@/engine/viewport/ui/EraserCursor";
@@ -193,7 +194,10 @@ export default function Viewport({
   );
 
   const steps = gridOn
-    ? gridSteps(GRID_CELL * gridScale(gridLevel) * camera.zoom)
+    ? gridSteps(
+        GRID_CELL * gridScale(gridLevel) * camera.zoom,
+        minGridPx(gridLevel),
+      )
     : null;
 
   const hoverIndex = hoverId

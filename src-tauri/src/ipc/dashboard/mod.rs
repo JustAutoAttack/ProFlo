@@ -56,6 +56,7 @@ pub fn library_footprint(
     let dir = data.join("assets");
     let sizes = assets
         .iter()
+        .filter(|asset| !asset.live)
         .map(|asset| (asset.id.clone(), file_bytes(&dir.join(&asset.file))))
         .collect();
     let database = ["library.db", "library.db-wal", "library.db-shm"]

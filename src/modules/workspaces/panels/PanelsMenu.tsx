@@ -9,7 +9,7 @@ const ITEM =
 
 /**
  * The header +. On the Dashboard it makes projects and reaches backup and integrations.
- * In a project it adds a canvas, library or details, and resets the layout.
+ * In a project it adds a canvas, library, details or content, and resets the layout.
  */
 export default function PanelsMenu({
   dashboard = false,
@@ -19,7 +19,7 @@ export default function PanelsMenu({
 }: {
   dashboard?: boolean;
   onNewCanvas: () => void;
-  onNewPanel?: (kind: "library" | "details") => void;
+  onNewPanel?: (kind: "library" | "details" | "content") => void;
   onReset: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -71,6 +71,11 @@ export default function PanelsMenu({
           label: "Details",
           icon: PANELS.details.icon,
           run: () => onNewPanel?.("details"),
+        },
+        {
+          label: "Content",
+          icon: PANELS.content.icon,
+          run: () => onNewPanel?.("content"),
         },
       ];
 

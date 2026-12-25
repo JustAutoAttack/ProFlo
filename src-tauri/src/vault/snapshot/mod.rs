@@ -14,7 +14,7 @@ use std::path::Path;
 
 pub const FORMAT: &str = "proflo-snapshot";
 /// Bump when the layout changes, and teach `read_archive` to read the old one too.
-pub const FORMAT_VERSION: u32 = 1;
+pub const FORMAT_VERSION: u32 = 2;
 
 const DATA: &str = "snapshot.json";
 const MAX_SETTINGS_BYTES: usize = 1024 * 1024;

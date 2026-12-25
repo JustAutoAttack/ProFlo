@@ -18,8 +18,12 @@ export type ImageAsset = {
   url: string;
   /** PNG and WebP may have transparency, so their smaller copies stay PNG. */
   hasAlpha: boolean;
-  /** Where an imported file came from. It may have moved since. */
+  /** Live content: the file itself. A copy: where it came from. */
   sourcePath?: string;
+  /** Read from the original file. Otherwise a copy kept inside ProFlo. */
+  live?: boolean;
+  /** A live file that is no longer where it was. */
+  missing?: boolean;
 };
 
 /**

@@ -67,13 +67,14 @@ export default function Toolbar({ canvasId }: { canvasId: string }) {
       <StepPanel />
       <div
         data-tool
-        className="absolute top-14 left-3 z-10 flex items-start gap-2"
+        // The box itself lets the pointer through to the canvas; only the panels catch it
+        className="pointer-events-none absolute top-14 left-3 z-10 flex items-start gap-2"
         onPointerDown={(event) => event.stopPropagation()}
         onWheel={(event) => event.stopPropagation()}
         onDoubleClick={(event) => event.stopPropagation()}
         onContextMenu={(event) => event.stopPropagation()}
       >
-        <div className="flex flex-col items-start gap-2">
+        <div className="flex flex-col items-start gap-2 *:pointer-events-auto">
           <div className="bg-popover flex flex-col gap-0.5 rounded-lg border p-0.5 shadow-sm">
             {TOOLS.map((entry) => (
               <Button
