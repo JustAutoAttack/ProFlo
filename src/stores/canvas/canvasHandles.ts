@@ -6,6 +6,14 @@ export type CanvasHandle = {
     client: { x: number; y: number } | null,
   ) => void;
   setZoomPercent: (percent: number) => void;
+  /** What something dropped at this client position would land in. */
+  dropTarget: (client: { x: number; y: number }) => {
+    space: string;
+    path: string[];
+    at: { x: number; y: number };
+    zoom: number;
+    upright: number;
+  } | null;
 };
 
 const handles = new Map<string, CanvasHandle>();

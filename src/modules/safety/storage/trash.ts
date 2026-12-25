@@ -24,7 +24,10 @@ export function trashStats(
       if (!object) return null;
       return {
         kind: object.kind,
-        asset: object.kind === "image" ? object.assetId : undefined,
+        asset:
+          object.kind === "image" || object.kind === "document"
+            ? object.assetId
+            : undefined,
         size:
           object.kind === "text" || object.kind === "drawing"
             ? (object.data?.length ?? 0)

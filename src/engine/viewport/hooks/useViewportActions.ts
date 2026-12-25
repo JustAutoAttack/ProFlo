@@ -3,6 +3,7 @@ import { DEFAULT_TEXT } from "@/domain/canvas/annotations";
 import { isLinkPlacement } from "@/domain/library/library";
 import { currentSpace, validPath } from "@/engine/camera/nav";
 import type { Point } from "@/engine/camera/camera";
+import { settleNew } from "@/engine/viewport/settleNew";
 import { useBatchRenameStore } from "@/stores/ui/batchRename";
 import { useLibraryStore } from "@/stores/library/library";
 import { setCanvasTool } from "@/stores/canvas/canvas";
@@ -35,9 +36,18 @@ export function useViewportActions(base: ViewportBase) {
           y: center.y - height / 2,
           width,
           height,
+        })
+        .then(() => {
+          // The new space is the last one added to its parent
+          const added = Object.values(
+            useLibraryStore.getState().library.placements,
+          )
+            .filter((p) => p.space === Number(parent.id))
+            .sort((a, b) => b.id - a.id)[0];
+          if (added) return settleNew(canvasId, [added.id]);
         });
     },
-    [store, navRef, sizeRef],
+    [store, canvasId, navRef, sizeRef],
   );
 
   const startRename = useCallback(
@@ -120,6 +130,7 @@ export function useViewportActions(base: ViewportBase) {
         { x: at.x, y: at.y, width: size * 10, height: size * 1.9 },
       );
     if (placement !== null) {
+      await settleNew(canvasId, [placement], at);
       setCanvasTool(canvasId, "select");
       startTextEdit(String(placement), true);
     }

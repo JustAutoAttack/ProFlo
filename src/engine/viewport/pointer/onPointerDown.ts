@@ -2,13 +2,15 @@ import { localPoint } from "@/engine/viewport/localPoint";
 import type { PointerEvent } from "react";
 import { screenToWorld } from "@/engine/camera/camera";
 import { currentSpace, validPath } from "@/engine/camera/nav";
-import { hitHandle, hitItem, selectionBounds } from "@/engine/geometry/items";
+import { hitHandle, hitItem, frameBounds, toItemFrame } from "@/engine/geometry/items";
 import type { Rect } from "@/domain/canvas/space";
 import { idForMouseEvent } from "@/stores/ui/shortcuts";
 import { getCanvasTool } from "@/stores/canvas/canvas";
 import type { ViewportController } from "@/engine/viewport/controller";
 import { fromOverlay } from "./fromOverlay";
 import { hitRotateKnob, itemCenter, unturn } from "@/engine/geometry/rotate";
+import { uprightAngle } from "@/engine/camera/turn";
+import { turnOf } from "@/stores/canvas/viewTurn";
 import { eraseAt } from "@/engine/viewport/tools/eraserTool";
 import { executeMouseShortcut } from "@/engine/viewport/tools/mouseShortcuts";
 import { withGroups } from "@/engine/scene/itemQueries";
@@ -149,14 +151,20 @@ export function onPointerDown(
   }
 
   if (chosen.length > 1) {
-    const box = selectionBounds(
+    const upright = uprightAngle(turnOf(canvasId));
+    const box = frameBounds(
       chosen.map((item) => ({
         rect: item.home,
         rotation: item.rotation ?? 0,
       })),
+      upright,
     );
 
-    const handle = hitHandle(box, world, current.camera.zoom);
+    const handle = hitHandle(
+      box,
+      toItemFrame(world, box, upright),
+      current.camera.zoom,
+    );
 
     if (handle) {
       const origins = Object.fromEntries(
@@ -167,6 +175,7 @@ export function onPointerDown(
         mode: "resize",
         handle,
         box,
+        turn: upright,
         start: world,
         origins,
         rects: origins,

@@ -10,6 +10,8 @@ import {
 import type { Id, LibraryState } from "@/domain/library/library";
 import type { TagState } from "@/domain/library/tags";
 import { useLibraryStore } from "./library";
+import { useAssetStore } from "./assets";
+import { isDocumentObject } from "./documents";
 
 type FilterStore = {
   /** The search bar under the header. Closing it clears the filter. */
@@ -61,6 +63,7 @@ export const useFilterStore = create<FilterStore>()((set) => ({
 }));
 
 let cache: {
+  assets: unknown;
   library: LibraryState;
   tags: TagState;
   filter: Filter;
@@ -73,16 +76,18 @@ function resultFor(
   tags: TagState,
   filter: Filter,
 ): FilterResult {
+  const { assets } = useAssetStore.getState();
   if (
     cache &&
+    cache.assets === assets &&
     cache.library === library &&
     cache.tags === tags &&
     cache.filter === filter
   ) {
     return cache.result;
   }
-  const result = computeFiltered(library, tags, filter);
-  cache = { library, tags, filter, result };
+  const result = computeFiltered(library, tags, filter, isDocumentObject);
+  cache = { assets, library, tags, filter, result };
   return result;
 }
 
@@ -92,6 +97,8 @@ export function useFilterResult(): FilterResult | null {
   const filter = useFilterStore((state) => state.filter);
   const library = useLibraryStore((state) => state.library);
   const tags = useLibraryStore((state) => state.tags);
+  // Which objects are documents depends on the loaded assets
+  useAssetStore((state) => state.assets);
   if (!open || !isFilterActive(filter)) return null;
   return resultFor(library, tags, filter);
 }

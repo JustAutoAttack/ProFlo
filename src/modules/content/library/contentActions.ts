@@ -1,3 +1,4 @@
+import { isDocumentName } from "@/domain/content/documents";
 import {
   childFolders,
   createFolder,
@@ -130,7 +131,9 @@ export async function importDropped(
     await useContentFolderStore.getState().load();
     const loose: DroppedFolder = {
       path: [],
-      files: files.filter((file) => file.type.startsWith("image/")),
+      files: files.filter(
+        (file) => file.type.startsWith("image/") || isDocumentName(file.name),
+      ),
     };
     const groups = [loose, ...(await readFolders(folders, true))];
     if (groups.every((group) => group.files.length === 0)) {

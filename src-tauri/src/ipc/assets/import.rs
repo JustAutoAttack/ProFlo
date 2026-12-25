@@ -81,7 +81,12 @@ pub async fn pick_images(app: AppHandle) -> Result<Vec<String>, String> {
     let picked = app
         .dialog()
         .file()
-        .add_filter("Images", &["png", "jpg", "jpeg", "webp", "gif"])
+        .add_filter(
+            "Images and documents",
+            &[
+                "png", "jpg", "jpeg", "webp", "gif", "txt", "md", "markdown", "csv", "log", "json",
+            ],
+        )
         .blocking_pick_files();
     Ok(picked
         .unwrap_or_default()
@@ -169,6 +174,18 @@ pub(crate) fn place(
             .map(|asset| library.adopt(asset))
             .collect::<Result<Vec<_>, _>>()
     })?;
+    // Name the action after what is really coming in
+    let documents = imported
+        .iter()
+        .filter(|asset| asset.is_document())
+        .count();
+    let label = if documents == 0 {
+        label.to_string()
+    } else if documents == imported.len() {
+        label.replace("images", "documents")
+    } else {
+        label.replace("images", "files")
+    };
     let columns = (imported.len() as f64).sqrt().ceil().max(1.0);
     let rows = (imported.len() as f64 / columns).ceil();
     let cell = size * 1.05;
@@ -183,9 +200,7 @@ pub(crate) fn place(
             let row = (i as f64 / columns).floor();
             NewNode {
                 title: asset.name.clone(),
-                kind: NewKind::Image {
-                    asset_id: asset.id.clone(),
-                },
+                kind: NewKind::for_asset(asset),
                 rect: Rect {
                     x: at.x + (column - (columns - 1.0) / 2.0) * cell - width / 2.0,
                     y: at.y + (row - (rows - 1.0) / 2.0) * cell - height / 2.0,
@@ -199,7 +214,7 @@ pub(crate) fn place(
     let applied = if nodes.is_empty() {
         None
     } else {
-        Some(run(state, |library| library.create_tree(parent, label, &nodes))?)
+        Some(run(state, |library| library.create_tree(parent, &label, &nodes))?)
     };
     let assets = imported.into_iter().map(|a| info(app, dir, a)).collect();
     Ok(ImportResult {
@@ -207,6 +222,28 @@ pub(crate) fn place(
         assets,
         failed,
     })
+}
+
+/// The words of a document in the library, for drawing it.
+#[tauri::command]
+pub async fn read_document(
+    app: AppHandle,
+    state: State<'_, SharedLibrary>,
+    asset_id: String,
+) -> Result<String, String> {
+    use std::io::Read;
+    let dir = assets_dir(&app)?;
+    let asset = run(&state, |library| library.assets())?
+        .into_iter()
+        .find(|asset| asset.id == asset_id)
+        .ok_or("that document is not in the library")?;
+    let file = std::fs::File::open(asset.location(&dir)).map_err(|e| e.to_string())?;
+    // A live file may have grown since it was imported
+    let mut bytes = Vec::new();
+    file.take(crate::files::assets::MAX_TEXT_BYTES)
+        .read_to_end(&mut bytes)
+        .map_err(|e| e.to_string())?;
+    Ok(String::from_utf8_lossy(&bytes).into_owned())
 }
 
 /// Adds picked images to the library without placing them.
@@ -218,7 +255,12 @@ pub async fn add_library_images(
     let picked = app
         .dialog()
         .file()
-        .add_filter("Images", &["png", "jpg", "jpeg", "webp", "gif"])
+        .add_filter(
+            "Images and documents",
+            &[
+                "png", "jpg", "jpeg", "webp", "gif", "txt", "md", "markdown", "csv", "log", "json",
+            ],
+        )
         .blocking_pick_files()
         .unwrap_or_default();
     let dir = assets_dir(&app)?;

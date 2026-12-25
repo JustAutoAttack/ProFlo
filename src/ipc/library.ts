@@ -156,6 +156,12 @@ export function setPlacementCrop(
   return invoke<Applied>("set_placement_crop", { placement, crop });
 }
 
+export function settlePlacements(
+  changes: { placement: Id; rect: Rect; rotation: number }[],
+): Promise<Applied> {
+  return invoke<Applied>("settle_placements", { changes });
+}
+
 export function createContent(
   parent: Id,
   kind: "text" | "drawing",

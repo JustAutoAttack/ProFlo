@@ -69,8 +69,11 @@ function sameItemView(prev: ItemViewProps, next: ItemViewProps): boolean {
   if (next.item.kind === "space") {
     return prev.library === next.library && prev.ctx.store === next.ctx.store;
   }
+  const objectOf = ({ library, item }: ItemViewProps) =>
+    library.objects[library.placements[Number(item.id)]?.object ?? -1];
+  if (objectOf(prev) !== objectOf(next)) return false;
   return (
-    next.item.kind !== "image" ||
+    (next.item.kind !== "image" && next.item.kind !== "document") ||
     prev.ctx.store.assets[next.item.assetId] ===
       next.ctx.store.assets[next.item.assetId]
   );
@@ -143,7 +146,7 @@ const SpaceItemView = memo(function SpaceItemView({
       );
     }
 
-    if (item.kind === "image") {
+    if (item.kind === "image" || item.kind === "document") {
       const screenRect = toScreen(rect, ctx.view);
 
       if (screenRect.width < 2 || isOffScreen(screenRect, ctx.viewport)) {
@@ -152,6 +155,7 @@ const SpaceItemView = memo(function SpaceItemView({
 
       return (
         <ImageObject
+          data={typeof raw === "string" ? raw : null}
           rect={localRect}
           asset={ctx.store.assets[item.assetId]}
           view={ctx.view}

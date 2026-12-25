@@ -114,7 +114,7 @@ pub fn validate(data: &ProjectData) -> Result<(), EditError> {
         if object.trash {
             return Err(invalid("a project file cannot hold the Trash"));
         }
-        if let ObjectKind::Image { asset_id } = &object.kind
+        if let ObjectKind::Image { asset_id } | ObjectKind::Document { asset_id } = &object.kind
             && !assets.contains(asset_id.as_str())
         {
             return Err(invalid("an image is missing from the file"));
@@ -143,7 +143,7 @@ pub fn validate(data: &ProjectData) -> Result<(), EditError> {
     let taggable: HashSet<Id> = data
         .objects
         .iter()
-        .filter(|object| matches!(object.kind, ObjectKind::Space | ObjectKind::Image { .. }))
+        .filter(|object| matches!(object.kind, ObjectKind::Space | ObjectKind::Image { .. } | ObjectKind::Document { .. }))
         .map(|object| object.id)
         .collect();
     if data

@@ -110,11 +110,14 @@ export function usePreviewProgress() {
 
 /** Variants of an image, or undefined while they are being made. Asks for them while mounted. */
 export function useImageVariants(
-  asset: ImageAsset,
+  asset: ImageAsset | null,
 ): ImageVariant[] | undefined {
-  const variants = useSyncExternalStore(subscribe, () => snapshot(asset));
+  const variants = useSyncExternalStore(subscribe, () =>
+    asset ? snapshot(asset) : undefined,
+  );
 
   useEffect(() => {
+    if (!asset) return;
     wanted.set(asset.url, (wanted.get(asset.url) ?? 0) + 1);
     if (
       !ready.has(asset.url) &&

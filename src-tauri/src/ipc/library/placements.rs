@@ -63,6 +63,25 @@ pub fn delete_placements(
     run(&state, |library| library.delete_placements(&placements))
 }
 
+#[derive(serde::Deserialize)]
+pub struct Settled {
+    placement: Id,
+    rect: Rect,
+    rotation: f64,
+}
+
+#[tauri::command]
+pub fn settle_placements(
+    state: State<'_, SharedLibrary>,
+    changes: Vec<Settled>,
+) -> Result<Applied, String> {
+    let changes: Vec<_> = changes
+        .iter()
+        .map(|c| (c.placement, c.rect, c.rotation))
+        .collect();
+    run(&state, |library| library.settle(&changes))
+}
+
 #[tauri::command]
 pub fn set_placement_rotation(
     state: tauri::State<'_, SharedLibrary>,

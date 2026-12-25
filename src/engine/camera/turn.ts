@@ -34,6 +34,26 @@ export const turnCss = (turn: Turn) =>
     ? `rotate(${turn.angle}deg)${turn.flipped ? " scaleX(-1)" : ""}`
     : undefined;
 
+/** The rotation that makes something read upright on screen under this turn. */
+export const uprightAngle = (turn: Turn) =>
+  turn.flipped ? turn.angle : wrap(-turn.angle);
+
+export function rotateAbout(point: Point, degrees: number, about: Point): Point {
+  const at = spin(point.x - about.x, point.y - about.y, degrees);
+  return { x: about.x + at.x, y: about.y + at.y };
+}
+
+export const centerOf = (r: Rect): Point => ({
+  x: r.x + r.width / 2,
+  y: r.y + r.height / 2,
+});
+
+/** The same rect with its middle turned about a point. */
+export function orbit(r: Rect, degrees: number, about: Point): Rect {
+  const c = rotateAbout(centerOf(r), degrees, about);
+  return { ...r, x: c.x - r.width / 2, y: c.y - r.height / 2 };
+}
+
 function spin(x: number, y: number, degrees: number): Point {
   const r = (degrees * Math.PI) / 180;
   const cos = Math.cos(r);

@@ -1,5 +1,6 @@
 import { unionRect, type Rect, type SpaceItem } from "@/domain/canvas/space";
 import type { Point } from "@/engine/camera/camera";
+import { centerOf, orbit, rotateAbout } from "@/engine/camera/turn";
 import { drawingHit } from "./drawing";
 
 export const HANDLE_PX = 10;
@@ -218,6 +219,50 @@ export function selectionBounds(
       };
     }),
   );
+}
+
+/** The box around items, measured in a frame turned by `degrees`. */
+export function frameBounds(
+  parts: { rect: Rect; rotation: number }[],
+  degrees: number,
+): Rect {
+  if (!degrees) return selectionBounds(parts);
+  const zero = { x: 0, y: 0 };
+  const box = selectionBounds(
+    parts.map(({ rect, rotation }) => ({
+      rect: orbit(rect, -degrees, zero),
+      rotation: rotation - degrees,
+    })),
+  );
+  return orbit(box, degrees, zero);
+}
+
+/** True when two rotated rects overlap (separating axis test). */
+export function rotatedOverlap(
+  a: Rect,
+  aDegrees: number,
+  b: Rect,
+  bDegrees: number,
+): boolean {
+  const corners = (r: Rect, d: number) =>
+    [
+      { x: r.x, y: r.y },
+      { x: r.x + r.width, y: r.y },
+      { x: r.x + r.width, y: r.y + r.height },
+      { x: r.x, y: r.y + r.height },
+    ].map((p) => rotateAbout(p, d, centerOf(r)));
+  const first = corners(a, aDegrees);
+  const second = corners(b, bDegrees);
+  return [aDegrees, aDegrees + 90, bDegrees, bDegrees + 90].every((d) => {
+    const rad = (d * Math.PI) / 180;
+    const span = (points: Point[]) => {
+      const v = points.map((p) => p.x * Math.cos(rad) + p.y * Math.sin(rad));
+      return [Math.min(...v), Math.max(...v)];
+    };
+    const [a0, a1] = span(first);
+    const [b0, b1] = span(second);
+    return a0 < b1 && b0 < a1;
+  });
 }
 
 export function hitCorner(

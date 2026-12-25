@@ -20,6 +20,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../../../migrations/0001_init.sql"),
     include_str!("../../../migrations/0002_grid_color.sql"),
     include_str!("../../../migrations/0003_live_assets.sql"),
+    include_str!("../../../migrations/0004_documents.sql"),
 ];
 
 /// WAL keeps readers and the writer apart and survives a forced quit. FULL waits for the disk

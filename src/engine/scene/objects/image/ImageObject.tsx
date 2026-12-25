@@ -1,6 +1,8 @@
 import { memo, useContext, useEffect, useState } from "react";
 import type { Crop, ImageAsset, Rect } from "@/domain/canvas/space";
 import type { Camera } from "@/engine/camera/camera";
+import { isDocumentName } from "@/domain/content/documents";
+import { DocumentPreview } from "./DocumentPreview";
 import { useImageVariants } from "./imageLibrary";
 import { ImageNamesContext } from "./imageNamesContext";
 import { pickVariant } from "./imageVariants";
@@ -25,6 +27,8 @@ type Props = {
   rotation?: number;
   /** The visible part of the picture. The rect is the size of that part. */
   crop?: Crop | null;
+  /** A document's saved colors. */
+  data?: string | null;
 };
 
 function ImageObject({
@@ -36,9 +40,12 @@ function ImageObject({
   nameColor,
   rotation = 0,
   crop = null,
+  data,
 }: Props) {
   const showNames = useContext(ImageNamesContext);
-  const variants = useImageVariants(asset);
+  const isDocument = isDocumentName(asset.url);
+  // A document has no picture copies to make
+  const variants = useImageVariants(isDocument ? null : asset);
 
   // A cropped picture is drawn larger than its box, so the copy must be sharp for the whole
   const wholeWidth = screenWidth / (crop?.width ?? 1);
@@ -104,6 +111,7 @@ function ImageObject({
           background: shown ? undefined : "rgba(128,128,128,0.25)",
         }}
       >
+        {isDocument && <DocumentPreview asset={asset} data={data} />}
         {shown && (
           <img
             src={shown}
@@ -142,6 +150,7 @@ function ImageObject({
 export default memo(ImageObject, (prev, next) => {
   return (
     prev.asset === next.asset &&
+    prev.data === next.data &&
     prev.name === next.name &&
     prev.nameColor === next.nameColor &&
     prev.rotation === next.rotation &&

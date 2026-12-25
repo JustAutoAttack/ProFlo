@@ -79,7 +79,7 @@ pub fn unused_content(
     };
     let mut used = std::collections::HashSet::new();
     for object in snapshot.objects {
-        if let ObjectKind::Image { asset_id } = &object.kind {
+        if let ObjectKind::Image { asset_id } | ObjectKind::Document { asset_id } = &object.kind {
             used.insert(asset_id.clone());
         }
         if let Some(cover) = object.cover {
@@ -116,7 +116,7 @@ pub async fn delete_all_content(
     let images: std::collections::HashSet<Id> = snapshot
         .objects
         .iter()
-        .filter(|object| matches!(object.kind, ObjectKind::Image { .. }))
+        .filter(|object| matches!(object.kind, ObjectKind::Image { .. } | ObjectKind::Document { .. }))
         .map(|object| object.id)
         .collect();
     let objects: Vec<Object> = snapshot

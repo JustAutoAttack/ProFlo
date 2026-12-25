@@ -31,7 +31,12 @@ pub async fn relink_content(
     let picked = app
         .dialog()
         .file()
-        .add_filter("Images", &["png", "jpg", "jpeg", "webp", "gif"])
+        .add_filter(
+            "Images and documents",
+            &[
+                "png", "jpg", "jpeg", "webp", "gif", "txt", "md", "markdown", "csv", "log", "json",
+            ],
+        )
         .blocking_pick_file()
         .and_then(|file| file.into_path().ok());
     let Some(path) = picked else { return Ok(None) };

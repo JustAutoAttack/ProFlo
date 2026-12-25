@@ -7,6 +7,7 @@ import {
   flushMarqueeSelection,
   flushPendingDragUpdate,
 } from "@/engine/viewport/pointer/onPointerMove";
+import { dropOnCanvas } from "./dropOnCanvas";
 import {
   restoreDraggedRects,
   rotationsOf,
@@ -114,6 +115,12 @@ export function endPointer(c: ViewportController) {
     setLinking(false);
     setDrag(null);
     setCarry(null);
+    return;
+  }
+
+  if (!linkMode && dropOnCanvas(c, dragging)) {
+    restoreDraggedRects(dragging.origins, rotationsOf(dragging.carried));
+    setLinking(false);
     return;
   }
 

@@ -45,7 +45,9 @@ export default function TrashDialog() {
                 ? "Text"
                 : object?.kind === "drawing"
                   ? "Drawing"
-                  : "Image",
+                  : object?.kind === "document"
+                    ? "Document"
+                    : "Image",
         };
       }),
     [library],

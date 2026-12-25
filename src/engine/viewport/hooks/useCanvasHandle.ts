@@ -1,6 +1,9 @@
 import { useEffect, useRef } from "react";
 import { localPoint } from "@/engine/viewport/localPoint";
 import { screenToWorld } from "@/engine/camera/camera";
+import { validPath } from "@/engine/camera/nav";
+import { uprightAngle } from "@/engine/camera/turn";
+import { turnOf } from "@/stores/canvas/viewTurn";
 import {
   registerCanvasHandle,
   type CanvasHandle,
@@ -25,6 +28,23 @@ export function useCanvasHandle(c: ViewportController) {
         else void actions.createSpaceAt(world);
       },
       setZoomPercent: zoom.setZoomPercent,
+      dropTarget: (client) => {
+        const box = ref.current?.getBoundingClientRect();
+        if (!box) return null;
+        const { camera, path } = navRef.current;
+        const valid = validPath(c.store, path);
+        const screen = localPoint(canvasId, box, {
+          clientX: client.x,
+          clientY: client.y,
+        });
+        return {
+          space: valid[valid.length - 1],
+          path: valid,
+          at: screenToWorld(camera, screen),
+          zoom: camera.zoom,
+          upright: uprightAngle(turnOf(canvasId)),
+        };
+      },
     };
   });
 
@@ -33,6 +53,7 @@ export function useCanvasHandle(c: ViewportController) {
       registerCanvasHandle(canvasId, {
         createAt: (kind, client) => handleRef.current?.createAt(kind, client),
         setZoomPercent: (percent) => handleRef.current?.setZoomPercent(percent),
+        dropTarget: (client) => handleRef.current?.dropTarget(client) ?? null,
       }),
     [canvasId],
   );

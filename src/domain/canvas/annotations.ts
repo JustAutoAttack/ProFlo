@@ -2,6 +2,8 @@
 export type TextWrap = "auto" | "words" | "none";
 
 export type TextData = {
+  /** The file name, when this text was imported as a document. */
+  doc?: string;
   text: string;
   /** Font size in the space's own units. Ignored while `autoFit` is on. */
   size: number;
@@ -67,6 +69,7 @@ export function parseText(raw: string | null | undefined): TextData {
   const d = parseJson(raw);
   const d0 = DEFAULT_TEXT;
   return {
+    ...(typeof d.doc === "string" ? { doc: d.doc } : {}),
     text: typeof d.text === "string" ? d.text : "",
     size: num(d.size, d0.size),
     // Text saved before this option existed keeps the size it had

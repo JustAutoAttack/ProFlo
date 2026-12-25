@@ -17,8 +17,15 @@ impl<S: Storage> Library<S> {
         asset_id: &str,
         rect: Rect,
     ) -> Result<Applied, EditError> {
-        let kind = ObjectKind::Image {
-            asset_id: asset_id.to_string(),
+        let document = self
+            .assets()?
+            .iter()
+            .any(|asset| asset.id == asset_id && asset.is_document());
+        let asset_id = asset_id.to_string();
+        let kind = if document {
+            ObjectKind::Document { asset_id }
+        } else {
+            ObjectKind::Image { asset_id }
         };
         self.create(parent, title, kind, rect)
     }
@@ -65,8 +72,13 @@ impl<S: Storage> Library<S> {
             .storage
             .object(object)?
             .ok_or(EditError::Missing(object))?;
-        if !matches!(current.kind, ObjectKind::Text | ObjectKind::Drawing) {
-            return Err(EditError::Invalid("only text and drawings hold data".into()));
+        if !matches!(
+            current.kind,
+            ObjectKind::Text | ObjectKind::Drawing | ObjectKind::Document { .. }
+        ) {
+            return Err(EditError::Invalid(
+                "only text, drawings and documents hold data".into(),
+            ));
         }
         if current.data.as_deref() == Some(data.as_str()) {
             return self.commit("Edit", Vec::new());
@@ -76,7 +88,8 @@ impl<S: Storage> Library<S> {
             from: current.data.clone(),
             to: Some(data.clone()),
         }];
-        if matches!(current.kind, ObjectKind::Text) {
+        // A document is named after its file, not its first line
+        if matches!(current.kind, ObjectKind::Text) && !is_document(&data) {
             let old = current.data.as_deref().map(text_of).unwrap_or_default();
             let new = text_of(&data);
             if old != new {
@@ -147,6 +160,7 @@ impl<S: Storage> Library<S> {
             && let Some(old_data) = current.data.as_deref()
             && let Ok(mut value) = serde_json::from_str::<serde_json::Value>(old_data)
             && let Some(map) = value.as_object_mut()
+            && !map.contains_key("doc")
         {
             map.insert(
                 "text".to_string(),
@@ -401,6 +415,49 @@ impl<S: Storage> Library<S> {
         self.commit("Rotate", edits)
     }
 
+    /// Sets the final rect and rotation of items that were just created or moved, and folds
+    /// that into the same undo step.
+    pub fn settle(&mut self, changes: &[(Id, Rect, f64)]) -> Result<Applied, EditError> {
+        let mut edits = Vec::new();
+        for &(placement, to, degrees) in changes {
+            if !to.is_valid() || !degrees.is_finite() {
+                return Err(EditError::Invalid("the position is not valid".into()));
+            }
+            let current = self
+                .storage
+                .placement(placement)?
+                .ok_or(EditError::Missing(placement))?;
+            if current.rect != to {
+                edits.push(Edit::SetRect {
+                    placement,
+                    from: current.rect,
+                    to,
+                });
+            }
+            let angle = degrees.rem_euclid(360.0);
+            if current.rotation != angle {
+                edits.push(Edit::SetRotation {
+                    placement,
+                    from: current.rotation,
+                    to: angle,
+                });
+            }
+        }
+        if edits.is_empty() {
+            return Ok(self.applied("Place".to_string(), edits));
+        }
+        apply_all(&mut self.storage, &edits)?;
+        self.redo.clear();
+        match self.undo.last_mut() {
+            Some(last) => last.edits.extend(edits.clone()),
+            None => self.undo.push(Transaction {
+                label: "Place".to_string(),
+                edits: edits.clone(),
+            }),
+        }
+        Ok(self.applied("Place".to_string(), edits))
+    }
+
     /// Crops an image, or clears the crop with None. The picture keeps its scale and place:
     /// the rect shrinks or grows to the visible part. One undo step.
     pub fn set_crop(&mut self, placement: Id, crop: Option<Crop>) -> Result<Applied, EditError> {
@@ -437,4 +494,8 @@ impl<S: Storage> Library<S> {
         }
         self.commit("Crop", edits)
     }
+}
+
+fn is_document(data: &str) -> bool {
+    serde_json::from_str::<serde_json::Value>(data).is_ok_and(|value| value.get("doc").is_some())
 }

@@ -1,4 +1,4 @@
-import { Box, Brush, Home, Image as ImageIcon, Type } from "lucide-react";
+import { Box, Brush, FileText, Home, Image as ImageIcon, Type } from "lucide-react";
 import type { LibraryObject } from "@/domain/library/library";
 import { itemKind, KIND_LABEL, type ItemKind } from "./itemKind";
 
@@ -8,6 +8,7 @@ const ICONS: Record<ItemKind, typeof Box> = {
   text: Type,
   drawing: Brush,
   image: ImageIcon,
+  document: FileText,
 };
 
 export function KindHeader({

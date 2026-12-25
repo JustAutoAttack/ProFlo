@@ -279,7 +279,7 @@ impl<S: Storage> Library<S> {
         }
         let mut used = HashSet::new();
         for object in self.storage.all_objects()? {
-            if let ObjectKind::Image { asset_id } = &object.kind {
+            if let ObjectKind::Image { asset_id } | ObjectKind::Document { asset_id } = &object.kind {
                 used.insert(asset_id.clone());
             }
             if let Some(cover) = object.cover {

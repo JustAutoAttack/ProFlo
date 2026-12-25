@@ -46,11 +46,9 @@ export default function ContentDetails({
           </div>
           <p className="font-medium break-words">{asset.name}</p>
           <p className="text-muted-foreground text-xs">
-            {
-              CONTENT_TYPES.find((type) => type.id === contentType(asset))
-                ?.label
-            }
-            , {asset.width} × {asset.height}
+            {contentType(asset) === "document"
+              ? "Document"
+              : `${CONTENT_TYPES[0].label}, ${asset.width} × ${asset.height}`}
           </p>
         </>
       )}

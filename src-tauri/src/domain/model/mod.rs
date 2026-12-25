@@ -21,6 +21,13 @@ pub struct Asset {
 }
 
 impl Asset {
+    /// True for a text file.
+    pub fn is_document(&self) -> bool {
+        crate::files::assets::TEXT_EXTENSIONS
+            .iter()
+            .any(|ext| self.file.ends_with(&format!(".{ext}")))
+    }
+
     /// Where the file is read from. `dir` holds the copies.
     pub fn location(&self, dir: &std::path::Path) -> std::path::PathBuf {
         if self.live {
@@ -82,6 +89,7 @@ pub enum ObjectKind {
     Text,
     Drawing,
     Image { asset_id: String },
+    Document { asset_id: String },
 }
 
 /// What a thing is. Shared by every place it appears.
@@ -313,6 +321,21 @@ pub enum NewKind {
     Image {
         asset_id: String,
     },
+    Document {
+        asset_id: String,
+    },
+}
+
+impl NewKind {
+    /// A text file becomes a document, and anything else an image.
+    pub fn for_asset(asset: &Asset) -> Self {
+        let asset_id = asset.id.clone();
+        if asset.is_document() {
+            NewKind::Document { asset_id }
+        } else {
+            NewKind::Image { asset_id }
+        }
+    }
 }
 
 #[cfg(test)]

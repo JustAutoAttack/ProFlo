@@ -220,6 +220,9 @@ export const useLibraryStore = create<LibraryStore>()((set, get) => {
     dissolveSpace: async (placement) => {
       await run(() => ipc.dissolveSpace(placement));
     },
+    settle: async (changes) => {
+      await run(() => ipc.settlePlacements(changes));
+    },
     setRotation: async (placement, degrees) => {
       await run(() => ipc.setPlacementRotation(placement, degrees));
     },

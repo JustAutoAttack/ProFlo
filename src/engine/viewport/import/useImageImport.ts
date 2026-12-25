@@ -23,6 +23,8 @@ import { useAssetStore } from "@/stores/library/assets";
 import { folderOf, isWithin } from "@/domain/content/folders";
 import { useContentFolderStore } from "@/stores/library/contentFolders";
 import { localPoint } from "@/engine/viewport/localPoint";
+import { isDocumentName } from "@/domain/content/documents";
+import { settleNew } from "@/engine/viewport/settleNew";
 import { unturnPoint } from "@/engine/camera/turn";
 import { turnOf } from "@/stores/canvas/viewTurn";
 import { CONTENT_DRAG, FOLDER_DRAG } from "./contentDrag";
@@ -44,7 +46,8 @@ function setNotice(message: string | null) {
 }
 
 /** Selects what was just imported, if it landed in the space being viewed. */
-function selectImported(parent: Target["parent"], placements: number[]) {
+function selectImported(canvasId: string, parent: Target["parent"], placements: number[]) {
+  void settleNew(canvasId, placements);
   const selection = useSelectionStore.getState();
   if (placements.length === 0 || selection.space !== Number(parent)) return;
   selection.setSelected(placements.map(String));
@@ -91,7 +94,7 @@ export function useImageImport(
       target.at,
       target.size,
       (done, total) => ui.setProgress({ done, total }),
-      (placements) => selectImported(target.parent, placements),
+      (placements) => selectImported(canvasId, target.parent, placements),
     );
     ui.setProgress(null);
     setNotice(failed.length > 0 ? summarize(failed) : null);
@@ -222,7 +225,7 @@ export function useImageImport(
         );
       }
       ui.setProgress(null);
-      selectImported(target.parent, placed);
+      selectImported(canvasId, target.parent, placed);
       setNotice(failed.length > 0 ? summarize(failed) : null);
     },
     [resolveTarget],
@@ -235,7 +238,9 @@ export function useImageImport(
    */
   const importFiles = useCallback(
     async (files: File[], screen: Point) => {
-      const images = files.filter((file) => file.type.startsWith("image/"));
+      const images = files.filter(
+        (file) => file.type.startsWith("image/") || isDocumentName(file.name),
+      );
       const skipped = files.length - images.length;
       if (images.length === 0) {
         setNotice(
@@ -302,7 +307,7 @@ export function useImageImport(
       const placed = Object.values(
         useLibraryStore.getState().library.placements,
       ).find((placement) => placement.object === object);
-      if (placed) selectImported(parent, [placed.id]);
+      if (placed) selectImported(canvasId, parent, [placed.id]);
     },
     [resolveTarget],
   );
@@ -314,7 +319,7 @@ export function useImageImport(
       await useLibraryStore
         .getState()
         .placeContent(Number(parent), ids, at, size, (placements) =>
-          selectImported(parent, placements),
+          selectImported(canvasId, parent, placements),
         );
     },
     [resolveTarget],
@@ -429,7 +434,14 @@ export function useImageImport(
       node.removeEventListener("dragover", onDragOver);
       node.removeEventListener("drop", onDrop);
     };
-  }, [element, importUrl, importFiles, placeContent, placeMany, canvasId]);
+  }, [
+    element,
+    importUrl,
+    importFiles,
+    placeContent,
+    placeMany,
+    canvasId,
+  ]);
 
   return {
     pickFilesAt,

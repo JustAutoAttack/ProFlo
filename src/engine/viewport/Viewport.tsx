@@ -25,7 +25,7 @@ import {
 import ZoomPanel from "@/engine/viewport/ui/ZoomPanel";
 import TurnPanel from "@/engine/viewport/ui/TurnPanel";
 import { useViewTurn } from "./navigation/useViewTurn";
-import { turnCss, turnPoint, visibleArea } from "@/engine/camera/turn";
+import { turnCss, turnPoint, uprightAngle, visibleArea } from "@/engine/camera/turn";
 import EraserCursor from "@/engine/viewport/ui/EraserCursor";
 import type { ViewportBase } from "./baseTypes";
 import { ZOOM_STEP } from "./constants";
@@ -145,12 +145,14 @@ export default function Viewport({
   const navPath = nav.path;
 
   // Scene geometry is recomputed only when scene inputs change.
+  const upright = uprightAngle(turning.turn);
   const view = useMemo(
     () =>
       computeScene({
         store,
         path: navPath,
         size,
+        upright,
         library,
         selected,
         linking,
@@ -162,6 +164,7 @@ export default function Viewport({
       store,
       navPath,
       size,
+      upright,
       library,
       selected,
       linking,
@@ -215,6 +218,7 @@ export default function Viewport({
   return (
     <div
       ref={canvasRef}
+      data-canvas-id={canvasId}
       // Clip, not hidden: a hidden box can still be scrolled by the text caret, which shifts
       // the whole canvas
       className={`relative h-full w-full touch-none overflow-clip select-none ${
@@ -344,7 +348,7 @@ export default function Viewport({
           {groupBox && (
             <SelectionHandles
               rect={groupBox}
-              degrees={0}
+              degrees={upright}
               zoom={camera.zoom}
               color={selectColor}
               group
@@ -352,8 +356,6 @@ export default function Viewport({
           )}
         </div>
       )}
-
-        {marquee && <MarqueeRect marquee={marquee} />}
 
         {editing && (
           <TextEditOverlay
@@ -364,6 +366,9 @@ export default function Viewport({
           />
         )}
       </div>
+
+      {/* Outside the turned layer, so it stays square to the screen */}
+      {marquee && <MarqueeRect marquee={marquee} />}
 
       {tool === "eraser" && <EraserCursor />}
 

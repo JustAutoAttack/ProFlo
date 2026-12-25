@@ -63,6 +63,9 @@ export type LibraryStore = {
     onPlaced?: (placements: Id[]) => void,
   ) => Promise<string[]>;
   /** Creates a text or drawing. Returns the new placement's id, or null if it failed. */
+  settle: (
+    changes: { placement: Id; rect: Rect; rotation: number }[],
+  ) => Promise<void>;
   createContent: (
     parent: Id,
     kind: "text" | "drawing",

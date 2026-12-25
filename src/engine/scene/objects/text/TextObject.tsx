@@ -66,6 +66,21 @@ function TextObject({
           borderRadius: size * 0.2 * k,
         }}
       >
+        {data.doc && (
+          <div
+            style={{
+              flexShrink: 0,
+              fontWeight: 700,
+              borderBottom: `${k}px solid currentColor`,
+              marginBottom: size * 0.4 * k,
+              overflow: "hidden",
+              whiteSpace: "nowrap",
+              textOverflow: "ellipsis",
+            }}
+          >
+            {data.doc}
+          </div>
+        )}
         {data.text}
       </div>
     </div>

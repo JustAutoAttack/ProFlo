@@ -26,7 +26,7 @@ function describePreview(preview: ProjectPreview): string {
       ? ` ${plural(preview.outside, "item")} came from outside the project through links and arrive as ordinary copies.`
       : "";
   return (
-    `${made} (${formatBytes(preview.bytes)}). It holds ${plural(preview.items, "item")} and ${plural(preview.images, "image")}.${outside} ` +
+    `${made} (${formatBytes(preview.bytes)}). It holds ${plural(preview.items, "item")} and ${plural(preview.images, "file")}.${outside} ` +
     "It is added as a new project, named with a number if the name is taken. Nothing you already have is changed, and one undo removes it."
   );
 }
@@ -45,7 +45,7 @@ export async function askExportProject(id: Id, title: string): Promise<void> {
     useConfirmStore.getState().ask({
       title: `Export ${title}?`,
       description:
-        `The file holds ${plural(summary.items, "item")} and ${plural(summary.images, "image")}, with the tags used on them. ` +
+        `The file holds ${plural(summary.items, "item")} and ${plural(summary.images, "file")}, with the tags used on them. ` +
         `It never holds the Trash, drafts, other projects or settings.${outside}`,
       confirmLabel: "Choose where to save…",
       onConfirm: () => {

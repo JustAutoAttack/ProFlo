@@ -90,10 +90,13 @@ function deriveSpace(
         thumb,
         group,
       });
-    } else if (target.kind === "image" && assets[target.assetId]) {
+    } else if (
+      (target.kind === "image" || target.kind === "document") &&
+      assets[target.assetId]
+    ) {
       // An image whose file is not loaded cannot be drawn, so it is left out for now
       items.push({
-        kind: "image",
+        kind: target.kind,
         id: String(placement.id),
         assetId: target.assetId,
         title: target.title,

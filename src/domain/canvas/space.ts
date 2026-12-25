@@ -32,7 +32,7 @@ export type ImageAsset = {
  * in the space's packed thumbnail, in thumbnail coordinates (0,0 to thumbSize).
  */
 export type ImageItem = {
-  kind: "image";
+  kind: "image" | "document";
   id: string;
   assetId: string;
   title: string;

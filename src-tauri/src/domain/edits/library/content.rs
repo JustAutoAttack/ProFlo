@@ -129,7 +129,7 @@ impl<S: Storage> Library<S> {
             }
             for mut object in objects {
                 let mut changed = false;
-                if let ObjectKind::Image { asset_id } = &mut object.kind
+                if let ObjectKind::Image { asset_id } | ObjectKind::Document { asset_id } = &mut object.kind
                     && asset_id == id
                 {
                     *asset_id = copy.id.clone();
@@ -167,7 +167,7 @@ impl<S: Storage> Library<S> {
         let used = |id: &str| {
             history.contains(id)
                 || objects.iter().any(|object| {
-                    matches!(&object.kind, ObjectKind::Image { asset_id } if asset_id == id)
+                    matches!(&object.kind, ObjectKind::Image { asset_id } | ObjectKind::Document { asset_id } if asset_id == id)
                         || object.cover.as_deref() == Some(id)
                         || object.thumb_items.iter().any(|item| item == id)
                 })

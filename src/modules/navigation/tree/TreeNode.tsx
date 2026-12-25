@@ -2,6 +2,7 @@ import {
   ArrowDownToLine,
   Box,
   ChevronRight,
+  FileText,
   Folder,
   Group,
   Image as ImageIcon,
@@ -212,6 +213,8 @@ export function TreeNode({
           <TypeIcon className="text-muted-foreground size-3.5 shrink-0" />
         ) : object.kind === "drawing" ? (
           <Pencil className="text-muted-foreground size-3.5 shrink-0" />
+        ) : object.kind === "document" ? (
+          <FileText className="text-muted-foreground size-3.5 shrink-0" />
         ) : (
           <ImageIcon className="text-muted-foreground size-3.5 shrink-0" />
         )}

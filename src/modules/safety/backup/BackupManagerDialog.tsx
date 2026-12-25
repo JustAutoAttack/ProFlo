@@ -46,7 +46,7 @@ const size = compactBytes;
 
 function contents(row: BackupRow): string {
   if (!row.readable) return "Does not open";
-  return `${plural(row.projects, "project")}, ${plural(row.items, "item")}, uses ${plural(row.images, "image")}`;
+  return `${plural(row.projects, "project")}, ${plural(row.items, "item")}, uses ${plural(row.images, "file")}`;
 }
 
 async function reload() {

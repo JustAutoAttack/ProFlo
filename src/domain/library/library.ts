@@ -28,7 +28,20 @@ export type LibraryObject =
       thumbItems?: string[];
       data?: string | null;
     }
-  | { id: Id; title: string; kind: "image"; assetId: string }
+  | {
+      id: Id;
+      title: string;
+      kind: "image";
+      assetId: string;
+    }
+  | {
+      id: Id;
+      title: string;
+      kind: "document";
+      assetId: string;
+      /** The document's colors. */
+      data?: string | null;
+    }
   | { id: Id; title: string; kind: "text" | "drawing"; data?: string | null };
 
 /** What a stacked placement was before. */
@@ -227,7 +240,7 @@ export function applyEdits(state: LibraryState, edits: Edit[]): LibraryState {
       }
       case "setData": {
         const object = objects[edit.object];
-        if (!object || (object.kind !== "text" && object.kind !== "drawing")) {
+        if (!object || object.kind === "space" || object.kind === "image") {
           throw outOfSync(edit.object);
         }
         objects[edit.object] = { ...object, data: edit.to } as LibraryObject;
@@ -309,7 +322,7 @@ export type NewNode = {
   title: string;
   rect: Rect;
 } & (
-  { kind: "space"; children?: NewNode[] } | { kind: "image"; assetId: string }
+  { kind: "space"; children?: NewNode[] } | { kind: "image" | "document"; assetId: string }
 );
 
 type Appearances = Map<Id, Placement[]>;

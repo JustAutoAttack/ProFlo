@@ -20,6 +20,7 @@ export type ContextMenuProps = {
   onImportFiles: (screen: Point) => void;
   onImportFolder: (screen: Point) => void;
   onImportUrl: (screen: Point) => void;
+  onImportDocuments: (screen: Point) => void;
 };
 
 /** UI a host mounts inside the viewport. The engine renders it without knowing what it is. */

@@ -25,7 +25,7 @@ export const NOTICE_LABELS: Record<
     title: "Delete and Trash",
     description: "Deleted items, and Trash restores and empties.",
   },
-  import: { title: "Import", description: "Images added to the library." },
+  import: { title: "Import", description: "Images and documents added to the library." },
   backup: {
     title: "Backup",
     description: "Backups saved and the library restored.",

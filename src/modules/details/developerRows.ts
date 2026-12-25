@@ -28,7 +28,8 @@ export function developerRows({
     ["object id", String(object.id)],
     ["kind", object.kind],
   ];
-  if (object.kind === "image") rows.push(["asset", object.assetId]);
+  if (object.kind === "image" || object.kind === "document")
+    rows.push(["asset", object.assetId]);
   if (space) {
     rows.push(
       ["background", space.background ?? "null"],

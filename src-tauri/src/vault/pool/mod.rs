@@ -13,7 +13,9 @@ use std::fs::{self, File};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-const EXTENSIONS: [&str; 4] = ["png", "jpg", "webp", "gif"];
+const EXTENSIONS: [&str; 10] = [
+    "png", "jpg", "webp", "gif", "txt", "md", "markdown", "csv", "log", "json",
+];
 
 /// A recognized file in the pool.
 #[derive(Debug, Clone, PartialEq)]

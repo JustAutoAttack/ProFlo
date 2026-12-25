@@ -1,4 +1,11 @@
-import { unturnVector } from "@/engine/camera/turn";
+import {
+  centerOf,
+  orbit,
+  rotateAbout,
+  turnPoint,
+  unturnVector,
+  uprightAngle,
+} from "@/engine/camera/turn";
 import { turnOf } from "@/stores/canvas/viewTurn";
 import { localPoint } from "@/engine/viewport/localPoint";
 import type { PointerEvent } from "react";
@@ -6,7 +13,7 @@ import { flushSync } from "react-dom";
 import { pan, screenToWorld } from "@/engine/camera/camera";
 import { currentSpace, validPath } from "@/engine/camera/nav";
 import {
-  overlaps,
+  rotatedOverlap,
   rectFromPoints,
   resizeRect,
   scaleGroup,
@@ -32,7 +39,9 @@ type PendingMarquee = {
   box: Rect;
   items: SpaceItem[];
   base: string[];
+  /** The marquee in world units, turned by `degrees` about its middle. */
   worldBox: Rect;
+  degrees: number;
   select: (ids: string[]) => void;
   setMarquee: (rect: Rect | null) => void;
 };
@@ -64,7 +73,13 @@ export function flushMarqueeSelection() {
   const hits: string[] = [];
 
   for (const item of pending.items) {
-    if (overlaps(item.home, pending.worldBox)) {
+    if (rotatedOverlap(
+        item.home,
+        item.rotation ?? 0,
+        pending.worldBox,
+        pending.degrees,
+      )
+    ) {
       hits.push(item.id);
     }
   }
@@ -104,13 +119,23 @@ function updateDragFrame(
   let rects: Record<string, Rect>;
 
   if (dragging.box) {
-    rects = scaleGroup(
-      dragging.origins,
-      dragging.box,
-      dragging.handle ?? "se",
-      { x: dx, y: dy },
-      snapStep,
-      MIN_GROUP_PX / current.camera.zoom,
+    // Scale in the frame the box is drawn in, then turn the result back
+    const turn = dragging.turn ?? 0;
+    const about = centerOf(dragging.box);
+    const each = (all: Record<string, Rect>, degrees: number) =>
+      Object.fromEntries(
+        Object.entries(all).map(([id, r]) => [id, orbit(r, degrees, about)]),
+      );
+    rects = each(
+      scaleGroup(
+        each(dragging.origins, -turn),
+        dragging.box,
+        dragging.handle ?? "se",
+        rotateAbout({ x: dx, y: dy }, -turn, { x: 0, y: 0 }),
+        snapStep,
+        MIN_GROUP_PX / current.camera.zoom,
+      ),
+      turn,
     );
   } else if (dragging.mode === "move") {
     rects = {};
@@ -313,6 +338,7 @@ export function onPointerMove(
 
   if (dragging) {
     dragging.screen = screen;
+    dragging.client = { x: event.clientX, y: event.clientY };
 
     if (dragging.suspended) return;
 
@@ -328,18 +354,20 @@ export function onPointerMove(
   const selecting = marqueeRef.current;
 
   if (selecting) {
-    const box = rectFromPoints(selecting.start, screen);
-
-    const worldBox = rectFromPoints(
-      screenToWorld(current.camera, {
-        x: box.x,
-        y: box.y,
-      }),
-      screenToWorld(current.camera, {
-        x: box.x + box.width,
-        y: box.y + box.height,
-      }),
+    // The box is square to the screen, whatever the view's turn
+    const turn = turnOf(c.canvasId);
+    const box = rectFromPoints(
+      turnPoint(turn, bounds, selecting.start),
+      turnPoint(turn, bounds, screen),
     );
+
+    const from = screenToWorld(current.camera, selecting.start);
+    const to = screenToWorld(current.camera, screen);
+    const degrees = uprightAngle(turn);
+    const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+    const corner = rotateAbout(from, -degrees, middle);
+    const opposite = rotateAbout(to, -degrees, middle);
+    const worldBox = rectFromPoints(corner, opposite);
 
     const items = currentSpace(store, validPath(store, current.path)).items;
 
@@ -348,6 +376,7 @@ export function onPointerMove(
       items,
       base: selecting.base,
       worldBox,
+      degrees,
       select,
       setMarquee,
     });

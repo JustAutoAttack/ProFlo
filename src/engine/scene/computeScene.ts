@@ -1,4 +1,4 @@
-import { selectionBounds } from "@/engine/geometry/items";
+import { frameBounds } from "@/engine/geometry/items";
 import { currentSpace, validPath } from "@/engine/camera/nav";
 import type { Size } from "@/engine/camera/rebase";
 import { zoomFloorFor } from "@/engine/camera/zoomLimits";
@@ -63,6 +63,8 @@ export interface SceneInput {
   /** Space ids from the root down to the one being viewed. */
   path: string[];
   size: Size;
+  /** Rotation that reads as upright in this view. */
+  upright: number;
   library: Library;
   selected: string[];
   linking: boolean;
@@ -77,6 +79,7 @@ export function computeScene(input: SceneInput) {
     store,
     path: navPath,
     size,
+    upright,
     library,
     selected,
     linking,
@@ -174,7 +177,7 @@ export function computeScene(input: SceneInput) {
   }
 
   const groupBox =
-    selectedItems.length > 1 ? selectionBounds(selectionParts) : null;
+    selectedItems.length > 1 ? frameBounds(selectionParts, upright) : null;
 
   return {
     groupBox,

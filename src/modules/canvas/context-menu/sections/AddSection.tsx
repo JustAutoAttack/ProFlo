@@ -28,7 +28,7 @@ export function AddSection({ c }: { c: MenuContext }) {
           onClick={run(() => onNewText(menu.world))}
         />
       </Flyout>
-      <Flyout label="Import images from">
+      <Flyout label="Import from">
         <MenuItem
           label="File(s)…"
           onClick={run(() => onImportFiles({ x: menu.x, y: menu.y }))}

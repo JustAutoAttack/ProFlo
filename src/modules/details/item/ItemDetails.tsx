@@ -17,6 +17,7 @@ import {
   type LibraryObject,
   type Placement,
 } from "@/domain/library/library";
+import { DocumentColors } from "@/modules/details/sections/DocumentColors";
 import { useAssetStore } from "@/stores/library/assets";
 import { useLibraryStore } from "@/stores/library/library";
 import { useNavigationStore } from "@/stores/canvas/navigation";
@@ -42,7 +43,8 @@ export function ItemDetails({
   const path = useNavigationStore((state) => state.path).map(Number);
 
   const asset = useAssetStore((state) =>
-    object.kind === "image" ? state.assets[object.assetId] : undefined,
+    object.kind === "image" || object.kind === "document"
+      ? state.assets[object.assetId] : undefined,
   );
 
   const isHome = object.id === ROOT_ID;
@@ -97,6 +99,12 @@ export function ItemDetails({
         </Section>
       )}
 
+      {object.kind === "document" && (
+        <Section id="document" title="Colors">
+          <DocumentColors object={object} readOnly={linked} />
+        </Section>
+      )}
+
       {chosen && object.kind === "image" && placement && (
         <Section id="crop" title="Crop">
           <ImageAdjust placement={placement} />
@@ -109,7 +117,8 @@ export function ItemDetails({
         <DrawingFields object={object} readOnly={linked} />
       )}
 
-      {(space || object.kind === "image") && !isHome && (
+      {(space || object.kind === "image" || object.kind === "document") &&
+        !isHome && (
         <Section id="tags" title="Tags">
           <TagsSection object={object} />
         </Section>

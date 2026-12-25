@@ -8,6 +8,7 @@ import { useLibraryStore } from "@/stores/library/library";
 const KIND_LABELS: Record<FilterKind, string> = {
   space: "Spaces",
   image: "Images",
+  document: "Documents",
   text: "Text",
   drawing: "Drawings",
 };

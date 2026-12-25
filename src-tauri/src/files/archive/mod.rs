@@ -209,6 +209,7 @@ pub fn is_safe(asset: &Asset) -> bool {
         && asset.id.bytes().all(|b| b.is_ascii_hexdigit())
         && ["png", "jpg", "webp", "gif"]
             .iter()
+            .chain(crate::files::assets::TEXT_EXTENSIONS.iter())
             .any(|ext| asset.file == format!("{}.{ext}", asset.id))
 }
 

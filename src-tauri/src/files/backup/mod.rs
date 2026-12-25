@@ -155,7 +155,7 @@ pub fn validate_tags(data: &LibraryData) -> Result<(), String> {
     let taggable: HashSet<Id> = data
         .objects
         .iter()
-        .filter(|object| matches!(object.kind, ObjectKind::Space | ObjectKind::Image { .. }))
+        .filter(|object| matches!(object.kind, ObjectKind::Space | ObjectKind::Image { .. } | ObjectKind::Document { .. }))
         .map(|object| object.id)
         .collect();
     let mut seen: HashSet<(Id, Id)> = HashSet::new();

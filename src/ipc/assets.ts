@@ -15,6 +15,10 @@ export async function listAssets(): Promise<ImageAsset[]> {
   return (await invoke<AssetInfo[]>("list_assets")).map(toAsset);
 }
 
+export function readDocument(assetId: string): Promise<string> {
+  return invoke<string>("read_document", { assetId });
+}
+
 export function pickImages(): Promise<string[]> {
   return invoke<string[]>("pick_images");
 }

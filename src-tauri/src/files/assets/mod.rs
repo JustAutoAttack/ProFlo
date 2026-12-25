@@ -7,6 +7,32 @@ use std::fs;
 use std::io::{Cursor, ErrorKind};
 use std::path::{Path, PathBuf};
 
+/// Text files the library holds as documents.
+pub const TEXT_EXTENSIONS: [&str; 6] = ["txt", "md", "markdown", "csv", "log", "json"];
+pub const MAX_TEXT_BYTES: u64 = 200_000;
+/// The page a document is drawn on.
+const PAGE: (u32, u32) = (850, 1100);
+
+fn text_extension(path: &Path) -> Option<&'static str> {
+    let extension = path.extension()?.to_str()?.to_ascii_lowercase();
+    TEXT_EXTENSIONS.into_iter().find(|known| *known == extension)
+}
+
+/// Refuses a text file that is too large or is not UTF-8.
+fn describe_text(path: &Path, extension: &'static str) -> Result<Described, String> {
+    let meta = fs::metadata(path).map_err(|e| read_problem(&e))?;
+    if meta.len() > MAX_TEXT_BYTES {
+        return Err("it is larger than 200 KB".into());
+    }
+    let bytes = fs::read(path).map_err(|e| read_problem(&e))?;
+    std::str::from_utf8(&bytes).map_err(|_| "it is not UTF-8 text".to_string())?;
+    Ok(Described {
+        extension,
+        width: PAGE.0,
+        height: PAGE.1,
+    })
+}
+
 /// What the header of an image file says about it.
 struct Described {
     extension: &'static str,
@@ -67,8 +93,13 @@ fn read_problem(error: &std::io::Error) -> String {
 pub fn link(source: &Path) -> Result<Asset, String> {
     let name = title_of(source);
     let fail = |why: String| format!("{name}: {why}");
-    let reader = ImageReader::open(source).map_err(|e| fail(read_problem(&e)))?;
-    let found = describe(reader).map_err(fail)?;
+    let found = match text_extension(source) {
+        Some(extension) => describe_text(source, extension).map_err(fail)?,
+        None => {
+            let reader = ImageReader::open(source).map_err(|e| fail(read_problem(&e)))?;
+            describe(reader).map_err(fail)?
+        }
+    };
     let path = source.to_string_lossy().into_owned();
     let id = format!("{:x}", Sha256::digest(format!("live\0{path}").as_bytes()));
     Ok(Asset {
@@ -84,6 +115,10 @@ pub fn link(source: &Path) -> Result<Asset, String> {
 
 /// The size of a live file as it is now, or None while it cannot be read.
 pub fn dimensions(path: &Path) -> Option<(u32, u32)> {
+    // A document's page never changes size
+    if text_extension(path).is_some() {
+        return path.is_file().then_some(PAGE);
+    }
     let found = describe(ImageReader::open(path).ok()?).ok()?;
     Some((found.width, found.height))
 }
@@ -108,7 +143,11 @@ pub fn import(source: &Path, dir: &Path) -> Result<Asset, String> {
         extension,
         width,
         height,
-    } = describe(ImageReader::new(Cursor::new(&bytes))).map_err(fail)?;
+    } = match text_extension(source) {
+        Some(extension) => describe_text(source, extension),
+        None => describe(ImageReader::new(Cursor::new(&bytes))),
+    }
+    .map_err(fail)?;
 
     let id = format!("{:x}", Sha256::digest(&bytes));
     let file = format!("{id}.{extension}");

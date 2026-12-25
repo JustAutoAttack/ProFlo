@@ -17,6 +17,8 @@ export type DragState = {
   fromSpace: string;
   space: string;
   carried: SpaceItem[];
+  /** Last pointer position in client coordinates, for drops on another canvas. */
+  client?: Point;
   /** Last pointer position on screen. */
   screen: Point;
   /** True while the view glides into a space, when the drag waits. */

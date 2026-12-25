@@ -9,7 +9,13 @@ import {
 import { tagsOf, type TagState } from "./tags";
 
 export type FilterKind = LibraryObject["kind"];
-export const FILTER_KINDS: FilterKind[] = ["space", "image", "text", "drawing"];
+export const FILTER_KINDS: FilterKind[] = [
+  "space",
+  "image",
+  "document",
+  "text",
+  "drawing",
+];
 
 /** What the search bar asks for. Every part that is set must match. */
 export type Filter = { text: string; tags: Id[]; kinds: FilterKind[] };

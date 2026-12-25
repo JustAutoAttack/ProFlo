@@ -299,9 +299,12 @@ impl Edit {
                 let mut current = storage
                     .object(*object)?
                     .ok_or(EditError::Missing(*object))?;
-                if !matches!(current.kind, ObjectKind::Text | ObjectKind::Drawing) {
+                if !matches!(
+                    current.kind,
+                    ObjectKind::Text | ObjectKind::Drawing | ObjectKind::Document { .. }
+                ) {
                     return Err(EditError::Invalid(
-                        "only text and drawings hold data".into(),
+                        "only text, drawings and documents hold data".into(),
                     ));
                 }
                 current.data = to.clone();
@@ -365,7 +368,7 @@ impl Edit {
                 let target = storage
                     .object(*object)?
                     .ok_or(EditError::Missing(*object))?;
-                if !matches!(target.kind, ObjectKind::Space | ObjectKind::Image { .. }) {
+                if !matches!(target.kind, ObjectKind::Space | ObjectKind::Image { .. } | ObjectKind::Document { .. }) {
                     return Err(EditError::Invalid(
                         "only spaces and images can be tagged".into(),
                     ));

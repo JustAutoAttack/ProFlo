@@ -1,5 +1,5 @@
 export type Described = {
-  kind: "space" | "image" | "text" | "drawing";
+  kind: "space" | "image" | "document" | "text" | "drawing";
   /** The image's asset id, for images. */
   asset?: string;
   /** Size of the stored text or drawing data, in bytes. */
@@ -51,7 +51,7 @@ export function tally(
       if (info.kind === "space") {
         counts.spaces++;
         queue.push(object);
-      } else if (info.kind === "image") {
+      } else if (info.kind === "image" || info.kind === "document") {
         counts.images++;
         if (info.asset && !files.has(info.asset)) {
           files.add(info.asset);

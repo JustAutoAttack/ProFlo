@@ -52,9 +52,11 @@ export function createRunner(set: StoreApi<LibraryStore>["setState"]) {
   }
 
   function describe(applied: Applied, prefix: string): string {
-    if (!prefix && applied.label === "Import images") {
+    const imported = /^Import (images|documents|files)$/.exec(applied.label);
+    if (!prefix && imported) {
       const count = createdPlacementIds(applied).length;
-      return `Imported ${count} image${count === 1 ? "" : "s"}`;
+      const noun = imported[1].slice(0, -1);
+      return `Imported ${count} ${noun}${count === 1 ? "" : "s"}`;
     }
     return prefix + applied.label;
   }

@@ -98,7 +98,7 @@ pub fn validate(data: &SnapshotData) -> Result<(), String> {
         }
     }
     for object in &library.objects {
-        if let ObjectKind::Image { asset_id } = &object.kind
+        if let ObjectKind::Image { asset_id } | ObjectKind::Document { asset_id } = &object.kind
             && !ids.contains(asset_id.as_str())
         {
             return Err("an image is missing from the snapshot's list".into());

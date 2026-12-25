@@ -6,6 +6,7 @@ pub(crate) fn insert_object(conn: &Connection, object: &Object) -> StorageResult
         ObjectKind::Text => ("text", None),
         ObjectKind::Drawing => ("drawing", None),
         ObjectKind::Image { asset_id } => ("image", Some(asset_id.as_str())),
+        ObjectKind::Document { asset_id } => ("document", Some(asset_id.as_str())),
     };
     conn.prepare_cached(
         "INSERT INTO objects (id, kind, title, asset_id, background, border, cover, trash, data, project, hide_in_tree, thumb_mode, thumb_items, grid)
@@ -104,6 +105,7 @@ pub(crate) fn object_from_row(row: &Row<'_>) -> rusqlite::Result<Object> {
         ("text", _) => ObjectKind::Text,
         ("drawing", _) => ObjectKind::Drawing,
         ("image", Some(asset_id)) => ObjectKind::Image { asset_id },
+        ("document", Some(asset_id)) => ObjectKind::Document { asset_id },
         (other, _) => {
             return Err(rusqlite::Error::FromSqlConversionFailure(
                 1,
