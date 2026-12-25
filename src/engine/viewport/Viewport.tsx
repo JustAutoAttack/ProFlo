@@ -23,6 +23,9 @@ import {
   minGridPx,
 } from "@/engine/scene/spaceStyle";
 import ZoomPanel from "@/engine/viewport/ui/ZoomPanel";
+import TurnPanel from "@/engine/viewport/ui/TurnPanel";
+import { useViewTurn } from "./navigation/useViewTurn";
+import { turnCss, turnPoint, visibleArea } from "@/engine/camera/turn";
 import EraserCursor from "@/engine/viewport/ui/EraserCursor";
 import type { ViewportBase } from "./baseTypes";
 import { ZOOM_STEP } from "./constants";
@@ -78,6 +81,7 @@ export default function Viewport({
   const modsHeld = useModifierKeys();
   const zoom = useZoomNavigation(base, modsHeld);
   useWheel(base, zoom.applyZoom);
+  const turning = useViewTurn(base);
 
   const actions = useViewportActions(base);
   const carryInto = useCarryInto(base);
@@ -87,6 +91,7 @@ export default function Viewport({
   const c: ViewportController = {
     ...base,
     zoom,
+    turning,
     actions,
     carryInto,
     brush,
@@ -188,9 +193,12 @@ export default function Viewport({
   const worldRef = useRef<HTMLDivElement>(null);
   useSharpAfterZoom(worldRef, camera.zoom);
 
+  const { turn } = turning;
+  // What can show of the turned view, for drawing the grid and skipping what is off screen
+  const area = useMemo(() => visibleArea(turn, size), [turn, size]);
   const spaceCtx = useMemo(
-    () => ({ store, view: camera, viewport: size }),
-    [store, camera, size],
+    () => ({ store, view: camera, viewport: area }),
+    [store, camera, area],
   );
 
   const steps = gridOn
@@ -233,11 +241,16 @@ export default function Viewport({
       onDoubleClick={(event) => onDoubleClick(c, event)}
       onContextMenu={(event) => onContextMenu(c, event)}
     >
+      {/* Everything that turns and mirrors with the view */}
+      <div
+        className="absolute inset-0"
+        style={{ transform: turnCss(turn) }}
+      >
       {steps && size.width > 0 && (
         <ScreenGrid
           steps={steps}
           camera={camera}
-          size={size}
+          size={area}
           color={gridColor(space)}
         />
       )}
@@ -305,7 +318,7 @@ export default function Viewport({
               carry={carry}
               drag={drag}
               camera={camera}
-              size={size}
+              size={area}
               flat={flat}
             />
           )}
@@ -340,7 +353,17 @@ export default function Viewport({
         </div>
       )}
 
-      {marquee && <MarqueeRect marquee={marquee} />}
+        {marquee && <MarqueeRect marquee={marquee} />}
+
+        {editing && (
+          <TextEditOverlay
+            space={space}
+            editing={editing}
+            camera={camera}
+            onClose={() => setEditing(null)}
+          />
+        )}
+      </div>
 
       {tool === "eraser" && <EraserCursor />}
 
@@ -354,6 +377,15 @@ export default function Viewport({
         onZoomOut={() => zoom.zoomBy(1 / ZOOM_STEP)}
         onFit={zoom.fitView}
         onSetPercent={zoom.setZoomPercent}
+      />
+
+      <TurnPanel
+        turn={turn}
+        step={turning.step}
+        center={{ x: size.width / 2, y: size.height / 2 }}
+        onRotate={turning.rotate}
+        onFlip={turning.flip}
+        onReset={turning.reset}
       />
 
       {menu && slots?.ContextMenu && (
@@ -374,20 +406,17 @@ export default function Viewport({
         />
       )}
 
-      {editing && (
-        <TextEditOverlay
-          space={space}
-          editing={editing}
-          camera={camera}
-          onClose={() => setEditing(null)}
-        />
-      )}
-
       {renaming && (
         <div data-overlay className="contents">
           <RenameInput
-            renaming={renaming}
-            onChange={setRenaming}
+            renaming={{
+              ...renaming,
+              ...turnPoint(turn, size, renaming),
+            }}
+            // The field is shown where the turned view has it, but keeps its own place
+            onChange={(next) =>
+              setRenaming({ ...next, x: renaming.x, y: renaming.y })
+            }
             onClose={() => setRenaming(null)}
           />
         </div>

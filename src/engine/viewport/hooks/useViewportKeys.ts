@@ -39,6 +39,7 @@ export function useViewportKeys(c: ViewportController) {
   } = c;
   const { exitSpace, fitView, focusSelection, zoomBy } = zoom;
   const { createSpaceAt, renameSelection } = actions;
+  const { rotate, flip, reset } = c.turning;
 
   useEffect(() => {
     function releaseSpace() {
@@ -109,6 +110,11 @@ export function useViewportKeys(c: ViewportController) {
         const { settings, update } = useSettingsStore.getState();
         update({ showNames: !settings.showNames });
       }
+      if (matches(event, "view.rotateLeft")) rotate(-1);
+      if (matches(event, "view.rotateRight")) rotate(1);
+      if (matches(event, "view.flipHorizontal")) flip("horizontal");
+      if (matches(event, "view.flipVertical")) flip("vertical");
+      if (matches(event, "view.resetTurn")) reset();
       if (event.key === "Escape") {
         if (menu) setMenu(null);
         else if (getCanvasTool(canvasId) !== "select") {
@@ -150,6 +156,9 @@ export function useViewportKeys(c: ViewportController) {
     };
   }, [
     createSpaceAt,
+    rotate,
+    flip,
+    reset,
     exitSpace,
     fitView,
     focusSelection,

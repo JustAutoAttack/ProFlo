@@ -1,3 +1,6 @@
+import { unturnVector } from "@/engine/camera/turn";
+import { turnOf } from "@/stores/canvas/viewTurn";
+import { localPoint } from "@/engine/viewport/localPoint";
 import type { PointerEvent } from "react";
 import { flushSync } from "react-dom";
 import { pan, screenToWorld } from "@/engine/camera/camera";
@@ -256,10 +259,7 @@ export function onPointerMove(
   const current = navRef.current;
   const bounds = event.currentTarget.getBoundingClientRect();
 
-  const screen = {
-    x: event.clientX - bounds.left,
-    y: event.clientY - bounds.top,
-  };
+  const screen = localPoint(c.canvasId, bounds, event);
 
   cursor.canvas = c.canvasId;
   cursor.space = Number(validPath(store, current.path).slice(-1)[0]);
@@ -361,6 +361,8 @@ export function onPointerMove(
   const dx = event.clientX - lastPan.x;
   const dy = event.clientY - lastPan.y;
 
+  const move = unturnVector(turnOf(c.canvasId), dx, dy);
+
   lastPointer.current = {
     x: event.clientX,
     y: event.clientY,
@@ -368,6 +370,6 @@ export function onPointerMove(
 
   commit({
     ...current,
-    camera: pan(current.camera, dx, dy),
+    camera: pan(current.camera, move.x, move.y),
   });
 }

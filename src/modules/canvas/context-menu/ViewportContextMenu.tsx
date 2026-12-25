@@ -24,13 +24,14 @@ export function ViewportContextMenu(props: ContextMenuProps) {
   useLayoutEffect(() => {
     const node = element.current;
     if (!node) return;
+    const at = menu.at ?? menu;
     node.style.overflowY = "visible";
     node.style.overflowY =
       node.scrollHeight > node.clientHeight + 1 ? "auto" : "visible";
     const width = node.offsetWidth;
     const height = node.offsetHeight;
-    node.style.left = `${Math.max(4, Math.min(menu.x, viewport.width - width - 4))}px`;
-    node.style.top = `${Math.max(4, Math.min(menu.y, viewport.height - height - 4))}px`;
+    node.style.left = `${Math.max(4, Math.min(at.x, viewport.width - width - 4))}px`;
+    node.style.top = `${Math.max(4, Math.min(at.y, viewport.height - height - 4))}px`;
   });
   const canPaste = useClipboardStore((state) => state.mode !== null);
 

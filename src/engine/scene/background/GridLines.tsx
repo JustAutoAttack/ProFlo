@@ -1,6 +1,6 @@
 import type { Rect } from "@/domain/canvas/space";
 import type { Camera } from "@/engine/camera/camera";
-import type { Size } from "@/engine/camera/rebase";
+import type { Area } from "@/engine/scene/renderContext";
 import { MIN_GRID_PX } from "@/engine/scene/spaceStyle";
 
 /**
@@ -70,13 +70,14 @@ export function gridPath(
 type ScreenGridProps = {
   steps: GridSteps;
   camera: Camera;
-  size: Size;
+  size: Area;
   color: string;
 };
 
 /** The grid of the space you are in, drawn in screen pixels. */
 export function ScreenGrid({ steps, camera, size, color }: ScreenGridProps) {
-  const span: Span = { x0: 0, y0: 0, x1: size.width, y1: size.height };
+  const { x = 0, y = 0, width, height } = size;
+  const span: Span = { x0: x, y0: y, x1: x + width, y1: y + height };
   const even = gridPath(span, camera.x, camera.y, steps.cell, 0, true);
   const odd =
     steps.oddAlpha > 0.01
@@ -85,9 +86,11 @@ export function ScreenGrid({ steps, camera, size, color }: ScreenGridProps) {
   return (
     <svg
       aria-hidden
-      className="pointer-events-none absolute inset-0"
-      width={size.width}
-      height={size.height}
+      className="pointer-events-none absolute"
+      style={{ left: x, top: y }}
+      width={width}
+      height={height}
+      viewBox={`${x} ${y} ${width} ${height}`}
     >
       <path
         d={even}
@@ -119,8 +122,11 @@ function visibleSpan(
   rect: Rect,
   rotation: number,
   view: Camera,
-  viewport: Size,
+  viewport: Area,
 ): Span | null {
+  const { x: left = 0, y: top = 0 } = viewport;
+  const right = left + viewport.width;
+  const bottom = top + viewport.height;
   const r = (-rotation * Math.PI) / 180;
   const cos = Math.cos(r);
   const sin = Math.sin(r);
@@ -131,10 +137,10 @@ function visibleSpan(
   let x1 = -Infinity;
   let y1 = -Infinity;
   for (const [sx, sy] of [
-    [0, 0],
-    [viewport.width, 0],
-    [0, viewport.height],
-    [viewport.width, viewport.height],
+    [left, top],
+    [right, top],
+    [left, bottom],
+    [right, bottom],
   ]) {
     const dx = (sx - view.x) / view.zoom - cx;
     const dy = (sy - view.y) / view.zoom - cy;
@@ -162,7 +168,7 @@ type FrameGridProps = {
   /** Where the child space's origin is, relative to the frame's top left. */
   origin: { x: number; y: number };
   view: Camera;
-  viewport: Size;
+  viewport: Area;
   color: string;
   opacity: number;
   radius: number;

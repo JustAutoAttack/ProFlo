@@ -27,5 +27,7 @@ export type Menu = {
   y: number;
   world: Point;
   target: SpaceItem | null;
+  /** Where the menu opens, when that differs from x and y because the view is turned. */
+  at?: Point;
 };
 export type Renaming = { object: number; title: string; x: number; y: number };

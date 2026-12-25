@@ -1,4 +1,7 @@
 import { useEffect } from "react";
+import { unturnVector } from "@/engine/camera/turn";
+import { localPoint } from "@/engine/viewport/localPoint";
+import { turnOf } from "@/stores/canvas/viewTurn";
 import { pan, type Point } from "@/engine/camera/camera";
 import type { ViewportBase } from "@/engine/viewport/baseTypes";
 import { ZOOM_STEP } from "@/engine/viewport/constants";
@@ -11,6 +14,7 @@ export function useWheel(
 ) {
   const {
     ref,
+    canvasId,
     navRef,
     transitioningRef,
     dragRef,
@@ -70,10 +74,7 @@ export function useWheel(
       cancelGlide();
 
       const bounds = element!.getBoundingClientRect();
-      const anchor = {
-        x: event.clientX - bounds.left,
-        y: event.clientY - bounds.top,
-      };
+      const anchor = localPoint(canvasId, bounds, event);
 
       const { deltaX, deltaY, deltaMode, ctrlKey } = event;
 
@@ -85,8 +86,9 @@ export function useWheel(
         zoomFactor *= deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP;
         zoomAnchor = anchor;
       } else {
-        panX -= deltaX;
-        panY -= deltaY;
+        const move = unturnVector(turnOf(canvasId), -deltaX, -deltaY);
+        panX += move.x;
+        panY += move.y;
       }
 
       schedule();
@@ -104,6 +106,7 @@ export function useWheel(
     commit,
     setDrag,
     ref,
+    canvasId,
     navRef,
     transitioningRef,
     dragRef,

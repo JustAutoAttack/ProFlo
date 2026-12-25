@@ -22,6 +22,9 @@ import { cursor } from "@/stores/canvas/cursor";
 import { useAssetStore } from "@/stores/library/assets";
 import { folderOf, isWithin } from "@/domain/content/folders";
 import { useContentFolderStore } from "@/stores/library/contentFolders";
+import { localPoint } from "@/engine/viewport/localPoint";
+import { unturnPoint } from "@/engine/camera/turn";
+import { turnOf } from "@/stores/canvas/viewTurn";
 import { CONTENT_DRAG, FOLDER_DRAG } from "./contentDrag";
 import { droppedFolders, readFolders } from "./droppedFolders";
 import { setImagePaste } from "./imagePaste";
@@ -186,9 +189,10 @@ export function useImageImport(
         const x = at.x - bounds.left;
         const y = at.y - bounds.top;
         if (x < 0 || y < 0 || x > bounds.width || y > bounds.height) return;
-        void importDrop(paths, { x, y });
+        const inCanvas = unturnPoint(turnOf(canvasId), bounds, { x, y });
+        void importDrop(paths, inCanvas);
       }),
-    [element, importDrop],
+    [element, importDrop, canvasId],
   );
 
   const importUrl = useCallback(
@@ -359,11 +363,7 @@ export function useImageImport(
 
     function onDrop(event: DragEvent) {
       if (!node) return;
-      const bounds = node.getBoundingClientRect();
-      const screen = {
-        x: event.clientX - bounds.left,
-        y: event.clientY - bounds.top,
-      };
+      const screen = localPoint(canvasId, node.getBoundingClientRect(), event);
       const folder = event.dataTransfer?.getData(FOLDER_DRAG);
       let content = event.dataTransfer?.getData(CONTENT_DRAG);
       if (folder) {
@@ -429,7 +429,7 @@ export function useImageImport(
       node.removeEventListener("dragover", onDragOver);
       node.removeEventListener("drop", onDrop);
     };
-  }, [element, importUrl, importFiles, placeContent, placeMany]);
+  }, [element, importUrl, importFiles, placeContent, placeMany, canvasId]);
 
   return {
     pickFilesAt,

@@ -1,3 +1,4 @@
+import { localPoint } from "@/engine/viewport/localPoint";
 import type { PointerEvent } from "react";
 import { screenToWorld } from "@/engine/camera/camera";
 import { currentSpace, validPath } from "@/engine/camera/nav";
@@ -68,10 +69,7 @@ export function onPointerDown(
   }
 
   const bounds = event.currentTarget.getBoundingClientRect();
-  const screen = {
-    x: event.clientX - bounds.left,
-    y: event.clientY - bounds.top,
-  };
+  const screen = localPoint(c.canvasId, bounds, event);
 
   const current = navRef.current;
   const world = screenToWorld(current.camera, screen);

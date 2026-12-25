@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { localPoint } from "@/engine/viewport/localPoint";
 import { screenToWorld } from "@/engine/camera/camera";
 import {
   registerCanvasHandle,
@@ -17,7 +18,7 @@ export function useCanvasHandle(c: ViewportController) {
         const box = ref.current?.getBoundingClientRect();
         if (!box) return;
         const screen = client
-          ? { x: client.x - box.left, y: client.y - box.top }
+          ? localPoint(canvasId, box, { clientX: client.x, clientY: client.y })
           : { x: box.width / 2, y: box.height / 2 };
         const world = screenToWorld(navRef.current.camera, screen);
         if (kind === "text") void actions.createText(world);

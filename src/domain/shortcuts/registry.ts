@@ -202,6 +202,36 @@ export const DEFINITIONS = [
   { id: "view.zoomIn", label: "Zoom in", category: "View", combo: "Equal" },
   { id: "view.zoomOut", label: "Zoom out", category: "View", combo: "Minus" },
   {
+    id: "view.rotateLeft",
+    label: "Rotate view left",
+    category: "View",
+    combo: "BracketLeft",
+  },
+  {
+    id: "view.rotateRight",
+    label: "Rotate view right",
+    category: "View",
+    combo: "BracketRight",
+  },
+  {
+    id: "view.flipHorizontal",
+    label: "Flip view horizontally",
+    category: "View",
+    combo: "Shift+KeyH",
+  },
+  {
+    id: "view.flipVertical",
+    label: "Flip view vertically",
+    category: "View",
+    combo: "Shift+KeyV",
+  },
+  {
+    id: "view.resetTurn",
+    label: "Reset view rotation and flip",
+    category: "View",
+    combo: "Shift+KeyR",
+  },
+  {
     id: "view.plainColors",
     label: "Plain colors (hide changed colors)",
     category: "View",
