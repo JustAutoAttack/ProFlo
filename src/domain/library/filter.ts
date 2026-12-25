@@ -1,4 +1,5 @@
 import { parseText } from "@/domain/canvas/annotations";
+import { parseComment } from "@/domain/canvas/comments";
 import {
   trashId,
   type Id,
@@ -15,6 +16,7 @@ export const FILTER_KINDS: FilterKind[] = [
   "document",
   "text",
   "drawing",
+  "comment",
 ];
 
 /** What the search bar asks for. Every part that is set must match. */
@@ -40,6 +42,11 @@ export type FilterResult = {
 function contentOf(object: LibraryObject): string {
   if (object.kind === "text" && object.data) {
     return String(parseText(object.data).text ?? "");
+  }
+  if (object.kind === "comment") {
+    return parseComment(object.data)
+      .map((message) => message.text)
+      .join("\n");
   }
   return "";
 }

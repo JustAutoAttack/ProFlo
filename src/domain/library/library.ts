@@ -42,7 +42,12 @@ export type LibraryObject =
       /** The document's colors. */
       data?: string | null;
     }
-  | { id: Id; title: string; kind: "text" | "drawing"; data?: string | null };
+  | {
+      id: Id;
+      title: string;
+      kind: "text" | "drawing" | "comment";
+      data?: string | null;
+    };
 
 /** What a stacked placement was before. */
 export type Pile = { dx: number; dy: number; group?: Id | null };
@@ -322,7 +327,8 @@ export type NewNode = {
   title: string;
   rect: Rect;
 } & (
-  { kind: "space"; children?: NewNode[] } | { kind: "image" | "document"; assetId: string }
+  | { kind: "space"; children?: NewNode[] }
+  | { kind: "image" | "document"; assetId: string }
 );
 
 type Appearances = Map<Id, Placement[]>;

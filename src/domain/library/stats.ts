@@ -60,7 +60,7 @@ export function tally(
       } else if (info.kind === "text") {
         counts.texts++;
         counts.textBytes += info.size ?? 0;
-      } else {
+      } else if (info.kind === "drawing") {
         counts.drawings++;
         counts.drawingBytes += info.size ?? 0;
       }

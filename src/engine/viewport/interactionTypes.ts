@@ -17,6 +17,11 @@ export type DragState = {
   fromSpace: string;
   space: string;
   carried: SpaceItem[];
+  /** Comment pins moving along, as offsets from the dragged item `anchor`. */
+  pins?: {
+    anchor: string;
+    offsets: { id: string; dx: number; dy: number }[];
+  };
   /** Last pointer position in client coordinates, for drops on another canvas. */
   client?: Point;
   /** Last pointer position on screen. */

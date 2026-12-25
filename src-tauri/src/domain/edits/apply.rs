@@ -301,10 +301,13 @@ impl Edit {
                     .ok_or(EditError::Missing(*object))?;
                 if !matches!(
                     current.kind,
-                    ObjectKind::Text | ObjectKind::Drawing | ObjectKind::Document { .. }
+                    ObjectKind::Text
+                    | ObjectKind::Drawing
+                    | ObjectKind::Comment
+                    | ObjectKind::Document { .. }
                 ) {
                     return Err(EditError::Invalid(
-                        "only text, drawings and documents hold data".into(),
+                        "only text, drawings, comments and documents hold data".into(),
                     ));
                 }
                 current.data = to.clone();

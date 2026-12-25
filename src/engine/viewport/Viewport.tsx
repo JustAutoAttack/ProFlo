@@ -25,7 +25,12 @@ import {
 import ZoomPanel from "@/engine/viewport/ui/ZoomPanel";
 import TurnPanel from "@/engine/viewport/ui/TurnPanel";
 import { useViewTurn } from "./navigation/useViewTurn";
-import { turnCss, turnPoint, uprightAngle, visibleArea } from "@/engine/camera/turn";
+import {
+  turnCss,
+  turnPoint,
+  uprightAngle,
+  visibleArea,
+} from "@/engine/camera/turn";
 import EraserCursor from "@/engine/viewport/ui/EraserCursor";
 import type { ViewportBase } from "./baseTypes";
 import { ZOOM_STEP } from "./constants";
@@ -53,6 +58,8 @@ import { LiveStroke } from "@/engine/scene/overlays/LiveStroke";
 import { MarqueeRect } from "./ui/MarqueeRect";
 import { SelectionHandles } from "@/engine/scene/overlays/SelectionHandles";
 import { SelectionOutlines } from "@/engine/scene/overlays/SelectionOutlines";
+import { useCommentStore } from "@/stores/canvas/comments";
+import { CommentsLayer } from "./ui/CommentsLayer";
 import { TextEditOverlay } from "./ui/TextEditOverlay";
 import { onContextMenu, onDoubleClick } from "./pointer/clickHandlers";
 import { endPointer } from "./pointer/endPointer";
@@ -80,8 +87,8 @@ export default function Viewport({
 
   const modsHeld = useModifierKeys();
   const zoom = useZoomNavigation(base, modsHeld);
-  useWheel(base, zoom.applyZoom);
   const turning = useViewTurn(base);
+  useWheel(base, zoom.applyZoom, turning.rotate);
 
   const actions = useViewportActions(base);
   const carryInto = useCarryInto(base);
@@ -246,116 +253,113 @@ export default function Viewport({
       onContextMenu={(event) => onContextMenu(c, event)}
     >
       {/* Everything that turns and mirrors with the view */}
-      <div
-        className="absolute inset-0"
-        style={{ transform: turnCss(turn) }}
-      >
-      {steps && size.width > 0 && (
-        <ScreenGrid
-          steps={steps}
-          camera={camera}
-          size={area}
-          color={gridColor(space)}
-        />
-      )}
-
-      {size.width > 0 && (
-        <div
-          ref={worldRef}
-          className="absolute top-0 left-0 origin-top-left"
-          style={{
-            transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})`,
-            filter: gliding && blur ? "blur(1.5px)" : undefined,
-          }}
-        >
-          <ImageNamesContext.Provider value={showNames}>
-            <EditingContext.Provider value={editing?.id ?? null}>
-              <SpaceItems
-                space={shown}
-                rects={rects}
-                ctx={spaceCtx}
-                level={0}
-              />
-            </EditingContext.Provider>
-          </ImageNamesContext.Provider>
-
-          <SelectionOutlines
-            items={space.items}
-            rects={selectionRectsByIndex}
-            selected={selected}
-            rotOf={rotOf}
-            zoom={camera.zoom}
-            flat={flat}
+      <div className="absolute inset-0" style={{ transform: turnCss(turn) }}>
+        {steps && size.width > 0 && (
+          <ScreenGrid
+            steps={steps}
+            camera={camera}
+            size={area}
+            color={gridColor(space)}
           />
+        )}
 
-          <LinkBadges
-            items={space.items}
-            rects={rects}
-            linked={linked}
-            rotOf={rotOf}
-            zoom={camera.zoom}
-          />
+        {size.width > 0 && (
+          <div
+            ref={worldRef}
+            className="absolute top-0 left-0 origin-top-left"
+            style={{
+              transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})`,
+              filter: gliding && blur ? "blur(1.5px)" : undefined,
+            }}
+          >
+            <ImageNamesContext.Provider value={showNames}>
+              <EditingContext.Provider value={editing?.id ?? null}>
+                <SpaceItems
+                  space={shown}
+                  rects={rects}
+                  ctx={spaceCtx}
+                  level={0}
+                />
+              </EditingContext.Provider>
+            </ImageNamesContext.Provider>
 
-          <GroupOutlines
-            groupRects={groupRects}
-            groupRectIds={groupRectIds}
-            zoom={camera.zoom}
-          />
-
-          <HoverHighlight
-            rect={hoverIndex === -1 ? null : rects[hoverIndex]}
-            zoom={camera.zoom}
-            color={selectColor}
-          />
-
-          <EraseHighlights
-            items={space.items}
-            rects={rects}
-            erasing={erasing}
-            rotOf={rotOf}
-            zoom={camera.zoom}
-          />
-
-          {carry && (
-            <CarryGhost
-              store={store}
-              carry={carry}
-              drag={drag}
-              camera={camera}
-              size={area}
+            <SelectionOutlines
+              items={space.items}
+              rects={selectionRectsByIndex}
+              selected={selected}
+              rotOf={rotOf}
+              zoom={camera.zoom}
               flat={flat}
             />
-          )}
 
-          {live && (
-            <LiveStroke
-              points={live}
-              color={colors.stroke(brush.color)}
-              size={brush.size}
+            <LinkBadges
+              items={space.items}
+              rects={rects}
+              linked={linked}
+              rotOf={rotOf}
               zoom={camera.zoom}
             />
-          )}
 
-          {handleIndex !== -1 && (
-            <SelectionHandles
-              rect={selectionRectsByIndex[handleIndex]}
-              degrees={rotOf(selectedItems[0])}
+            <GroupOutlines
+              groupRects={groupRects}
+              groupRectIds={groupRectIds}
               zoom={camera.zoom}
-              color={selectColor}
             />
-          )}
 
-          {groupBox && (
-            <SelectionHandles
-              rect={groupBox}
-              degrees={upright}
+            <HoverHighlight
+              rect={hoverIndex === -1 ? null : rects[hoverIndex]}
               zoom={camera.zoom}
               color={selectColor}
-              group
             />
-          )}
-        </div>
-      )}
+
+            <EraseHighlights
+              items={space.items}
+              rects={rects}
+              erasing={erasing}
+              rotOf={rotOf}
+              zoom={camera.zoom}
+            />
+
+            {carry && (
+              <CarryGhost
+                store={store}
+                carry={carry}
+                drag={drag}
+                camera={camera}
+                size={area}
+                flat={flat}
+              />
+            )}
+
+            {live && (
+              <LiveStroke
+                points={live}
+                color={colors.stroke(brush.color)}
+                size={brush.size}
+                zoom={camera.zoom}
+              />
+            )}
+
+            {handleIndex !== -1 && (
+              <SelectionHandles
+                rect={selectionRectsByIndex[handleIndex]}
+                degrees={rotOf(selectedItems[0])}
+                zoom={camera.zoom}
+                color={selectColor}
+              />
+            )}
+
+            {groupBox && (
+              <SelectionHandles
+                rect={groupBox}
+                degrees={upright}
+                zoom={camera.zoom}
+                color={selectColor}
+                group
+              />
+            )}
+          </div>
+        )}
 
         {editing && (
           <TextEditOverlay
@@ -369,6 +373,14 @@ export default function Viewport({
 
       {/* Outside the turned layer, so it stays square to the screen */}
       {marquee && <MarqueeRect marquee={marquee} />}
+
+      <CommentsLayer
+        canvasId={canvasId}
+        spaceId={Number(space.id)}
+        camera={camera}
+        turn={turn}
+        size={size}
+      />
 
       {tool === "eraser" && <EraserCursor />}
 
@@ -404,6 +416,9 @@ export default function Viewport({
           path={path}
           onNewSpace={actions.createSpaceAt}
           onNewText={(at) => void actions.createText(at)}
+          onNewComment={(at) =>
+            useCommentStore.getState().start(canvasId, Number(space.id), at)
+          }
           onRename={actions.startRename}
           onImportFiles={(screen) => void images.pickFilesAt(screen)}
           onImportFolder={(screen) => void images.pickFolderAt(screen)}

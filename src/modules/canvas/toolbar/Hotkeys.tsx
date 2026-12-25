@@ -62,6 +62,7 @@ export default function Hotkeys() {
       "tool.pan": () => setTool("pan"),
       "tool.brush": () => setTool("brush"),
       "tool.text": () => setTool("text"),
+      "tool.comment": () => setTool("comment"),
       "tool.eraser": () => setTool("eraser"),
       "view.plainColors": () => usePlainColorsStore.getState().toggle(),
       "view.search": () => {

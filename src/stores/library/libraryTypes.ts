@@ -68,7 +68,7 @@ export type LibraryStore = {
   ) => Promise<void>;
   createContent: (
     parent: Id,
-    kind: "text" | "drawing",
+    kind: "text" | "drawing" | "comment",
     title: string,
     data: string,
     rect: Rect,

@@ -11,6 +11,7 @@ const KIND_LABELS: Record<FilterKind, string> = {
   document: "Documents",
   text: "Text",
   drawing: "Drawings",
+  comment: "Comments",
 };
 
 export const SEARCH_INPUT_ID = "proflo-search";

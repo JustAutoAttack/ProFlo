@@ -43,11 +43,13 @@ export default function TrashDialog() {
               ? `Space, ${items(count)} inside`
               : object?.kind === "text"
                 ? "Text"
-                : object?.kind === "drawing"
-                  ? "Drawing"
-                  : object?.kind === "document"
-                    ? "Document"
-                    : "Image",
+                : object?.kind === "comment"
+                  ? "Comment"
+                  : object?.kind === "drawing"
+                    ? "Drawing"
+                    : object?.kind === "document"
+                      ? "Document"
+                      : "Image",
         };
       }),
     [library],

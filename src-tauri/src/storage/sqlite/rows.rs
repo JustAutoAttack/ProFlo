@@ -5,6 +5,7 @@ pub(crate) fn insert_object(conn: &Connection, object: &Object) -> StorageResult
         ObjectKind::Space => ("space", None),
         ObjectKind::Text => ("text", None),
         ObjectKind::Drawing => ("drawing", None),
+        ObjectKind::Comment => ("comment", None),
         ObjectKind::Image { asset_id } => ("image", Some(asset_id.as_str())),
         ObjectKind::Document { asset_id } => ("document", Some(asset_id.as_str())),
     };
@@ -104,6 +105,7 @@ pub(crate) fn object_from_row(row: &Row<'_>) -> rusqlite::Result<Object> {
         ("space", _) => ObjectKind::Space,
         ("text", _) => ObjectKind::Text,
         ("drawing", _) => ObjectKind::Drawing,
+        ("comment", _) => ObjectKind::Comment,
         ("image", Some(asset_id)) => ObjectKind::Image { asset_id },
         ("document", Some(asset_id)) => ObjectKind::Document { asset_id },
         (other, _) => {

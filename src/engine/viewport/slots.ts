@@ -16,6 +16,7 @@ export type ContextMenuProps = {
   onClose: () => void;
   onNewSpace: (at: Point) => void;
   onNewText: (at: Point) => void;
+  onNewComment: (at: Point) => void;
   onRename: (object: number, title: string, x: number, y: number) => void;
   onImportFiles: (screen: Point) => void;
   onImportFolder: (screen: Point) => void;

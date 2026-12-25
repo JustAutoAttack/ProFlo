@@ -7,6 +7,7 @@ import {
   Group,
   Image as ImageIcon,
   Link as LinkIcon,
+  MessageCircle,
   Pencil,
   Type as TypeIcon,
 } from "lucide-react";
@@ -211,6 +212,8 @@ export function TreeNode({
           <Box className="text-muted-foreground size-3.5 shrink-0" />
         ) : object.kind === "text" ? (
           <TypeIcon className="text-muted-foreground size-3.5 shrink-0" />
+        ) : object.kind === "comment" ? (
+          <MessageCircle className="text-muted-foreground size-3.5 shrink-0" />
         ) : object.kind === "drawing" ? (
           <Pencil className="text-muted-foreground size-3.5 shrink-0" />
         ) : object.kind === "document" ? (

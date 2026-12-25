@@ -44,7 +44,8 @@ export function ItemDetails({
 
   const asset = useAssetStore((state) =>
     object.kind === "image" || object.kind === "document"
-      ? state.assets[object.assetId] : undefined,
+      ? state.assets[object.assetId]
+      : undefined,
   );
 
   const isHome = object.id === ROOT_ID;
@@ -82,7 +83,7 @@ export function ItemDetails({
         </fieldset>
       </div>
 
-      {chosen && placement && (
+      {chosen && placement && object.kind !== "comment" && (
         <Section id="transform" title="Transform">
           <TransformSection key={placement.id} placement={placement} />
         </Section>
@@ -119,10 +120,10 @@ export function ItemDetails({
 
       {(space || object.kind === "image" || object.kind === "document") &&
         !isHome && (
-        <Section id="tags" title="Tags">
-          <TagsSection object={object} />
-        </Section>
-      )}
+          <Section id="tags" title="Tags">
+            <TagsSection object={object} />
+          </Section>
+        )}
 
       <Section id="info" title="Info">
         <ItemInfo

@@ -1,3 +1,4 @@
+import { pinRects } from "@/engine/viewport/pointer/pinDrag";
 import { screenToWorld } from "@/engine/camera/camera";
 import { centerOf, rotateAbout, uprightAngle } from "@/engine/camera/turn";
 import { getCanvasHandle } from "@/stores/canvas/canvasHandles";
@@ -54,9 +55,21 @@ export function dropOnCanvas(c: ViewportController, drag: DragState) {
     });
   if (moved.length === 0) return false;
 
+  const pins = Object.entries(pinRects(drag)).map(([id, pin]) => {
+    const offset = rotateAbout(
+      { x: (pin.x - from.x) * scale, y: (pin.y - from.y) * scale },
+      spin,
+      { x: 0, y: 0 },
+    );
+    return {
+      placement: Number(id),
+      rect: { ...pin, x: target.at.x + offset.x, y: target.at.y + offset.y },
+    };
+  });
+
   void library
     .moveItems(
-      moved.map(({ placement, rect }) => ({
+      [...moved, ...pins].map(({ placement, rect }) => ({
         placement,
         space: Number(target.space),
         rect,

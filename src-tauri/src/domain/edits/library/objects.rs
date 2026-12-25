@@ -39,9 +39,9 @@ impl<S: Storage> Library<S> {
         data: String,
         rect: Rect,
     ) -> Result<Applied, EditError> {
-        if !matches!(kind, ObjectKind::Text | ObjectKind::Drawing) {
+        if !matches!(kind, ObjectKind::Text | ObjectKind::Drawing | ObjectKind::Comment) {
             return Err(EditError::Invalid(
-                "only text and drawings are created this way".into(),
+                "only text, drawings and comments are created this way".into(),
             ));
         }
         self.ensure_target(parent)?;
@@ -74,10 +74,13 @@ impl<S: Storage> Library<S> {
             .ok_or(EditError::Missing(object))?;
         if !matches!(
             current.kind,
-            ObjectKind::Text | ObjectKind::Drawing | ObjectKind::Document { .. }
+            ObjectKind::Text
+                    | ObjectKind::Drawing
+                    | ObjectKind::Comment
+                    | ObjectKind::Document { .. }
         ) {
             return Err(EditError::Invalid(
-                "only text, drawings and documents hold data".into(),
+                "only text, drawings, comments and documents hold data".into(),
             ));
         }
         if current.data.as_deref() == Some(data.as_str()) {

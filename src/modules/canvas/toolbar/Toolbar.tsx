@@ -1,4 +1,12 @@
-import { Pencil, Eraser, Hand, MousePointer2, Tag, Type } from "lucide-react";
+import {
+  Pencil,
+  Eraser,
+  Hand,
+  MessageCircle,
+  MousePointer2,
+  Tag,
+  Type,
+} from "lucide-react";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { useEraserStore } from "@/stores/canvas/eraser";
@@ -38,6 +46,12 @@ const TOOLS: { id: Tool; label: string; key: string; icon: React.ReactNode }[] =
       icon: <Pencil className="size-4" />,
     },
     { id: "text", label: "Text", key: "T", icon: <Type className="size-4" /> },
+    {
+      id: "comment",
+      label: "Comment",
+      key: "C",
+      icon: <MessageCircle className="size-4" />,
+    },
     {
       id: "eraser",
       label: "Eraser",

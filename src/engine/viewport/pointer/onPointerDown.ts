@@ -1,8 +1,15 @@
+import { pinsFor } from "@/engine/viewport/pointer/pinDrag";
+import { useCommentStore } from "@/stores/canvas/comments";
 import { localPoint } from "@/engine/viewport/localPoint";
 import type { PointerEvent } from "react";
 import { screenToWorld } from "@/engine/camera/camera";
 import { currentSpace, validPath } from "@/engine/camera/nav";
-import { hitHandle, hitItem, frameBounds, toItemFrame } from "@/engine/geometry/items";
+import {
+  hitHandle,
+  hitItem,
+  frameBounds,
+  toItemFrame,
+} from "@/engine/geometry/items";
 import type { Rect } from "@/domain/canvas/space";
 import { idForMouseEvent } from "@/stores/ui/shortcuts";
 import { getCanvasTool } from "@/stores/canvas/canvas";
@@ -83,6 +90,16 @@ export function onPointerDown(
     return;
   }
 
+  useCommentStore.getState().close();
+
+  if (activeTool === "comment") {
+    // Keeps the browser from taking focus away from the new comment's box
+    event.preventDefault();
+    const space = Number(validPath(store, current.path).slice(-1)[0]);
+    useCommentStore.getState().start(c.canvasId, space, world);
+    return;
+  }
+
   if (activeTool === "text") {
     void actions.createText(world);
     return;
@@ -102,8 +119,9 @@ export function onPointerDown(
     !copying && (event.ctrlKey || event.metaKey || event.shiftKey);
   const ids = selectedRef.current;
 
-  const only =
-    ids.length === 1 ? items.find((item) => item.id === ids[0]) : undefined;
+  // Selected comments are not canvas items, so they don't stop one item being resized
+  const drawn = items.filter((item) => ids.includes(item.id));
+  const only = drawn.length === 1 ? drawn[0] : undefined;
 
   if (only && hitRotateKnob(only, world, current.camera.zoom)) {
     const turn = only.rotation ?? 0;
@@ -230,6 +248,10 @@ export function onPointerDown(
       fromSpace: spaceId,
       space: spaceId,
       carried,
+      pins:
+        carried.length > 0
+          ? pinsFor(next, carried[0].id, carried[0].home)
+          : undefined,
       screen,
       suspended: false,
     };

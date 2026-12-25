@@ -1,4 +1,12 @@
-import { Box, Brush, FileText, Home, Image as ImageIcon, Type } from "lucide-react";
+import {
+  Box,
+  Brush,
+  FileText,
+  Home,
+  Image as ImageIcon,
+  MessageCircle,
+  Type,
+} from "lucide-react";
 import type { LibraryObject } from "@/domain/library/library";
 import { itemKind, KIND_LABEL, type ItemKind } from "./itemKind";
 
@@ -7,6 +15,7 @@ const ICONS: Record<ItemKind, typeof Box> = {
   space: Box,
   text: Type,
   drawing: Brush,
+  comment: MessageCircle,
   image: ImageIcon,
   document: FileText,
 };

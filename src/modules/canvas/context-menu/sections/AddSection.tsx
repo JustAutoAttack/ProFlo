@@ -8,6 +8,7 @@ export function AddSection({ c }: { c: MenuContext }) {
     menu,
     onNewSpace,
     onNewText,
+    onNewComment,
     onImportFiles,
     onImportFolder,
     onImportUrl,
@@ -26,6 +27,11 @@ export function AddSection({ c }: { c: MenuContext }) {
           label="Text"
           shortcut={shortcut("tool.text")}
           onClick={run(() => onNewText(menu.world))}
+        />
+        <MenuItem
+          label="Comment"
+          shortcut={shortcut("tool.comment")}
+          onClick={run(() => onNewComment(menu.world))}
         />
       </Flyout>
       <Flyout label="Import from">

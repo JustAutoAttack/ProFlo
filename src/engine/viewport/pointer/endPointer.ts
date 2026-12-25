@@ -1,3 +1,5 @@
+import { pinRects } from "@/engine/viewport/pointer/pinDrag";
+import { useCommentStore } from "@/stores/canvas/comments";
 import { sameRect } from "@/engine/geometry/items";
 import { useErasingStore } from "@/engine/scene/erasing";
 import { useLibraryStore } from "@/stores/library/library";
@@ -111,7 +113,10 @@ export function endPointer(c: ViewportController) {
     return;
   }
 
+  const { setMoving } = useCommentStore.getState();
+
   if (dragging.suspended) {
+    setMoving(null);
     setLinking(false);
     setDrag(null);
     setCarry(null);
@@ -119,6 +124,7 @@ export function endPointer(c: ViewportController) {
   }
 
   if (!linkMode && dropOnCanvas(c, dragging)) {
+    setMoving(null);
     restoreDraggedRects(dragging.origins, rotationsOf(dragging.carried));
     setLinking(false);
     return;
@@ -138,6 +144,7 @@ export function endPointer(c: ViewportController) {
   };
 
   if (changed.length === 0) {
+    setMoving(null);
     restore();
     setLinking(false);
     setDrag(null);
@@ -148,6 +155,7 @@ export function endPointer(c: ViewportController) {
   const library = useLibraryStore.getState();
 
   if (linkMode) {
+    setMoving(null);
     const place = linkMode === "copy" ? library.copyItems : library.linkItems;
 
     void place(
@@ -170,22 +178,26 @@ export function endPointer(c: ViewportController) {
 
   setLinking(false);
 
+  // Pins go in the same call as the items, so one undo takes all of them back
+  const moved = [...changed, ...Object.entries(pinRects(dragging))];
+
   const done = cross
     ? library.moveItems(
-        changed.map(([id, rect]) => ({
+        moved.map(([id, rect]) => ({
           placement: Number(id),
           space: Number(dragging.space),
           rect,
         })),
       )
     : library.setRects(
-        changed.map(([id, rect]) => ({
+        moved.map(([id, rect]) => ({
           placement: Number(id),
           rect,
         })),
       );
 
   void done.then(() => {
+    setMoving(null);
     setDrag(null);
     setCarry(null);
   });

@@ -88,6 +88,7 @@ pub enum ObjectKind {
     Space,
     Text,
     Drawing,
+    Comment,
     Image { asset_id: String },
     Document { asset_id: String },
 }

@@ -20,6 +20,7 @@ export const DEFINITIONS = [
   { id: "tool.pan", label: "Pan", category: "Tools", combo: "KeyM" },
   { id: "tool.brush", label: "Drawing", category: "Tools", combo: "KeyD" },
   { id: "tool.text", label: "Text", category: "Tools", combo: "KeyT" },
+  { id: "tool.comment", label: "Comment", category: "Tools", combo: "KeyC" },
   { id: "tool.eraser", label: "Eraser", category: "Tools", combo: "KeyE" },
 
   {
@@ -257,7 +258,7 @@ export const DEFINITIONS = [
   },
   {
     id: "view.pan",
-    label: "Pan temporarily (hold)",
+    label: "Grab view (hold): drag to pan, scroll to rotate",
     category: "View",
     combo: "Space",
   },

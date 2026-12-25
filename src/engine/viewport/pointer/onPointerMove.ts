@@ -1,3 +1,4 @@
+import { previewPins } from "@/engine/viewport/pointer/pinDrag";
 import {
   centerOf,
   orbit,
@@ -29,6 +30,7 @@ import {
   MIN_ITEM,
   ROTATE_SNAP,
 } from "@/engine/geometry/constants";
+import { commentHits } from "@/engine/viewport/pointer/commentHits";
 import { withGroups } from "@/engine/scene/itemQueries";
 import {
   applyDraggedRects,
@@ -39,6 +41,8 @@ type PendingMarquee = {
   box: Rect;
   items: SpaceItem[];
   base: string[];
+  /** Comment pins under the box. They are not canvas items, so they are found apart. */
+  pins: string[];
   /** The marquee in world units, turned by `degrees` about its middle. */
   worldBox: Rect;
   degrees: number;
@@ -73,7 +77,8 @@ export function flushMarqueeSelection() {
   const hits: string[] = [];
 
   for (const item of pending.items) {
-    if (rotatedOverlap(
+    if (
+      rotatedOverlap(
         item.home,
         item.rotation ?? 0,
         pending.worldBox,
@@ -84,7 +89,18 @@ export function flushMarqueeSelection() {
     }
   }
 
-  pending.select(withGroups(pending.items, [...pending.base, ...hits]));
+  // Grouping only knows canvas items, so comments are added after it
+  const drawn = new Set(pending.items.map((item) => item.id));
+  const comments = [
+    ...pending.base.filter((id) => !drawn.has(id)),
+    ...pending.pins,
+  ];
+  pending.select([
+    ...new Set([
+      ...withGroups(pending.items, [...pending.base, ...hits]),
+      ...comments,
+    ]),
+  ]);
 }
 
 function scheduleMarqueeSelection(pending: PendingMarquee) {
@@ -171,6 +187,7 @@ function updateDragFrame(
   }
 
   dragging.rects = rects;
+  previewPins(dragging, Boolean(c.linkRef.current));
 
   // A plain move is drawn with direct DOM updates only. Resizing, linking and
   // carrying need React, committed within this same frame so that objects,
@@ -375,6 +392,7 @@ export function onPointerMove(
       box,
       items,
       base: selecting.base,
+      pins: commentHits(cursor.space, box, current.camera, turn, bounds),
       worldBox,
       degrees,
       select,
