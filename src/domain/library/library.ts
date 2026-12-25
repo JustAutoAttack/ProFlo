@@ -107,6 +107,8 @@ export type Edit =
   | { type: "setCrop"; placement: Id; from: Crop | null; to: Crop | null }
   | { type: "setData"; object: Id; from: string | null; to: string | null }
   | { type: "setPile"; placement: Id; from: Pile | null; to: Pile | null }
+  | { type: "setAsset"; object: Id; from: string; to: string }
+  | { type: "setProject"; object: Id; from: boolean; to: boolean }
   | { type: "addTag"; tag: Tag }
   | { type: "removeTag"; tag: Tag }
   | { type: "setTagName"; tag: Id; from: string; to: string }
@@ -249,6 +251,18 @@ export function applyEdits(state: LibraryState, edits: Edit[]): LibraryState {
           throw outOfSync(edit.object);
         }
         objects[edit.object] = { ...object, data: edit.to } as LibraryObject;
+        break;
+      }
+      case "setAsset": {
+        const object = objects[edit.object];
+        if (!object || object.kind !== "image") throw outOfSync(edit.object);
+        objects[edit.object] = { ...object, assetId: edit.to };
+        break;
+      }
+      case "setProject": {
+        const object = objects[edit.object];
+        if (!object || object.kind !== "space") throw outOfSync(edit.object);
+        objects[edit.object] = { ...object, project: edit.to };
         break;
       }
       case "setPile": {

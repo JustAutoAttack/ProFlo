@@ -14,6 +14,15 @@ pub fn move_placements(
 }
 
 #[tauri::command]
+pub fn reorder_placements(
+    state: State<'_, SharedLibrary>,
+    moves: Vec<PlacementMove>,
+    above: Option<Id>,
+) -> Result<Applied, String> {
+    run(&state, |library| library.reorder_placements(&moves, above))
+}
+
+#[tauri::command]
 pub fn group_placements(
     state: State<'_, SharedLibrary>,
     placements: Vec<Id>,

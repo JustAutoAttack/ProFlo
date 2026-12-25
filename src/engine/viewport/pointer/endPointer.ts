@@ -10,6 +10,7 @@ import {
   flushPendingDragUpdate,
 } from "@/engine/viewport/pointer/onPointerMove";
 import { dropOnCanvas } from "./dropOnCanvas";
+import { hideDropGhost } from "./dropGhost";
 import {
   restoreDraggedRects,
   rotationsOf,
@@ -93,6 +94,7 @@ export function endPointer(c: ViewportController) {
 
   // Apply the latest pointer position before reading the final drag rectangles.
   flushPendingDragUpdate();
+  hideDropGhost();
 
   flushMarqueeSelection();
   marqueeRef.current = null;

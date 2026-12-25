@@ -154,6 +154,22 @@ export const useLibraryStore = create<LibraryStore>()((set, get) => {
       const applied = await run(() => ipc.convertToSpace(placement));
       if (applied) selectNewSpace(createdPlacementIds(applied));
     },
+    replaceImage: async (object) => {
+      const current = get().library.objects[object];
+      if (current?.kind !== "image") return;
+      const picked = await useImagePicker
+        .getState()
+        .ask({ multiple: false, selected: [current.assetId] });
+      const assetId = picked?.[0];
+      if (assetId) await run(() => ipc.replaceImage(object, assetId));
+    },
+    convertToProject: async (placement) => {
+      const applied = await run(() => ipc.convertToProject(placement));
+      if (applied) useSelectionStore.getState().setSelected([]);
+    },
+    reorderItems: async (moves, above) => {
+      await run(() => ipc.reorderPlacements(moves, above));
+    },
     chooseCover: async (object) => {
       const picked = await useImagePicker
         .getState()

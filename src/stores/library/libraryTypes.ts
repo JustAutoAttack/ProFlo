@@ -77,6 +77,11 @@ export type LibraryStore = {
   setData: (object: Id, data: string) => Promise<void>;
   restack: (placements: Id[], toFront: boolean) => Promise<void>;
   convertToSpace: (placement: Id) => Promise<void>;
+  /** Asks for a picture and gives it to an image, everywhere it appears. */
+  replaceImage: (object: Id) => Promise<void>;
+  convertToProject: (placement: Id) => Promise<void>;
+  /** Puts items directly above `above` in a space's stack, or at the bottom. */
+  reorderItems: (moves: PlacementMove[], above: Id | null) => Promise<void>;
   chooseCover: (object: Id) => Promise<void>;
   clearCover: (object: Id) => Promise<void>;
   rename: (object: Id, title: string) => Promise<void>;

@@ -50,6 +50,16 @@ export function registerDraggedElement(
   if (registered.size === 0) elements.delete(id);
 }
 
+/** The element a canvas draws a dragged item with, if it draws it. */
+export function draggedObjectElement(
+  id: string,
+  canvas: Element,
+): HTMLElement | undefined {
+  for (const { element, role } of elements.get(id) ?? []) {
+    if (role === "object" && canvas.contains(element)) return element;
+  }
+}
+
 /** Forgets elements that have left the page. */
 function prune() {
   for (const element of groupOutlines.keys()) {

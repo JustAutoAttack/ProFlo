@@ -130,6 +130,21 @@ export function restackPlacements(
   return invoke<Applied>("restack_placements", { placements, toFront });
 }
 
+export function replaceImage(object: Id, assetId: string): Promise<Applied> {
+  return invoke<Applied>("replace_image", { object, assetId });
+}
+
+export function convertToProject(placement: Id): Promise<Applied> {
+  return invoke<Applied>("convert_to_project", { placement });
+}
+
+export function reorderPlacements(
+  moves: PlacementMove[],
+  above: Id | null,
+): Promise<Applied> {
+  return invoke<Applied>("reorder_placements", { moves, above });
+}
+
 export function convertToSpace(placement: Id): Promise<Applied> {
   return invoke<Applied>("convert_to_space", { placement });
 }

@@ -11,6 +11,7 @@ import {
   type Placement,
 } from "@/domain/library/library";
 import { useNavigationStore } from "@/stores/canvas/navigation";
+import { useLibraryStore } from "@/stores/library/library";
 import type { Appearances, Library } from "./itemTypes";
 
 export function ItemActions({
@@ -34,6 +35,11 @@ export function ItemActions({
   const canRemove = placement
     ? canRemoveFromSpace(library, [placement.id], path)
     : false;
+
+  // Links follow their original, so neither action is offered on one
+  const original =
+    placement &&
+    (appearances.length <= 1 || appearances[0].id === placement.id);
 
   function remove() {
     if (!placement) return;
@@ -79,6 +85,37 @@ export function ItemActions({
             Remove from space
           </Button>
         )}
+        {chosen && original && object.kind === "image" && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            title="Choose another picture. Linked copies change too."
+            onClick={() =>
+              void useLibraryStore.getState().replaceImage(object.id)
+            }
+          >
+            Replace image…
+          </Button>
+        )}
+        {chosen &&
+          space &&
+          !space.project &&
+          !isHome &&
+          placement &&
+          appearances.length <= 1 && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              title="Take this space out of where it is and make it a project."
+              onClick={() =>
+                void useLibraryStore.getState().convertToProject(placement.id)
+              }
+            >
+              Convert to project
+            </Button>
+          )}
         {space && space.project && !isHome && (
           <Button
             type="button"

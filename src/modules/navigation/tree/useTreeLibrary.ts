@@ -27,7 +27,8 @@ function sameTree(a: LibraryState, b: LibraryState): boolean {
         was !== undefined &&
         was.object === now.object &&
         was.space === now.space &&
-        was.group === now.group
+        was.group === now.group &&
+        was.order === now.order
       );
     })
   );

@@ -2,7 +2,11 @@ import {
   canRemoveFromSpace,
   isOneGroup,
 } from "@/modules/organization/spaces/spaceRules";
-import { isLinkPlacement, placementsIn } from "@/domain/library/library";
+import {
+  appearancesOf,
+  isLinkPlacement,
+  placementsIn,
+} from "@/domain/library/library";
 import type { formatCombo, ShortcutId } from "@/domain/shortcuts/registry";
 import type { SpaceItem } from "@/domain/canvas/space";
 import type { ContextMenuProps } from "@/engine/viewport/slots";
@@ -54,6 +58,17 @@ export function describeMenu(
   const exportable =
     exportObject?.kind === "space" && Boolean(exportObject.project);
   const openable = multi ? null : targetSpace;
+  // A link shows its original's picture, so it is replaced from the original
+  const replaceable =
+    !multi && !linkedTarget && target?.kind === "image"
+      ? library.placements[Number(target.id)]?.object
+      : undefined;
+  const projectable =
+    !multi &&
+    !linkedTarget &&
+    exportObject?.kind === "space" &&
+    !exportObject.project &&
+    appearancesOf(library, exportObject.id).length <= 1;
 
   return {
     target,
@@ -75,6 +90,8 @@ export function describeMenu(
     exportObject,
     exportable,
     openable,
+    replaceable,
+    projectable,
     showAdd: !multi,
     showEdit: canRename || hasTarget || canPaste,
     showArrange: selected.length > 0,

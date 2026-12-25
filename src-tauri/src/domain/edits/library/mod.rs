@@ -11,6 +11,7 @@ mod arrange;
 mod content;
 mod copies;
 mod frame;
+mod layers;
 mod objects;
 mod projects;
 mod tags;

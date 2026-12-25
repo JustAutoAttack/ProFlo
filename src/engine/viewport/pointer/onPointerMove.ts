@@ -1,4 +1,5 @@
 import { previewPins } from "@/engine/viewport/pointer/pinDrag";
+import { updateDropGhost } from "./dropGhost";
 import {
   centerOf,
   orbit,
@@ -204,6 +205,14 @@ function updateDragFrame(
   }
 
   if (dragging.mode !== "move") return;
+
+  // Over another canvas, spaces hidden beyond this one's edge must not open
+  if (updateDropGhost(c, dragging)) {
+    window.clearTimeout(hoverRef.current.timer);
+    hoverRef.current = { id: null, timer: 0 };
+    setHoverId(null);
+    return;
+  }
 
   const items = currentSpace(store, validPath(store, current.path)).items;
   let target: (typeof items)[number] | null = null;

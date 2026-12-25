@@ -15,6 +15,8 @@ import { openInNewViewport, pathToSpace } from "@/modules/workspaces";
 import { askExportProject } from "@/modules/safety/project-files/projectFiles";
 import {
   ROOT_ID,
+  appearancesOf,
+  isLinkPlacement,
   placementsIn,
   type Id,
   type LibraryObject,
@@ -72,6 +74,15 @@ export function TreeMenu({
       ? targetObject
       : null;
 
+  // Both act on the one item that was clicked
+  const original = target !== null && !isLinkPlacement(library, target.id);
+  const canReplace = original && targetObject?.kind === "image";
+  const canMakeProject =
+    original &&
+    targetObject?.kind === "space" &&
+    !targetObject.project &&
+    appearancesOf(library, targetObject.id).length <= 1;
+
   function openViewport(space: Id) {
     const root = useDashboardStore.getState().project ?? ROOT_ID;
     const path = pathToSpace(root, space, (id) =>
@@ -109,6 +120,23 @@ export function TreeMenu({
           if (targetObject) setRenaming(targetObject.id);
         })}
       />
+      {canReplace && targetObject && (
+        <MenuItem
+          label="Replace image…"
+          onClick={run(
+            () =>
+              void useLibraryStore.getState().replaceImage(targetObject.id),
+          )}
+        />
+      )}
+      {canMakeProject && target && (
+        <MenuItem
+          label="Convert to project"
+          onClick={run(
+            () => void useLibraryStore.getState().convertToProject(target.id),
+          )}
+        />
+      )}
       <MenuSeparator />
       <MenuItem
         label="Copy"

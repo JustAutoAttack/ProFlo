@@ -21,6 +21,15 @@ pub fn create_image(
 }
 
 #[tauri::command]
+pub fn replace_image(
+    state: State<'_, SharedLibrary>,
+    object: Id,
+    asset_id: String,
+) -> Result<Applied, String> {
+    run(&state, |library| library.replace_image(object, &asset_id))
+}
+
+#[tauri::command]
 pub fn rename_object(
     state: State<'_, SharedLibrary>,
     object: Id,

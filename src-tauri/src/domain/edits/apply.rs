@@ -140,6 +140,16 @@ impl Edit {
                 from: *to,
                 to: *from,
             },
+            Edit::SetAsset { object, from, to } => Edit::SetAsset {
+                object: *object,
+                from: to.clone(),
+                to: from.clone(),
+            },
+            Edit::SetProject { object, from, to } => Edit::SetProject {
+                object: *object,
+                from: *to,
+                to: *from,
+            },
             Edit::AddTag { tag } => Edit::RemoveTag { tag: tag.clone() },
             Edit::RemoveTag { tag } => Edit::AddTag { tag: tag.clone() },
             Edit::SetTagName { tag, from, to } => Edit::SetTagName {
@@ -343,6 +353,31 @@ impl Edit {
                     .ok_or(EditError::Missing(*placement))?;
                 current.space = *to;
                 storage.put_placement(current)?;
+            }
+            Edit::SetAsset { object, to, .. } => {
+                let mut current = storage
+                    .object(*object)?
+                    .ok_or(EditError::Missing(*object))?;
+                if !matches!(current.kind, ObjectKind::Image { .. }) {
+                    return Err(EditError::Invalid("only an image has a picture".into()));
+                }
+                current.kind = ObjectKind::Image {
+                    asset_id: to.clone(),
+                };
+                storage.put_object(current)?;
+            }
+            Edit::SetProject { object, to, .. } => {
+                let mut current = storage
+                    .object(*object)?
+                    .ok_or(EditError::Missing(*object))?;
+                if !matches!(current.kind, ObjectKind::Space) {
+                    return Err(EditError::NotASpace(*object));
+                }
+                if *to && !storage.placements_of(*object)?.is_empty() {
+                    return Err(EditError::InUse(*object));
+                }
+                current.project = *to;
+                storage.put_object(current)?;
             }
             Edit::AddTag { tag } => {
                 if storage.tag(tag.id)?.is_some() {

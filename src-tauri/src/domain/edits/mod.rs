@@ -108,6 +108,17 @@ pub enum Edit {
         from: Option<String>,
         to: Option<String>,
     },
+    /// The picture an image object shows.
+    SetAsset {
+        object: Id,
+        from: String,
+        to: String,
+    },
+    SetProject {
+        object: Id,
+        from: bool,
+        to: bool,
+    },
     AddTag {
         tag: Tag,
     },

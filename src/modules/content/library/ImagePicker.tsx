@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { isDocumentName } from "@/domain/content/documents";
 import { addLibraryImages } from "@/ipc/assets";
 import { useAssetStore } from "@/stores/library/assets";
 import { pushEvent } from "@/stores/ui/feed";
@@ -29,10 +30,15 @@ function Picker({
 }) {
   const assets = useAssetStore((state) => state.assets);
   const [selected, setSelected] = useState(() =>
-    initial.filter((id) => assets[id]),
+    initial.filter(
+      (id) => assets[id] && !isDocumentName(assets[id].url),
+    ),
   );
   const finish = useImagePicker.getState().finish;
-  const list = Object.values(assets);
+  // Documents share the library with images, but are not pictures
+  const list = Object.values(assets).filter(
+    (asset) => !isDocumentName(asset.url),
+  );
 
   function toggle(id: string) {
     if (!multiple) return finish([id]);
@@ -48,7 +54,12 @@ function Picker({
       const result = await addLibraryImages();
       useAssetStore.getState().add(result.assets);
       for (const message of result.failed) pushEvent(message, "error");
-      const added = result.assets.map((asset) => asset.id);
+      const added = result.assets
+        .filter((asset) => !isDocumentName(asset.url))
+        .map((asset) => asset.id);
+      if (added.length < result.assets.length) {
+        pushEvent("Documents were added to your library, but aren’t images");
+      }
       if (added.length === 0) return;
       if (!multiple) return finish([added[0]]);
       setSelected((current) => [...new Set([...current, ...added])]);

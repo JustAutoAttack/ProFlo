@@ -9,13 +9,14 @@ import {
   pasteClipboard,
 } from "@/modules/editing/clipboard/clipboardActions";
 import { requestDelete } from "@/modules/safety/trash/deleteActions";
+import { useLibraryStore } from "@/stores/library/library";
 import { Heading } from "../Heading";
 import type { MenuContext } from "../menuModel";
 
 export function EditSection({ c }: { c: MenuContext }) {
   const { menu, store, camera, onRename } = c.props;
   const { model, canPaste, shortcut, run, withTarget } = c;
-  const { target, canRename, hasTarget, doomed } = model;
+  const { target, canRename, hasTarget, doomed, replaceable } = model;
   return (
     <>
       <Heading>Edit</Heading>
@@ -32,6 +33,14 @@ export function EditSection({ c }: { c: MenuContext }) {
               camera.y + target.home.y * camera.zoom,
             );
           }}
+        />
+      )}
+      {replaceable !== undefined && (
+        <MenuItem
+          label="Replace image…"
+          onClick={run(
+            () => void useLibraryStore.getState().replaceImage(replaceable),
+          )}
         />
       )}
       {hasTarget && (

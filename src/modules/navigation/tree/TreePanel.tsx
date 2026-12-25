@@ -1,12 +1,20 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Folder as Home } from "lucide-react";
-import { placementsIn, ROOT_ID, type Id } from "@/domain/library/library";
+import { ROOT_ID, type Id } from "@/domain/library/library";
 import { useDashboardStore } from "@/stores/workspace/dashboard";
 import { useLibraryStore } from "@/stores/library/library";
 import { useNavigationStore } from "@/stores/canvas/navigation";
 import { useSelectionStore } from "@/stores/canvas/selection";
 import { NO_ROWS, useTreeStore } from "@/modules/navigation/tree/tree";
-import { goHome, isInside, moveInto, newSpaceRect } from "./treeActions";
+import { layersIn, searchRows } from "./layers";
+import {
+  dropRows,
+  expandToSelection,
+  goHome,
+  isInside,
+  newSpaceRect,
+  type Drop,
+} from "./treeActions";
 import { TreeMenu } from "./TreeMenu";
 import { TreeNode } from "./TreeNode";
 import { useTreeLibrary } from "./useTreeLibrary";
@@ -29,6 +37,23 @@ export default function TreePanel({
   const [menu, setMenu] = useState<MenuState | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const justDragged = useRef(false);
+  const [dropLine, setDropLine] = useState<TreeControls["dropLine"]>(null);
+  const [query, setQuery] = useState("");
+  const tags = useLibraryStore((state) => state.tags);
+  const searching = query.trim() !== "";
+  const found = useMemo(
+    () => (searching ? searchRows(library, tags, query) : null),
+    [searching, library, tags, query],
+  );
+  const rows = layersIn(library, root).filter(
+    (placement) => !found || found.has(placement.id),
+  );
+
+  function clearSearch() {
+    setQuery("");
+    // Keep what was picked from the results in view
+    if (useSelectionStore.getState().selected.length > 0) expandToSelection();
+  }
 
   // Close the menu on any outside press or Escape
   const menuOpen = menu !== null;
@@ -50,6 +75,8 @@ export default function TreePanel({
 
   const ctl: TreeControls = {
     dropTarget,
+    dropLine,
+    found,
     renaming,
     consumeDrag: () => {
       const was = justDragged.current;
@@ -63,20 +90,40 @@ export default function TreePanel({
       const chosen = useSelectionStore.getState().selected.map(Number);
       const ids = chosen.includes(placementId) ? chosen : [placementId];
       let dragging = false;
-      let target: Id | null = null;
+      let target: Drop | null = null;
 
-      function targetAt(e: globalThis.PointerEvent): Id | null {
+      // The middle of a space's row drops into it; the edges drop beside the row
+      function targetAt(e: globalThis.PointerEvent): Drop | null {
         const element = document
           .elementFromPoint(e.clientX, e.clientY)
-          ?.closest<HTMLElement>("[data-drop-space]");
+          ?.closest<HTMLElement>("[data-drop-space], [data-placement]");
         if (!element) return null;
-        const space = Number(element.dataset.dropSpace);
         const current = useLibraryStore.getState().library;
-        const blocked = ids.some((id) => {
-          const placement = current.placements[id];
-          return placement && isInside(current, placement.object, space);
-        });
-        return blocked ? null : space;
+        const fits = (space: Id) =>
+          !ids.some((id) => {
+            const placement = current.placements[id];
+            return placement && isInside(current, placement.object, space);
+          });
+        const into =
+          element.dataset.dropSpace === undefined
+            ? null
+            : Number(element.dataset.dropSpace);
+        const beside = Number(element.dataset.placement);
+        const row = current.placements[beside];
+        if (!row) return into !== null && fits(into) ? { into } : null;
+
+        const box = element.getBoundingClientRect();
+        const at = (e.clientY - box.top) / box.height;
+        const edge = into === null ? 0.5 : 0.25;
+        // Under an open space's row is its first child, so that edge means "into"
+        const below = at >= 1 - edge && element.dataset.open === undefined;
+        const side = at < edge ? "above" : below ? "below" : null;
+        if (side === null) {
+          return into !== null && fits(into) ? { into } : null;
+        }
+        return !ids.includes(beside) && fits(row.space)
+          ? { beside, side }
+          : null;
       }
 
       function onMove(e: globalThis.PointerEvent) {
@@ -88,7 +135,8 @@ export default function TreePanel({
         }
         dragging = true;
         target = targetAt(e);
-        setDropTarget(target);
+        setDropTarget(target && "into" in target ? target.into : null);
+        setDropLine(target && "beside" in target ? target : null);
       }
 
       function onUp() {
@@ -98,8 +146,9 @@ export default function TreePanel({
         justDragged.current = true;
         window.setTimeout(() => (justDragged.current = false), 0);
         setDropTarget(null);
+        setDropLine(null);
         if (target !== null) {
-          moveInto(useLibraryStore.getState().library, target, ids);
+          dropRows(useLibraryStore.getState().library, target, ids);
         }
       }
 
@@ -168,6 +217,18 @@ export default function TreePanel({
       className="min-h-full"
       onContextMenu={(event) => ctl.openMenu(event, null)}
     >
+      <input
+        type="search"
+        value={query}
+        placeholder="Search layers"
+        aria-label="Search layers"
+        className="bg-background focus-visible:ring-ring mb-2 w-full rounded border px-2 py-1 text-sm outline-none focus-visible:ring-1"
+        onChange={(event) => setQuery(event.target.value)}
+        onKeyDown={(event) => {
+          event.stopPropagation();
+          if (event.key === "Escape") clearSearch();
+        }}
+      />
       <div
         data-drop-space={root}
         role="button"
@@ -188,7 +249,7 @@ export default function TreePanel({
         <Home className="text-muted-foreground size-3.5 shrink-0" />
         <span className="truncate">{homeTitle}</span>
       </div>
-      {placementsIn(library, root).map((placement) => (
+      {rows.map((placement) => (
         <TreeNode
           key={placement.id}
           library={library}
@@ -200,6 +261,12 @@ export default function TreePanel({
           ctl={ctl}
         />
       ))}
+
+      {found && rows.length === 0 && (
+        <p className="text-muted-foreground px-1 py-1 text-xs">
+          No layers match. Press Escape to clear the search.
+        </p>
+      )}
 
       {menu && (
         <TreeMenu

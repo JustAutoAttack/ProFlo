@@ -22,6 +22,7 @@ export function SpacesSection({ c }: { c: MenuContext }) {
     exportable,
     exportObject,
     linkedTarget,
+    projectable,
   } = model;
   return (
     <>
@@ -59,6 +60,18 @@ export function SpacesSection({ c }: { c: MenuContext }) {
               void useLibraryStore
                 .getState()
                 .moveToNewSpace(selected, "New space");
+            }
+          })}
+        />
+      )}
+      {projectable && (
+        <MenuItem
+          label="Convert to project"
+          onClick={run(() => {
+            if (target) {
+              void useLibraryStore
+                .getState()
+                .convertToProject(Number(target.id));
             }
           })}
         />

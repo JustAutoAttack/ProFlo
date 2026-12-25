@@ -14,7 +14,6 @@ import {
 import {
   appearancesOf,
   isLinkPlacement,
-  placementsIn,
   type Id,
   type LibraryState,
 } from "@/domain/library/library";
@@ -23,6 +22,7 @@ import { beginDragWatch, holds, useTreeDragStore } from "./dragFeedback";
 import { useFiltered } from "@/stores/library/filter";
 import { useSelectionStore, useSelectedIdSet } from "@/stores/canvas/selection";
 import { EMPTY_PATH, useCanvasStore } from "@/stores/canvas/canvas";
+import { layersIn } from "./layers";
 import { TreeRenameInput } from "./TreeRenameInput";
 import type { TreeControls } from "./types";
 
@@ -147,9 +147,13 @@ export function TreeNode({
   // Guards against loops once links exist
   const looped = path.includes(object.id);
   const hidden = object.kind === "space" && Boolean(object.hideInTree);
-  const children =
-    isSpace && !looped && !hidden ? placementsIn(library, object.id) : [];
-  const open = expanded.has(placementId);
+  const inside =
+    isSpace && !looped && !hidden ? layersIn(library, object.id) : [];
+  const children = ctl.found
+    ? inside.filter((child) => ctl.found?.has(child.id))
+    : inside;
+  const open = ctl.found ? true : expanded.has(placementId);
+  const line = ctl.dropLine?.beside === placementId ? ctl.dropLine.side : null;
   const over = isSpace && ctl.dropTarget === object.id;
   const dragging = drag?.placements.includes(placementId) ?? false;
   // A space accepts the drop unless it is one of the dragged items or inside one
@@ -163,6 +167,7 @@ export function TreeNode({
       <div
         data-drop-space={isSpace ? object.id : undefined}
         data-placement={placementId}
+        data-open={open && children.length > 0 ? true : undefined}
         className={`flex min-w-0 scroll-mt-12 cursor-default items-center gap-1 overflow-hidden rounded py-0.5 pr-1 text-sm select-none ${
           over && canDrop
             ? "bg-primary/20 ring-primary ring-2 ring-inset"
@@ -177,6 +182,12 @@ export function TreeNode({
           canDrop && !over
             ? " outline-primary/60 -outline-offset-1 outline outline-1 outline-dashed"
             : ""
+        }${
+          line === "above"
+            ? " shadow-[inset_0_2px_0_0_var(--primary)]"
+            : line === "below"
+              ? " shadow-[inset_0_-2px_0_0_var(--primary)]"
+              : ""
         }`}
         style={{ paddingLeft: depth * 12 + 4 }}
         onPointerDown={(event) => {

@@ -3,12 +3,14 @@ import {
   ROOT_ID,
   type Id,
   type LibraryState,
+  type PlacementMove,
 } from "@/domain/library/library";
 import { unionRect, type Rect } from "@/domain/canvas/space";
 import { useLibraryStore } from "@/stores/library/library";
 import { useNavigationStore } from "@/stores/canvas/navigation";
 import { useSelectionStore } from "@/stores/canvas/selection";
 import { useTreeStore } from "@/modules/navigation/tree/tree";
+import { layersIn } from "./layers";
 
 /** True if `candidate` is `ancestor` or sits anywhere inside it. */
 export function isInside(
@@ -30,12 +32,19 @@ export function isInside(
   return false;
 }
 
-/** Moves placements into a space, keeping their layout, to the right of what is already there. */
-export function moveInto(library: LibraryState, target: Id, ids: Id[]) {
+/**
+ * Where placements land when they move to another space: keeping their layout, to the
+ * right of what is already there. Those already in the space are left out.
+ */
+function movesInto(
+  library: LibraryState,
+  target: Id,
+  ids: Id[],
+): PlacementMove[] {
   const moving = ids
     .map((id) => library.placements[id])
     .filter((placement) => placement && placement.space !== target);
-  if (moving.length === 0) return;
+  if (moving.length === 0) return [];
 
   const box = unionRect(moving.map((placement) => placement.rect));
   const existing = placementsIn(library, target).filter(
@@ -55,17 +64,56 @@ export function moveInto(library: LibraryState, target: Id, ids: Id[]) {
         }
       : { x: 0, y: 0 };
 
-  void useLibraryStore.getState().moveItems(
-    moving.map((placement) => ({
-      placement: placement.id,
-      space: target,
-      rect: {
-        ...placement.rect,
-        x: origin.x + placement.rect.x - box.x,
-        y: origin.y + placement.rect.y - box.y,
-      },
-    })),
+  return moving.map((placement) => ({
+    placement: placement.id,
+    space: target,
+    rect: {
+      ...placement.rect,
+      x: origin.x + placement.rect.x - box.x,
+      y: origin.y + placement.rect.y - box.y,
+    },
+  }));
+}
+
+/** Where a dragged row would be dropped. */
+export type Drop =
+  | { into: Id }
+  | { beside: Id; side: "above" | "below" };
+
+/** Carries out a drop from the tree. Rows higher in the tree are drawn on top. */
+export function dropRows(library: LibraryState, drop: Drop, ids: Id[]) {
+  const row = "beside" in drop ? library.placements[drop.beside] : undefined;
+  const space = "into" in drop ? drop.into : row?.space;
+  if (space === undefined) return;
+  const level = layersIn(library, space).filter(
+    (placement) => !ids.includes(placement.id),
   );
+  const entering = movesInto(library, space, ids);
+
+  let moves: PlacementMove[];
+  let above: Id | null;
+  if ("into" in drop) {
+    // Arriving items go on top
+    moves = entering;
+    above = level[0]?.id ?? null;
+  } else {
+    if (ids.includes(drop.beside)) return;
+    moves = ids.flatMap((id) => {
+      const placement = library.placements[id];
+      if (!placement) return [];
+      return (
+        entering.find((move) => move.placement === id) ?? {
+          placement: id,
+          space,
+          rect: placement.rect,
+        }
+      );
+    });
+    const at = level.findIndex((placement) => placement.id === drop.beside);
+    above = drop.side === "above" ? drop.beside : (level[at + 1]?.id ?? null);
+  }
+  if (moves.length === 0) return;
+  void useLibraryStore.getState().reorderItems(moves, above);
 }
 
 /** A free spot to the right of what a space already holds. */
