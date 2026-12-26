@@ -3,7 +3,7 @@ import { SHAPE_LABEL, SHAPE_TYPES } from "@/domain/canvas/shapes";
 import { rotatedOverlap } from "@/engine/geometry/items";
 import { useDefaultColors } from "@/engine/scene/defaultColors";
 import type { Area } from "@/stores/canvas/area";
-import { createShape } from "../../area/areaActions";
+import { createShape } from "@/engine/viewport/tools/shapeTool";
 import { copyAsImage } from "../../area/copyAsImage";
 import { Flyout } from "../Flyout";
 import { Heading } from "../Heading";

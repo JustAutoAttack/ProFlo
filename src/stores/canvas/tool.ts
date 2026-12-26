@@ -1,7 +1,17 @@
 import { create } from "zustand";
 import { loadJson, saveJson } from "@/lib/persisted";
 
-export type Tool = "select" | "pan" | "brush" | "text" | "eraser" | "comment";
+export type Tool =
+  | "select"
+  | "pan"
+  | "brush"
+  | "text"
+  | "eraser"
+  | "comment"
+  | "rectangle"
+  | "ellipse"
+  | "line"
+  | "arrow";
 
 const KEY = "ui.tool";
 const REMEMBERED: Tool[] = ["select", "pan", "brush", "text"];

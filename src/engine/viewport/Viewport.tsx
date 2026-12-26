@@ -1,4 +1,5 @@
 import { AreaOutline } from "./ui/AreaOutline";
+import { ShapeDraft } from "./ui/ShapeDraft";
 import { useEffect, useMemo, useRef } from "react";
 import { unlockKeyName } from "@/domain/settings/settings";
 import type { SpaceStore } from "@/domain/canvas/space";
@@ -271,6 +272,8 @@ export default function Viewport({
             style={{
               transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})`,
               filter: gliding && blur ? "blur(1.5px)" : undefined,
+              // Its own layer only while dragging, so zooming stays sharp
+              willChange: grabbing ? "transform" : undefined,
             }}
           >
             <ImageNamesContext.Provider value={showNames}>
@@ -331,6 +334,8 @@ export default function Viewport({
                 flat={flat}
               />
             )}
+
+            <ShapeDraft canvasId={canvasId} />
 
             {live && (
               <LiveStroke

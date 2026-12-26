@@ -12,6 +12,7 @@ import { QUICK_SLOTS, useQuickSlots } from "@/stores/ui/quickSlots";
 import { runQuickSlot } from "@/modules/personalization/quick-actions/runQuickSlot";
 import { arrangeSelection } from "@/modules/organization/auto-layout/arrangeSelection";
 import { useLibraryStore } from "@/stores/library/library";
+import { getCanvasHandle } from "@/stores/canvas/canvasHandles";
 import { usePlainColorsStore } from "@/stores/settings/plainColors";
 import { useNavigationStore } from "@/stores/canvas/navigation";
 import { useFilterStore } from "@/stores/library/filter";
@@ -55,14 +56,22 @@ export default function Hotkeys() {
   const forward = useRef<Id[]>([]);
 
   useEffect(() => {
-    const setTool = (tool: Tool) =>
-      setCanvasTool(useCanvasStore.getState().active, tool);
+    // With a box dragged out, text and shape keys make the object at that size
+    const setTool = (tool: Tool) => {
+      const { active } = useCanvasStore.getState();
+      if (getCanvasHandle(active)?.fillArea(tool)) return;
+      setCanvasTool(active, tool);
+    };
 
     const actions: Partial<Record<ShortcutId, () => void>> = {
       "tool.select": () => setTool("select"),
       "tool.pan": () => setTool("pan"),
       "tool.brush": () => setTool("brush"),
       "tool.text": () => setTool("text"),
+      "tool.rectangle": () => setTool("rectangle"),
+      "tool.ellipse": () => setTool("ellipse"),
+      "tool.line": () => setTool("line"),
+      "tool.arrow": () => setTool("arrow"),
       "tool.comment": () => setTool("comment"),
       "tool.eraser": () => setTool("eraser"),
       "view.plainColors": () => usePlainColorsStore.getState().toggle(),

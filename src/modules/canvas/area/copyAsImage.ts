@@ -156,9 +156,11 @@ function drawItem(
     }
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.strokeStyle = colors.stroke(data.color);
-    ctx.lineWidth = shapeStroke(data, width, height);
-    ctx.stroke(path);
+    if (data.color) {
+      ctx.strokeStyle = colors.stroke(data.color);
+      ctx.lineWidth = shapeStroke(data);
+      ctx.stroke(path);
+    }
     return;
   }
 

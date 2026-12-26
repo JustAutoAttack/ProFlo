@@ -1,5 +1,9 @@
 import {
+  ArrowUpRight,
+  Circle,
+  Minus,
   Pencil,
+  Square,
   Eraser,
   Hand,
   MessageCircle,
@@ -46,6 +50,30 @@ const TOOLS: { id: Tool; label: string; key: string; icon: React.ReactNode }[] =
       icon: <Pencil className="size-4" />,
     },
     { id: "text", label: "Text", key: "T", icon: <Type className="size-4" /> },
+    {
+      id: "rectangle",
+      label: "Rectangle",
+      key: "R",
+      icon: <Square className="size-4" />,
+    },
+    {
+      id: "ellipse",
+      label: "Ellipse",
+      key: "O",
+      icon: <Circle className="size-4" />,
+    },
+    {
+      id: "line",
+      label: "Line",
+      key: "L",
+      icon: <Minus className="size-4" />,
+    },
+    {
+      id: "arrow",
+      label: "Arrow",
+      key: "Shift+L",
+      icon: <ArrowUpRight className="size-4" />,
+    },
     {
       id: "comment",
       label: "Comment",

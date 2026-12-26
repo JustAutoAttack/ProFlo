@@ -20,6 +20,7 @@ import TextObject from "./text/TextObject";
 import { useTextDraftStore } from "@/stores/canvas/textDraft";
 import { titleColor } from "@/engine/scene/spaceStyle";
 import { registerDraggedElement } from "./draggedElements";
+import { unfoldAmount } from "@/engine/camera/unfold";
 
 const FLAGGED_OPACITY = 0.15;
 
@@ -44,10 +45,16 @@ function sameOnScreen(prev: ItemViewProps, next: ItemViewProps): boolean {
   const a = prev.ctx.view;
   const b = next.ctx.view;
   if (a === b) return true;
-  if (next.item.kind === "space" || a.zoom !== b.zoom) return false;
+  if (a.zoom !== b.zoom) return false;
+  const screen = toScreen(next.rect, b);
+  const wasOff = isOffScreen(toScreen(prev.rect, a), prev.ctx.viewport);
+  const isOff = isOffScreen(screen, next.ctx.viewport);
+  if (wasOff !== isOff) return false;
+  // A space still showing its preview does not change as it slides. An unfolding one does.
   return (
-    isOffScreen(toScreen(prev.rect, a), prev.ctx.viewport) ===
-    isOffScreen(toScreen(next.rect, b), next.ctx.viewport)
+    isOff ||
+    next.item.kind !== "space" ||
+    unfoldAmount(screen.width, screen.height, next.ctx.viewport) === 0
   );
 }
 

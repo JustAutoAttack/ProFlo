@@ -35,6 +35,7 @@ import { commentHits } from "@/engine/viewport/pointer/commentHits";
 import { withGroups } from "@/engine/scene/itemQueries";
 import { selectableIds } from "@/stores/library/filter";
 import { useAreaStore } from "@/stores/canvas/area";
+import { moveShape, useShapeDraft } from "@/engine/viewport/tools/shapeTool";
 import {
   applyDraggedRects,
   rotationsOf,
@@ -61,6 +62,7 @@ type PendingDrag = {
   shiftKey: boolean;
 };
 
+let panFrame = 0;
 let marqueeFrame = 0;
 let pendingMarquee: PendingMarquee | null = null;
 
@@ -328,6 +330,13 @@ export function onPointerMove(
   cursor.space = validPath(store, current.path).slice(-1)[0];
   cursor.world = screenToWorld(current.camera, screen);
 
+  const { draft } = useShapeDraft.getState();
+
+  if (draft?.canvasId === c.canvasId) {
+    moveShape(draft, cursor.world, event.shiftKey, event.altKey);
+    return;
+  }
+
   const stroke = brushRef.current;
 
   if (stroke) {
@@ -438,8 +447,13 @@ export function onPointerMove(
     y: event.clientY,
   };
 
-  commit({
+  // Mice report faster than the screen draws: move now, render once per frame
+  navRef.current = {
     ...current,
     camera: pan(current.camera, move.x, move.y),
+  };
+  panFrame ||= requestAnimationFrame(() => {
+    panFrame = 0;
+    commit(navRef.current);
   });
 }

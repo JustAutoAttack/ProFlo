@@ -34,8 +34,8 @@ function ShapeObject({
       <path
         d={shapePath(data, rect.width, rect.height)}
         fill={data.fill ?? "none"}
-        stroke={colors.stroke(data.color)}
-        strokeWidth={shapeStroke(data, rect.width, rect.height)}
+        stroke={data.color ? colors.stroke(data.color) : "none"}
+        strokeWidth={shapeStroke(data)}
         strokeLinecap="round"
         strokeLinejoin="round"
       />

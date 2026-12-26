@@ -10,6 +10,7 @@ import {
   flushPendingDragUpdate,
 } from "@/engine/viewport/pointer/onPointerMove";
 import { dropOnCanvas } from "./dropOnCanvas";
+import { endShape } from "@/engine/viewport/tools/shapeTool";
 import { hideDropGhost } from "./dropGhost";
 import {
   restoreDraggedRects,
@@ -66,6 +67,8 @@ export function endPointer(c: ViewportController) {
   }
 
   setGrabbing(false);
+
+  if (endShape(c)) return;
 
   const stroke = brushRef.current;
 

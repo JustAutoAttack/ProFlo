@@ -23,6 +23,7 @@ import { executeMouseShortcut } from "@/engine/viewport/tools/mouseShortcuts";
 import { withGroups } from "@/engine/scene/itemQueries";
 import { selectableIds } from "@/stores/library/filter";
 import { useAreaStore } from "@/stores/canvas/area";
+import { isShapeType, startShape } from "@/engine/viewport/tools/shapeTool";
 
 /** Press: runs mouse shortcuts, starts panning, strokes, erasing, rotate, resize, move or a marquee. */
 export function onPointerDown(
@@ -95,6 +96,11 @@ export function onPointerDown(
   }
 
   useCommentStore.getState().close();
+
+  if (isShapeType(activeTool)) {
+    startShape(c, activeTool, world);
+    return;
+  }
 
   if (activeTool === "comment") {
     // Keeps the browser from taking focus away from the new comment's box

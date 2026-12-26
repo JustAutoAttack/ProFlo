@@ -13,6 +13,12 @@ import { setOpenViewportHandler } from "../viewports/openViewport";
 import { applyCollapse, toggleCollapse } from "./collapse/applyCollapse";
 import { useCollapseStore } from "./collapse/collapseStore";
 import { setDockGetter } from "./dockAccess";
+import {
+  connectWindows,
+  openTearOff,
+  takeTearOff,
+  type TearOff,
+} from "./crossWindow";
 import { buildDefaultLayout, resetToDefaultLayout } from "./defaultLayout";
 import { useDockMaximize } from "./useDockMaximize";
 
@@ -28,11 +34,21 @@ export function useAppDock() {
   // The saved layout comes from the database, so the dock mounts once it has arrived
   const savedLayout = useRef<unknown>(null);
   const [layoutReady, setLayoutReady] = useState(false);
+  const tornOff = useRef<TearOff | null>(null);
+  const disconnect = useRef<(() => void) | null>(null);
+
+  useEffect(() => () => disconnect.current?.(), []);
 
   useEffect(() => {
-    void Promise.all([loadLayout(), useCollapseStore.getState().load()]).then(
-      ([layout]) => {
+    void Promise.all([
+      loadLayout(),
+      useCollapseStore.getState().load(),
+      takeTearOff(),
+    ]).then(
+      ([layout, , seed]) => {
         savedLayout.current = layout;
+        // StrictMode runs this twice, and only the first read finds the seed
+        tornOff.current ??= seed;
         setLayoutReady(true);
       },
     );
@@ -86,9 +102,15 @@ export function useAppDock() {
       }
     }
     if (!restored) {
-      openPanel(dock, "canvas");
-      buildDefaultLayout(dock);
+      if (tornOff.current) {
+        openTearOff(dock, tornOff.current);
+      } else {
+        openPanel(dock, "canvas");
+        buildDefaultLayout(dock);
+      }
     }
+    disconnect.current?.();
+    disconnect.current = connectWindows(dock);
 
     applyCollapse(dock);
     // Adding a panel to a collapsed dock opens it

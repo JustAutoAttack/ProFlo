@@ -6,6 +6,8 @@ export type CanvasHandle = {
     client: { x: number; y: number } | null,
   ) => void;
   setZoomPercent: (percent: number) => void;
+  /** Makes a text or shape in the dragged-out box. False if there is none to fill. */
+  fillArea: (tool: string) => boolean;
   /** What something dropped at this client position would land in. */
   dropTarget: (client: { x: number; y: number }) => {
     space: string;

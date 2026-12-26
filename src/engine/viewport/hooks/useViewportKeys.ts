@@ -128,12 +128,19 @@ export function useViewportKeys(c: ViewportController) {
         event.preventDefault();
         const { camera } = navRef.current;
         const viewport = sizeRef.current;
-        createSpaceAt(
-          screenToWorld(camera, {
-            x: viewport.width / 2,
-            y: viewport.height / 2,
-          }),
-        );
+        const { area, clear } = useAreaStore.getState();
+        if (area?.canvasId === canvasId) {
+          const { x, y, width, height } = area.rect;
+          clear();
+          createSpaceAt({ x: x + width / 2, y: y + height / 2 }, area.rect);
+        } else {
+          createSpaceAt(
+            screenToWorld(camera, {
+              x: viewport.width / 2,
+              y: viewport.height / 2,
+            }),
+          );
+        }
       }
 
       if (matches(event, "organize.rename")) {

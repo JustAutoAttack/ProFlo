@@ -4,6 +4,11 @@ import { screenToWorld } from "@/engine/camera/camera";
 import { validPath } from "@/engine/camera/nav";
 import { uprightAngle } from "@/engine/camera/turn";
 import { turnOf } from "@/stores/canvas/viewTurn";
+import { useAreaStore } from "@/stores/canvas/area";
+import {
+  createShapeInArea,
+  isShapeType,
+} from "@/engine/viewport/tools/shapeTool";
 import {
   registerCanvasHandle,
   type CanvasHandle,
@@ -28,6 +33,25 @@ export function useCanvasHandle(c: ViewportController) {
         else void actions.createSpaceAt(world);
       },
       setZoomPercent: zoom.setZoomPercent,
+      fillArea: (tool) => {
+        if (tool !== "text" && !isShapeType(tool)) return false;
+        const { area, clear } = useAreaStore.getState();
+        const { camera, path } = navRef.current;
+        const space = validPath(c.store, path).slice(-1)[0];
+        if (area?.canvasId !== canvasId || area.space !== space) return false;
+        const { rect, degrees } = area;
+        if (Math.max(rect.width, rect.height) * camera.zoom < 4) return false;
+        clear();
+        if (isShapeType(tool)) {
+          createShapeInArea(canvasId, space, tool, rect, degrees, camera.zoom);
+        } else {
+          void actions.createText(
+            { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 },
+            rect,
+          );
+        }
+        return true;
+      },
       dropTarget: (client) => {
         const box = ref.current?.getBoundingClientRect();
         if (!box) return null;
@@ -54,6 +78,7 @@ export function useCanvasHandle(c: ViewportController) {
         createAt: (kind, client) => handleRef.current?.createAt(kind, client),
         setZoomPercent: (percent) => handleRef.current?.setZoomPercent(percent),
         dropTarget: (client) => handleRef.current?.dropTarget(client) ?? null,
+        fillArea: (tool) => handleRef.current?.fillArea(tool) ?? false,
       }),
     [canvasId],
   );

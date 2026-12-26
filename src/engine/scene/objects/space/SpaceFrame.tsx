@@ -13,6 +13,7 @@ import { useSettingsStore } from "@/stores/settings/settings";
 import { CoverImage } from "./CoverImage";
 import { ImageNamesContext } from "@/engine/scene/objects/image/imageNamesContext";
 import { Mosaic } from "./Mosaic";
+import { SpacePreview } from "./SpacePreview";
 import {
   isOffScreen,
   toScreen,
@@ -184,8 +185,16 @@ export function SpaceFrame({ item, rect, ctx, level }: FrameProps) {
           </div>
         )}
       </div>
-      {/* A cover hides the contents until you get close enough for them to unfold */}
-      {detailed && (!pictured || u > 0) && (
+      {/* From a distance the contents are one drawn picture, not live objects */}
+      {detailed && !pictured && u === 0 && (
+        <SpacePreview
+          space={space}
+          store={store}
+          rect={rect}
+          screenWidth={s.width}
+        />
+      )}
+      {detailed && u > 0 && (
         // Clipped to the frame. The inner div undoes the offset, so the children
         // stay in the same coordinates as the frame itself.
         <div

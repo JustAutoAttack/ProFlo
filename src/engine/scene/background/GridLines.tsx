@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import type { Rect } from "@/domain/canvas/space";
 import type { Camera } from "@/engine/camera/camera";
 import type { Area } from "@/engine/scene/renderContext";
@@ -77,20 +78,36 @@ type ScreenGridProps = {
 /** The grid of the space you are in, drawn in screen pixels. */
 export function ScreenGrid({ steps, camera, size, color }: ScreenGridProps) {
   const { x = 0, y = 0, width, height } = size;
-  const span: Span = { x0: x, y0: y, x1: x + width, y1: y + height };
-  const even = gridPath(span, camera.x, camera.y, steps.cell, 0, true);
-  const odd =
-    steps.oddAlpha > 0.01
-      ? gridPath(span, camera.x, camera.y, steps.cell, 1, true)
-      : "";
+  // The lines repeat every two cells, so panning only slides them: the paths are built
+  // again only when the zoom or the size changes
+  const period = steps.cell * 2;
+  const drawOdd = steps.oddAlpha > 0.01;
+  const [even, odd] = useMemo(() => {
+    const span: Span = {
+      x0: x - period,
+      y0: y - period,
+      x1: x + width,
+      y1: y + height,
+    };
+    return [
+      gridPath(span, 0, 0, steps.cell, 0, true),
+      drawOdd ? gridPath(span, 0, 0, steps.cell, 1, true) : "",
+    ];
+  }, [x, y, width, height, period, steps.cell, drawOdd]);
+  const slideX = Math.round(((camera.x % period) + period) % period);
+  const slideY = Math.round(((camera.y % period) + period) % period);
   return (
     <svg
       aria-hidden
       className="pointer-events-none absolute"
-      style={{ left: x, top: y }}
-      width={width}
-      height={height}
-      viewBox={`${x} ${y} ${width} ${height}`}
+      style={{
+        left: x - period,
+        top: y - period,
+        transform: `translate3d(${slideX}px, ${slideY}px, 0)`,
+      }}
+      width={width + period}
+      height={height + period}
+      viewBox={`${x - period} ${y - period} ${width + period} ${height + period}`}
     >
       <path
         d={even}

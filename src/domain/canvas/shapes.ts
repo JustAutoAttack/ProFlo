@@ -7,9 +7,11 @@ export type ShapeData = {
   /** The box the shape was made with. Resizing is measured against it. */
   width: number;
   height: number;
-  /** The outline. */
-  color: string;
+  /** The outline. Null means no outline. */
+  color: string | null;
   size: number;
+  /** Corner radius, rectangles only. */
+  radius: number;
   /** Rectangles and ellipses only. Null means not filled. */
   fill: string | null;
 };
@@ -41,7 +43,8 @@ export function parseShape(raw: string | null | undefined): ShapeData {
     type: SHAPE_TYPES.find((type) => type === d.type) ?? "rectangle",
     width: positive(d.width),
     height: positive(d.height),
-    color: color(d.color) ?? "#111827",
+    color: d.color === null ? null : (color(d.color) ?? "#111827"),
+    radius: typeof d.radius === "number" && d.radius > 0 ? d.radius : 0,
     size: positive(d.size),
     fill: color(d.fill),
   };
@@ -55,7 +58,17 @@ export function shapeData(
   color: string,
   size: number,
 ): string {
-  const data: ShapeData = { type, width, height, color, size, fill: null };
+  // As in Figma: boxes start filled with no outline, lines start as an outline only
+  const closed = type === "rectangle" || type === "ellipse";
+  const data: ShapeData = {
+    type,
+    width,
+    height,
+    color: closed ? null : color,
+    size,
+    fill: closed ? "#d9d9d9" : null,
+    radius: 0,
+  };
   return JSON.stringify(data);
 }
 
@@ -69,7 +82,8 @@ function ends(data: ShapeData, width: number, height: number) {
   const flat = data.width >= data.height;
   const start: Pair = flat ? [0, height / 2] : [width / 2, 0];
   const end: Pair = flat ? [width, height / 2] : [width / 2, height];
-  const head = (flat ? width : height) * 0.2;
+  // Follows the thickness, not the length, so a long arrow keeps a normal head
+  const head = Math.min(data.size * 5, (flat ? width : height) / 2);
   const left: Pair = flat
     ? [end[0] - head, end[1] - head * 0.6]
     : [end[0] - head * 0.6, end[1] - head];
@@ -85,7 +99,12 @@ export function shapePath(
   width: number,
   height: number,
 ): string {
-  if (data.type === "rectangle") return `M0 0 H${width} V${height} H0 Z`;
+  if (data.type === "rectangle") {
+    const r = Math.min(data.radius, width / 2, height / 2);
+    if (!r) return `M0 0 H${width} V${height} H0 Z`;
+    const arc = (x: number, y: number) => `A${r} ${r} 0 0 1 ${x} ${y}`;
+    return `M${r} 0 H${width - r} ${arc(width, r)} V${height - r} ${arc(width - r, height)} H${r} ${arc(0, height - r)} V${r} ${arc(r, 0)} Z`;
+  }
   if (data.type === "ellipse") {
     const rx = width / 2;
     const ry = height / 2;
@@ -97,13 +116,9 @@ export function shapePath(
   return `${shaft} M${left.join(" ")} L${end.join(" ")} L${right.join(" ")}`;
 }
 
-/** The outline's thickness in a box of this size. */
-export function shapeStroke(
-  data: ShapeData,
-  width: number,
-  height: number,
-): number {
-  return data.size * Math.sqrt((width / data.width) * (height / data.height));
+/** The outline's thickness. It stays the same when the shape is resized. */
+export function shapeStroke(data: ShapeData): number {
+  return data.color === null ? 0 : data.size;
 }
 
 /**
@@ -118,7 +133,7 @@ export function shapeContains(
   y: number,
   reach: number,
 ): boolean {
-  const near = reach + shapeStroke(data, width, height) / 2;
+  const near = reach + shapeStroke(data) / 2;
 
   if (data.type === "rectangle") {
     const outside =

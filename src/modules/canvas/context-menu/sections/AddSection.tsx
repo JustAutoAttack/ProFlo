@@ -1,6 +1,6 @@
 import { MenuItem } from "@/components/MenuItem";
 import { SHAPE_LABEL, SHAPE_TYPES } from "@/domain/canvas/shapes";
-import { createShape } from "../../area/areaActions";
+import { createShape } from "@/engine/viewport/tools/shapeTool";
 import { Flyout } from "../Flyout";
 import { Heading } from "../Heading";
 import type { MenuContext } from "../menuModel";

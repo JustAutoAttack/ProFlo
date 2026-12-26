@@ -24,8 +24,8 @@ export function ShapeFields({
         <ColorField
           label="Outline color"
           value={data.color}
-          fallback={data.color}
-          onCommit={(color) => color && apply({ color })}
+          fallback="#111827"
+          onCommit={(color) => apply({ color })}
         />
         {fills && (
           <ColorField
@@ -34,6 +34,22 @@ export function ShapeFields({
             fallback="#ffffff"
             onCommit={(fill) => apply({ fill })}
           />
+        )}
+        {data.type === "rectangle" && (
+          <div className="mb-3">
+            <Label>Corner radius</Label>
+            <input
+              key={data.radius}
+              type="number"
+              min={0}
+              defaultValue={Math.round(data.radius * 100) / 100}
+              className="bg-background w-24 rounded-md border px-2 py-1 text-sm"
+              onBlur={(event) => {
+                const radius = Math.max(0, Number(event.target.value) || 0);
+                if (radius !== data.radius) apply({ radius });
+              }}
+            />
+          </div>
         )}
         <div className="mb-3">
           <Label>Thickness</Label>

@@ -3,13 +3,11 @@ import { deriveSpaceStore } from "@/domain/canvas/deriveSpaceStore";
 import { useAssetStore } from "@/stores/library/assets";
 import { useDashboardStore } from "@/stores/workspace/dashboard";
 import { useLibraryStore } from "@/stores/library/library";
+import { bootLibrary } from "@/stores/library/boot";
 import { useSessionStore } from "@/stores/canvas/session";
 import { useCanvasStore } from "@/stores/canvas/canvas";
 import Viewport from "@/engine/viewport/Viewport";
 import type { ViewportSlots } from "@/engine/viewport/slots";
-
-// The library is loaded once, however many canvases there are
-let booting: Promise<void> | null = null;
 
 // Temporary timing log, to go with the one in libraryRunner. Outside the component,
 // because reading the clock during render is not allowed there.
@@ -36,11 +34,7 @@ export default function Canvas({
 
   useEffect(() => {
     void useSessionStore.getState().load();
-    // Assets first, so images can be drawn as soon as the library arrives
-    booting ??= (async () => {
-      await useAssetStore.getState().load();
-      await useLibraryStore.getState().load();
-    })();
+    bootLibrary();
   }, []);
 
   useEffect(() => {
