@@ -1,3 +1,4 @@
+import type { Rect } from "@/domain/canvas/space";
 import { compareIds } from "@/domain/library/library";
 import type { Id } from "@/domain/library/library";
 import { useCallback } from "react";
@@ -26,19 +27,23 @@ export function useViewportActions(base: ViewportBase) {
   } = base;
 
   const createSpaceAt = useCallback(
-    (center: Point) => {
+    (center: Point, box?: Rect) => {
       const { path, camera } = navRef.current;
       const parent = currentSpace(store, validPath(store, path));
       const width = (sizeRef.current.width / camera.zoom) * 0.08;
       const height = width * 0.7;
       void useLibraryStore
         .getState()
-        .createSpace(parent.id, "New space", {
-          x: center.x - width / 2,
-          y: center.y - height / 2,
-          width,
-          height,
-        })
+        .createSpace(
+          parent.id,
+          "New space",
+          box ?? {
+            x: center.x - width / 2,
+            y: center.y - height / 2,
+            width,
+            height,
+          },
+        )
         .then(() => {
           // The new space is the last one added to its parent
           const added = Object.values(
@@ -117,7 +122,7 @@ export function useViewportActions(base: ViewportBase) {
     setEditing({ id, fresh });
   }
 
-  async function createText(at: Point) {
+  async function createText(at: Point, box?: Rect) {
     const zoom = navRef.current.camera.zoom;
     const size = 20 / zoom;
     const parent = validPath(store, navRef.current.path).slice(-1)[0];
@@ -128,7 +133,7 @@ export function useViewportActions(base: ViewportBase) {
         "text",
         "Text",
         JSON.stringify({ ...DEFAULT_TEXT, size }),
-        { x: at.x, y: at.y, width: size * 10, height: size * 1.9 },
+        box ?? { x: at.x, y: at.y, width: size * 10, height: size * 1.9 },
       );
     if (placement !== null) {
       await settleNew(canvasId, [placement], at);

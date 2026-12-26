@@ -5,6 +5,8 @@ import { useFiltered } from "@/stores/library/filter";
 import { useErasingStore } from "@/engine/scene/erasing";
 import { useLibraryStore } from "@/stores/library/library";
 import DrawingObject from "./drawing/DrawingObject";
+import ShapeObject from "./shape/ShapeObject";
+import { parseShape } from "@/domain/canvas/shapes";
 import ImageObject from "./image/ImageObject";
 import { ObjectName } from "./ObjectName";
 import { EditingContext } from "./text/editingContext";
@@ -129,6 +131,13 @@ const SpaceItemView = memo(function SpaceItemView({
     [drawingRaw, itemDrawing],
   );
 
+  const shapeRaw = item.kind === "shape" ? raw : undefined;
+  const itemShape = item.kind === "shape" && !shapeRaw ? item.shape : null;
+  const shape = useMemo(
+    () => (shapeRaw ? parseShape(shapeRaw) : itemShape),
+    [shapeRaw, itemShape],
+  );
+
   // While typing: blank under this canvas's editor, and the new words everywhere else,
   // including the same item shown on another canvas
   const editedHere = useContext(EditingContext) === item.id;
@@ -176,6 +185,26 @@ const SpaceItemView = memo(function SpaceItemView({
             data={typed === undefined ? textData : { ...textData, text: typed }}
             rotation={item.rotation}
             zoom={ctx.view.zoom}
+          />
+          {level === 0 && object && (
+            <ObjectName
+              rect={localRect}
+              name={object.title}
+              zoom={ctx.view.zoom}
+              color={titleColor(space)}
+            />
+          )}
+        </>
+      );
+    }
+
+    if (item.kind === "shape" && shape) {
+      return (
+        <>
+          <ShapeObject
+            rect={localRect}
+            data={shape}
+            rotation={item.rotation}
           />
           {level === 0 && object && (
             <ObjectName

@@ -1,5 +1,6 @@
 import type { Id } from "@/domain/library/library";
 import type { DrawingData, TextData } from "./annotations";
+import type { ShapeData } from "./shapes";
 
 export type Rect = { x: number; y: number; width: number; height: number };
 
@@ -74,7 +75,18 @@ export type DrawingItem = {
   thumb: Rect;
   group?: Id | null;
 };
-export type SpaceItem = ImageItem | ChildSpaceItem | TextItem | DrawingItem;
+export type ShapeItem = {
+  kind: "shape";
+  id: string;
+  objectId: Id;
+  shape: ShapeData;
+  rotation?: number;
+  home: Rect;
+  thumb: Rect;
+  group?: Id | null;
+};
+export type SpaceItem =
+  ImageItem | ChildSpaceItem | TextItem | DrawingItem | ShapeItem;
 
 export type Space = {
   id: string;

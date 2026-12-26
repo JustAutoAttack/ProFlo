@@ -33,6 +33,8 @@ import {
 } from "@/engine/geometry/constants";
 import { commentHits } from "@/engine/viewport/pointer/commentHits";
 import { withGroups } from "@/engine/scene/itemQueries";
+import { selectableIds } from "@/stores/library/filter";
+import { useAreaStore } from "@/stores/canvas/area";
 import {
   applyDraggedRects,
   rotationsOf,
@@ -47,6 +49,8 @@ type PendingMarquee = {
   /** The marquee in world units, turned by `degrees` about its middle. */
   worldBox: Rect;
   degrees: number;
+  canvasId: string;
+  space: string;
   select: (ids: string[]) => void;
   setMarquee: (rect: Rect | null) => void;
 };
@@ -74,6 +78,13 @@ export function flushMarqueeSelection() {
   if (!pending) return;
 
   pending.setMarquee(pending.box);
+  // The box stays behind after release, for making things its size
+  useAreaStore.getState().set({
+    canvasId: pending.canvasId,
+    space: pending.space,
+    rect: pending.worldBox,
+    degrees: pending.degrees,
+  });
 
   const hits: string[] = [];
 
@@ -94,11 +105,12 @@ export function flushMarqueeSelection() {
   const drawn = new Set(pending.items.map((item) => item.id));
   const comments = [
     ...pending.base.filter((id) => !drawn.has(id)),
-    ...pending.pins,
+    ...selectableIds(pending.pins),
   ];
   pending.select([
     ...new Set([
-      ...withGroups(pending.items, [...pending.base, ...hits]),
+      ...withGroups(pending.items, pending.base),
+      ...selectableIds(withGroups(pending.items, hits)),
       ...comments,
     ]),
   ]);
@@ -404,6 +416,8 @@ export function onPointerMove(
       pins: commentHits(cursor.space, box, current.camera, turn, bounds),
       worldBox,
       degrees,
+      canvasId: c.canvasId,
+      space: validPath(store, current.path).slice(-1)[0],
       select,
       setMarquee,
     });

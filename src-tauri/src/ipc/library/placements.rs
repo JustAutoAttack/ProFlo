@@ -132,3 +132,11 @@ pub fn stack_placements(
 ) -> Result<Applied, String> {
     run(&state, |library| library.pile_up(&changes))
 }
+
+#[tauri::command]
+pub fn make_original(
+    state: State<'_, SharedLibrary>,
+    placements: Vec<Id>,
+) -> Result<Applied, String> {
+    run(&state, |library| library.make_original(&placements))
+}

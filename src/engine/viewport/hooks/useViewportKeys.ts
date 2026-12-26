@@ -1,3 +1,4 @@
+import { useAreaStore } from "@/stores/canvas/area";
 import { useEffect } from "react";
 import { screenToWorld } from "@/engine/camera/camera";
 import {
@@ -117,6 +118,7 @@ export function useViewportKeys(c: ViewportController) {
       if (matches(event, "view.resetTurn")) reset();
       if (event.key === "Escape") {
         if (menu) setMenu(null);
+        else if (useAreaStore.getState().area) useAreaStore.getState().clear();
         else if (getCanvasTool(canvasId) !== "select") {
           setCanvasTool(canvasId, "select");
         } else exitSpace();

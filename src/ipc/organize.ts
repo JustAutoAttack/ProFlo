@@ -6,6 +6,11 @@ export function copyPlacements(copies: PlacementMove[]): Promise<Applied> {
   return invoke<Applied>("copy_placements", { copies });
 }
 
+/** Gives each linked placement its own independent copy of the object. */
+export function makeOriginal(placements: Id[]): Promise<Applied> {
+  return invoke<Applied>("make_original", { placements });
+}
+
 /** Another appearance of each object, in the spaces and places given. */
 export function linkPlacements(links: PlacementMove[]): Promise<Applied> {
   return invoke<Applied>("link_placements", { links });

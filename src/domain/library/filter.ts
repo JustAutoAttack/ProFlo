@@ -16,6 +16,7 @@ export const FILTER_KINDS: FilterKind[] = [
   "document",
   "text",
   "drawing",
+  "shape",
   "comment",
 ];
 
@@ -35,6 +36,8 @@ export function isFilterActive(filter: Filter): boolean {
 export type FilterResult = {
   /** Placements that do not match and hold nothing that does. Drawn faint, never removed. */
   flagged: Set<Id>;
+  /** Placements that match on their own. */
+  matched: Set<Id>;
   /** How many placements match on their own. */
   matches: number;
 };
@@ -62,7 +65,11 @@ export function computeFiltered(
   tagState: TagState,
   filter: Filter,
 ): FilterResult {
-  const result: FilterResult = { flagged: new Set<Id>(), matches: 0 };
+  const result: FilterResult = {
+    flagged: new Set<Id>(),
+    matched: new Set<Id>(),
+    matches: 0,
+  };
   if (!isFilterActive(filter)) return result;
 
   const needle = filter.text.trim().toLowerCase();
@@ -130,7 +137,10 @@ export function computeFiltered(
       const object = library.objects[placement.object];
       if (!object) continue;
       const direct = matches(object);
-      if (direct) result.matches++;
+      if (direct) {
+        result.matches++;
+        result.matched.add(placement.id);
+      }
       if (!direct && !(object.kind === "space" && holdsMatch(object.id))) {
         result.flagged.add(placement.id);
       }

@@ -68,7 +68,7 @@ export type LibraryStore = {
   ) => Promise<void>;
   createContent: (
     parent: Id,
-    kind: "text" | "drawing" | "comment",
+    kind: "text" | "drawing" | "shape" | "comment",
     title: string,
     data: string,
     rect: Rect,
@@ -104,6 +104,8 @@ export type LibraryStore = {
   copyItems: (copies: PlacementMove[]) => Promise<Id[]>;
   /** More appearances of the same objects. Returns the new placement ids. */
   linkItems: (links: PlacementMove[]) => Promise<Id[]>;
+  /** Breaks links, so each placement has its own independent object. */
+  makeOriginal: (placements: Id[]) => Promise<void>;
   restoreFromTrash: (placements: Id[], space: Id) => Promise<void>;
   deleteForever: (placements: Id[]) => Promise<void>;
   emptyTrash: () => Promise<void>;

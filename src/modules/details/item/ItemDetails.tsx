@@ -1,6 +1,7 @@
 import { Label } from "@/components/Label";
 import { Section } from "@/components/Section";
 import { DrawingFields } from "@/modules/details/annotation/DrawingFields";
+import { ShapeFields } from "@/modules/details/annotation/ShapeFields";
 import { TextFields } from "@/modules/details/annotation/TextFields";
 import { Developer } from "@/modules/details/Developer";
 import { developerRows } from "@/modules/details/developerRows";
@@ -113,6 +114,9 @@ export function ItemDetails({
       )}
       {chosen && object.kind === "text" && placement && (
         <TextFields object={object} placement={placement} readOnly={linked} />
+      )}
+      {chosen && object.kind === "shape" && placement && (
+        <ShapeFields object={object} readOnly={linked} />
       )}
       {chosen && object.kind === "drawing" && placement && (
         <DrawingFields object={object} readOnly={linked} />

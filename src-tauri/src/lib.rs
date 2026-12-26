@@ -74,6 +74,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             ipc::library::placements::copy_placements,
             ipc::library::placements::link_placements,
+            ipc::library::placements::make_original,
             ipc::library::trash::restore_from_trash,
             ipc::library::trash::delete_forever,
             ipc::library::trash::empty_trash,

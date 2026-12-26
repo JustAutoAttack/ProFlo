@@ -29,8 +29,13 @@ fn is_due(next: Option<SystemTime>, now: SystemTime) -> bool {
 }
 
 /// A system notification is for when no window is there to show it, once per version.
-fn should_notify(version: &str, announced: Option<&str>, window_open: bool) -> bool {
-    !window_open && announced != Some(version)
+fn should_notify(
+    version: &str,
+    announced: Option<&str>,
+    window_open: bool,
+    allowed: bool,
+) -> bool {
+    allowed && !window_open && announced != Some(version)
 }
 
 fn enabled(app: &AppHandle) -> bool {
@@ -58,7 +63,9 @@ fn announce(app: &AppHandle, version: &str, announced: &mut Option<String>) {
     if let Some(item) = app.try_state::<TrayUpdates>() {
         let _ = item.0.set_text(format!("Update to {version}…"));
     }
-    if should_notify(version, announced.as_deref(), window_open(app)) {
+    let open = window_open(app);
+    let allowed = lifecycle::flag(app, "updateNotifications", true);
+    if should_notify(version, announced.as_deref(), open, allowed) {
         let shown = app
             .notification()
             .builder()
@@ -71,8 +78,11 @@ fn announce(app: &AppHandle, version: &str, announced: &mut Option<String>) {
             diagnostics::log("WARN", &format!("Update notification failed: {error}"));
         }
     }
-    // A version first seen with a window open was announced there
-    *announced = Some(version.to_string());
+    // A version first seen with a window open was announced there. One held back because
+    // notifications are off stays unannounced, so turning them on still tells about it.
+    if open || allowed {
+        *announced = Some(version.to_string());
+    }
 }
 
 /// Checks at launch and then on a schedule for as long as ProFlo runs, if the setting is on.
@@ -125,9 +135,14 @@ mod tests {
 
     #[test]
     fn notifies_once_per_version_and_only_without_a_window() {
-        assert!(should_notify("1.2.0", None, false));
-        assert!(!should_notify("1.2.0", None, true));
-        assert!(!should_notify("1.2.0", Some("1.2.0"), false));
-        assert!(should_notify("1.2.1", Some("1.2.0"), false));
+        assert!(should_notify("1.2.0", None, false, true));
+        assert!(!should_notify("1.2.0", None, true, true));
+        assert!(!should_notify("1.2.0", Some("1.2.0"), false, true));
+        assert!(should_notify("1.2.1", Some("1.2.0"), false, true));
+    }
+
+    #[test]
+    fn stays_quiet_when_notifications_are_off() {
+        assert!(!should_notify("1.2.0", None, false, false));
     }
 }

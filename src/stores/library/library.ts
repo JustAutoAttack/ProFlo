@@ -227,6 +227,9 @@ export const useLibraryStore = create<LibraryStore>()((set, get) => {
       const applied = await run(() => organizeIpc.linkPlacements(links));
       return applied ? createdPlacementIds(applied) : [];
     },
+    makeOriginal: async (placements) => {
+      await run(() => organizeIpc.makeOriginal(placements));
+    },
     restoreFromTrash: async (placements, space) => {
       await run(() => organizeIpc.restoreFromTrash(placements, space));
     },

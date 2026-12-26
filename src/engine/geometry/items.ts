@@ -2,6 +2,7 @@ import { unionRect, type Rect, type SpaceItem } from "@/domain/canvas/space";
 import type { Point } from "@/engine/camera/camera";
 import { centerOf, orbit, rotateAbout } from "@/engine/camera/turn";
 import { drawingHit } from "./drawing";
+import { shapeContains } from "@/domain/canvas/shapes";
 
 export const HANDLE_PX = 10;
 export const MIN_SIZE = 20;
@@ -49,6 +50,16 @@ export function hitItem(
     }
 
     const p = toItemFrame(world, r, item.rotation ?? 0);
+
+    if (item.kind === "shape") {
+      const reach = STROKE_REACH_PX / zoom;
+      const x = p.x - r.x;
+      const y = p.y - r.y;
+      if (shapeContains(item.shape, r.width, r.height, x, y, reach)) {
+        hit = item;
+      }
+      continue;
+    }
 
     if (
       p.x >= r.x &&

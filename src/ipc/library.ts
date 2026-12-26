@@ -179,7 +179,7 @@ export function settlePlacements(
 
 export function createContent(
   parent: Id,
-  kind: "text" | "drawing" | "comment",
+  kind: "text" | "drawing" | "shape" | "comment",
   title: string,
   data: string,
   rect: Rect,

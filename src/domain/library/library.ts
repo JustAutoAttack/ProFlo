@@ -65,7 +65,7 @@ export type LibraryObject =
   | {
       id: Id;
       title: string;
-      kind: "text" | "drawing" | "comment";
+      kind: "text" | "drawing" | "shape" | "comment";
       data?: string | null;
     };
 

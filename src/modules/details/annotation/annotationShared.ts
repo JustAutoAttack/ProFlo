@@ -3,7 +3,7 @@ import type { LibraryObject } from "@/domain/library/library";
 
 export type Annotation = Extract<
   LibraryObject,
-  { kind: "text" | "drawing" | "comment" }
+  { kind: "text" | "drawing" | "shape" | "comment" }
 >;
 export type ApplyText = (patch: Partial<TextData>) => void;
 

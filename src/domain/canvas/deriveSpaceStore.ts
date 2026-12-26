@@ -7,6 +7,7 @@ import {
   type Placement,
 } from "@/domain/library/library";
 import { parseDrawing, parseText } from "./annotations";
+import { parseShape } from "./shapes";
 import {
   layoutThumbnail,
   resolveThumbMode,
@@ -114,6 +115,17 @@ function deriveSpace(
         id: String(placement.id),
         objectId: target.id,
         text: parseText(target.data),
+        rotation: placement.rotation ?? 0,
+        home: placement.rect,
+        thumb,
+        group,
+      });
+    } else if (target.kind === "shape") {
+      items.push({
+        kind: "shape",
+        id: String(placement.id),
+        objectId: target.id,
+        shape: parseShape(target.data),
         rotation: placement.rotation ?? 0,
         home: placement.rect,
         thumb,

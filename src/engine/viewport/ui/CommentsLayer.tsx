@@ -18,7 +18,7 @@ import { applyDraggedRects } from "@/engine/scene/objects/draggedElements";
 import { useCanvasStore } from "@/stores/canvas/canvas";
 import { useCommentStore } from "@/stores/canvas/comments";
 import { useSelectionStore } from "@/stores/canvas/selection";
-import { useFilterResult } from "@/stores/library/filter";
+import { selectableIds, useFilterResult } from "@/stores/library/filter";
 import { useLibraryStore } from "@/stores/library/library";
 import { localPoint } from "../localPoint";
 
@@ -50,6 +50,8 @@ export function CommentsLayer({
   // Clicking a pin selects it. Ctrl, Cmd or Shift adds it to or takes it from the selection
   const pick = (id: string, additive: boolean) => {
     useCanvasStore.getState().setActive(canvasId);
+    // A pin the filter rules out can be opened, but not selected
+    if (selectableIds([id]).length === 0) return;
     const store = useSelectionStore.getState();
     store.setSpace(spaceId);
     const current = useSelectionStore.getState().selected;

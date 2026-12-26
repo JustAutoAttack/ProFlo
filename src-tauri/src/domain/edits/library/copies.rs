@@ -161,4 +161,31 @@ impl<S: Storage> Library<S> {
         }
         self.commit("Copy", edits)
     }
+
+    /// Breaks links: each placement given gets its own copy of the object, and stays where and
+    /// how it is. The other appearances keep sharing the old one. One undo step.
+    pub fn make_original(&mut self, placements: &[Id]) -> Result<Applied, EditError> {
+        let trash = self.trash_id()?;
+        let mut edits = Vec::new();
+        for &id in placements {
+            let source = self
+                .storage
+                .placement(id)?
+                .ok_or(EditError::Missing(id))?;
+            if Some(source.space) == trash {
+                return Err(EditError::Invalid(
+                    "restore it from the Trash first".into(),
+                ));
+            }
+            // A memo each, so two links to one thing become two separate things
+            let mut memo = HashMap::new();
+            let object = self.clone_object(source.object, &mut memo, &mut edits)?;
+            let mut own = source.clone();
+            own.object = object;
+            // Removed and added again under the same id, so it stays selected
+            edits.push(Edit::RemovePlacement { placement: source });
+            edits.push(Edit::AddPlacement { placement: own });
+        }
+        self.commit("Make original", edits)
+    }
 }

@@ -1,3 +1,4 @@
+import { AreaOutline } from "./ui/AreaOutline";
 import { useEffect, useMemo, useRef } from "react";
 import { unlockKeyName } from "@/domain/settings/settings";
 import type { SpaceStore } from "@/domain/canvas/space";
@@ -340,6 +341,12 @@ export default function Viewport({
               />
             )}
 
+            <AreaOutline
+              canvasId={canvasId}
+              spaceId={space.id}
+              color={selectColor}
+            />
+
             {handleIndex !== -1 && (
               <SelectionHandles
                 rect={selectionRectsByIndex[handleIndex]}
@@ -407,6 +414,7 @@ export default function Viewport({
 
       {menu && slots?.ContextMenu && (
         <slots.ContextMenu
+          canvasId={canvasId}
           menu={menu}
           store={store}
           camera={camera}
@@ -415,7 +423,7 @@ export default function Viewport({
           onClose={() => setMenu(null)}
           path={path}
           onNewSpace={actions.createSpaceAt}
-          onNewText={(at) => void actions.createText(at)}
+          onNewText={(at, box) => void actions.createText(at, box)}
           onNewComment={(at) =>
             useCommentStore.getState().start(canvasId, space.id, at)
           }

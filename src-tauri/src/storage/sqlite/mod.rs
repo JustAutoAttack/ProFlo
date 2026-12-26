@@ -24,6 +24,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../../../migrations/0005_comments.sql"),
     include_str!("../../../migrations/0006_explicit_order.sql"),
     include_str!("../../../migrations/0007_uuid_ids.sql"),
+    include_str!("../../../migrations/0008_shapes.sql"),
 ];
 
 /// WAL keeps readers and the writer apart and survives a forced quit. FULL waits for the disk

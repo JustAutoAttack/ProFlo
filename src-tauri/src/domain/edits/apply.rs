@@ -313,11 +313,12 @@ impl Edit {
                     current.kind,
                     ObjectKind::Text
                     | ObjectKind::Drawing
+                    | ObjectKind::Shape
                     | ObjectKind::Comment
                     | ObjectKind::Document { .. }
                 ) {
                     return Err(EditError::Invalid(
-                        "only text, drawings, comments and documents hold data".into(),
+                        "only text, drawings, shapes, comments and documents hold data".into(),
                     ));
                 }
                 current.data = to.clone();

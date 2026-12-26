@@ -1,4 +1,4 @@
-import { Box, Folder, Image as ImageIcon, Pencil, Type } from "lucide-react";
+import { Box, Folder, Image as ImageIcon, Pencil, Shapes, Type } from "lucide-react";
 import type { Kind } from "./dashboardStats";
 
 /** One icon per kind of thing, used everywhere a kind is named. */
@@ -18,6 +18,8 @@ export function KindIcon({
       return <Type className={className} />;
     case "drawings":
       return <Pencil className={className} />;
+    case "shapes":
+      return <Shapes className={className} />;
     case "spaces":
       return <Box className={className} />;
   }

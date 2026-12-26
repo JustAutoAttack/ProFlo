@@ -49,6 +49,10 @@ pub fn diagnostics_summary(app: AppHandle) -> Result<String, String> {
         ("runOnStartup", lifecycle::flag(&app, "runOnStartup", false)),
         ("autoBackup", lifecycle::flag(&app, "autoBackup", true)),
         ("checkForUpdates", lifecycle::flag(&app, "checkForUpdates", true)),
+        (
+            "updateNotifications",
+            lifecycle::flag(&app, "updateNotifications", true),
+        ),
     ];
     Ok(diagnostics::summary(
         env!("CARGO_PKG_VERSION"),

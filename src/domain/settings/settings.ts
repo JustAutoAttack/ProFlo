@@ -74,6 +74,8 @@ export type Settings = {
   closeWindowsTogether: boolean;
   runOnStartup: boolean;
   checkForUpdates: boolean;
+  updateNotifications: boolean;
+  filterSelectsMatches: boolean;
   setupDone: boolean;
 };
 
@@ -109,6 +111,8 @@ export const DEFAULT_SETTINGS: Settings = {
   closeWindowsTogether: false,
   runOnStartup: false,
   checkForUpdates: true,
+  updateNotifications: true,
+  filterSelectsMatches: true,
   setupDone: false,
 };
 
@@ -134,6 +138,7 @@ export const PORTABLE_KEYS = [
   "strokeColor",
   "showNotices",
   "hiddenNotices",
+  "filterSelectsMatches",
 ] as const satisfies readonly (keyof Settings)[];
 
 export const MACHINE_LOCAL_KEYS = [
@@ -147,6 +152,7 @@ export const MACHINE_LOCAL_KEYS = [
   "closeWindowsTogether",
   "runOnStartup",
   "checkForUpdates",
+  "updateNotifications",
   "setupDone",
 ] as const satisfies readonly (keyof Settings)[];
 
@@ -372,6 +378,14 @@ export function parseSettings(text: string | null): Settings {
       typeof data.checkForUpdates === "boolean"
         ? data.checkForUpdates
         : DEFAULT_SETTINGS.checkForUpdates,
+    updateNotifications:
+      typeof data.updateNotifications === "boolean"
+        ? data.updateNotifications
+        : DEFAULT_SETTINGS.updateNotifications,
+    filterSelectsMatches:
+      typeof data.filterSelectsMatches === "boolean"
+        ? data.filterSelectsMatches
+        : DEFAULT_SETTINGS.filterSelectsMatches,
     setupDone:
       typeof data.setupDone === "boolean"
         ? data.setupDone

@@ -30,7 +30,7 @@ impl<S: Storage> Library<S> {
         self.create(parent, title, kind, rect)
     }
 
-    /// Creates a text or drawing object, with its content, in a space.
+    /// Creates a text, drawing, shape or comment object, with its content, in a space.
     pub fn create_content(
         &mut self,
         parent: Id,
@@ -39,9 +39,12 @@ impl<S: Storage> Library<S> {
         data: String,
         rect: Rect,
     ) -> Result<Applied, EditError> {
-        if !matches!(kind, ObjectKind::Text | ObjectKind::Drawing | ObjectKind::Comment) {
+        if !matches!(
+            kind,
+            ObjectKind::Text | ObjectKind::Drawing | ObjectKind::Shape | ObjectKind::Comment
+        ) {
             return Err(EditError::Invalid(
-                "only text, drawings and comments are created this way".into(),
+                "only text, drawings, shapes and comments are created this way".into(),
             ));
         }
         self.ensure_target(parent)?;
@@ -76,11 +79,12 @@ impl<S: Storage> Library<S> {
             current.kind,
             ObjectKind::Text
                     | ObjectKind::Drawing
+                    | ObjectKind::Shape
                     | ObjectKind::Comment
                     | ObjectKind::Document { .. }
         ) {
             return Err(EditError::Invalid(
-                "only text, drawings, comments and documents hold data".into(),
+                "only text, drawings, shapes, comments and documents hold data".into(),
             ));
         }
         if current.data.as_deref() == Some(data.as_str()) {

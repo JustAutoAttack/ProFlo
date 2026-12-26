@@ -6,13 +6,14 @@ import {
 } from "@/domain/library/library";
 import { tally, type Counts, type Described } from "@/domain/library/stats";
 
-export type Kind = "project" | "images" | "texts" | "drawings" | "spaces";
+export type Kind = "project" | "images" | "texts" | "drawings" | "shapes" | "spaces";
 
 export const LABELS: Record<Kind, string> = {
   project: "Projects",
   images: "Images",
   texts: "Text",
   drawings: "Drawings",
+  shapes: "Shapes",
   spaces: "Spaces",
 };
 
@@ -45,7 +46,9 @@ export function countsFor(
             ? object.assetId
             : undefined,
         size:
-          object.kind === "text" || object.kind === "drawing"
+          object.kind === "text" ||
+          object.kind === "drawing" ||
+          object.kind === "shape"
             ? (object.data?.length ?? 0)
             : undefined,
       };
@@ -75,10 +78,18 @@ export function summarizeProjects(
 
 /** Items in a project: images, text, drawings and spaces. */
 export function totalCount(counts: Counts): number {
-  return counts.images + counts.texts + counts.drawings + counts.spaces;
+  return (
+    counts.images +
+    counts.texts +
+    counts.drawings +
+    counts.shapes +
+    counts.spaces
+  );
 }
 
 /** Stored bytes in a project: images, text and drawings. */
 export function totalBytes(counts: Counts): number {
-  return counts.bytes + counts.textBytes + counts.drawingBytes;
+  return (
+    counts.bytes + counts.textBytes + counts.drawingBytes + counts.shapeBytes
+  );
 }

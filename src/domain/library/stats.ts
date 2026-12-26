@@ -1,9 +1,9 @@
 import type { Id } from "@/domain/library/library";
 export type Described = {
-  kind: "space" | "image" | "document" | "text" | "drawing" | "comment";
+  kind: "space" | "image" | "document" | "text" | "drawing" | "shape" | "comment";
   /** The image's asset id, for images. */
   asset?: string;
-  /** Size of the stored text or drawing data, in bytes. */
+  /** Size of the stored text, drawing or shape data, in bytes. */
   size?: number;
 };
 
@@ -13,11 +13,13 @@ export type Counts = {
   images: number;
   texts: number;
   drawings: number;
+  shapes: number;
   /** Size of the original image files, each file counted once. */
   bytes: number;
   /** Size of the stored text and drawing data. */
   textBytes: number;
   drawingBytes: number;
+  shapeBytes: number;
 };
 
 /**
@@ -35,9 +37,11 @@ export function tally(
     images: 0,
     texts: 0,
     drawings: 0,
+    shapes: 0,
     bytes: 0,
     textBytes: 0,
     drawingBytes: 0,
+    shapeBytes: 0,
   };
   const seen = new Set<Id>([root]);
   const files = new Set<string>();
@@ -61,6 +65,9 @@ export function tally(
       } else if (info.kind === "text") {
         counts.texts++;
         counts.textBytes += info.size ?? 0;
+      } else if (info.kind === "shape") {
+        counts.shapes++;
+        counts.shapeBytes += info.size ?? 0;
       } else if (info.kind === "drawing") {
         counts.drawings++;
         counts.drawingBytes += info.size ?? 0;

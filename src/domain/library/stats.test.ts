@@ -33,9 +33,11 @@ describe("tally", () => {
       images: 2,
       texts: 1,
       drawings: 1,
+      shapes: 0,
       bytes: 100,
       textBytes: 0,
       drawingBytes: 0,
+      shapeBytes: 0,
     });
   });
 

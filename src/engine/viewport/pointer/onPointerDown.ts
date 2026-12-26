@@ -21,6 +21,8 @@ import { turnOf } from "@/stores/canvas/viewTurn";
 import { eraseAt } from "@/engine/viewport/tools/eraserTool";
 import { executeMouseShortcut } from "@/engine/viewport/tools/mouseShortcuts";
 import { withGroups } from "@/engine/scene/itemQueries";
+import { selectableIds } from "@/stores/library/filter";
+import { useAreaStore } from "@/stores/canvas/area";
 
 /** Press: runs mouse shortcuts, starts panning, strokes, erasing, rotate, resize, move or a marquee. */
 export function onPointerDown(
@@ -67,6 +69,8 @@ export function onPointerDown(
   }
 
   if (event.button !== 0) return;
+
+  useAreaStore.getState().clear();
 
   cancelGlide();
   event.currentTarget.setPointerCapture(event.pointerId);
@@ -207,13 +211,18 @@ export function onPointerDown(
     }
   }
 
-  const hit = hitItem(items, world, current.camera.zoom);
+  const pickable = new Set(selectableIds(items.map((item) => item.id)));
+  const hit = hitItem(
+    items.filter((item) => pickable.has(item.id)),
+    world,
+    current.camera.zoom,
+  );
 
   if (hit) {
     let next = ids;
 
     if (additive) {
-      const members = withGroups(items, [hit.id]);
+      const members = selectableIds(withGroups(items, [hit.id]));
       const memberSet = new Set(members);
       const idSet2 = new Set(ids);
 
@@ -225,7 +234,7 @@ export function onPointerDown(
 
       if (!next.includes(hit.id)) return;
     } else if (!ids.includes(hit.id)) {
-      next = withGroups(items, [hit.id]);
+      next = selectableIds(withGroups(items, [hit.id]));
       select(next);
     }
 

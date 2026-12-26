@@ -5,6 +5,7 @@ import {
   Home,
   Image as ImageIcon,
   MessageCircle,
+  Shapes,
   Type,
 } from "lucide-react";
 import type { LibraryObject } from "@/domain/library/library";
@@ -15,6 +16,7 @@ const ICONS: Record<ItemKind, typeof Box> = {
   space: Box,
   text: Type,
   drawing: Brush,
+  shape: Shapes,
   comment: MessageCircle,
   image: ImageIcon,
   document: FileText,

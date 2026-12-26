@@ -7,9 +7,11 @@ const counts: Counts = {
   images: 3,
   texts: 4,
   drawings: 5,
+  shapes: 0,
   bytes: 1000,
   textBytes: 20,
   drawingBytes: 300,
+  shapeBytes: 0,
 };
 
 describe("project totals", () => {
