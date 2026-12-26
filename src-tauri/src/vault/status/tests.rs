@@ -4,6 +4,7 @@ use crate::domain::model::{Object, ObjectKind};
 use crate::vault::snapshot::{self, SnapshotData};
 use std::fs;
 use std::io::Cursor;
+use crate::domain::model::legacy_id;
 
 const MB: u64 = 1024 * 1024;
 
@@ -20,7 +21,7 @@ fn plan() -> Plan {
 fn write_snap(vault: &Vault, name: &str, created_at: u64) -> u64 {
     let data = SnapshotData {
         library: LibraryData {
-            objects: vec![Object::new(1, ObjectKind::Space, "Home")],
+            objects: vec![Object::new(legacy_id(1), ObjectKind::Space, "Home")],
             placements: Vec::new(),
             tags: Vec::new(),
             tag_links: Vec::new(),

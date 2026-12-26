@@ -1,3 +1,4 @@
+import type { Id } from "@/domain/library/library";
 import { worldToScreen, type Camera } from "@/engine/camera/camera";
 import { turnPoint } from "@/engine/camera/turn";
 import type { Rect } from "@/domain/canvas/space";
@@ -11,7 +12,7 @@ const PIN = 32;
  * and stay upright, so this is checked on screen rather than in the world.
  */
 export function commentHits(
-  space: number,
+  space: Id,
   box: Rect,
   camera: Camera,
   turn: Parameters<typeof turnPoint>[0],

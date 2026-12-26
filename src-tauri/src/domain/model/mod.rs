@@ -1,9 +1,14 @@
 use serde::{Deserialize, Serialize};
 
-pub type Id = u64;
+pub type Id = uuid::Uuid;
 
 /// The global space. It exists from the start and is never created or deleted by an edit.
-pub const ROOT_ID: Id = 1;
+pub const ROOT_ID: Id = legacy_id(1);
+
+/// The UUID an integer id from 1.1.2 or earlier turns into. Must match migration 0007.
+pub const fn legacy_id(number: u64) -> Id {
+    Id::from_u128(0x0000_0000_0000_7000_8000_0000_0000_0000 | number as u128)
+}
 
 /// Imported content. Live content is only a path to a file the person owns. A copy is kept
 /// inside ProFlo and never follows the original. Not undoable, so redo keeps working.
@@ -255,7 +260,7 @@ pub struct Placement {
     /// Placements in the same space with the same group id move together.
     #[serde(default)]
     pub group: Option<Id>,
-    /// Higher draws on top. 0 means "as created", see `stack`.
+    /// Higher draws on top. 0 until the edit that adds the placement numbers it.
     #[serde(default)]
     pub order: i64,
     /// Degrees clockwise, 0 up to 360, around the center of the rect. Images only.
@@ -275,11 +280,8 @@ pub struct Placement {
 
 impl Placement {
     pub fn stack(&self) -> i64 {
-        if self.order == 0 {
-            self.id as i64
-        } else {
-            self.order
-        }
+        // Not yet numbered: it was just created, so it goes on top
+        if self.order == 0 { i64::MAX } else { self.order }
     }
 }
 

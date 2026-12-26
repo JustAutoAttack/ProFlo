@@ -10,10 +10,7 @@ import {
 } from "@/engine/camera/turn";
 import type { ViewportBase } from "@/engine/viewport/baseTypes";
 import { fromOverlay } from "@/engine/viewport/pointer/fromOverlay";
-import {
-  turnOf,
-  useViewTurnStore,
-} from "@/stores/canvas/viewTurn";
+import { turnOf, useViewTurnStore } from "@/stores/canvas/viewTurn";
 
 /**
  * Rotating and mirroring this canvas's view. The pivot is the given screen position, else
@@ -84,8 +81,7 @@ export function useViewTurn(base: ViewportBase) {
   const rotate = useCallback(
     (direction: 1 | -1, at?: Point) =>
       change(
-        (now) =>
-          rotated(now, direction * useViewTurnStore.getState().step),
+        (now) => rotated(now, direction * useViewTurnStore.getState().step),
         at,
       ),
     [change],

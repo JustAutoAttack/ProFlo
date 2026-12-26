@@ -45,7 +45,5 @@ export function filterContent(
       if (view.filter === "missing" && !asset.missing) return false;
       return asset.name.toLowerCase().includes(wanted);
     })
-    .sort((a, b) =>
-      a.name.localeCompare(b.name, undefined, { numeric: true }),
-    );
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
 }

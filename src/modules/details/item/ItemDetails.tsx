@@ -40,7 +40,7 @@ export function ItemDetails({
   const library = useLibraryStore((state) => state.library);
   const canUndo = useLibraryStore((state) => state.canUndo);
   const canRedo = useLibraryStore((state) => state.canRedo);
-  const path = useNavigationStore((state) => state.path).map(Number);
+  const path = useNavigationStore((state) => state.path);
 
   const asset = useAssetStore((state) =>
     object.kind === "image" || object.kind === "document"

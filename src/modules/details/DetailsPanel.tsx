@@ -9,9 +9,7 @@ export default function DetailsPanel() {
   const spaceId = useSelectionStore((state) => state.space);
 
   // Ignore anything selected that no longer exists, such as after an undo
-  const chosen = selected
-    .map(Number)
-    .filter((id) => library.placements[id] !== undefined);
+  const chosen = selected.filter((id) => library.placements[id] !== undefined);
   if (chosen.length > 1) return <MultiDetails ids={chosen} />;
 
   const selectedPlacement =

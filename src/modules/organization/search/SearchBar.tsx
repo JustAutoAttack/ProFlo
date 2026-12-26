@@ -93,7 +93,7 @@ export default function SearchBar() {
           disabled={available.length === 0}
           className="bg-background h-7 rounded border px-1.5 outline-none disabled:opacity-50"
           onChange={(event) => {
-            if (event.target.value) store.addTag(Number(event.target.value));
+            if (event.target.value) store.addTag(event.target.value);
           }}
         >
           <option value="">

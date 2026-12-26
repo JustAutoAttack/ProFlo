@@ -1,3 +1,4 @@
+import { compareIds } from "@/domain/library/library";
 import {
   placementsIn,
   type Id,
@@ -6,12 +7,12 @@ import {
 } from "@/domain/library/library";
 import type { TagState } from "@/domain/library/tags";
 
-const stackOf = (placement: Placement) => placement.order || placement.id;
+const stackOf = (placement: Placement) => placement.order ?? 0;
 
 /** A space's contents as layers: the one drawn on top comes first. */
 export function layersIn(library: LibraryState, space: Id): Placement[] {
   return placementsIn(library, space).sort(
-    (a, b) => stackOf(b) - stackOf(a) || b.id - a.id,
+    (a, b) => stackOf(b) - stackOf(a) || compareIds(b.id, a.id),
   );
 }
 

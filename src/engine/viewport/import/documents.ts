@@ -1,3 +1,4 @@
+import type { Id } from "@/domain/library/library";
 import { DEFAULT_TEXT } from "@/domain/canvas/annotations";
 import type { Point } from "@/engine/camera/camera";
 import { settleNew } from "@/engine/viewport/settleNew";
@@ -15,7 +16,7 @@ export const isDocument = (file: File) =>
 export async function importDocuments(
   files: File[],
   canvasId: string,
-  parent: number,
+  parent: Id,
   at: Point,
   zoom: number,
 ): Promise<string[]> {

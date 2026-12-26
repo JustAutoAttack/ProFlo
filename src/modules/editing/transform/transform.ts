@@ -9,7 +9,7 @@ function chosen(): Placement[] {
   const { library } = useLibraryStore.getState();
   return useSelectionStore
     .getState()
-    .selected.map((id) => library.placements[Number(id)])
+    .selected.map((id) => library.placements[id])
     .filter((placement): placement is Placement => Boolean(placement));
 }
 

@@ -13,7 +13,7 @@ pub use crate::files::archive::{check_assets, extract_assets};
 
 pub const FORMAT: &str = "proflo-project";
 /// Bump when the layout changes, and teach `read_archive` to read the old one too.
-pub const FORMAT_VERSION: u32 = 2;
+pub const FORMAT_VERSION: u32 = 3;
 
 const PROJECT: &str = "project.json";
 
@@ -85,8 +85,8 @@ pub fn write_archive<W: Write + Seek>(
 pub fn read_archive<R: Read + Seek>(reader: R) -> Result<Project, ArchiveError> {
     let mut file = archive::open(reader, FORMAT, FORMAT_VERSION, "project")?;
     let bytes = file.entry(PROJECT)?;
-    let data: ProjectData = serde_json::from_slice(&bytes)
-        .map_err(|error| ArchiveError(format!("{PROJECT} is damaged: {error}")))?;
+    let data: ProjectData =
+        archive::parse_data(&bytes, PROJECT, file.manifest.format_version)?;
     Ok(Project {
         manifest: file.manifest.clone(),
         data,

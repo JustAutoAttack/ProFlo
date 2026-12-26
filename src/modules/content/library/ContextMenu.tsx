@@ -4,8 +4,7 @@ import { MenuItem } from "@/components/MenuItem";
 import { MenuSeparator } from "@/components/MenuSeparator";
 
 export type MenuEntry =
-  | { label: string; disabled?: boolean; run: () => void }
-  | "separator";
+  { label: string; disabled?: boolean; run: () => void } | "separator";
 
 export type Menu = { x: number; y: number; entries: MenuEntry[] };
 

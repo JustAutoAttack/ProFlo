@@ -76,9 +76,7 @@ function movesInto(
 }
 
 /** Where a dragged row would be dropped. */
-export type Drop =
-  | { into: Id }
-  | { beside: Id; side: "above" | "below" };
+export type Drop = { into: Id } | { beside: Id; side: "above" | "below" };
 
 /** Carries out a drop from the tree. Rows higher in the tree are drawn on top. */
 export function dropRows(library: LibraryState, drop: Drop, ids: Id[]) {
@@ -149,7 +147,7 @@ export function expandToSelection() {
   const starts =
     selected.length > 0
       ? selected.flatMap((id) => {
-          const placement = library.placements[Number(id)];
+          const placement = library.placements[id];
           return placement ? [placement.space] : [];
         })
       : [space];

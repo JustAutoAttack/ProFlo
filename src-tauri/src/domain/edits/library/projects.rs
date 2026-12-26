@@ -81,9 +81,10 @@ impl<S: Storage> Library<S> {
     pub fn restore(
         &mut self,
         objects: Vec<Object>,
-        placements: Vec<Placement>,
+        mut placements: Vec<Placement>,
     ) -> Result<Snapshot, EditError> {
         validate_library(&objects, &placements)?;
+        number_orders(&mut placements);
         self.storage.replace_all(objects, placements)?;
         self.undo.clear();
         self.redo.clear();
@@ -95,13 +96,14 @@ impl<S: Storage> Library<S> {
     pub fn restore_all(
         &mut self,
         objects: Vec<Object>,
-        placements: Vec<Placement>,
+        mut placements: Vec<Placement>,
         tags: Vec<crate::domain::model::Tag>,
         tag_links: Vec<crate::domain::model::TagLink>,
         assets: Vec<Asset>,
         settings: Vec<(String, String)>,
     ) -> Result<Snapshot, EditError> {
         validate_library(&objects, &placements)?;
+        number_orders(&mut placements);
         self.storage
             .replace_all_with(objects, placements, tags, tag_links, assets, settings)?;
         self.undo.clear();
@@ -374,5 +376,14 @@ impl<S: Storage> Library<S> {
         }
 
         self.commit(format!("Import {title}"), edits)
+    }
+}
+
+/// Gives placements without a stacking order one, in the order given.
+fn number_orders(placements: &mut [Placement]) {
+    let mut order = crate::storage::highest_order(placements);
+    for placement in placements.iter_mut().filter(|placement| placement.order == 0) {
+        order += 1;
+        placement.order = order;
     }
 }

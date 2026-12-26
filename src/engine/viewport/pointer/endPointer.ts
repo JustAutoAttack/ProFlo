@@ -55,7 +55,7 @@ export function endPointer(c: ViewportController) {
 
     void useLibraryStore
       .getState()
-      .deleteItems(ids.map(Number))
+      .deleteItems(ids)
       .then(() => {
         setErasing([]);
         useErasingStore.getState().set([]);
@@ -84,7 +84,7 @@ export function endPointer(c: ViewportController) {
 
     void useLibraryStore
       .getState()
-      .setRotation(Number(turning.id), turning.degrees)
+      .setRotation(turning.id, turning.degrees)
       .then(() => setRotPreview(null));
 
     return;
@@ -162,8 +162,8 @@ export function endPointer(c: ViewportController) {
 
     void place(
       changed.map(([id, rect]) => ({
-        placement: Number(id),
-        space: Number(dragging.space),
+        placement: id,
+        space: dragging.space,
         rect,
       })),
     ).then((created) => {
@@ -186,14 +186,14 @@ export function endPointer(c: ViewportController) {
   const done = cross
     ? library.moveItems(
         moved.map(([id, rect]) => ({
-          placement: Number(id),
-          space: Number(dragging.space),
+          placement: id,
+          space: dragging.space,
           rect,
         })),
       )
     : library.setRects(
         moved.map(([id, rect]) => ({
-          placement: Number(id),
+          placement: id,
           rect,
         })),
       );

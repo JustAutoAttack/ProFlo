@@ -12,14 +12,14 @@ describe("isOneGroup", () => {
   });
 
   it("is true when every item shares one group", () => {
-    expect(isOneGroup([3, 3, 3])).toBe(true);
+    expect(isOneGroup(["3", "3", "3"])).toBe(true);
   });
 
   it("is false when the groups differ", () => {
-    expect(isOneGroup([3, 4])).toBe(false);
+    expect(isOneGroup(["3", "4"])).toBe(false);
   });
 
   it("is false when only some items are grouped", () => {
-    expect(isOneGroup([3, null])).toBe(false);
+    expect(isOneGroup(["3", null])).toBe(false);
   });
 });

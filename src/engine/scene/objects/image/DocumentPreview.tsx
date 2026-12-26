@@ -35,7 +35,10 @@ export function DocumentPreview({
   data?: string | null;
 }) {
   const plain = usePlainColorsStore((state) => state.on);
-  const style = { ...DOCUMENT_COLORS, ...(plain ? {} : parseDocumentStyle(data)) };
+  const style = {
+    ...DOCUMENT_COLORS,
+    ...(plain ? {} : parseDocumentStyle(data)),
+  };
   const [text, setText] = useState("");
 
   useEffect(() => {

@@ -1,3 +1,4 @@
+import type { Id } from "@/domain/library/library";
 import { centerOf, orbit, uprightAngle } from "@/engine/camera/turn";
 import type { Point } from "@/engine/camera/camera";
 import { unionRect } from "@/domain/canvas/space";
@@ -7,7 +8,7 @@ import { turnOf } from "@/stores/canvas/viewTurn";
 /** Stands newly created items upright for this canvas, turning them as one block. */
 export async function settleNew(
   canvasId: string,
-  placements: number[],
+  placements: Id[],
   anchor?: Point,
 ) {
   const degrees = uprightAngle(turnOf(canvasId));

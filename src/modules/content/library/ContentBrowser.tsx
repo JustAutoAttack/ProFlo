@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   Folder,
   FolderInput,
@@ -120,7 +127,9 @@ export default function ContentBrowser({
     const id = over.slice(5);
     const timer = window.setTimeout(
       () =>
-        setCollapsed((now) => new Set([...now].filter((entry) => entry !== id))),
+        setCollapsed(
+          (now) => new Set([...now].filter((entry) => entry !== id)),
+        ),
       600,
     );
     return () => window.clearTimeout(timer);
@@ -497,7 +506,9 @@ export default function ContentBrowser({
           <Toggle className="size-3.5" />
         </Button>
       </div>
-      <div className={`relative flex min-h-0 flex-1 ${wide ? "flex-row" : "flex-col"}`}>
+      <div
+        className={`relative flex min-h-0 flex-1 ${wide ? "flex-row" : "flex-col"}`}
+      >
         <div className="flex min-h-0 min-w-0 flex-1">
           <div
             className="hidden w-44 shrink-0 overflow-auto border-r p-1 @md:block"

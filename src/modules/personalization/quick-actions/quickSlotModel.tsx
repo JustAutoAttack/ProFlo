@@ -1,3 +1,5 @@
+import { parseId } from "@/domain/library/library";
+import type { Id } from "@/domain/library/library";
 import type { ReactNode } from "react";
 import {
   Brush,
@@ -35,7 +37,7 @@ export type Shown = {
 export type DescribeContext = {
   presets: BrushPreset[];
   layouts: Record<string, unknown>;
-  objects: Record<number, { title: string } | undefined>;
+  objects: Record<Id, { title: string } | undefined>;
 };
 
 export function encodeAction(action: SlotAction | null): string {
@@ -197,7 +199,11 @@ export function decodeAction(value: string): SlotAction | null {
   if (kind === "brush") return { type: "brush", name: rest };
   if (kind === "layout") return { type: "layout", name: rest };
   if (kind === "eraser") return { type: "eraser", size: Number(rest) };
-  if (kind === "project") return { type: "project", id: Number(rest) };
+  if (kind === "project") {
+    // Slots saved before 1.2.0 hold an integer
+    const id = parseId(/^\d+$/.test(rest) ? Number(rest) : rest);
+    return id === null ? null : { type: "project", id };
+  }
   if (kind === "open" && OPEN_TARGETS.some((t) => t.id === rest))
     return { type: "open", target: rest as OpenTarget };
   if (kind === "create" && (rest === "text" || rest === "space"))

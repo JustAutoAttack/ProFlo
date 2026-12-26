@@ -21,7 +21,10 @@ export function onDoubleClick(
   const bounds = event.currentTarget.getBoundingClientRect();
   const current = navRef.current;
 
-  const world = screenToWorld(current.camera, localPoint(c.canvasId, bounds, event));
+  const world = screenToWorld(
+    current.camera,
+    localPoint(c.canvasId, bounds, event),
+  );
 
   const hit = hitItem(
     currentSpace(store, validPath(store, current.path)).items,
@@ -31,7 +34,7 @@ export function onDoubleClick(
 
   if (!hit) return;
 
-  if (hit.kind === "text" && !isLinkPlacement(library, Number(hit.id))) {
+  if (hit.kind === "text" && !isLinkPlacement(library, hit.id)) {
     actions.startTextEdit(hit.id, false);
   } else if (hit.kind === "space") {
     zoom.enterSpace(hit);

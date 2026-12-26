@@ -1,3 +1,4 @@
+import { legacyId } from "@/domain/library/library";
 import { describe, expect, it } from "vitest";
 import { autoLayout, type LayoutItem } from "./autoLayout";
 
@@ -7,7 +8,7 @@ const item = (
   y: number,
   extra: Partial<LayoutItem> = {},
 ): LayoutItem => ({
-  id,
+  id: legacyId(id),
   rect: { x, y, width: 100, height: 100 },
   order: id,
   ...extra,
@@ -15,13 +16,19 @@ const item = (
 
 const positions = (result: ReturnType<typeof autoLayout>) =>
   Object.fromEntries(
-    result.map((r) => [r.placement, [r.rect.x, r.rect.y] as const]),
+    result.map((r) => [
+      parseInt(r.placement.slice(-12), 16),
+      [r.rect.x, r.rect.y] as const,
+    ]),
   );
 
 describe("autoLayout", () => {
   it("does nothing with one item or one group", () => {
     expect(autoLayout([item(1, 0, 0)], "grid")).toEqual([]);
-    const group = [item(1, 0, 0, { group: 7 }), item(2, 300, 0, { group: 7 })];
+    const group = [
+      item(1, 0, 0, { group: legacyId(7) }),
+      item(2, 300, 0, { group: legacyId(7) }),
+    ];
     expect(autoLayout(group, "row")).toEqual([]);
   });
 
@@ -51,8 +58,8 @@ describe("autoLayout", () => {
 
   it("moves a group as one item", () => {
     const items = [
-      item(1, 0, 0, { group: 7 }),
-      item(2, 0, 200, { group: 7 }),
+      item(1, 0, 0, { group: legacyId(7) }),
+      item(2, 0, 200, { group: legacyId(7) }),
       item(3, 600, 0),
     ];
     const at = positions(autoLayout(items, "row"));

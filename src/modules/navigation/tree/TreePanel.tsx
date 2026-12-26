@@ -31,7 +31,7 @@ export default function TreePanel({
   const atHome = useNavigationStore((state) => state.path.length < 2);
   const expanded = useTreeStore((state) => state.sets[panelId] ?? NO_ROWS);
   const toggleIn = useTreeStore((state) => state.toggleIn);
-  const toggle = (id: number) => toggleIn(panelId, id);
+  const toggle = (id: Id) => toggleIn(panelId, id);
   const [dropTarget, setDropTarget] = useState<Id | null>(null);
   const [renaming, setRenaming] = useState<Id | null>(null);
   const [menu, setMenu] = useState<MenuState | null>(null);
@@ -87,7 +87,7 @@ export default function TreePanel({
       if (event.button !== 0) return;
       const startX = event.clientX;
       const startY = event.clientY;
-      const chosen = useSelectionStore.getState().selected.map(Number);
+      const chosen = useSelectionStore.getState().selected;
       const ids = chosen.includes(placementId) ? chosen : [placementId];
       let dragging = false;
       let target: Drop | null = null;
@@ -107,8 +107,8 @@ export default function TreePanel({
         const into =
           element.dataset.dropSpace === undefined
             ? null
-            : Number(element.dataset.dropSpace);
-        const beside = Number(element.dataset.placement);
+            : element.dataset.dropSpace;
+        const beside = element.dataset.placement ?? "";
         const row = current.placements[beside];
         if (!row) return into !== null && fits(into) ? { into } : null;
 
@@ -179,8 +179,7 @@ export default function TreePanel({
       ? useLibraryStore.getState().library.placements[menu.placement]
       : null;
   const targetObject = target ? library.objects[target.object] : null;
-  // perf: avoid Number()-mapping the whole selection twice
-  const selectedPlacements = selected.map(Number);
+  const selectedPlacements = selected;
   let anyGrouped = false;
   for (const id of selectedPlacements) {
     if (library.placements[id]?.group != null) {

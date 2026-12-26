@@ -1,3 +1,4 @@
+import type { Id } from "@/domain/library/library";
 import { useEffect, useRef } from "react";
 import { newWindow } from "@/ipc/window";
 import type { ShortcutId } from "@/domain/shortcuts/registry";
@@ -18,8 +19,8 @@ import { useSelectionStore } from "@/stores/canvas/selection";
 import type { Tool } from "@/stores/canvas/tool";
 import { setCanvasTool, useCanvasStore } from "@/stores/canvas/canvas";
 
-function selectedIds(): number[] {
-  return useSelectionStore.getState().selected.map(Number);
+function selectedIds(): Id[] {
+  return useSelectionStore.getState().selected;
 }
 
 /** Groups the selection, or ungroups it if any of it is already grouped. */
@@ -51,7 +52,7 @@ function restack(toFront: boolean) {
  * goes down again along the path you just came back from.
  */
 export default function Hotkeys() {
-  const forward = useRef<number[]>([]);
+  const forward = useRef<Id[]>([]);
 
   useEffect(() => {
     const setTool = (tool: Tool) =>

@@ -1,3 +1,4 @@
+import { legacyId } from "@/domain/library/library";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -36,21 +37,21 @@ const rect = (x: number) => ({ x, y: 0, width: 40, height: 30 });
 const obj = (o: object) => o as LibraryObject;
 const place = (
   id: number,
-  space: number,
-  object: number,
+  space: string,
+  object: string,
   x = 0,
 ): Placement => ({
-  id,
+  id: legacyId(id),
   space,
   object,
   rect: rect(x),
 });
 
-const SPACE = 2,
-  IMAGE = 3,
-  TEXT = 4,
-  DRAWING = 5,
-  IMAGE_B = 6;
+const SPACE = legacyId(2),
+  IMAGE = legacyId(3),
+  TEXT = legacyId(4),
+  DRAWING = legacyId(5),
+  IMAGE_B = legacyId(6);
 
 beforeEach(() => {
   const library = fromSnapshot({
@@ -87,7 +88,7 @@ beforeEach(() => {
 });
 
 function show(
-  objectId: number,
+  objectId: string,
   placementId: number | undefined,
   chosen: boolean,
 ) {
@@ -96,7 +97,9 @@ function show(
     <ItemDetails
       object={library.objects[objectId]}
       placement={
-        placementId === undefined ? undefined : library.placements[placementId]
+        placementId === undefined
+          ? undefined
+          : library.placements[legacyId(placementId)]
       }
       chosen={chosen}
     />,
@@ -127,7 +130,7 @@ describe("ItemDetails (characterization: must not change during R1/R2)", () => {
     rerender(
       <ItemDetails
         object={library.objects[TEXT]}
-        placement={library.placements[13]}
+        placement={library.placements[legacyId(13)]}
         chosen
       />,
     );

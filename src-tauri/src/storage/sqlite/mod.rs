@@ -1,4 +1,4 @@
-use super::{Storage, StorageError, StorageResult, highest_id};
+use super::{Storage, StorageError, StorageResult, highest_order};
 use crate::domain::model::{Asset, Crop, Id, Object, ObjectKind, Pile, Placement, Rect, Tag, TagLink};
 use rusqlite::types::Type;
 use rusqlite::{Connection, OptionalExtension, Row, params};
@@ -12,7 +12,7 @@ mod store;
 mod tests;
 
 pub(crate) use migrate::{backup_before_migrating, migrate};
-pub(crate) use rows::{insert_object, insert_placement, object_from_row, placement_from_row, tag_from_row};
+pub(crate) use rows::{id_at, insert_object, insert_placement, object_from_row, placement_from_row, tag_from_row};
 
 /// Schema versions, oldest first. The index plus one is the version stored in `user_version`.
 /// 1.0.0 ships version 1. From then on: never edit a released migration, add a new file.
@@ -22,6 +22,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../../../migrations/0003_live_assets.sql"),
     include_str!("../../../migrations/0004_documents.sql"),
     include_str!("../../../migrations/0005_comments.sql"),
+    include_str!("../../../migrations/0006_explicit_order.sql"),
+    include_str!("../../../migrations/0007_uuid_ids.sql"),
 ];
 
 /// WAL keeps readers and the writer apart and survives a forced quit. FULL waits for the disk
@@ -91,23 +93,20 @@ impl SqliteStorage {
                     "INSERT INTO tags (id, name, parent_id, project_id) VALUES (?1, ?2, ?3, ?4)",
                 )?
                 .execute(params![
-                    tag.id as i64,
+                    tag.id.to_string(),
                     tag.name,
-                    tag.parent.map(|parent| parent as i64),
-                    tag.project.map(|project| project as i64),
+                    tag.parent.map(|parent| parent.to_string()),
+                    tag.project.map(|project| project.to_string()),
                 ])?;
         }
         for link in tag_links {
             self.conn
                 .prepare_cached("INSERT INTO tag_assignments (tag_id, object_id) VALUES (?1, ?2)")?
-                .execute(params![link.tag as i64, link.object as i64])?;
+                .execute(params![link.tag.to_string(), link.object.to_string()])?;
         }
-        // Tags share the id counter with everything else, so it must clear them too
-        let top = highest_id(objects, placements)
-            .max(tags.iter().map(|tag| tag.id).max().unwrap_or(0));
         self.conn.execute(
-            "UPDATE meta SET value = MAX(value, ?1) WHERE key = 'next_id'",
-            params![(top + 1) as i64],
+            "UPDATE meta SET value = MAX(value, ?1) WHERE key = 'next_order'",
+            params![highest_order(placements) + 1],
         )?;
         self.conn
             .execute("UPDATE meta SET value = 1 WHERE key = 'seeded'", [])?;
@@ -119,7 +118,7 @@ impl SqliteStorage {
     fn placements_where(&self, column: &str, id: Id) -> StorageResult<Vec<Placement>> {
         let sql = format!("{SELECT_PLACEMENT} WHERE {column} = ?1 ORDER BY id");
         let mut statement = self.conn.prepare_cached(&sql)?;
-        let rows = statement.query_map(params![id as i64], placement_from_row)?;
+        let rows = statement.query_map(params![id.to_string()], placement_from_row)?;
         let placements = rows.collect::<Result<Vec<Placement>, rusqlite::Error>>()?;
         Ok(placements)
     }

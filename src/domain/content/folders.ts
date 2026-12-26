@@ -31,9 +31,7 @@ export const folderOf = (tree: FolderTree, asset: string) =>
 export const childFolders = (tree: FolderTree, parent: string | null) =>
   tree.folders
     .filter((folder) => folder.parent === parent)
-    .sort((a, b) =>
-      a.name.localeCompare(b.name, undefined, { numeric: true }),
-    );
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
 
 /** The folders from the top level down to this one. */
 export function folderPath(
@@ -148,9 +146,5 @@ export function replaceItem(
   from: string,
   to: string,
 ): FolderTree {
-  return moveItems(
-    moveItems(tree, [to], folderOf(tree, from)),
-    [from],
-    null,
-  );
+  return moveItems(moveItems(tree, [to], folderOf(tree, from)), [from], null);
 }

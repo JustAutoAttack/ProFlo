@@ -56,17 +56,17 @@ function appearanceCount(library: LibraryState, objectId: Id): number {
 
 // perf: cache per-selection group membership so each tree node does not
 // re-scan the whole selection. WeakMap keyed on the Set instance.
-const groupMembershipCache = new WeakMap<Set<string>, Map<number, number>>();
+const groupMembershipCache = new WeakMap<Set<string>, Map<Id, number>>();
 function hasGroupmateSelected(
   selectedSet: Set<string>,
   library: LibraryState,
-  group: number,
+  group: Id,
 ): boolean {
   let counts = groupMembershipCache.get(selectedSet);
   if (!counts) {
     counts = new Map();
     for (const id of selectedSet) {
-      const g = library.placements[Number(id)]?.group;
+      const g = library.placements[id]?.group;
       if (g != null) counts.set(g, (counts.get(g) ?? 0) + 1);
     }
     groupMembershipCache.set(selectedSet, counts);

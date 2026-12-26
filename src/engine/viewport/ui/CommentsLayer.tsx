@@ -1,3 +1,4 @@
+import type { Id } from "@/domain/library/library";
 import { useRef, useState } from "react";
 import { MessageCircle, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,7 @@ import { localPoint } from "../localPoint";
 
 interface Props {
   canvasId: string;
-  spaceId: number;
+  spaceId: Id;
   camera: Camera;
   turn: Parameters<typeof turnPoint>[0];
   size: Parameters<typeof turnPoint>[1];
@@ -69,12 +70,12 @@ export function CommentsLayer({
   const keep = (event: React.SyntheticEvent) => event.stopPropagation();
 
   // What a drag of this pin moves: the whole selection if the pin is part of it
-  const dragged = (id: number) =>
-    (selected.includes(String(id)) ? selected.map(Number) : [id])
+  const dragged = (id: Id) =>
+    (selected.includes(String(id)) ? selected : [id])
       .map((other) => placements[other])
       .filter((other) => other?.space === spaceId);
 
-  const shifted = (from: Point, to: Point, id: number) => {
+  const shifted = (from: Point, to: Point, id: Id) => {
     const start = screenToWorld(
       camera,
       localPoint(canvasId, layer.current!.getBoundingClientRect(), {

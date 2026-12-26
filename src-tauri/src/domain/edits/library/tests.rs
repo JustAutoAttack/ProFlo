@@ -1,5 +1,6 @@
 use super::*;
 use crate::storage::{MemoryStorage, SqliteStorage};
+use crate::domain::model::legacy_id;
 
 fn rect(x: f64, y: f64, w: f64, h: f64) -> Rect {
     Rect {
@@ -164,7 +165,7 @@ macro_rules! library_tests {
 
                 // A missing object means nothing is renamed
                 assert!(lib
-                    .rename_many(&[(a, "Y".into()), (12345, "Z".into())])
+                    .rename_many(&[(a, "Y".into()), (legacy_id(12345), "Z".into())])
                     .is_err());
                 assert_eq!(title(&lib, a), "A");
             }
@@ -353,20 +354,20 @@ macro_rules! library_tests {
             #[test]
             fn a_failed_action_changes_nothing() {
                 let mut lib = library();
-                let ghost = Object::new(99, ObjectKind::Space, "Ghost");
+                let ghost = Object::new(legacy_id(99), ObjectKind::Space, "Ghost");
                 let result = lib.commit(
                     "Bad",
                     vec![
                         Edit::AddObject { object: ghost },
                         Edit::SetTitle {
-                            object: 12345,
+                            object: legacy_id(12345),
                             from: "a".into(),
                             to: "b".into(),
                         },
                     ],
                 );
-                assert_eq!(result.unwrap_err(), EditError::Missing(12345));
-                assert!(lib.storage().object(99).unwrap().is_none());
+                assert_eq!(result.unwrap_err(), EditError::Missing(legacy_id(12345)));
+                assert!(lib.storage().object(legacy_id(99)).unwrap().is_none());
                 assert!(!lib.can_undo());
             }
 
@@ -1187,9 +1188,9 @@ macro_rules! library_tests {
 
                 // A placement in a space that does not exist
                 let mut placements = before.placements.clone();
-                placements[0].space = 999;
+                placements[0].space = legacy_id(999);
                 let error = lib.restore(before.objects.clone(), placements).unwrap_err();
-                assert_eq!(error, EditError::Missing(999));
+                assert_eq!(error, EditError::Missing(legacy_id(999)));
 
                 // A color that is not a color
                 let mut objects = before.objects.clone();

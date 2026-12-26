@@ -1,3 +1,4 @@
+import type { Id } from "@/domain/library/library";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLayoutsStore } from "@/modules/workspaces";
@@ -154,7 +155,7 @@ export default function RadialMenu({ canvasId }: { canvasId: string }) {
   const ctx: DescribeContext = {
     presets,
     layouts,
-    objects: objects as Record<number, { title: string } | undefined>,
+    objects: objects as Record<Id, { title: string } | undefined>,
   };
 
   const anySet = slots.some((slot) => slot !== null);

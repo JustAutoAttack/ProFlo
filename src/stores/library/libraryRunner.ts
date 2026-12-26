@@ -21,8 +21,6 @@ import { pushEvent } from "@/stores/ui/feed";
 import { enqueue, takeNote } from "./libraryQueue";
 import type { LibraryStore } from "./libraryTypes";
 
-let historySeq = 0;
-
 export type RunOptions = {
   /** What the call is. Undo and redo move along the history instead of adding to it. */
   kind?: "do" | "undo" | "redo";
@@ -88,7 +86,7 @@ export function createRunner(set: StoreApi<LibraryStore>["setState"]) {
           if (kind === "undo") history = stepBack(history);
           else if (kind === "redo") history = stepForward(history);
           else if (applied.edits.length > 0) {
-            history = recordAction(history, { id: ++historySeq, label });
+            history = recordAction(history, { id: crypto.randomUUID(), label });
           }
           return {
             library: applyEdits(state.library, applied.edits),

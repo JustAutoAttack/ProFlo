@@ -1,3 +1,5 @@
+import { compareIds } from "@/domain/library/library";
+import type { Id } from "@/domain/library/library";
 import { useCallback } from "react";
 import { DEFAULT_TEXT } from "@/domain/canvas/annotations";
 import { isLinkPlacement } from "@/domain/library/library";
@@ -31,7 +33,7 @@ export function useViewportActions(base: ViewportBase) {
       const height = width * 0.7;
       void useLibraryStore
         .getState()
-        .createSpace(Number(parent.id), "New space", {
+        .createSpace(parent.id, "New space", {
           x: center.x - width / 2,
           y: center.y - height / 2,
           width,
@@ -42,8 +44,8 @@ export function useViewportActions(base: ViewportBase) {
           const added = Object.values(
             useLibraryStore.getState().library.placements,
           )
-            .filter((p) => p.space === Number(parent.id))
-            .sort((a, b) => b.id - a.id)[0];
+            .filter((p) => p.space === parent.id)
+            .sort((a, b) => compareIds(b.id, a.id))[0];
           if (added) return settleNew(canvasId, [added.id]);
         });
     },
@@ -51,7 +53,7 @@ export function useViewportActions(base: ViewportBase) {
   );
 
   const startRename = useCallback(
-    (object: number, title: string, x: number, y: number) => {
+    (object: Id, title: string, x: number, y: number) => {
       setMenu(null);
       setRenaming({ object, title, x, y });
     },
@@ -71,14 +73,13 @@ export function useViewportActions(base: ViewportBase) {
     const library = useLibraryStore.getState().library;
 
     const chosen = current.items.filter(
-      (entry) =>
-        ids.includes(entry.id) && !isLinkPlacement(library, Number(entry.id)),
+      (entry) => ids.includes(entry.id) && !isLinkPlacement(library, entry.id),
     );
 
     if (ids.length === 1) {
       const item = chosen[0];
       if (!item) return;
-      const placement = library.placements[Number(item.id)];
+      const placement = library.placements[item.id];
       const object = placement ? library.objects[placement.object] : undefined;
       if (!object) return;
       startRename(
@@ -91,12 +92,12 @@ export function useViewportActions(base: ViewportBase) {
     }
 
     // Reading order, one entry per object
-    const seen = new Set<number>();
-    const targets: { object: number; title: string }[] = [];
+    const seen = new Set<Id>();
+    const targets: { object: Id; title: string }[] = [];
     [...chosen]
       .sort((a, b) => a.home.y - b.home.y || a.home.x - b.home.x)
       .forEach((item) => {
-        const placement = library.placements[Number(item.id)];
+        const placement = library.placements[item.id];
         const object = placement
           ? library.objects[placement.object]
           : undefined;
@@ -119,7 +120,7 @@ export function useViewportActions(base: ViewportBase) {
   async function createText(at: Point) {
     const zoom = navRef.current.camera.zoom;
     const size = 20 / zoom;
-    const parent = Number(validPath(store, navRef.current.path).slice(-1)[0]);
+    const parent = validPath(store, navRef.current.path).slice(-1)[0];
     const placement = await useLibraryStore
       .getState()
       .createContent(

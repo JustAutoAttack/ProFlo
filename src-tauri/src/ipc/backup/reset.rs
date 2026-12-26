@@ -32,7 +32,7 @@ pub async fn reset_all_data(
 
     let snapshot = library
         .restore_all(
-            vec![Object::new(1, ObjectKind::Space, "Home")],
+            vec![Object::new(crate::domain::model::ROOT_ID, ObjectKind::Space, "Home")],
             Vec::new(),
             Vec::new(),
             Vec::new(),

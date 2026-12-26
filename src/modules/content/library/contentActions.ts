@@ -59,7 +59,7 @@ function ensureFolder(parent: string | null, path: string[]) {
       childFolders(useContentFolderStore.getState().tree, at).find(
         (folder) => folder.name.toLowerCase() === name.toLowerCase(),
       );
-    let folder = find();
+    const folder = find();
     if (!folder) {
       const id = crypto.randomUUID();
       useContentFolderStore
@@ -178,10 +178,13 @@ export async function findMissing(ids: string[]) {
     if (!result) return;
     const { assets, notFound, failed } = result;
     useAssetStore.getState().add(assets);
-    pushEvent(`Relinked ${assets.length} item${assets.length === 1 ? "" : "s"}`);
+    pushEvent(
+      `Relinked ${assets.length} item${assets.length === 1 ? "" : "s"}`,
+    );
     if (notFound.length > 0) {
       const names = notFound.slice(0, 3).join(", ");
-      const more = notFound.length > 3 ? ` and ${notFound.length - 3} more` : "";
+      const more =
+        notFound.length > 3 ? ` and ${notFound.length - 3} more` : "";
       pushEvent(`Not found in that folder: ${names}${more}`, "error");
     }
     failed.forEach(report);

@@ -21,13 +21,11 @@ export function describeMenu(
   selectedItems: SpaceItem[],
   path: string[],
 ) {
-  const linkedTarget = target
-    ? isLinkPlacement(library, Number(target.id))
-    : false;
-  const selected = selectedItems.map((item) => Number(item.id));
+  const linkedTarget = target ? isLinkPlacement(library, target.id) : false;
+  const selected = selectedItems.map((item) => item.id);
 
   // Actions apply to the selection if you clicked inside it, otherwise to what you clicked
-  const targetId = target ? Number(target.id) : null;
+  const targetId = target ? target.id : null;
   const doomed =
     targetId !== null && !selected.includes(targetId) ? [targetId] : selected;
   const multi = doomed.length > 1;
@@ -36,7 +34,7 @@ export function describeMenu(
   const targetSpace = target?.kind === "space" ? target : null;
   const holdsItems =
     targetSpace !== null &&
-    placementsIn(library, Number(targetSpace.spaceId)).length > 0;
+    placementsIn(library, targetSpace.spaceId).length > 0;
 
   // Only the choices that apply to this selection are shown
   const canRename = targetSpace !== null && !linkedTarget && !multi;
@@ -47,13 +45,13 @@ export function describeMenu(
   const canConvert = selected.length > 0 && single?.kind !== "space";
   const contentsOut =
     doomed.length === 1 && targetSpace !== null && holdsItems && !linkedTarget;
-  const pathIds = path.map(Number);
+  const pathIds = path;
   // Every object can leave its space, unless it sits in the root space
   const canRemove = canRemoveFromSpace(library, selected, pathIds);
   // Only a project can be exported, one at a time
   const exportObject =
     !multi && targetSpace !== null
-      ? library.objects[Number(targetSpace.spaceId)]
+      ? library.objects[targetSpace.spaceId]
       : undefined;
   const exportable =
     exportObject?.kind === "space" && Boolean(exportObject.project);
@@ -61,7 +59,7 @@ export function describeMenu(
   // A link shows its original's picture, so it is replaced from the original
   const replaceable =
     !multi && !linkedTarget && target?.kind === "image"
-      ? library.placements[Number(target.id)]?.object
+      ? library.placements[target.id]?.object
       : undefined;
   const projectable =
     !multi &&

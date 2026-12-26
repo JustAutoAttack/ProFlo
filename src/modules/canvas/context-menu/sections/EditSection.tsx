@@ -27,7 +27,7 @@ export function EditSection({ c }: { c: MenuContext }) {
           onClick={() => {
             if (!target || target.kind !== "space") return;
             onRename(
-              Number(target.spaceId),
+              target.spaceId,
               store.spaces[target.spaceId].title,
               camera.x + target.home.x * camera.zoom,
               camera.y + target.home.y * camera.zoom,

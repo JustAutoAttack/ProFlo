@@ -124,8 +124,7 @@ export function TreeMenu({
         <MenuItem
           label="Replace image…"
           onClick={run(
-            () =>
-              void useLibraryStore.getState().replaceImage(targetObject.id),
+            () => void useLibraryStore.getState().replaceImage(targetObject.id),
           )}
         />
       )}

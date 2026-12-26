@@ -1,16 +1,17 @@
+import type { Id } from "@/domain/library/library";
 import { create } from "zustand";
-import type { Point } from "@/engine/camera/camera";
+import type { Point } from "@/domain/canvas/geometry";
 
 type CommentStore = {
   /** The pin whose thread is showing. */
-  open: number | null;
+  open: Id | null;
   /** A comment being written that has nothing posted yet. */
-  draft: { canvasId: string; space: number; at: Point } | null;
+  draft: { canvasId: string; space: Id; at: Point } | null;
   /** Where pins being dragged are just now, by placement id. */
   moving: Record<string, { x: number; y: number }> | null;
   setMoving: (moving: CommentStore["moving"]) => void;
-  show: (placement: number) => void;
-  start: (canvasId: string, space: number, at: Point) => void;
+  show: (placement: Id) => void;
+  start: (canvasId: string, space: Id, at: Point) => void;
   close: () => void;
 };
 

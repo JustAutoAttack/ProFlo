@@ -86,7 +86,7 @@ export function updateDropGhost(
   const { library } = useLibraryStore.getState();
   // As in the drop: a space cannot go inside itself
   const moving = drag.carried.filter((item) => {
-    const placement = library.placements[Number(item.id)];
+    const placement = library.placements[item.id];
     return placement && !target.path.includes(String(placement.object));
   });
 

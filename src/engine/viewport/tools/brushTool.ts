@@ -45,7 +45,7 @@ export function finishStroke(c: ViewportController, points: Point[]) {
       },
     ],
   };
-  const parent = Number(validPath(store, navRef.current.path).slice(-1)[0]);
+  const parent = validPath(store, navRef.current.path).slice(-1)[0];
   void useLibraryStore
     .getState()
     .createContent(

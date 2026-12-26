@@ -13,7 +13,7 @@ pub type BackupError = ArchiveError;
 
 pub const FORMAT: &str = "proflo-backup";
 /// Bump when the layout changes, and teach `read_archive` to read the old one too.
-pub const FORMAT_VERSION: u32 = 2;
+pub const FORMAT_VERSION: u32 = 3;
 
 const LIBRARY: &str = "library.json";
 const SETTINGS: &str = "settings.json";
@@ -92,7 +92,11 @@ fn parse<T: serde::de::DeserializeOwned>(bytes: &[u8], name: &str) -> Result<T, 
 /// (`check_assets` does) or at whether the library is sound (`validate_library` does).
 pub fn read_archive<R: Read + Seek>(reader: R) -> Result<Backup, BackupError> {
     let mut file = archive::open(reader, FORMAT, FORMAT_VERSION, "backup")?;
-    let data: LibraryData = parse(&file.entry(LIBRARY)?, LIBRARY)?;
+    let data: LibraryData = archive::parse_data(
+        &file.entry(LIBRARY)?,
+        LIBRARY,
+        file.manifest.format_version,
+    )?;
     let settings: PortableSettings = parse(&file.entry(SETTINGS)?, SETTINGS)?;
     Ok(Backup {
         manifest: file.manifest.clone(),

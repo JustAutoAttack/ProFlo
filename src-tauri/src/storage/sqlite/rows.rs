@@ -1,5 +1,20 @@
 use super::*;
 
+fn parse_id(column: usize, text: &str) -> rusqlite::Result<Id> {
+    Id::parse_str(text)
+        .map_err(|error| rusqlite::Error::FromSqlConversionFailure(column, Type::Text, Box::new(error)))
+}
+
+pub(crate) fn id_at(row: &Row<'_>, column: usize) -> rusqlite::Result<Id> {
+    parse_id(column, &row.get::<_, String>(column)?)
+}
+
+fn optional_id_at(row: &Row<'_>, column: usize) -> rusqlite::Result<Option<Id>> {
+    row.get::<_, Option<String>>(column)?
+        .map(|text| parse_id(column, &text))
+        .transpose()
+}
+
 pub(crate) fn insert_object(conn: &Connection, object: &Object) -> StorageResult<()> {
     let (kind, asset_id) = match &object.kind {
         ObjectKind::Space => ("space", None),
@@ -20,7 +35,7 @@ pub(crate) fn insert_object(conn: &Connection, object: &Object) -> StorageResult
              thumb_mode = excluded.thumb_mode, thumb_items = excluded.thumb_items, grid = excluded.grid",
     )?
     .execute(params![
-        object.id as i64,
+        object.id.to_string(),
         kind,
         object.title,
         asset_id,
@@ -64,14 +79,14 @@ pub(crate) fn insert_placement(conn: &Connection, placement: &Placement) -> Stor
              pile_dy = excluded.pile_dy, pile_group = excluded.pile_group",
     )?
     .execute(params![
-        placement.id as i64,
-        placement.space as i64,
-        placement.object as i64,
+        placement.id.to_string(),
+        placement.space.to_string(),
+        placement.object.to_string(),
         placement.rect.x,
         placement.rect.y,
         placement.rect.width,
         placement.rect.height,
-        placement.group.map(|group| group as i64),
+        placement.group.map(|group| group.to_string()),
         placement.order,
         placement.rotation,
         placement.crop.map(|crop| crop.x),
@@ -81,13 +96,13 @@ pub(crate) fn insert_placement(conn: &Connection, placement: &Placement) -> Stor
         placement.link_mode,
         placement.pile.map(|pile| pile.dx),
         placement.pile.map(|pile| pile.dy),
-        placement.pile.and_then(|pile| pile.group).map(|group| group as i64),
+        placement.pile.and_then(|pile| pile.group).map(|group| group.to_string()),
     ])?;
     Ok(())
 }
 
 pub(crate) fn object_from_row(row: &Row<'_>) -> rusqlite::Result<Object> {
-    let id: i64 = row.get(0)?;
+    let id = id_at(row, 0)?;
     let kind: String = row.get(1)?;
     let title: String = row.get(2)?;
     let asset_id: Option<String> = row.get(3)?;
@@ -117,7 +132,7 @@ pub(crate) fn object_from_row(row: &Row<'_>) -> rusqlite::Result<Object> {
         }
     };
     Ok(Object {
-        id: id as Id,
+        id,
         kind,
         title,
         background,
@@ -137,16 +152,16 @@ pub(crate) fn object_from_row(row: &Row<'_>) -> rusqlite::Result<Object> {
 
 pub(crate) fn placement_from_row(row: &Row<'_>) -> rusqlite::Result<Placement> {
     Ok(Placement {
-        id: row.get::<_, i64>(0)? as Id,
-        space: row.get::<_, i64>(1)? as Id,
-        object: row.get::<_, i64>(2)? as Id,
+        id: id_at(row, 0)?,
+        space: id_at(row, 1)?,
+        object: id_at(row, 2)?,
         rect: Rect {
             x: row.get(3)?,
             y: row.get(4)?,
             width: row.get(5)?,
             height: row.get(6)?,
         },
-        group: row.get::<_, Option<i64>>(7)?.map(|group| group as Id),
+        group: optional_id_at(row, 7)?,
         order: row.get(8)?,
         rotation: row.get(9)?,
         crop: match (
@@ -171,7 +186,7 @@ pub(crate) fn placement_from_row(row: &Row<'_>) -> rusqlite::Result<Placement> {
             (Some(dx), Some(dy)) => Some(Pile {
                 dx,
                 dy,
-                group: row.get::<_, Option<i64>>(17)?.map(|group| group as Id),
+                group: optional_id_at(row, 17)?,
             }),
             _ => None,
         },
@@ -180,9 +195,9 @@ pub(crate) fn placement_from_row(row: &Row<'_>) -> rusqlite::Result<Placement> {
 
 pub(crate) fn tag_from_row(row: &Row<'_>) -> rusqlite::Result<Tag> {
     Ok(Tag {
-        id: row.get::<_, i64>(0)? as Id,
+        id: id_at(row, 0)?,
         name: row.get(1)?,
-        parent: row.get::<_, Option<i64>>(2)?.map(|parent| parent as Id),
-        project: row.get::<_, Option<i64>>(3)?.map(|project| project as Id),
+        parent: optional_id_at(row, 2)?,
+        project: optional_id_at(row, 3)?,
     })
 }

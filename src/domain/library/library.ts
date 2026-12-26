@@ -1,10 +1,30 @@
 import type { Crop, Rect } from "@/domain/canvas/space";
 import type { ThumbMode, ThumbSetting } from "@/domain/settings/thumbnailMode";
 
-export type Id = number;
+export type Id = string;
+
+/** The UUID an integer id from 1.1.2 or earlier turned into. Matches migration 0007. */
+export function legacyId(number: number): Id {
+  return `00000000-0000-7000-8000-${number.toString(16).padStart(12, "0")}`;
+}
 
 /** The global space. It exists from the start. */
-export const ROOT_ID: Id = 1;
+export const ROOT_ID: Id = legacyId(1);
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** Reads a saved id, converting one saved as an integer. Null if it is neither. */
+export function parseId(value: unknown): Id | null {
+  if (typeof value === "string") return UUID.test(value) ? value : null;
+  return Number.isInteger(value) && (value as number) > 0
+    ? legacyId(value as number)
+    : null;
+}
+
+/** Sorts ids. New ids sort by the time they were made. */
+export function compareIds(a: Id, b: Id): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
 
 export type LibraryObject =
   | {
@@ -296,7 +316,7 @@ function outOfSync(id: Id): Error {
 export function placementsIn(state: LibraryState, space: Id): Placement[] {
   return Object.values(state.placements)
     .filter((placement) => placement.space === space)
-    .sort((a, b) => a.id - b.id);
+    .sort((a, b) => compareIds(a.id, b.id));
 }
 
 /** The id of the object an action created, if it created one. */
@@ -359,7 +379,8 @@ function appearanceIndex(state: LibraryState): Appearances {
     if (list) list.push(placement);
     else index.set(placement.object, [placement]);
   }
-  for (const list of index.values()) list.sort((a, b) => a.id - b.id);
+  for (const list of index.values())
+    list.sort((a, b) => compareIds(a.id, b.id));
   appearanceCache.set(state.placements, index);
   return index;
 }

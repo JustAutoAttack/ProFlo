@@ -1,3 +1,4 @@
+import type { Id } from "@/domain/library/library";
 import type { ComponentType } from "react";
 import type { Camera, Point } from "@/engine/camera/camera";
 import type { Size } from "@/engine/camera/rebase";
@@ -17,11 +18,11 @@ export type ContextMenuProps = {
   onNewSpace: (at: Point) => void;
   onNewText: (at: Point) => void;
   onNewComment: (at: Point) => void;
-  onRename: (object: number, title: string, x: number, y: number) => void;
+  onRename: (object: Id, title: string, x: number, y: number) => void;
   onImportFiles: (screen: Point) => void;
   onImportFolder: (screen: Point) => void;
   onImportUrl: (screen: Point) => void;
-  onImportDocuments: (screen: Point) => void;
+  onImportDocuments?: (screen: Point) => void;
 };
 
 /** UI a host mounts inside the viewport. The engine renders it without knowing what it is. */

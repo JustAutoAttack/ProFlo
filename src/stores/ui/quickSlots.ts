@@ -1,3 +1,4 @@
+import { parseId, type Id } from "@/domain/library/library";
 import { create } from "zustand";
 import { loadJson, saveJson } from "@/lib/persisted";
 
@@ -34,7 +35,7 @@ export type SlotAction =
   | { type: "brush"; name: string }
   | { type: "eraser"; size: number }
   | { type: "layout"; name: string }
-  | { type: "project"; id: number }
+  | { type: "project"; id: Id }
   | { type: "open"; target: OpenTarget }
   | { type: "create"; kind: CreateKind }
   | { type: "rotate"; degrees: number }
@@ -52,8 +53,9 @@ function parseAction(value: unknown): SlotAction | null {
     return { type: "layout", name: a.name };
   if (a.type === "eraser" && typeof a.size === "number" && a.size > 0)
     return { type: "eraser", size: a.size };
-  if (a.type === "project" && typeof a.id === "number")
-    return { type: "project", id: a.id };
+  // Slots saved before 1.2.0 hold an integer
+  const project = a.type === "project" ? parseId(a.id) : null;
+  if (project !== null) return { type: "project", id: project };
   if (
     a.type === "open" &&
     OPEN_TARGETS.some((target) => target.id === a.target)

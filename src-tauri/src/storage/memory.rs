@@ -1,5 +1,5 @@
-use super::{Storage, StorageResult, highest_id};
-use crate::domain::model::{Asset, Id, Object, Placement, ROOT_ID, Tag, TagLink};
+use super::{Storage, StorageResult, highest_order};
+use crate::domain::model::{Asset, Id, Object, Placement, Tag, TagLink};
 use std::collections::{HashMap, HashSet};
 
 pub struct MemoryStorage {
@@ -9,7 +9,7 @@ pub struct MemoryStorage {
     assets: HashMap<String, Asset>,
     tags: HashMap<Id, Tag>,
     tag_links: HashSet<TagLink>,
-    next: Id,
+    next: i64,
     seeded: bool,
     revision: u64,
 }
@@ -23,7 +23,7 @@ impl MemoryStorage {
             assets: HashMap::new(),
             tags: HashMap::new(),
             tag_links: HashSet::new(),
-            next: ROOT_ID + 1,
+            next: 2,
             seeded: false,
             revision: 0,
         }
@@ -42,10 +42,10 @@ fn sorted(mut placements: Vec<Placement>) -> Vec<Placement> {
 }
 
 impl Storage for MemoryStorage {
-    fn next_id(&mut self) -> StorageResult<Id> {
-        let id = self.next;
+    fn next_order(&mut self) -> StorageResult<i64> {
+        let order = self.next;
         self.next += 1;
-        Ok(id)
+        Ok(order)
     }
 
     fn object(&self, id: Id) -> StorageResult<Option<Object>> {
@@ -230,9 +230,7 @@ impl Storage for MemoryStorage {
         assets: Vec<Asset>,
         settings: Vec<(String, String)>,
     ) -> StorageResult<()> {
-        let top = highest_id(&objects, &placements)
-            .max(tags.iter().map(|tag| tag.id).max().unwrap_or(0));
-        self.next = self.next.max(top + 1);
+        self.next = self.next.max(highest_order(&placements) + 1);
         self.tags = tags.into_iter().map(|tag| (tag.id, tag)).collect();
         self.tag_links = tag_links.into_iter().collect();
         self.objects = objects.into_iter().map(|o| (o.id, o)).collect();

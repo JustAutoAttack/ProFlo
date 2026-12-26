@@ -70,7 +70,7 @@ function sameItemView(prev: ItemViewProps, next: ItemViewProps): boolean {
     return prev.library === next.library && prev.ctx.store === next.ctx.store;
   }
   const objectOf = ({ library, item }: ItemViewProps) =>
-    library.objects[library.placements[Number(item.id)]?.object ?? -1];
+    library.objects[library.placements[item.id]?.object ?? ""];
   if (objectOf(prev) !== objectOf(next)) return false;
   return (
     (next.item.kind !== "image" && next.item.kind !== "document") ||
@@ -108,7 +108,7 @@ const SpaceItemView = memo(function SpaceItemView({
     [ctx, rect.x, rect.y],
   );
 
-  const placement = library.placements[Number(item.id)];
+  const placement = library.placements[item.id];
   const object = placement ? library.objects[placement.object] : undefined;
   const raw = object && "data" in object ? object.data : undefined;
 
@@ -262,7 +262,7 @@ function SpaceItemsImpl({ space, rects, ctx, level }: ItemsProps) {
             level={level}
             library={library}
             erasing={erasingSet.has(item.id)}
-            flagged={flagged?.has(Number(item.id)) ?? false}
+            flagged={flagged?.has(item.id) ?? false}
           />
         );
       })}

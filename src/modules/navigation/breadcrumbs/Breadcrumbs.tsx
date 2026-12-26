@@ -1,3 +1,4 @@
+import type { Id } from "@/domain/library/library";
 import { Fragment } from "react";
 import { Box, ChevronRight, Folder, Home } from "lucide-react";
 import { useLibraryStore } from "@/stores/library/library";
@@ -7,7 +8,7 @@ import { EMPTY_PATH, useCanvasStore } from "@/stores/canvas/canvas";
 /** Past this many levels the middle collapses to an ellipsis. */
 const MAX_SHOWN = 8;
 
-type Crumb = { id: number; index: number } | "gap";
+type Crumb = { id: Id; index: number } | "gap";
 
 /** The path you took, from Home to where you are. Click a level to go back to it. */
 export default function Breadcrumbs({ canvasId }: { canvasId: string }) {

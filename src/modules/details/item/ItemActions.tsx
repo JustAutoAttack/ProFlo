@@ -1,3 +1,4 @@
+import type { Id } from "@/domain/library/library";
 import { Download, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { canRemoveFromSpace } from "@/modules/organization/spaces/spaceRules";
@@ -28,7 +29,7 @@ export function ItemActions({
   placement: Placement | undefined;
   chosen: boolean;
   appearances: Appearances;
-  path: number[];
+  path: Id[];
   isHome: boolean;
 }) {
   const space = object.kind === "space" ? object : null;

@@ -58,47 +58,47 @@ export default function ContentTile({
 
   return (
     <div className={look}>
-    <button
-      ref={ref}
-      type="button"
-      title={`${asset.name} · ${kind.hint}`}
-      aria-pressed={selected}
-      draggable
-      onDragStart={(event) => {
-        event.dataTransfer.setData(CONTENT_DRAG, onDragIds().join("\n"));
-        event.dataTransfer.effectAllowed = "copyMove";
-      }}
-      onClick={(event) =>
-        onSelect({
-          toggle: event.ctrlKey || event.metaKey,
-          range: event.shiftKey,
-        })
-      }
-      onContextMenu={(event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        onMenu({ x: event.clientX, y: event.clientY });
-      }}
-      className="block w-full"
-    >
-      <span className="bg-muted relative block aspect-square w-full overflow-hidden rounded">
-        {seen && (
-          <CoverImage
-            asset={asset}
-            screenWidth={size}
-            opacity={asset.missing ? 0.4 : 1}
-            radius={0}
-            fit="contain"
-          />
-        )}
-        <span
-          className={`absolute bottom-1 left-1 flex items-center gap-1 rounded px-1 py-0.5 text-[10px] leading-none font-medium ${kind.badge}`}
-        >
-          <kind.Icon aria-hidden className="size-3" />
-          <span className={size < 96 ? "sr-only" : ""}>{kind.label}</span>
+      <button
+        ref={ref}
+        type="button"
+        title={`${asset.name} · ${kind.hint}`}
+        aria-pressed={selected}
+        draggable
+        onDragStart={(event) => {
+          event.dataTransfer.setData(CONTENT_DRAG, onDragIds().join("\n"));
+          event.dataTransfer.effectAllowed = "copyMove";
+        }}
+        onClick={(event) =>
+          onSelect({
+            toggle: event.ctrlKey || event.metaKey,
+            range: event.shiftKey,
+          })
+        }
+        onContextMenu={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          onMenu({ x: event.clientX, y: event.clientY });
+        }}
+        className="block w-full"
+      >
+        <span className="bg-muted relative block aspect-square w-full overflow-hidden rounded">
+          {seen && (
+            <CoverImage
+              asset={asset}
+              screenWidth={size}
+              opacity={asset.missing ? 0.4 : 1}
+              radius={0}
+              fit="contain"
+            />
+          )}
+          <span
+            className={`absolute bottom-1 left-1 flex items-center gap-1 rounded px-1 py-0.5 text-[10px] leading-none font-medium ${kind.badge}`}
+          >
+            <kind.Icon aria-hidden className="size-3" />
+            <span className={size < 96 ? "sr-only" : ""}>{kind.label}</span>
+          </span>
         </span>
-      </span>
-    </button>
+      </button>
       {renaming ? (
         <NameInput name={asset.name} onDone={onRename} />
       ) : (

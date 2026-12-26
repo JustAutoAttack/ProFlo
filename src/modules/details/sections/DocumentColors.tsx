@@ -30,7 +30,10 @@ export function DocumentColors({
   }
 
   return (
-    <fieldset disabled={readOnly} className="m-0 min-w-0 space-y-3 border-0 p-0">
+    <fieldset
+      disabled={readOnly}
+      className="m-0 min-w-0 space-y-3 border-0 p-0"
+    >
       {FIELDS.map(({ key, label }) => (
         <ColorField
           key={`${object.id}-${key}`}

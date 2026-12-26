@@ -160,7 +160,7 @@ impl<S: Storage> Library<S> {
             edits.push(Edit::SetOrder {
                 placement: member.id,
                 from: member.order,
-                to: self.storage.next_id()? as i64,
+                to: self.storage.next_order()?,
             });
         }
 
@@ -215,7 +215,7 @@ impl<S: Storage> Library<S> {
                 edits.push(Edit::SetOrder {
                     placement: member.id,
                     from: member.order,
-                    to: self.storage.next_id()? as i64,
+                    to: self.storage.next_order()?,
                 });
             }
         }

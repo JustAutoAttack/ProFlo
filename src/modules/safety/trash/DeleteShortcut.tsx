@@ -12,7 +12,7 @@ import { requestDelete } from "@/modules/safety/trash/deleteActions";
 function deleteSelection(): boolean {
   const { selected } = useSelectionStore.getState();
   if (selected.length === 0) return false;
-  requestDelete(selected.map(Number));
+  requestDelete(selected);
   return true;
 }
 

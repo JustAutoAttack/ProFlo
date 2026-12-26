@@ -1,5 +1,6 @@
 import {
   emptyLibrary,
+  legacyId,
   ROOT_ID,
   type Id,
   type LibraryObject,
@@ -11,20 +12,21 @@ import {
 export function planToLibrary(nodes: NewNode[]): LibraryState {
   const state = emptyLibrary();
   state.objects[ROOT_ID] = { id: ROOT_ID, kind: "space", title: "Home" };
-  let next = ROOT_ID + 1;
+  let count = 2;
+  const next = () => legacyId(count++);
 
   function add(parent: Id, node: NewNode) {
     const object: LibraryObject =
       node.kind === "space"
-        ? { id: next++, kind: "space", title: node.title }
+        ? { id: next(), kind: "space", title: node.title }
         : {
-            id: next++,
+            id: next(),
             kind: "image",
             title: node.title,
             assetId: node.assetId,
           };
     state.objects[object.id] = object;
-    const id = next++;
+    const id = next();
     state.placements[id] = {
       id,
       space: parent,

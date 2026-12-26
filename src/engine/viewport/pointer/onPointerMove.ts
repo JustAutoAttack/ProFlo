@@ -313,7 +313,7 @@ export function onPointerMove(
   const screen = localPoint(c.canvasId, bounds, event);
 
   cursor.canvas = c.canvasId;
-  cursor.space = Number(validPath(store, current.path).slice(-1)[0]);
+  cursor.space = validPath(store, current.path).slice(-1)[0];
   cursor.world = screenToWorld(current.camera, screen);
 
   const stroke = brushRef.current;

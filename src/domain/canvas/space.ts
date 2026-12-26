@@ -1,3 +1,4 @@
+import type { Id } from "@/domain/library/library";
 import type { DrawingData, TextData } from "./annotations";
 
 export type Rect = { x: number; y: number; width: number; height: number };
@@ -41,7 +42,7 @@ export type ImageItem = {
   crop?: Crop | null;
   home: Rect;
   thumb: Rect;
-  group?: number | null;
+  group?: Id | null;
 };
 export type ChildSpaceItem = {
   kind: "space";
@@ -51,27 +52,27 @@ export type ChildSpaceItem = {
   rotation?: number;
   home: Rect;
   thumb: Rect;
-  group?: number | null;
+  group?: Id | null;
 };
 export type TextItem = {
   kind: "text";
   id: string;
-  objectId: number;
+  objectId: Id;
   text: TextData;
   rotation?: number;
   home: Rect;
   thumb: Rect;
-  group?: number | null;
+  group?: Id | null;
 };
 export type DrawingItem = {
   kind: "drawing";
   id: string;
-  objectId: number;
+  objectId: Id;
   drawing: DrawingData;
   rotation?: number;
   home: Rect;
   thumb: Rect;
-  group?: number | null;
+  group?: Id | null;
 };
 export type SpaceItem = ImageItem | ChildSpaceItem | TextItem | DrawingItem;
 

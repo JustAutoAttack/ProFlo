@@ -132,7 +132,7 @@ export type LibraryStore = {
   undo: () => Promise<void>;
   redo: () => Promise<void>;
   /** Undoes or redoes until `target` edits are applied. 0 is the start of the session. */
-  jumpTo: (target: number) => Promise<void>;
+  jumpTo: (target: Id) => Promise<void>;
   /** Saves a backup. Resolves to the file's path, or null if cancelled or it failed. */
   exportLibrary: () => Promise<string | null>;
   /** Backs up to the backup folder with no questions. Resolves to the file's path, or null if it failed. */

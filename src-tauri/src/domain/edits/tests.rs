@@ -1,4 +1,5 @@
 use super::*;
+use crate::domain::model::legacy_id;
 
 fn rect(x: f64) -> Rect {
     Rect {
@@ -11,11 +12,11 @@ fn rect(x: f64) -> Rect {
 
 #[test]
 fn inverse_of_inverse_is_the_original() {
-    let object = Object::new(2, ObjectKind::Space, "A");
+    let object = Object::new(legacy_id(2), ObjectKind::Space, "A");
     let placement = Placement {
-        id: 3,
-        space: 1,
-        object: 2,
+        id: legacy_id(3),
+        space: legacy_id(1),
+        object: legacy_id(2),
         rect: rect(0.0),
         group: None,
         order: 0,
@@ -34,47 +35,47 @@ fn inverse_of_inverse_is_the_original() {
 },
         Edit::RemovePlacement { placement },
         Edit::SetTitle {
-            object: 2,
+            object: legacy_id(2),
             from: "A".into(),
             to: "B".into(),
         },
         Edit::SetBackground {
-            object: 2,
+            object: legacy_id(2),
             from: None,
             to: Some("#112233".into()),
         },
         Edit::SetBorder {
-            object: 2,
+            object: legacy_id(2),
             from: Some("#112233".into()),
             to: None,
         },
         Edit::SetGrid {
-            object: 2,
+            object: legacy_id(2),
             from: None,
             to: Some("#445566".into()),
         },
         Edit::SetRect {
-            placement: 3,
+            placement: legacy_id(3),
             from: rect(0.0),
             to: rect(5.0),
         },
         Edit::SetGroup {
-            placement: 3,
+            placement: legacy_id(3),
             from: None,
-            to: Some(9),
+            to: Some(legacy_id(9)),
         },
         Edit::SetSpace {
-            placement: 3,
-            from: 1,
-            to: 4,
+            placement: legacy_id(3),
+            from: legacy_id(1),
+            to: legacy_id(4),
         },
         Edit::SetHideInTree {
-            object: 2,
+            object: legacy_id(2),
             from: false,
             to: true,
         },
         Edit::SetThumbnail {
-            object: 2,
+            object: legacy_id(2),
             from: ThumbSetting {
                 mode: "auto".into(),
                 items: vec![],

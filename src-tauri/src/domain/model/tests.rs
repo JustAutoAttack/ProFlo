@@ -1,4 +1,5 @@
 use super::*;
+use crate::domain::model::legacy_id;
 
 #[test]
 fn a_tree_reads_from_the_json_the_interface_sends() {
@@ -36,14 +37,14 @@ fn a_space_without_children_is_allowed() {
 
 #[test]
 fn an_object_from_before_colors_existed_still_reads() {
-    let json = r#"{ "id": 1, "kind": "space", "title": "Home" }"#;
+    let json = r#"{ "id": "00000000-0000-7000-8000-000000000001", "kind": "space", "title": "Home" }"#;
     let object: Object = serde_json::from_str(json).unwrap();
-    assert_eq!(object, Object::new(1, ObjectKind::Space, "Home"));
+    assert_eq!(object, Object::new(legacy_id(1), ObjectKind::Space, "Home"));
 }
 
 #[test]
 fn an_object_writes_its_colors_for_the_interface() {
-    let mut object = Object::new(2, ObjectKind::Space, "A");
+    let mut object = Object::new(legacy_id(2), ObjectKind::Space, "A");
     object.background = Some("#112233".into());
     let value = serde_json::to_value(&object).unwrap();
     assert_eq!(value["kind"], "space");

@@ -1,3 +1,4 @@
+import type { Id } from "@/domain/library/library";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,9 +11,9 @@ import { useLibraryStore } from "@/stores/library/library";
 import { useNavigationStore } from "@/stores/canvas/navigation";
 import { Developer } from "./Developer";
 
-export function MultiDetails({ ids }: { ids: number[] }) {
+export function MultiDetails({ ids }: { ids: Id[] }) {
   const library = useLibraryStore((state) => state.library);
-  const path = useNavigationStore((state) => state.path).map(Number);
+  const path = useNavigationStore((state) => state.path);
 
   // Group and Ungroup are one switch: only the one that applies is shown
   const grouped = isOneGroup(ids.map((id) => library.placements[id]?.group));

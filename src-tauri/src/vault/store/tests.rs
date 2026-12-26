@@ -4,6 +4,7 @@ use crate::files::backup::LibraryData;
 use crate::domain::model::{Asset, Object, ObjectKind};
 use snapshot::SnapshotData;
 use std::io::Cursor;
+use crate::domain::model::legacy_id;
 
 fn asset_of(bytes: &[u8]) -> Asset {
     let id = sha256_hex(bytes);
@@ -22,7 +23,7 @@ fn asset_of(bytes: &[u8]) -> Asset {
 fn write_snap(vault: &Vault, name: &str, created_at: u64, assets: &[Asset]) {
     let data = SnapshotData {
         library: LibraryData {
-            objects: vec![Object::new(1, ObjectKind::Space, "Home")],
+            objects: vec![Object::new(legacy_id(1), ObjectKind::Space, "Home")],
             placements: Vec::new(),
             tags: Vec::new(),
             tag_links: Vec::new(),

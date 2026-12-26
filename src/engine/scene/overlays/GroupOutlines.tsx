@@ -1,3 +1,4 @@
+import type { Id } from "@/domain/library/library";
 import { memo, useMemo } from "react";
 import { DashedRect } from "@/engine/scene/overlays/DashedRect";
 import { unionRect, type Rect } from "@/domain/canvas/space";
@@ -5,8 +6,8 @@ import { GROUP_COLOR } from "./constants";
 import { registerGroupOutline } from "@/engine/scene/objects/draggedElements";
 
 interface Props {
-  groupRects: Map<number, Rect[]>;
-  groupRectIds: Map<number, string[]>;
+  groupRects: Map<Id, Rect[]>;
+  groupRectIds: Map<Id, string[]>;
   zoom: number;
 }
 

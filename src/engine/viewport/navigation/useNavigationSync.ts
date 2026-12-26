@@ -1,3 +1,4 @@
+import type { Id } from "@/domain/library/library";
 import { useCallback, useEffect } from "react";
 import { routeTo } from "@/domain/library/route";
 import { useCommentStore } from "@/stores/canvas/comments";
@@ -36,13 +37,13 @@ export function useNavigationSync(base: ViewportBase) {
   const active = useCanvasStore((state) => state.active === canvasId);
 
   const goToComment = useCallback(
-    (id: number) => {
+    (id: Id) => {
       const { library } = useLibraryStore.getState();
       const placement = library.placements[id];
       if (!placement || library.objects[placement.object]?.kind !== "comment")
         return;
       const here = navRef.current.path;
-      const route = routeTo(library, Number(here[0]), placement.space);
+      const route = routeTo(library, here[0], placement.space);
       const path = route && validChain(store, route.map(String));
       if (!path) return;
       const viewport = sizeRef.current;
@@ -136,14 +137,12 @@ export function useNavigationSync(base: ViewportBase) {
   useEffect(() => {
     if (!active) return;
     // A selection being carried into a space stays selected
-    useSelectionStore
-      .getState()
-      .setSpace(Number(currentId), dragRef.current !== null);
+    useSelectionStore.getState().setSpace(currentId, dragRef.current !== null);
   }, [currentId, active, dragRef]);
 
   // Tell the breadcrumbs where we are
   useEffect(() => {
-    const ids = pathKey.split("/").map(Number);
+    const ids = pathKey.split("/");
     useCanvasStore.getState().setPath(canvasId, ids);
     if (active) useNavigationStore.getState().setPath(ids);
   }, [pathKey, active, canvasId]);
@@ -155,6 +154,6 @@ export function useNavigationSync(base: ViewportBase) {
     if (!measured) return;
     useSessionStore
       .getState()
-      .setNav(canvasId, validPath(store, nav.path).map(Number), nav.camera);
+      .setNav(canvasId, validPath(store, nav.path), nav.camera);
   }, [measured, nav, store, canvasId]);
 }

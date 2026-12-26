@@ -11,7 +11,6 @@ import type { Id, LibraryState } from "@/domain/library/library";
 import type { TagState } from "@/domain/library/tags";
 import { useLibraryStore } from "./library";
 import { useAssetStore } from "./assets";
-import { isDocumentObject } from "./documents";
 
 type FilterStore = {
   /** The search bar under the header. Closing it clears the filter. */
@@ -86,7 +85,7 @@ function resultFor(
   ) {
     return cache.result;
   }
-  const result = computeFiltered(library, tags, filter, isDocumentObject);
+  const result = computeFiltered(library, tags, filter);
   cache = { assets, library, tags, filter, result };
   return result;
 }

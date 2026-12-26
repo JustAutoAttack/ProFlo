@@ -14,7 +14,7 @@ use std::path::Path;
 
 pub const FORMAT: &str = "proflo-snapshot";
 /// Bump when the layout changes, and teach `read_archive` to read the old one too.
-pub const FORMAT_VERSION: u32 = 2;
+pub const FORMAT_VERSION: u32 = 3;
 
 const DATA: &str = "snapshot.json";
 const MAX_SETTINGS_BYTES: usize = 1024 * 1024;
@@ -73,8 +73,8 @@ pub fn write_archive<W: Write + Seek>(
 pub fn read_archive<R: Read + Seek>(reader: R) -> Result<SnapshotFile, ArchiveError> {
     let mut file = archive::open(reader, FORMAT, FORMAT_VERSION, "snapshot")?;
     let bytes = file.entry(DATA)?;
-    let data: SnapshotData = serde_json::from_slice(&bytes)
-        .map_err(|error| ArchiveError(format!("{DATA} is damaged: {error}")))?;
+    let data: SnapshotData =
+        archive::parse_data(&bytes, DATA, file.manifest.format_version)?;
     Ok(SnapshotFile {
         manifest: file.manifest.clone(),
         data,

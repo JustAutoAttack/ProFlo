@@ -30,9 +30,7 @@ function Picker({
 }) {
   const assets = useAssetStore((state) => state.assets);
   const [selected, setSelected] = useState(() =>
-    initial.filter(
-      (id) => assets[id] && !isDocumentName(assets[id].url),
-    ),
+    initial.filter((id) => assets[id] && !isDocumentName(assets[id].url)),
   );
   const finish = useImagePicker.getState().finish;
   // Documents share the library with images, but are not pictures

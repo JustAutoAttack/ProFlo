@@ -1,3 +1,4 @@
+import type { Id } from "@/domain/library/library";
 import {
   placementsIn,
   type LibraryObject,
@@ -18,7 +19,7 @@ export function developerRows({
   object: LibraryObject;
   placement: Placement | undefined;
   library: Library;
-  path: number[];
+  path: Id[];
   canUndo: boolean;
   canRedo: boolean;
   hue: number;

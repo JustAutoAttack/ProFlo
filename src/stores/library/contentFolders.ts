@@ -1,5 +1,9 @@
 import { create } from "zustand";
-import { EMPTY_TREE, parseTree, type FolderTree } from "@/domain/content/folders";
+import {
+  EMPTY_TREE,
+  parseTree,
+  type FolderTree,
+} from "@/domain/content/folders";
 import { loadKv, saveKv } from "@/ipc/kv";
 import { pushEvent } from "@/stores/ui/feed";
 

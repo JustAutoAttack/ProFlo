@@ -1,6 +1,14 @@
-import type { Camera, Point } from "@/domain/canvas/geometry";
+import {
+  NO_TURN,
+  type Camera,
+  type Point,
+  type Turn,
+} from "@/domain/canvas/geometry";
 import type { Rect } from "@/domain/canvas/space";
 import type { Size } from "./rebase";
+
+// Re-exported so every engine importer keeps working unchanged.
+export { NO_TURN, type Turn };
 
 /**
  * How the view is turned and mirrored about the middle of the viewport. It is applied on top
@@ -8,10 +16,6 @@ import type { Size } from "./rebase";
  * "canvas pixels", and only pointer positions have to be mapped back. Mirroring comes first,
  * then the rotation (degrees, clockwise).
  */
-export type Turn = { angle: number; flipped: boolean };
-
-export const NO_TURN: Turn = { angle: 0, flipped: false };
-
 export type FlipAxis = "horizontal" | "vertical";
 
 const wrap = (angle: number) => ((angle % 360) + 360) % 360;
@@ -38,7 +42,11 @@ export const turnCss = (turn: Turn) =>
 export const uprightAngle = (turn: Turn) =>
   turn.flipped ? turn.angle : wrap(-turn.angle);
 
-export function rotateAbout(point: Point, degrees: number, about: Point): Point {
+export function rotateAbout(
+  point: Point,
+  degrees: number,
+  about: Point,
+): Point {
   const at = spin(point.x - about.x, point.y - about.y, degrees);
   return { x: about.x + at.x, y: about.y + at.y };
 }

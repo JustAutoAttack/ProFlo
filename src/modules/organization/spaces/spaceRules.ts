@@ -6,7 +6,7 @@ import {
 } from "@/domain/library/library";
 
 /** True when the selection is already one group: every item shares the same real group. */
-export function isOneGroup(groups: (number | null | undefined)[]): boolean {
+export function isOneGroup(groups: (Id | null | undefined)[]): boolean {
   return (
     groups.length > 0 &&
     groups[0] != null &&

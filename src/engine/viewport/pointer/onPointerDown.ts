@@ -95,7 +95,7 @@ export function onPointerDown(
   if (activeTool === "comment") {
     // Keeps the browser from taking focus away from the new comment's box
     event.preventDefault();
-    const space = Number(validPath(store, current.path).slice(-1)[0]);
+    const space = validPath(store, current.path).slice(-1)[0];
     useCommentStore.getState().start(c.canvasId, space, world);
     return;
   }

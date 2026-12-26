@@ -29,7 +29,7 @@ export function dropOnCanvas(c: ViewportController, drag: DragState) {
   const moved = drag.carried
     // A space cannot be dropped inside itself
     .filter((item) => {
-      const placement = library.library.placements[Number(item.id)];
+      const placement = library.library.placements[item.id];
       return placement && !target.path.includes(String(placement.object));
     })
     .map((item) => {
@@ -43,7 +43,7 @@ export function dropOnCanvas(c: ViewportController, drag: DragState) {
       const width = rect.width * scale;
       const height = rect.height * scale;
       return {
-        placement: Number(item.id),
+        placement: item.id,
         rotation: (item.rotation ?? 0) + spin,
         rect: {
           x: target.at.x + offset.x - width / 2,
@@ -62,7 +62,7 @@ export function dropOnCanvas(c: ViewportController, drag: DragState) {
       { x: 0, y: 0 },
     );
     return {
-      placement: Number(id),
+      placement: id,
       rect: { ...pin, x: target.at.x + offset.x, y: target.at.y + offset.y },
     };
   });
@@ -71,7 +71,7 @@ export function dropOnCanvas(c: ViewportController, drag: DragState) {
     .moveItems(
       [...moved, ...pins].map(({ placement, rect }) => ({
         placement,
-        space: Number(target.space),
+        space: target.space,
         rect,
       })),
     )

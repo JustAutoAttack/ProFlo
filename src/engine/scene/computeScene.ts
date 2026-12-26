@@ -1,3 +1,4 @@
+import type { Id } from "@/domain/library/library";
 import { frameBounds } from "@/engine/geometry/items";
 import { currentSpace, validPath } from "@/engine/camera/nav";
 import type { Size } from "@/engine/camera/rebase";
@@ -13,9 +14,9 @@ import type { useLibraryStore } from "@/stores/library/library";
 
 type Library = ReturnType<typeof useLibraryStore.getState>["library"];
 
-const linkCache = new WeakMap<Library, Map<number, boolean>>();
+const linkCache = new WeakMap<Library, Map<Id, boolean>>();
 
-function isLinked(library: Library, id: number): boolean {
+function isLinked(library: Library, id: Id): boolean {
   let known = linkCache.get(library);
   if (!known) linkCache.set(library, (known = new Map()));
 
@@ -28,7 +29,7 @@ function isLinked(library: Library, id: number): boolean {
 
 type SpaceDerived = {
   linkedIds: Set<string>;
-  groupMembers: Map<number, string[]>;
+  groupMembers: Map<Id, string[]>;
 };
 
 const derivedCache = new WeakMap<Library, WeakMap<SpaceItem[], SpaceDerived>>();
@@ -41,10 +42,10 @@ function deriveFor(library: Library, items: SpaceItem[]): SpaceDerived {
   if (cached) return cached;
 
   const linkedIds = new Set<string>();
-  const groupMembers = new Map<number, string[]>();
+  const groupMembers = new Map<Id, string[]>();
 
   for (const item of items) {
-    if (isLinked(library, Number(item.id))) linkedIds.add(item.id);
+    if (isLinked(library, item.id)) linkedIds.add(item.id);
 
     if (item.group != null) {
       const list = groupMembers.get(item.group);
@@ -125,8 +126,8 @@ export function computeScene(input: SceneInput) {
   const rects: Rect[] = [];
   // Where the selection is drawn. In a move, link or copy it follows the pointer.
   const selectionRectsByIndex: Rect[] = [];
-  const groupRects = new Map<number, Rect[]>();
-  const groupRectIds = new Map<number, string[]>();
+  const groupRects = new Map<Id, Rect[]>();
+  const groupRectIds = new Map<Id, string[]>();
   const selectedItems: SpaceItem[] = [];
   const selectedRects: Rect[] = [];
   const selectionParts: { rect: Rect; rotation: number }[] = [];

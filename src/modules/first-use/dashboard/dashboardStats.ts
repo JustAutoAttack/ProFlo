@@ -1,3 +1,4 @@
+import { compareIds } from "@/domain/library/library";
 import {
   placementsIn,
   type Id,
@@ -68,7 +69,7 @@ export function summarizeProjects(
       counts: countsFor(library, object.id, sizes),
     });
   }
-  list.sort((a, b) => a.id - b.id);
+  list.sort((a, b) => compareIds(a.id, b.id));
   return list;
 }
 

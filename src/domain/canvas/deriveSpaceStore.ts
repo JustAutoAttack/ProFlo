@@ -1,3 +1,5 @@
+import { compareIds } from "@/domain/library/library";
+import type { Id } from "@/domain/library/library";
 import {
   ROOT_ID,
   type LibraryObject,
@@ -19,8 +21,8 @@ import {
 } from "./space";
 
 /** Each space gets a slightly different tint, so depth levels stay distinguishable. */
-export function hueFor(id: number): number {
-  return (id * 137) % 360;
+export function hueFor(id: Id): number {
+  return (parseInt(id.slice(-8), 16) * 137) % 360;
 }
 
 /** Contents bounds, padded so the largest item is at most a third of the space. */
@@ -195,7 +197,7 @@ export function deriveSpaceStore(
   if (!library.objects[rootId])
     throw new Error("The library has no root space");
 
-  const bySpace = new Map<number, Placement[]>();
+  const bySpace = new Map<Id, Placement[]>();
 
   for (const placement of Object.values(library.placements)) {
     const list = bySpace.get(placement.space);
@@ -204,7 +206,9 @@ export function deriveSpaceStore(
   }
 
   for (const list of bySpace.values()) {
-    list.sort((a, b) => (a.order || a.id) - (b.order || b.id) || a.id - b.id);
+    list.sort(
+      (a, b) => (a.order ?? 0) - (b.order ?? 0) || compareIds(a.id, b.id),
+    );
   }
 
   const spaces: Record<string, Space> = {};

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { NO_TURN, type Turn } from "@/engine/camera/turn";
+import { NO_TURN, type Turn } from "@/domain/canvas/geometry";
 
 export const ROTATE_STEPS = [5, 15, 30, 45, 90];
 

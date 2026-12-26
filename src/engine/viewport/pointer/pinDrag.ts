@@ -11,7 +11,7 @@ import { useLibraryStore } from "@/stores/library/library";
 export function pinsFor(ids: string[], anchor: string, from: Rect) {
   const { objects, placements } = useLibraryStore.getState().library;
   const offsets = ids.flatMap((id) => {
-    const placement = placements[Number(id)];
+    const placement = placements[id];
     if (!placement || objects[placement.object]?.kind !== "comment") return [];
     return [
       {

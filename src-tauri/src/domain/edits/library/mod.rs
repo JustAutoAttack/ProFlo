@@ -26,9 +26,6 @@ pub(crate) use frame::{padded_frame};
 #[cfg(test)]
 use frame::{FRAME_MAX_ASPECT};
 
-/// Ids live in SQLite as signed 64-bit integers, so anything above this cannot be stored.
-const MAX_ID: Id = i64::MAX as Id;
-
 /// The longest a tag's name can be, in characters.
 const MAX_TAG_NAME: usize = 64;
 
@@ -127,9 +124,6 @@ fn reach(
 pub fn validate_library(objects: &[Object], placements: &[Placement]) -> Result<(), EditError> {
     let mut is_space: HashMap<Id, bool> = HashMap::with_capacity(objects.len());
     for object in objects {
-        if object.id > MAX_ID {
-            return Err(EditError::Invalid(format!("id {} is too large", object.id)));
-        }
         for color in [&object.background, &object.border, &object.grid].into_iter().flatten() {
             if !is_valid_color(color) {
                 return Err(EditError::InvalidColor(color.clone()));
@@ -146,12 +140,6 @@ pub fn validate_library(objects: &[Object], placements: &[Placement]) -> Result<
 
     let mut seen = HashSet::with_capacity(placements.len());
     for placement in placements {
-        if placement.id > MAX_ID || placement.group.is_some_and(|group| group > MAX_ID) {
-            return Err(EditError::Invalid(format!(
-                "id {} is too large",
-                placement.id
-            )));
-        }
         if !seen.insert(placement.id) {
             return Err(EditError::Exists(placement.id));
         }
@@ -164,11 +152,10 @@ pub fn validate_library(objects: &[Object], placements: &[Placement]) -> Result<
         if placement.crop.is_some_and(|crop| !crop.is_valid()) {
             return Err(EditError::Invalid("a crop is not valid".into()));
         }
-        if placement.pile.is_some_and(|pile| {
-            !pile.dx.is_finite()
-                || !pile.dy.is_finite()
-                || pile.group.is_some_and(|group| group > MAX_ID)
-        }) {
+        if placement
+            .pile
+            .is_some_and(|pile| !pile.dx.is_finite() || !pile.dy.is_finite())
+        {
             return Err(EditError::Invalid("a stack is not valid".into()));
         }
         match is_space.get(&placement.space) {
@@ -283,8 +270,15 @@ impl<S: Storage> Library<S> {
     pub fn commit(
         &mut self,
         label: impl Into<String>,
-        edits: Vec<Edit>,
+        mut edits: Vec<Edit>,
     ) -> Result<Applied, EditError> {
+        for edit in &mut edits {
+            if let Edit::AddPlacement { placement } = edit
+                && placement.order == 0
+            {
+                placement.order = self.storage.next_order()?;
+            }
+        }
         let label = label.into();
         if edits.is_empty() {
             return Ok(self.applied(label, edits));

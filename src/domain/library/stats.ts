@@ -1,5 +1,6 @@
+import type { Id } from "@/domain/library/library";
 export type Described = {
-  kind: "space" | "image" | "document" | "text" | "drawing";
+  kind: "space" | "image" | "document" | "text" | "drawing" | "comment";
   /** The image's asset id, for images. */
   asset?: string;
   /** Size of the stored text or drawing data, in bytes. */
@@ -24,9 +25,9 @@ export type Counts = {
  * is linked, and loops are safe. Works on plain callbacks so it knows nothing about the library.
  */
 export function tally(
-  root: number,
-  childrenOf: (space: number) => number[],
-  describe: (object: number) => Described | null,
+  root: Id,
+  childrenOf: (space: Id) => Id[],
+  describe: (object: Id) => Described | null,
   sizes: Record<string, number>,
 ): Counts {
   const counts: Counts = {
@@ -38,11 +39,11 @@ export function tally(
     textBytes: 0,
     drawingBytes: 0,
   };
-  const seen = new Set<number>([root]);
+  const seen = new Set<Id>([root]);
   const files = new Set<string>();
   const queue = [root];
   while (queue.length > 0) {
-    const space = queue.pop() as number;
+    const space = queue.pop() as Id;
     for (const object of childrenOf(space)) {
       if (seen.has(object)) continue;
       seen.add(object);

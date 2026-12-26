@@ -376,7 +376,7 @@ export default function Viewport({
 
       <CommentsLayer
         canvasId={canvasId}
-        spaceId={Number(space.id)}
+        spaceId={space.id}
         camera={camera}
         turn={turn}
         size={size}
@@ -417,7 +417,7 @@ export default function Viewport({
           onNewSpace={actions.createSpaceAt}
           onNewText={(at) => void actions.createText(at)}
           onNewComment={(at) =>
-            useCommentStore.getState().start(canvasId, Number(space.id), at)
+            useCommentStore.getState().start(canvasId, space.id, at)
           }
           onRename={actions.startRename}
           onImportFiles={(screen) => void images.pickFilesAt(screen)}

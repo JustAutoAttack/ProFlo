@@ -7,24 +7,25 @@ use std::io::Cursor;
 use std::path::Path;
 use zip::write::SimpleFileOptions;
 use zip::{ZipArchive, ZipWriter};
+use crate::domain::model::legacy_id;
 
 fn sample() -> LibraryData {
-    let mut home = Object::new(1, ObjectKind::Space, "Home");
+    let mut home = Object::new(legacy_id(1), ObjectKind::Space, "Home");
     home.background = Some("#101820".into());
     home.border = Some("#ff8800".into());
     LibraryData {
         assets: Vec::new(),
         tags: vec![Tag {
-            id: 4,
+            id: legacy_id(4),
             name: "Moodboard".into(),
             parent: None,
             project: None,
         }],
-        tag_links: vec![TagLink { tag: 4, object: 2 }],
+        tag_links: vec![TagLink { tag: legacy_id(4), object: legacy_id(2) }],
         objects: vec![
             home,
             Object::new(
-                2,
+                legacy_id(2),
                 ObjectKind::Image {
                     asset_id: "a.jpg".into(),
                 },
@@ -32,16 +33,16 @@ fn sample() -> LibraryData {
             ),
         ],
         placements: vec![Placement {
-            id: 3,
-            space: 1,
-            object: 2,
+            id: legacy_id(3),
+            space: legacy_id(1),
+            object: legacy_id(2),
             rect: Rect {
                 x: -5.5,
                 y: 2.0,
                 width: 30.0,
                 height: 20.0,
             },
-            group: Some(7),
+            group: Some(legacy_id(7)),
             order: 0,
             rotation: 0.0,
             crop: None,
@@ -86,7 +87,7 @@ fn a_library_and_its_settings_survive_a_round_trip() {
 
 #[test]
 fn the_format_starts_at_version_one() {
-    assert_eq!(FORMAT_VERSION, 2);
+    assert_eq!(FORMAT_VERSION, 3);
 }
 
 #[test]
@@ -268,15 +269,15 @@ fn tags_that_point_nowhere_are_refused() {
     assert!(validate_tags(&sample()).is_ok());
 
     let mut dangling = sample();
-    dangling.tag_links.push(TagLink { tag: 99, object: 2 });
+    dangling.tag_links.push(TagLink { tag: legacy_id(99), object: legacy_id(2) });
     assert!(validate_tags(&dangling).is_err());
 
     let mut twice = sample();
-    twice.tag_links.push(TagLink { tag: 4, object: 2 });
+    twice.tag_links.push(TagLink { tag: legacy_id(4), object: legacy_id(2) });
     assert!(validate_tags(&twice).is_err());
 
     let mut on_text = sample();
-    on_text.objects.push(Object::new(8, ObjectKind::Text, "t"));
-    on_text.tag_links.push(TagLink { tag: 4, object: 8 });
+    on_text.objects.push(Object::new(legacy_id(8), ObjectKind::Text, "t"));
+    on_text.tag_links.push(TagLink { tag: legacy_id(4), object: legacy_id(8) });
     assert!(validate_tags(&on_text).is_err());
 }

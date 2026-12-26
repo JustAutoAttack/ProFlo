@@ -1,7 +1,8 @@
+import type { Id } from "@/domain/library/library";
 import { useLibraryStore } from "@/stores/library/library";
 
 /** Applies on Enter or when you click away. Escape puts the old title back. */
-export function TitleField({ id, title }: { id: number; title: string }) {
+export function TitleField({ id, title }: { id: Id; title: string }) {
   return (
     <input
       key={`${id}:${title}`}

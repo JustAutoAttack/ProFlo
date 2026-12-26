@@ -69,7 +69,8 @@ export default function FolderTreeView({
   handlers: FolderHandlers;
 }) {
   function row(id: string | null, name: string, depth: number) {
-    const Icon = id === null ? FolderRoot : id === current ? FolderOpen : Folder;
+    const Icon =
+      id === null ? FolderRoot : id === current ? FolderOpen : Folder;
     const children = childFolders(tree, id);
     const closed = id !== null && collapsed.has(id);
     const Chevron = closed ? ChevronRight : ChevronDown;

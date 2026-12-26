@@ -1,3 +1,4 @@
+import type { Id } from "@/domain/library/library";
 import { useCallback, useEffect, type RefObject } from "react";
 import {
   expandDrop,
@@ -33,7 +34,7 @@ import { setImagePaste } from "./imagePaste";
 
 const VIEW_SHARE = 0.25; // an imported image's longest side, as a share of the view
 
-type Target = { parent: string | number; at: Point; size: number };
+type Target = { parent: Id; at: Point; size: number };
 
 /** A long list of failures would swamp the notice, so only the first few are shown. */
 function summarize(failed: string[]): string {
@@ -46,10 +47,14 @@ function setNotice(message: string | null) {
 }
 
 /** Selects what was just imported, if it landed in the space being viewed. */
-function selectImported(canvasId: string, parent: Target["parent"], placements: number[]) {
+function selectImported(
+  canvasId: string,
+  parent: Target["parent"],
+  placements: Id[],
+) {
   void settleNew(canvasId, placements);
   const selection = useSelectionStore.getState();
-  if (placements.length === 0 || selection.space !== Number(parent)) return;
+  if (placements.length === 0 || selection.space !== parent) return;
   selection.setSelected(placements.map(String));
 }
 
@@ -89,7 +94,7 @@ export function useImageImport(
     const ui = useImportUiStore.getState();
     ui.setProgress({ done: 0, total: paths.length });
     const failed = await useLibraryStore.getState().importImages(
-      Number(target.parent),
+      target.parent,
       paths,
       target.at,
       target.size,
@@ -105,7 +110,7 @@ export function useImageImport(
     const { path, camera } = navRef.current;
     const space = currentSpace(store, validPath(store, path));
     const { width, height } = sizeRef.current;
-    const pointer = cursor.space === Number(space.id) ? cursor.world : null;
+    const pointer = cursor.space === space.id ? cursor.world : null;
     const at =
       pointer ?? screenToWorld(camera, { x: width / 2, y: height / 2 });
     return { parent: space.id, at, size: (width / camera.zoom) * VIEW_SHARE };
@@ -209,7 +214,7 @@ export function useImageImport(
       const columns = Math.ceil(Math.sqrt(urls.length));
       const cell = target.size * 1.05;
       const failed: string[] = [];
-      const placed: number[] = [];
+      const placed: Id[] = [];
       for (const [i, url] of urls.entries()) {
         ui.setProgress({ done: i, total: urls.length });
         const at = {
@@ -219,7 +224,7 @@ export function useImageImport(
         failed.push(
           ...(await useLibraryStore
             .getState()
-            .importUrl(Number(target.parent), url, at, target.size, (ids) =>
+            .importUrl(target.parent, url, at, target.size, (ids) =>
               placed.push(...ids),
             )),
         );
@@ -297,7 +302,7 @@ export function useImageImport(
       const height = asset.height * scale;
       const object = await useLibraryStore
         .getState()
-        .createImage(Number(parent), asset.name, asset.id, {
+        .createImage(parent, asset.name, asset.id, {
           x: at.x - width / 2,
           y: at.y - height / 2,
           width,
@@ -318,7 +323,7 @@ export function useImageImport(
       const { parent, at, size } = resolveTarget(screen, true);
       await useLibraryStore
         .getState()
-        .placeContent(Number(parent), ids, at, size, (placements) =>
+        .placeContent(parent, ids, at, size, (placements) =>
           selectImported(canvasId, parent, placements),
         );
     },
@@ -434,14 +439,7 @@ export function useImageImport(
       node.removeEventListener("dragover", onDragOver);
       node.removeEventListener("drop", onDrop);
     };
-  }, [
-    element,
-    importUrl,
-    importFiles,
-    placeContent,
-    placeMany,
-    canvasId,
-  ]);
+  }, [element, importUrl, importFiles, placeContent, placeMany, canvasId]);
 
   return {
     pickFilesAt,

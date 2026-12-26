@@ -1,9 +1,12 @@
+import type { Id } from "@/domain/library/library";
 import { create } from "zustand";
 import {
   clearCover,
   importImages,
   importUrl as importUrlIpc,
-  setCover, placeContent } from "@/ipc/assets";
+  setCover,
+  placeContent,
+} from "@/ipc/assets";
 import * as backupIpc from "@/ipc/backup";
 import * as ipc from "@/ipc/library";
 import * as organizeIpc from "@/ipc/organize";
@@ -32,7 +35,7 @@ export const useLibraryStore = create<LibraryStore>()((set, get) => {
   const { fetchSnapshot, run, purge } = createRunner(set);
 
   /** Selects the frame of a space that an action has just made. */
-  function selectNewSpace(created: number[]) {
+  function selectNewSpace(created: Id[]) {
     const { placements, objects } = get().library;
     const frame = created.find(
       (id) => objects[placements[id]?.object]?.kind === "space",
