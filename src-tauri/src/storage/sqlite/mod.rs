@@ -1,5 +1,7 @@
 use super::{Storage, StorageError, StorageResult, highest_order};
-use crate::domain::model::{Asset, Crop, Id, Object, ObjectKind, Pile, Placement, Rect, Tag, TagLink};
+use crate::domain::model::{
+    Asset, Crop, Id, Object, ObjectKind, Pile, Placement, Rect, Tag, TagLink,
+};
 use rusqlite::types::Type;
 use rusqlite::{Connection, OptionalExtension, Row, params};
 use std::fs;
@@ -12,7 +14,9 @@ mod store;
 mod tests;
 
 pub(crate) use migrate::{backup_before_migrating, migrate};
-pub(crate) use rows::{id_at, insert_object, insert_placement, object_from_row, placement_from_row, tag_from_row};
+pub(crate) use rows::{
+    id_at, insert_object, insert_placement, object_from_row, placement_from_row, tag_from_row,
+};
 
 /// Schema versions, oldest first. The index plus one is the version stored in `user_version`.
 /// 1.0.0 ships version 1. From then on: never edit a released migration, add a new file.
@@ -34,8 +38,7 @@ const SETTINGS: &str =
 
 const SELECT_OBJECT: &str = "SELECT id, kind, title, asset_id, background, border, cover, trash, data, project, hide_in_tree, thumb_mode, thumb_items, grid FROM objects";
 
-const SELECT_PLACEMENT: &str =
-    "SELECT id, space_id, object_id, x, y, width, height, group_id, z, rotation, crop_x, crop_y, crop_w, crop_h, link_mode, pile_dx, pile_dy, pile_group FROM placements";
+const SELECT_PLACEMENT: &str = "SELECT id, space_id, object_id, x, y, width, height, group_id, z, rotation, crop_x, crop_y, crop_w, crop_h, link_mode, pile_dx, pile_dy, pile_group FROM placements";
 
 impl From<rusqlite::Error> for StorageError {
     fn from(error: rusqlite::Error) -> Self {
@@ -77,11 +80,10 @@ impl SqliteStorage {
         tags: &[Tag],
         tag_links: &[TagLink],
     ) -> StorageResult<()> {
-        self.conn
-            .execute_batch(
-                "DELETE FROM tag_assignments; DELETE FROM tags;
+        self.conn.execute_batch(
+            "DELETE FROM tag_assignments; DELETE FROM tags;
                  DELETE FROM placements; DELETE FROM objects;",
-            )?;
+        )?;
         for object in objects {
             insert_object(&self.conn, object)?;
         }

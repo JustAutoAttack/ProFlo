@@ -113,7 +113,10 @@ impl<S: Storage> Library<S> {
 
     /// Everything a project file holds: the project, all that can be reached from it, the
     /// images those use, and the tags on them. Changes nothing.
-    pub fn export_project(&self, project: Id) -> Result<crate::files::project::ProjectData, EditError> {
+    pub fn export_project(
+        &self,
+        project: Id,
+    ) -> Result<crate::files::project::ProjectData, EditError> {
         let root = self
             .storage
             .object(project)?
@@ -155,7 +158,8 @@ impl<S: Storage> Library<S> {
 
         let mut used: HashSet<String> = HashSet::new();
         for object in &objects {
-            if let ObjectKind::Image { asset_id } | ObjectKind::Document { asset_id } = &object.kind {
+            if let ObjectKind::Image { asset_id } | ObjectKind::Document { asset_id } = &object.kind
+            {
                 used.insert(asset_id.clone());
             }
             if let Some(cover) = &object.cover {
@@ -204,7 +208,11 @@ impl<S: Storage> Library<S> {
     }
 
     /// A group id that has not been used, one for each old group, so groups stay groups.
-    pub(crate) fn fresh_group(&mut self, groups: &mut HashMap<Id, Id>, old: Id) -> Result<Id, EditError> {
+    pub(crate) fn fresh_group(
+        &mut self,
+        groups: &mut HashMap<Id, Id>,
+        old: Id,
+    ) -> Result<Id, EditError> {
         if let Some(&new) = groups.get(&old) {
             return Ok(new);
         }
@@ -345,7 +353,9 @@ impl<S: Storage> Library<S> {
                 object_map.get(&placement.space),
                 object_map.get(&placement.object),
             ) else {
-                return Err(EditError::Invalid("a placement points outside the file".into()));
+                return Err(EditError::Invalid(
+                    "a placement points outside the file".into(),
+                ));
             };
             edits.push(Edit::AddPlacement {
                 placement: Placement {
@@ -382,7 +392,10 @@ impl<S: Storage> Library<S> {
 /// Gives placements without a stacking order one, in the order given.
 fn number_orders(placements: &mut [Placement]) {
     let mut order = crate::storage::highest_order(placements);
-    for placement in placements.iter_mut().filter(|placement| placement.order == 0) {
+    for placement in placements
+        .iter_mut()
+        .filter(|placement| placement.order == 0)
+    {
         order += 1;
         placement.order = order;
     }

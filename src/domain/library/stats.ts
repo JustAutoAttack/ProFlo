@@ -1,6 +1,7 @@
 import type { Id } from "@/domain/library/library";
 export type Described = {
-  kind: "space" | "image" | "document" | "text" | "drawing" | "shape" | "comment";
+  kind:
+    "space" | "image" | "document" | "text" | "drawing" | "shape" | "comment";
   /** The image's asset id, for images. */
   asset?: string;
   /** Size of the stored text, drawing or shape data, in bytes. */

@@ -79,7 +79,11 @@ pub(crate) fn page_image(html: &str) -> Option<String> {
     Some(after[1..1 + end].replace("&amp;", "&"))
 }
 
-pub(crate) fn fetch(client: &reqwest::blocking::Client, url: &str, depth: u8) -> Result<Vec<u8>, String> {
+pub(crate) fn fetch(
+    client: &reqwest::blocking::Client,
+    url: &str,
+    depth: u8,
+) -> Result<Vec<u8>, String> {
     if let Some(data) = url.strip_prefix("data:") {
         let (header, payload) = data
             .split_once(',')
@@ -226,7 +230,17 @@ pub async fn import_url(
             .map_err(|error| error.to_string())?
     };
     match fetched {
-        Ok(asset) => place(&app, &state, &dir, parent, vec![asset], Vec::new(), &at, size, "Import images"),
+        Ok(asset) => place(
+            &app,
+            &state,
+            &dir,
+            parent,
+            vec![asset],
+            Vec::new(),
+            &at,
+            size,
+            "Import images",
+        ),
         Err(message) => Ok(ImportResult {
             applied: None,
             assets: Vec::new(),

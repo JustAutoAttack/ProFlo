@@ -1,10 +1,10 @@
 use super::*;
-use crate::files::backup::LibraryData;
+use crate::domain::model::legacy_id;
 use crate::domain::model::{Object, ObjectKind};
+use crate::files::backup::LibraryData;
 use crate::vault::snapshot::{self, SnapshotData};
 use std::fs;
 use std::io::Cursor;
-use crate::domain::model::legacy_id;
 
 const MB: u64 = 1024 * 1024;
 
@@ -41,7 +41,10 @@ fn a_folder_with_no_vault_yet_is_ready_and_empty() {
     let dir = tempfile::tempdir().unwrap();
     let status = read(dir.path(), None, &plan());
     assert!(status.available);
-    assert_eq!((status.used, status.snapshots, status.last_backup), (0, 0, 0));
+    assert_eq!(
+        (status.used, status.snapshots, status.last_backup),
+        (0, 0, 0)
+    );
     assert_eq!(status.limit, 3 * 1024 * MB);
     assert_eq!(status.target, 2 * 1024 * MB);
     assert_eq!(status.keep, 10);

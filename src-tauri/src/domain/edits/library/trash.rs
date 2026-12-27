@@ -58,7 +58,7 @@ impl<S: Storage> Library<S> {
             if alive.contains(&placement.object) || !held.insert(placement.object) {
                 edits.push(Edit::RemovePlacement {
                     placement: placement.clone(),
-    });
+                });
 
                 continue;
             }
@@ -224,7 +224,11 @@ impl<S: Storage> Library<S> {
 
     /// Removes placements for good, along with every object that can then no longer be reached
     /// from the global space or from what is left in the Trash. Permanent: clears undo history.
-    pub(crate) fn purge(&mut self, label: &str, removed: Vec<Placement>) -> Result<Applied, EditError> {
+    pub(crate) fn purge(
+        &mut self,
+        label: &str,
+        removed: Vec<Placement>,
+    ) -> Result<Applied, EditError> {
         if removed.is_empty() {
             return self.commit(label, Vec::new());
         }
@@ -255,8 +259,7 @@ impl<S: Storage> Library<S> {
             {
                 edits.push(Edit::RemovePlacement {
                     placement: placement.clone(),
-    });
-
+                });
             }
         }
         for id in purged {
@@ -279,7 +282,8 @@ impl<S: Storage> Library<S> {
         }
         let mut used = HashSet::new();
         for object in self.storage.all_objects()? {
-            if let ObjectKind::Image { asset_id } | ObjectKind::Document { asset_id } = &object.kind {
+            if let ObjectKind::Image { asset_id } | ObjectKind::Document { asset_id } = &object.kind
+            {
                 used.insert(asset_id.clone());
             }
             if let Some(cover) = object.cover {

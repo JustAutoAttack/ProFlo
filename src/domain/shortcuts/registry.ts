@@ -20,7 +20,12 @@ export const DEFINITIONS = [
   { id: "tool.pan", label: "Pan", category: "Tools", combo: "KeyM" },
   { id: "tool.brush", label: "Drawing", category: "Tools", combo: "KeyD" },
   { id: "tool.text", label: "Text", category: "Tools", combo: "KeyT" },
-  { id: "tool.rectangle", label: "Rectangle", category: "Tools", combo: "KeyR" },
+  {
+    id: "tool.rectangle",
+    label: "Rectangle",
+    category: "Tools",
+    combo: "KeyR",
+  },
   { id: "tool.ellipse", label: "Ellipse", category: "Tools", combo: "KeyO" },
   { id: "tool.line", label: "Line", category: "Tools", combo: "KeyL" },
   { id: "tool.arrow", label: "Arrow", category: "Tools", combo: "Shift+KeyL" },

@@ -46,10 +46,7 @@ impl<S: Storage> Library<S> {
             parent: None,
             project: None,
         };
-        self.commit(
-            format!("Create tag \"{name}\""),
-            vec![Edit::AddTag { tag }],
-        )
+        self.commit(format!("Create tag \"{name}\""), vec![Edit::AddTag { tag }])
     }
 
     /// Renames a tag. Everything that has it shows the new name, because they only hold its id.

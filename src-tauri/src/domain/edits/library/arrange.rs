@@ -131,7 +131,11 @@ impl<S: Storage> Library<S> {
                 Some(_) => {}
             }
             let (x, y, before) = match current.pile {
-                Some(pile) => (current.rect.x + pile.dx, current.rect.y + pile.dy, pile.group),
+                Some(pile) => (
+                    current.rect.x + pile.dx,
+                    current.rect.y + pile.dy,
+                    pile.group,
+                ),
                 None => (current.rect.x, current.rect.y, current.group),
             };
             if current.rect != change.rect {

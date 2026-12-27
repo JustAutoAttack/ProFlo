@@ -1,6 +1,6 @@
 use crate::domain::model::Asset;
-use image::metadata::Orientation;
 use image::codecs::jpeg::JpegEncoder;
+use image::metadata::Orientation;
 use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader};
 use sha2::{Digest, Sha256};
 use std::fs;
@@ -15,7 +15,9 @@ const PAGE: (u32, u32) = (850, 1100);
 
 fn text_extension(path: &Path) -> Option<&'static str> {
     let extension = path.extension()?.to_str()?.to_ascii_lowercase();
-    TEXT_EXTENSIONS.into_iter().find(|known| *known == extension)
+    TEXT_EXTENSIONS
+        .into_iter()
+        .find(|known| *known == extension)
 }
 
 /// Refuses a text file that is too large or is not UTF-8.
@@ -239,10 +241,7 @@ pub fn variant(asset: &Asset, dir: &Path, width: u32) -> Result<PathBuf, String>
                 .map_err(|e| fail(e.to_string()))?;
         }
         // Write aside first, so a forced quit never leaves half a file under the real name
-        let partial = folder.join(format!(
-            "{key}_{w}.{:?}.part",
-            std::thread::current().id()
-        ));
+        let partial = folder.join(format!("{key}_{w}.{:?}.part", std::thread::current().id()));
         fs::write(&partial, &bytes)
             .and_then(|_| fs::rename(&partial, &path))
             .map_err(|e| fail(e.to_string()))?;

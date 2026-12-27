@@ -107,7 +107,10 @@ export const DEFAULT_SETTINGS: Settings = {
   backupLimitMb: DEFAULT_BACKUP_LIMIT_MB,
   backupTargetMb: DEFAULT_BACKUP_TARGET_MB,
   backupFolder: "",
-  closeToTray: true,
+  // Off on Linux: some desktops show no tray icon to bring the window back
+  closeToTray: !(
+    typeof navigator !== "undefined" && /X11.*Linux/.test(navigator.userAgent)
+  ),
   closeWindowsTogether: false,
   runOnStartup: false,
   checkForUpdates: true,

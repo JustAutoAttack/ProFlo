@@ -149,9 +149,10 @@ pub async fn relink_from_folder(
         let candidates = found.entry(name).or_default();
         // The closest match first. The sort keeps the nearest-to-the-top order for ties
         candidates.sort_by_key(|path| std::cmp::Reverse(shared_folders(old, path)));
-        let readable = candidates.iter().enumerate().find_map(|(i, path)| {
-            crate::files::assets::link(path).ok().map(|link| (i, link))
-        });
+        let readable = candidates
+            .iter()
+            .enumerate()
+            .find_map(|(i, path)| crate::files::assets::link(path).ok().map(|link| (i, link)));
         let Some((index, link)) = readable else {
             result.not_found.push(asset.name);
             continue;
@@ -323,5 +324,15 @@ pub fn place_content(
         .filter_map(|id| held.iter().find(|asset| &asset.id == id).cloned())
         .collect();
     let dir = assets_dir(&app)?;
-    place(&app, &state, &dir, parent, chosen, Vec::new(), &at, size, "Add images")
+    place(
+        &app,
+        &state,
+        &dir,
+        parent,
+        chosen,
+        Vec::new(),
+        &at,
+        size,
+        "Add images",
+    )
 }

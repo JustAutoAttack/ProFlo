@@ -132,7 +132,10 @@ pub async fn import_images(
                             *slots[i].lock().unwrap() = Some(result);
                             let mut count = done.lock().unwrap();
                             *count += 1;
-                            let _ = progress.send(Progress { done: *count, total });
+                            let _ = progress.send(Progress {
+                                done: *count,
+                                total,
+                            });
                         }
                     });
                 }
@@ -152,7 +155,17 @@ pub async fn import_images(
         .map_err(|error| error.to_string())?
     };
 
-    place(&app, &state, &dir, parent, imported, failed, &at, size, "Import images")
+    place(
+        &app,
+        &state,
+        &dir,
+        parent,
+        imported,
+        failed,
+        &at,
+        size,
+        "Import images",
+    )
 }
 
 /// Places imported assets in a block centered on `at`, as one undo step.
@@ -175,10 +188,7 @@ pub(crate) fn place(
             .collect::<Result<Vec<_>, _>>()
     })?;
     // Name the action after what is really coming in
-    let documents = imported
-        .iter()
-        .filter(|asset| asset.is_document())
-        .count();
+    let documents = imported.iter().filter(|asset| asset.is_document()).count();
     let label = if documents == 0 {
         label.to_string()
     } else if documents == imported.len() {
@@ -214,7 +224,9 @@ pub(crate) fn place(
     let applied = if nodes.is_empty() {
         None
     } else {
-        Some(run(state, |library| library.create_tree(parent, &label, &nodes))?)
+        Some(run(state, |library| {
+            library.create_tree(parent, &label, &nodes)
+        })?)
     };
     let assets = imported.into_iter().map(|a| info(app, dir, a)).collect();
     Ok(ImportResult {

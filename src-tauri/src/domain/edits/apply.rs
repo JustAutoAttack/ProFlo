@@ -33,10 +33,10 @@ impl Edit {
             },
             Edit::AddPlacement { placement } => Edit::RemovePlacement {
                 placement: placement.clone(),
-    },
+            },
             Edit::RemovePlacement { placement } => Edit::AddPlacement {
                 placement: placement.clone(),
-    },
+            },
             Edit::SetTitle { object, from, to } => Edit::SetTitle {
                 object: *object,
                 from: to.clone(),
@@ -312,10 +312,10 @@ impl Edit {
                 if !matches!(
                     current.kind,
                     ObjectKind::Text
-                    | ObjectKind::Drawing
-                    | ObjectKind::Shape
-                    | ObjectKind::Comment
-                    | ObjectKind::Document { .. }
+                        | ObjectKind::Drawing
+                        | ObjectKind::Shape
+                        | ObjectKind::Comment
+                        | ObjectKind::Document { .. }
                 ) {
                     return Err(EditError::Invalid(
                         "only text, drawings, shapes, comments and documents hold data".into(),
@@ -326,7 +326,9 @@ impl Edit {
             }
             Edit::SetPile { placement, to, .. } => {
                 if to.is_some_and(|pile| !pile.dx.is_finite() || !pile.dy.is_finite()) {
-                    return Err(EditError::Invalid("the stack offset is not a number".into()));
+                    return Err(EditError::Invalid(
+                        "the stack offset is not a number".into(),
+                    ));
                 }
                 let mut current = storage
                     .placement(*placement)?
@@ -407,7 +409,10 @@ impl Edit {
                 let target = storage
                     .object(*object)?
                     .ok_or(EditError::Missing(*object))?;
-                if !matches!(target.kind, ObjectKind::Space | ObjectKind::Image { .. } | ObjectKind::Document { .. }) {
+                if !matches!(
+                    target.kind,
+                    ObjectKind::Space | ObjectKind::Image { .. } | ObjectKind::Document { .. }
+                ) {
                     return Err(EditError::Invalid(
                         "only spaces and images can be tagged".into(),
                     ));

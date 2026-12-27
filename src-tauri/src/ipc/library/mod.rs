@@ -12,7 +12,6 @@ pub mod spaces;
 pub mod tags;
 pub mod trash;
 
-
 pub type SharedLibrary = Mutex<Library<SqliteStorage>>;
 
 pub(super) fn run<T>(

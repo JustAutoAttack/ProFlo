@@ -1,9 +1,9 @@
 use super::*;
 use crate::domain::edits::Library;
 use crate::domain::model::Rect;
+use crate::domain::model::legacy_id;
 use crate::storage::SqliteStorage;
 use std::io::Cursor;
-use crate::domain::model::legacy_id;
 
 fn rect() -> Rect {
     Rect {
@@ -19,7 +19,10 @@ fn sample() -> ProjectData {
     project.project = true;
     ProjectData {
         project: legacy_id(5),
-        objects: vec![project, Object::new(legacy_id(6), ObjectKind::Space, "Board")],
+        objects: vec![
+            project,
+            Object::new(legacy_id(6), ObjectKind::Space, "Board"),
+        ],
         placements: vec![Placement {
             id: legacy_id(7),
             space: legacy_id(5),
@@ -207,7 +210,9 @@ fn a_project_with_an_image_and_a_cover_carries_both_into_a_clean_library() {
         },
         rect: rect(),
     }];
-    library.create_tree(project, "Import images", &nodes).unwrap();
+    library
+        .create_tree(project, "Import images", &nodes)
+        .unwrap();
     library.set_cover(project, Some(id.clone())).unwrap();
 
     // Out through the file
@@ -253,7 +258,9 @@ fn a_project_with_an_image_and_a_cover_carries_both_into_a_clean_library() {
         .find(|object| object.id == copy)
         .unwrap();
     assert_eq!(copied.cover.as_deref(), Some(id.as_str()));
-    assert!(snapshot.objects.iter().any(
-        |object| matches!(&object.kind, ObjectKind::Image { asset_id } if *asset_id == id)
-    ));
+    assert!(
+        snapshot.objects.iter().any(
+            |object| matches!(&object.kind, ObjectKind::Image { asset_id } if *asset_id == id)
+        )
+    );
 }

@@ -32,7 +32,7 @@ fn inverse_of_inverse_is_the_original() {
         Edit::RemoveObject { object },
         Edit::AddPlacement {
             placement: placement.clone(),
-},
+        },
         Edit::RemovePlacement { placement },
         Edit::SetTitle {
             object: legacy_id(2),

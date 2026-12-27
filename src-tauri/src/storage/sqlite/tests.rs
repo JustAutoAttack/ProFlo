@@ -161,9 +161,7 @@ fn rotation_and_crop_survive_a_restart() {
     };
     let image = {
         let mut library = open(&path);
-        library
-            .create_image(ROOT_ID, "photo", "a", rect())
-            .unwrap();
+        library.create_image(ROOT_ID, "photo", "a", rect()).unwrap();
         let image = library.snapshot().unwrap().placements[0].id;
         library.set_rotation(image, 90.0).unwrap();
         library.set_crop(image, Some(crop)).unwrap();
@@ -306,7 +304,7 @@ fn a_failed_restore_leaves_the_library_alone() {
         crop: None,
         link_mode: None,
         pile: None,
-        };
+    };
     let home = Object::new(legacy_id(1), ObjectKind::Space, "Replaced");
     assert!(storage.replace_all(vec![home], vec![bad]).is_err());
     assert_eq!(storage.object(legacy_id(1)).unwrap().unwrap().title, "Home");
@@ -328,7 +326,10 @@ fn a_restore_keeps_the_tags() {
             vec![home, board],
             Vec::new(),
             vec![tag.clone()],
-            vec![TagLink { tag: legacy_id(3), object: legacy_id(2) }],
+            vec![TagLink {
+                tag: legacy_id(3),
+                object: legacy_id(2),
+            }],
             Vec::new(),
             Vec::new(),
         )
@@ -336,7 +337,10 @@ fn a_restore_keeps_the_tags() {
     assert_eq!(storage.all_tags().unwrap(), vec![tag]);
     assert_eq!(
         storage.all_tag_links().unwrap(),
-        vec![TagLink { tag: legacy_id(3), object: legacy_id(2) }]
+        vec![TagLink {
+            tag: legacy_id(3),
+            object: legacy_id(2)
+        }]
     );
     // New ids stay above the tag's
     assert!(storage.next_id().unwrap() > legacy_id(3));
@@ -365,7 +369,10 @@ fn integer_ids_become_uuids() {
     assert_eq!(placement.order, 3);
     assert_eq!(
         storage.all_tag_links().unwrap(),
-        vec![TagLink { tag: legacy_id(5), object: legacy_id(2) }]
+        vec![TagLink {
+            tag: legacy_id(5),
+            object: legacy_id(2)
+        }]
     );
     assert_eq!(storage.next_order().unwrap(), 6);
 }

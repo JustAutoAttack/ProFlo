@@ -30,7 +30,7 @@ impl<S: Storage> Library<S> {
             crop: None,
             link_mode: None,
             pile: None,
-            };
+        };
         let object_id = object.id;
         edits.push(Edit::AddObject { object });
         edits.push(Edit::AddPlacement { placement });

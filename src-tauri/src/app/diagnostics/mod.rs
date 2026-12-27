@@ -23,7 +23,6 @@ const SECRET_KEYS: &[&str] = &["token=", "secret=", "password=", "key=", "author
 const OPENERS: &[char] = &['"', '\'', '`', '(', '[', '{', '<'];
 const CLOSERS: &[char] = &['"', '\'', '`', ')', ']', '}', '>', ',', ';', ':', '.'];
 
-
 static LOG_DIR: OnceLock<PathBuf> = OnceLock::new();
 
 /// Whether the previous run ended without a clean exit, until the interface asks.
@@ -44,9 +43,18 @@ fn is_path_like(word: &str) -> bool {
         return false;
     }
     let lower = w.to_ascii_lowercase();
-    if ["file:", "asset:", "asset.localhost", "%2f", "%5c", "/users/", "/home/", "\\"]
-        .iter()
-        .any(|mark| lower.contains(mark))
+    if [
+        "file:",
+        "asset:",
+        "asset.localhost",
+        "%2f",
+        "%5c",
+        "/users/",
+        "/home/",
+        "\\",
+    ]
+    .iter()
+    .any(|mark| lower.contains(mark))
     {
         return true;
     }
@@ -60,7 +68,11 @@ fn is_path_like(word: &str) -> bool {
     if has_drive {
         return true;
     }
-    let value = w.rsplit('=').next().unwrap_or(w).trim_start_matches(OPENERS);
+    let value = w
+        .rsplit('=')
+        .next()
+        .unwrap_or(w)
+        .trim_start_matches(OPENERS);
     value.starts_with("~/") || (value.starts_with('/') && value[1..].contains('/'))
 }
 
@@ -146,13 +158,14 @@ fn scrub_line(line: &str) -> String {
                 .find(|(_, c)| matches!(c, '"' | '\'' | '`'))
                 .filter(|(i, _)| !word[..*i].contains(['/', '\\']));
             if let Some((start, q)) = quote
-                && let Some(end) = closing_quote(&rest[start..], q) {
-                    out.push_str(&rest[..=start]);
-                    out.push_str("<path>");
-                    out.push(q);
-                    rest = &rest[start + end + 1..];
-                    continue;
-                }
+                && let Some(end) = closing_quote(&rest[start..], q)
+            {
+                out.push_str(&rest[..=start]);
+                out.push_str("<path>");
+                out.push(q);
+                rest = &rest[start + end + 1..];
+                continue;
+            }
             out.push_str("<path>");
             if let Some(i) = rest.find(" (os error ") {
                 out.push_str(&rest[i..]);
@@ -226,7 +239,10 @@ fn stamp() -> String {
 pub fn write_line(dir: &Path, level: &str, message: &str) {
     let day = chrono::Local::now().format("%Y-%m-%d");
     let path = dir.join(format!("proflo-{day}.log"));
-    if fs::metadata(&path).map(|m| m.len() > MAX_LOG_BYTES).unwrap_or(false) {
+    if fs::metadata(&path)
+        .map(|m| m.len() > MAX_LOG_BYTES)
+        .unwrap_or(false)
+    {
         let _ = fs::rename(&path, dir.join(format!("proflo-{day}.old.log")));
     }
     let line = format!("{} v{VERSION} [{level}] {}\n", stamp(), scrub(message));

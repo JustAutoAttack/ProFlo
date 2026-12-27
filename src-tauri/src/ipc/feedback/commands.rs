@@ -25,7 +25,10 @@ pub fn preview_feedback(
     state: State<'_, Previewed>,
     draft: Draft,
 ) -> Result<Report, String> {
-    let dir = app.path().app_data_dir().map_err(|error| error.to_string())?;
+    let dir = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| error.to_string())?;
     let details = Diagnostics {
         app_version: env!("CARGO_PKG_VERSION").to_string(),
         os: std::env::consts::OS.to_string(),

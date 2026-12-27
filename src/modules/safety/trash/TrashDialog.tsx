@@ -48,10 +48,10 @@ export default function TrashDialog() {
                   : object?.kind === "shape"
                     ? "Shape"
                     : object?.kind === "drawing"
-                    ? "Drawing"
-                    : object?.kind === "document"
-                      ? "Document"
-                      : "Image",
+                      ? "Drawing"
+                      : object?.kind === "document"
+                        ? "Document"
+                        : "Image",
         };
       }),
     [library],

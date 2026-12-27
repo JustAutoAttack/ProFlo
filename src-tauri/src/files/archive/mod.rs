@@ -131,10 +131,7 @@ pub fn write<W: Write + Seek>(
     zip.finish().map_err(fail)
 }
 
-fn read_raw<R: Read + Seek>(
-    zip: &mut ZipArchive<R>,
-    name: &str,
-) -> Result<Vec<u8>, ArchiveError> {
+fn read_raw<R: Read + Seek>(zip: &mut ZipArchive<R>, name: &str) -> Result<Vec<u8>, ArchiveError> {
     let file = zip
         .by_name(name)
         .map_err(|_| ArchiveError(format!("the file is missing {name}")))?;

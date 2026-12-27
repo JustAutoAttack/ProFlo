@@ -109,14 +109,7 @@ export function createShapeInArea(
     width: half * 2,
     height,
   };
-  void createShape(
-    canvasId,
-    space,
-    type,
-    box,
-    zoom,
-    degrees + (wide ? 0 : 90),
-  );
+  void createShape(canvasId, space, type, box, zoom, degrees + (wide ? 0 : 90));
 }
 
 export function startShape(

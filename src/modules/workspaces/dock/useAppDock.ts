@@ -44,14 +44,12 @@ export function useAppDock() {
       loadLayout(),
       useCollapseStore.getState().load(),
       takeTearOff(),
-    ]).then(
-      ([layout, , seed]) => {
-        savedLayout.current = layout;
-        // StrictMode runs this twice, and only the first read finds the seed
-        tornOff.current ??= seed;
-        setLayoutReady(true);
-      },
-    );
+    ]).then(([layout, , seed]) => {
+      savedLayout.current = layout;
+      // StrictMode runs this twice, and only the first read finds the seed
+      tornOff.current ??= seed;
+      setLayoutReady(true);
+    });
   }, []);
 
   useEffect(() => {

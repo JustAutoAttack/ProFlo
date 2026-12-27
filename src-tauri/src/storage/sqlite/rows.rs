@@ -1,8 +1,9 @@
 use super::*;
 
 fn parse_id(column: usize, text: &str) -> rusqlite::Result<Id> {
-    Id::parse_str(text)
-        .map_err(|error| rusqlite::Error::FromSqlConversionFailure(column, Type::Text, Box::new(error)))
+    Id::parse_str(text).map_err(|error| {
+        rusqlite::Error::FromSqlConversionFailure(column, Type::Text, Box::new(error))
+    })
 }
 
 pub(crate) fn id_at(row: &Row<'_>, column: usize) -> rusqlite::Result<Id> {
@@ -97,7 +98,10 @@ pub(crate) fn insert_placement(conn: &Connection, placement: &Placement) -> Stor
         placement.link_mode,
         placement.pile.map(|pile| pile.dx),
         placement.pile.map(|pile| pile.dy),
-        placement.pile.and_then(|pile| pile.group).map(|group| group.to_string()),
+        placement
+            .pile
+            .and_then(|pile| pile.group)
+            .map(|group| group.to_string()),
     ])?;
     Ok(())
 }

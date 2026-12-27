@@ -3,28 +3,28 @@ use crate::domain::model::{
     Asset, Crop, Id, NewKind, NewNode, Object, ObjectKind, Pile, Placement, PlacementMove,
     PlacementRect, ROOT_ID, Rect, Tag, TagLink, is_valid_color, normalize_color,
 };
-use std::collections::{HashMap, HashSet};
 use crate::storage::Storage;
 use serde::Serialize;
+use std::collections::{HashMap, HashSet};
 
 mod arrange;
 mod content;
 mod copies;
 mod frame;
+#[cfg(test)]
+mod frame_tests;
 mod layers;
 mod objects;
 mod projects;
 mod tags;
-mod trash;
-mod trees;
 #[cfg(test)]
 mod tests;
-#[cfg(test)]
-mod frame_tests;
+mod trash;
+mod trees;
 
-pub(crate) use frame::{padded_frame};
 #[cfg(test)]
-use frame::{FRAME_MAX_ASPECT};
+use frame::FRAME_MAX_ASPECT;
+pub(crate) use frame::padded_frame;
 
 /// The longest a tag's name can be, in characters.
 const MAX_TAG_NAME: usize = 64;
@@ -124,7 +124,10 @@ fn reach(
 pub fn validate_library(objects: &[Object], placements: &[Placement]) -> Result<(), EditError> {
     let mut is_space: HashMap<Id, bool> = HashMap::with_capacity(objects.len());
     for object in objects {
-        for color in [&object.background, &object.border, &object.grid].into_iter().flatten() {
+        for color in [&object.background, &object.border, &object.grid]
+            .into_iter()
+            .flatten()
+        {
             if !is_valid_color(color) {
                 return Err(EditError::InvalidColor(color.clone()));
             }

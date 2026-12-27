@@ -1,10 +1,10 @@
 use super::*;
-use crate::files::archive::sha256_hex;
+use crate::domain::model::legacy_id;
 use crate::domain::model::{Asset, Object, Placement, Rect};
+use crate::files::archive::sha256_hex;
 use std::fs;
 use std::io::Cursor;
 use zip::ZipArchive;
-use crate::domain::model::legacy_id;
 
 fn asset_of(bytes: &[u8]) -> Asset {
     let id = sha256_hex(bytes);

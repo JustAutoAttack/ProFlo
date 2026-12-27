@@ -32,7 +32,11 @@ pub async fn reset_all_data(
 
     let snapshot = library
         .restore_all(
-            vec![Object::new(crate::domain::model::ROOT_ID, ObjectKind::Space, "Home")],
+            vec![Object::new(
+                crate::domain::model::ROOT_ID,
+                ObjectKind::Space,
+                "Home",
+            )],
             Vec::new(),
             Vec::new(),
             Vec::new(),
@@ -116,7 +120,12 @@ pub async fn delete_all_content(
     let images: std::collections::HashSet<Id> = snapshot
         .objects
         .iter()
-        .filter(|object| matches!(object.kind, ObjectKind::Image { .. } | ObjectKind::Document { .. }))
+        .filter(|object| {
+            matches!(
+                object.kind,
+                ObjectKind::Image { .. } | ObjectKind::Document { .. }
+            )
+        })
         .map(|object| object.id)
         .collect();
     let objects: Vec<Object> = snapshot
@@ -165,7 +174,11 @@ pub async fn delete_all_content(
 
 /// A safety copy of the current library, written into the Vault before anything is replaced.
 /// The caller holds the library lock. Nothing is changed if this fails.
-pub(crate) fn save_safety_copy(app: &AppHandle, library: &Lib, kind: crate::vault::Kind) -> Result<(), String> {
+pub(crate) fn save_safety_copy(
+    app: &AppHandle,
+    library: &Lib,
+    kind: crate::vault::Kind,
+) -> Result<(), String> {
     crate::vault::run::safety_copy(app, library, kind)
         .map(|_| ())
         .map_err(|error| {

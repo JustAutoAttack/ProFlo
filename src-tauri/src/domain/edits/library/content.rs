@@ -82,12 +82,19 @@ impl<S: Storage> Library<S> {
     ) -> Result<Asset, EditError> {
         let mut asset = self.content(id)?;
         if !asset.live {
-            return Err(EditError::Refused("only live content can be relinked".into()));
+            return Err(EditError::Refused(
+                "only live content can be relinked".into(),
+            ));
         }
-        if self.storage.all_assets()?.iter().any(|held| {
-            held.id != id && held.live && held.source_path == found.source_path
-        }) {
-            return Err(EditError::Refused("that file is already in your content".into()));
+        if self
+            .storage
+            .all_assets()?
+            .iter()
+            .any(|held| held.id != id && held.live && held.source_path == found.source_path)
+        {
+            return Err(EditError::Refused(
+                "that file is already in your content".into(),
+            ));
         }
         let extension = found.file.rsplit('.').next().unwrap_or("png");
         asset.file = format!("{id}.{extension}");
@@ -110,7 +117,9 @@ impl<S: Storage> Library<S> {
     pub fn convert_to_clone(&mut self, id: &str, mut copy: Asset) -> Result<Asset, EditError> {
         let old = self.content(id)?;
         if !old.live || copy.live {
-            return Err(EditError::Refused("only live content can be converted".into()));
+            return Err(EditError::Refused(
+                "only live content can be converted".into(),
+            ));
         }
         let held = self
             .storage
@@ -129,7 +138,8 @@ impl<S: Storage> Library<S> {
             }
             for mut object in objects {
                 let mut changed = false;
-                if let ObjectKind::Image { asset_id } | ObjectKind::Document { asset_id } = &mut object.kind
+                if let ObjectKind::Image { asset_id } | ObjectKind::Document { asset_id } =
+                    &mut object.kind
                     && asset_id == id
                 {
                     *asset_id = copy.id.clone();

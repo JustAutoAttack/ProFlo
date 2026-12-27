@@ -3,11 +3,7 @@ import {
   strokePath,
   type TextData,
 } from "@/domain/canvas/annotations";
-import {
-  parseShape,
-  shapePath,
-  shapeStroke,
-} from "@/domain/canvas/shapes";
+import { parseShape, shapePath, shapeStroke } from "@/domain/canvas/shapes";
 import type { Rect, Space, SpaceItem, SpaceStore } from "@/domain/canvas/space";
 import { isDocumentName } from "@/domain/content/documents";
 import type { useDefaultColors } from "@/engine/scene/defaultColors";
@@ -183,6 +179,7 @@ function drawItem(
   }
 
   // A space is drawn as its frame
+  if (item.kind !== "space") return;
   const inner = store.spaces[item.spaceId];
   if (!inner) return;
   ctx.fillStyle = canvasColor(inner);
@@ -205,14 +202,17 @@ async function render(picture: Picture): Promise<Blob> {
   );
 
   // Sharp enough for the most detailed picture, within a size the clipboard can take
-  const detail = bitmaps.reduce((best, bitmap, i) => {
-    const item = items[i];
-    if (!bitmap || (item.kind !== "image" && item.kind !== "document")) {
-      return best;
-    }
-    const shown = bitmap.width * (item.crop?.width ?? 1);
-    return Math.max(best, shown / item.home.width);
-  }, picture.zoom * (window.devicePixelRatio || 1));
+  const detail = bitmaps.reduce(
+    (best, bitmap, i) => {
+      const item = items[i];
+      if (!bitmap || (item.kind !== "image" && item.kind !== "document")) {
+        return best;
+      }
+      const shown = bitmap.width * (item.crop?.width ?? 1);
+      return Math.max(best, shown / item.home.width);
+    },
+    picture.zoom * (window.devicePixelRatio || 1),
+  );
   const scale = Math.min(detail, MAX_SIDE / Math.max(rect.width, rect.height));
 
   const canvas = document.createElement("canvas");

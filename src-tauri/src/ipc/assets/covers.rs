@@ -28,7 +28,8 @@ pub async fn image_variant(
         .find(|asset| asset.id == asset_id)
         .ok_or_else(|| "that image is not in the library".to_string())?;
     tauri::async_runtime::spawn_blocking(move || {
-        crate::files::assets::variant(&asset, &dir, width).map(|path| path.to_string_lossy().into_owned())
+        crate::files::assets::variant(&asset, &dir, width)
+            .map(|path| path.to_string_lossy().into_owned())
     })
     .await
     .map_err(|error| error.to_string())?

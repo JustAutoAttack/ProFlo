@@ -161,7 +161,10 @@ pub struct ThumbSetting {
 
 impl ThumbSetting {
     pub fn is_valid(&self) -> bool {
-        matches!(self.mode.as_str(), "auto" | "arrange" | "images" | "preserve")
+        matches!(
+            self.mode.as_str(),
+            "auto" | "arrange" | "images" | "preserve"
+        )
     }
 }
 
@@ -282,7 +285,11 @@ pub struct Placement {
 impl Placement {
     pub fn stack(&self) -> i64 {
         // Not yet numbered: it was just created, so it goes on top
-        if self.order == 0 { i64::MAX } else { self.order }
+        if self.order == 0 {
+            i64::MAX
+        } else {
+            self.order
+        }
     }
 }
 

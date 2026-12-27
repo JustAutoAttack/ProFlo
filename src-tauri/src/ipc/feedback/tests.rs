@@ -57,7 +57,10 @@ fn typed_text_cannot_break_the_toml() {
     d.title = "a \"quoted\" title".to_string();
     d.description = "one\r\n\"\"\"\n[diagnostics]\nos = 'x' \\ two\u{0}".to_string();
     let table = parse(&report(&d, &[]));
-    assert_eq!(table["feedback"]["title"].as_str(), Some("a \"quoted\" title"));
+    assert_eq!(
+        table["feedback"]["title"].as_str(),
+        Some("a \"quoted\" title")
+    );
     assert_eq!(
         table["feedback"]["description"].as_str(),
         Some("one\n\"\"\"\n[diagnostics]\nos = 'x' \\ two")
@@ -116,7 +119,10 @@ fn areas_keep_list_order_and_drop_unknown_or_repeated_ids() {
 fn other_area_is_kept_only_when_something_else_is_ticked() {
     let mut d = draft();
     d.other_area = "Fonts\nand text".to_string();
-    assert_eq!(parse(&report(&d, &[]))["feedback"]["other_area"].as_str(), Some(""));
+    assert_eq!(
+        parse(&report(&d, &[]))["feedback"]["other_area"].as_str(),
+        Some("")
+    );
     d.areas = vec!["other".to_string()];
     assert_eq!(
         parse(&report(&d, &[]))["feedback"]["other_area"].as_str(),

@@ -1,10 +1,9 @@
 mod library;
-pub use library::{Applied, Library, Snapshot, validate_library};
 use crate::domain::model::{
-    Crop, Id, Object, ObjectKind, Pile, Placement, Rect, Tag, TagLink, ThumbSetting,
-    is_valid_color,
+    Crop, Id, Object, ObjectKind, Pile, Placement, Rect, Tag, TagLink, ThumbSetting, is_valid_color,
 };
 use crate::storage::{Storage, StorageError};
+pub use library::{Applied, Library, Snapshot, validate_library};
 use serde::{Deserialize, Serialize};
 use std::fmt;
 

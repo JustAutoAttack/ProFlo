@@ -1,9 +1,9 @@
 //! `.pflop`: one project and everything reachable from it, in the shared archive layout
 //! (see `archive`). `project.json` holds the data, `assets/` the images it uses.
 
-use crate::files::archive::{self, ArchiveError, Counts, Header, Manifest};
 use crate::domain::edits::{EditError, validate_library};
 use crate::domain::model::{Asset, Id, Object, ObjectKind, Placement, ROOT_ID, Tag, TagLink};
+use crate::files::archive::{self, ArchiveError, Counts, Header, Manifest};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::io::{Read, Seek, Write};
@@ -85,8 +85,7 @@ pub fn write_archive<W: Write + Seek>(
 pub fn read_archive<R: Read + Seek>(reader: R) -> Result<Project, ArchiveError> {
     let mut file = archive::open(reader, FORMAT, FORMAT_VERSION, "project")?;
     let bytes = file.entry(PROJECT)?;
-    let data: ProjectData =
-        archive::parse_data(&bytes, PROJECT, file.manifest.format_version)?;
+    let data: ProjectData = archive::parse_data(&bytes, PROJECT, file.manifest.format_version)?;
     Ok(Project {
         manifest: file.manifest.clone(),
         data,
@@ -124,7 +123,10 @@ pub fn validate(data: &ProjectData) -> Result<(), EditError> {
         {
             return Err(invalid("a thumbnail image is missing from the file"));
         }
-        if !matches!(object.thumb_mode.as_str(), "auto" | "arrange" | "images" | "preserve") {
+        if !matches!(
+            object.thumb_mode.as_str(),
+            "auto" | "arrange" | "images" | "preserve"
+        ) {
             return Err(invalid("a thumbnail behavior is not known"));
         }
     }
@@ -143,7 +145,12 @@ pub fn validate(data: &ProjectData) -> Result<(), EditError> {
     let taggable: HashSet<Id> = data
         .objects
         .iter()
-        .filter(|object| matches!(object.kind, ObjectKind::Space | ObjectKind::Image { .. } | ObjectKind::Document { .. }))
+        .filter(|object| {
+            matches!(
+                object.kind,
+                ObjectKind::Space | ObjectKind::Image { .. } | ObjectKind::Document { .. }
+            )
+        })
         .map(|object| object.id)
         .collect();
     if data
@@ -151,7 +158,9 @@ pub fn validate(data: &ProjectData) -> Result<(), EditError> {
         .iter()
         .any(|link| !tag_ids.contains(&link.tag) || !taggable.contains(&link.object))
     {
-        return Err(invalid("a tag is attached to something that is not in the file"));
+        return Err(invalid(
+            "a tag is attached to something that is not in the file",
+        ));
     }
     Ok(())
 }

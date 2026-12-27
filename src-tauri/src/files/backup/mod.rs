@@ -1,8 +1,8 @@
 //! `.pflob`: a whole-app backup. The library, the portable settings and every image, in the
 //! shared archive layout (see `archive`).
 
-use crate::files::archive::{self, ArchiveError, Counts, Header, Manifest};
 use crate::domain::model::{Asset, Id, Object, ObjectKind, Placement, Tag, TagLink};
+use crate::files::archive::{self, ArchiveError, Counts, Header, Manifest};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
@@ -92,11 +92,8 @@ fn parse<T: serde::de::DeserializeOwned>(bytes: &[u8], name: &str) -> Result<T, 
 /// (`check_assets` does) or at whether the library is sound (`validate_library` does).
 pub fn read_archive<R: Read + Seek>(reader: R) -> Result<Backup, BackupError> {
     let mut file = archive::open(reader, FORMAT, FORMAT_VERSION, "backup")?;
-    let data: LibraryData = archive::parse_data(
-        &file.entry(LIBRARY)?,
-        LIBRARY,
-        file.manifest.format_version,
-    )?;
+    let data: LibraryData =
+        archive::parse_data(&file.entry(LIBRARY)?, LIBRARY, file.manifest.format_version)?;
     let settings: PortableSettings = parse(&file.entry(SETTINGS)?, SETTINGS)?;
     Ok(Backup {
         manifest: file.manifest.clone(),
@@ -159,7 +156,12 @@ pub fn validate_tags(data: &LibraryData) -> Result<(), String> {
     let taggable: HashSet<Id> = data
         .objects
         .iter()
-        .filter(|object| matches!(object.kind, ObjectKind::Space | ObjectKind::Image { .. } | ObjectKind::Document { .. }))
+        .filter(|object| {
+            matches!(
+                object.kind,
+                ObjectKind::Space | ObjectKind::Image { .. } | ObjectKind::Document { .. }
+            )
+        })
         .map(|object| object.id)
         .collect();
     let mut seen: HashSet<(Id, Id)> = HashSet::new();

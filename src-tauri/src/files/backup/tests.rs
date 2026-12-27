@@ -1,4 +1,5 @@
 use super::*;
+use crate::domain::model::legacy_id;
 use crate::domain::model::{ObjectKind, Rect};
 use serde_json::json;
 use sha2::{Digest, Sha256};
@@ -7,7 +8,6 @@ use std::io::Cursor;
 use std::path::Path;
 use zip::write::SimpleFileOptions;
 use zip::{ZipArchive, ZipWriter};
-use crate::domain::model::legacy_id;
 
 fn sample() -> LibraryData {
     let mut home = Object::new(legacy_id(1), ObjectKind::Space, "Home");
@@ -21,7 +21,10 @@ fn sample() -> LibraryData {
             parent: None,
             project: None,
         }],
-        tag_links: vec![TagLink { tag: legacy_id(4), object: legacy_id(2) }],
+        tag_links: vec![TagLink {
+            tag: legacy_id(4),
+            object: legacy_id(2),
+        }],
         objects: vec![
             home,
             Object::new(
@@ -235,12 +238,19 @@ fn the_portable_preferences_go_into_a_backup_exactly_as_saved() {
         PortableSettings::default()
     );
     assert!(portable_settings(Some("[1]"), Vec::new()).app.is_null());
-    assert!(portable_settings(Some("nonsense"), Vec::new()).app.is_null());
+    assert!(
+        portable_settings(Some("nonsense"), Vec::new())
+            .app
+            .is_null()
+    );
 }
 
 #[test]
 fn the_portable_blob_is_the_saved_object_or_nothing() {
-    assert_eq!(portable_blob(&json!({"theme": "dark"})), r#"{"theme":"dark"}"#);
+    assert_eq!(
+        portable_blob(&json!({"theme": "dark"})),
+        r#"{"theme":"dark"}"#
+    );
     assert_eq!(portable_blob(&Value::Null), "");
     assert_eq!(portable_blob(&json!([1])), "");
 }
@@ -251,7 +261,10 @@ fn a_restore_only_writes_interface_keys() {
     settings.ui.insert("ui.tool".into(), "pan".into());
     settings.ui.insert("settings.local".into(), "{}".into());
     settings.ui.insert("backup.last".into(), "1".into());
-    let keys: Vec<String> = restorable_ui(&settings).into_iter().map(|(k, _)| k).collect();
+    let keys: Vec<String> = restorable_ui(&settings)
+        .into_iter()
+        .map(|(k, _)| k)
+        .collect();
     assert_eq!(keys, vec!["ui.tool".to_string()]);
 }
 
@@ -269,15 +282,26 @@ fn tags_that_point_nowhere_are_refused() {
     assert!(validate_tags(&sample()).is_ok());
 
     let mut dangling = sample();
-    dangling.tag_links.push(TagLink { tag: legacy_id(99), object: legacy_id(2) });
+    dangling.tag_links.push(TagLink {
+        tag: legacy_id(99),
+        object: legacy_id(2),
+    });
     assert!(validate_tags(&dangling).is_err());
 
     let mut twice = sample();
-    twice.tag_links.push(TagLink { tag: legacy_id(4), object: legacy_id(2) });
+    twice.tag_links.push(TagLink {
+        tag: legacy_id(4),
+        object: legacy_id(2),
+    });
     assert!(validate_tags(&twice).is_err());
 
     let mut on_text = sample();
-    on_text.objects.push(Object::new(legacy_id(8), ObjectKind::Text, "t"));
-    on_text.tag_links.push(TagLink { tag: legacy_id(4), object: legacy_id(8) });
+    on_text
+        .objects
+        .push(Object::new(legacy_id(8), ObjectKind::Text, "t"));
+    on_text.tag_links.push(TagLink {
+        tag: legacy_id(4),
+        object: legacy_id(8),
+    });
     assert!(validate_tags(&on_text).is_err());
 }

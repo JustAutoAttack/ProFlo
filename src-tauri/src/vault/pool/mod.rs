@@ -6,8 +6,8 @@
 //! parents on purpose, but `add` does create the pool and its shards, so a missing mount
 //! point would otherwise be written to the internal disk.
 
-use crate::files::archive::{is_safe, sha256_hex};
 use crate::domain::model::Asset;
+use crate::files::archive::{is_safe, sha256_hex};
 use std::collections::{HashMap, HashSet};
 use std::fs::{self, File};
 use std::io::Write;
@@ -39,7 +39,11 @@ pub fn missing<'a>(pool: &Path, assets: &'a [Asset]) -> Vec<&'a Asset> {
     assets
         .iter()
         .filter(|asset| !asset.live)
-        .filter(|asset| path_for(pool, asset).map(|path| !path.is_file()).unwrap_or(true))
+        .filter(|asset| {
+            path_for(pool, asset)
+                .map(|path| !path.is_file())
+                .unwrap_or(true)
+        })
         .collect()
 }
 
@@ -72,7 +76,10 @@ pub fn add(pool: &Path, assets_dir: &Path, asset: &Asset) -> Result<u64, String>
     })();
     if let Err(error) = written {
         let _ = fs::remove_file(&partial);
-        return Err(format!("could not copy image {} to the pool: {error}", asset.name));
+        return Err(format!(
+            "could not copy image {} to the pool: {error}",
+            asset.name
+        ));
     }
     Ok(bytes.len() as u64)
 }
@@ -166,7 +173,10 @@ pub fn scan(pool: &Path) -> Vec<PoolFile> {
 
 /// Pool file sizes by id, the shape `prune` wants.
 pub fn sizes(files: &[PoolFile]) -> HashMap<String, u64> {
-    files.iter().map(|file| (file.id.clone(), file.bytes)).collect()
+    files
+        .iter()
+        .map(|file| (file.id.clone(), file.bytes))
+        .collect()
 }
 
 /// A copy that was killed half-written leaves only a `.part` file. Clears those out.

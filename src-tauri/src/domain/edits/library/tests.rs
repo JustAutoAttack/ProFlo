@@ -1,6 +1,6 @@
 use super::*;
-use crate::storage::{MemoryStorage, SqliteStorage};
 use crate::domain::model::legacy_id;
+use crate::storage::{MemoryStorage, SqliteStorage};
 
 fn rect(x: f64, y: f64, w: f64, h: f64) -> Rect {
     Rect {
@@ -40,9 +40,7 @@ fn sample_tree() -> Vec<NewNode> {
 /// The object and placement ids a create action made.
 fn created(applied: &Applied) -> (Id, Id) {
     match applied.edits.as_slice() {
-        [Edit::AddObject { object }, Edit::AddPlacement { placement }] => {
-            (object.id, placement.id)
-        }
+        [Edit::AddObject { object }, Edit::AddPlacement { placement }] => (object.id, placement.id),
         other => panic!("unexpected edits: {other:?}"),
     }
 }
@@ -79,8 +77,7 @@ macro_rules! library_tests {
                 let undone = lib.undo().unwrap().unwrap();
                 assert!(matches!(
                     undone.edits.as_slice(),
-                    [Edit::RemovePlacement { ..
-}, Edit::RemoveObject { .. }]
+                    [Edit::RemovePlacement { .. }, Edit::RemoveObject { .. }]
                 ));
                 assert!(lib.storage().object(object).unwrap().is_none());
                 assert!(lib.storage().placement(placement).unwrap().is_none());
@@ -137,8 +134,8 @@ macro_rules! library_tests {
                 lib.redo().unwrap();
                 assert_eq!(lib.storage().object(object).unwrap().unwrap().title, "New");
             }
-            
-                            #[test]
+
+            #[test]
             fn renaming_several_objects_undoes_in_one_step() {
                 let mut lib = library();
                 let (a, _) = created(
@@ -149,9 +146,8 @@ macro_rules! library_tests {
                     &lib.create_space(ROOT_ID, "B", rect(20.0, 0.0, 10.0, 10.0))
                         .unwrap(),
                 );
-                let title = |lib: &Library<$storage>, id| {
-                    lib.storage().object(id).unwrap().unwrap().title
-                };
+                let title =
+                    |lib: &Library<$storage>, id| lib.storage().object(id).unwrap().unwrap().title;
 
                 lib.rename_many(&[(a, "X 1".into()), (b, "X 2".into())])
                     .unwrap();
@@ -164,12 +160,13 @@ macro_rules! library_tests {
                 assert_eq!(title(&lib, b), "B");
 
                 // A missing object means nothing is renamed
-                assert!(lib
-                    .rename_many(&[(a, "Y".into()), (legacy_id(12345), "Z".into())])
-                    .is_err());
+                assert!(
+                    lib.rename_many(&[(a, "Y".into()), (legacy_id(12345), "Z".into())])
+                        .is_err()
+                );
                 assert_eq!(title(&lib, a), "A");
             }
-            
+
             #[test]
             fn renaming_to_the_same_title_is_not_an_undo_step() {
                 let mut lib = library();
@@ -280,7 +277,8 @@ macro_rules! library_tests {
             #[test]
             fn a_grid_color_is_set_and_undone() {
                 let mut lib = library();
-                let grid = |lib: &Library<$storage>| lib.storage().object(ROOT_ID).unwrap().unwrap().grid;
+                let grid =
+                    |lib: &Library<$storage>| lib.storage().object(ROOT_ID).unwrap().unwrap().grid;
                 lib.set_grid(ROOT_ID, Some("#112233")).unwrap();
                 assert_eq!(grid(&lib).as_deref(), Some("#112233"));
                 lib.undo().unwrap();
@@ -790,8 +788,10 @@ macro_rules! library_tests {
                     &lib.create_space(ROOT_ID, "A", rect(0.0, 0.0, 100.0, 100.0))
                         .unwrap(),
                 );
-                lib.create_space(a, "B", rect(10.0, 10.0, 20.0, 20.0)).unwrap();
-                lib.create_space(a, "C", rect(40.0, 10.0, 20.0, 20.0)).unwrap();
+                lib.create_space(a, "B", rect(10.0, 10.0, 20.0, 20.0))
+                    .unwrap();
+                lib.create_space(a, "C", rect(40.0, 10.0, 20.0, 20.0))
+                    .unwrap();
                 lib.dissolve_space(frame).unwrap();
                 assert_eq!(lib.storage().placements_in(ROOT_ID).unwrap().len(), 2);
                 assert!(lib.storage().object(a).unwrap().is_none());
@@ -890,11 +890,11 @@ macro_rules! library_tests {
                     rect: rect(x, y, 10.0, 10.0),
                 };
                 lib.pile_up(&[at(a, 0.0, 0.0), at(b, 1.0, 1.0)]).unwrap();
-                lib.set_rects(&[at(a, 50.0, 0.0), at(b, 51.0, 1.0)]).unwrap();
+                lib.set_rects(&[at(a, 50.0, 0.0), at(b, 51.0, 1.0)])
+                    .unwrap();
                 lib.ungroup(&[a]).unwrap();
-                let get = |lib: &Library<$storage>, id| {
-                    lib.storage().placement(id).unwrap().unwrap()
-                };
+                let get =
+                    |lib: &Library<$storage>, id| lib.storage().placement(id).unwrap().unwrap();
                 assert_eq!(get(&lib, a).rect, rect(50.0, 0.0, 10.0, 10.0));
                 assert_eq!(get(&lib, b).rect, rect(150.0, 0.0, 10.0, 10.0));
                 assert_eq!(get(&lib, b).group, None);
@@ -961,8 +961,7 @@ macro_rules! library_tests {
                     &lib.create_space(ROOT_ID, "A", rect(0.0, 0.0, 10.0, 10.0))
                         .unwrap(),
                 );
-                let (b, _) =
-                    created(&lib.create_space(a, "B", rect(0.0, 0.0, 5.0, 5.0)).unwrap());
+                let (b, _) = created(&lib.create_space(a, "B", rect(0.0, 0.0, 5.0, 5.0)).unwrap());
                 let (c, c_placement) = created(
                     &lib.create_space(ROOT_ID, "C", rect(20.0, 0.0, 10.0, 10.0))
                         .unwrap(),
@@ -1093,16 +1092,10 @@ macro_rules! library_tests {
 
                 // Renaming changes one record, and everything tagged shows the new name
                 lib.rename_tag(tag, "Reference").unwrap();
-                assert_eq!(
-                    lib.storage().tag(tag).unwrap().unwrap().name,
-                    "Reference"
-                );
+                assert_eq!(lib.storage().tag(tag).unwrap().unwrap().name, "Reference");
                 assert_eq!(lib.storage().objects_tagged(tag).unwrap().len(), 2);
                 lib.undo().unwrap();
-                assert_eq!(
-                    lib.storage().tag(tag).unwrap().unwrap().name,
-                    "Moodboard"
-                );
+                assert_eq!(lib.storage().tag(tag).unwrap().unwrap().name, "Moodboard");
 
                 lib.untag_objects(tag, &[image]).unwrap();
                 assert_eq!(lib.storage().objects_tagged(tag).unwrap(), vec![space]);

@@ -2,7 +2,11 @@ use super::*;
 
 /// Before a migration touches an existing library, keeps a consistent copy of it as it was.
 /// Does nothing for a new database or one that is already up to date.
-pub(crate) fn backup_before_migrating(conn: &Connection, path: &Path, latest: usize) -> StorageResult<()> {
+pub(crate) fn backup_before_migrating(
+    conn: &Connection,
+    path: &Path,
+    latest: usize,
+) -> StorageResult<()> {
     let current: i64 = conn.query_row("PRAGMA user_version", [], |row| row.get(0))?;
     if current <= 0 || current >= latest as i64 {
         return Ok(());

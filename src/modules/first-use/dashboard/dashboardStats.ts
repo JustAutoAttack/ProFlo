@@ -6,7 +6,8 @@ import {
 } from "@/domain/library/library";
 import { tally, type Counts, type Described } from "@/domain/library/stats";
 
-export type Kind = "project" | "images" | "texts" | "drawings" | "shapes" | "spaces";
+export type Kind =
+  "project" | "images" | "texts" | "drawings" | "shapes" | "spaces";
 
 export const LABELS: Record<Kind, string> = {
   project: "Projects",

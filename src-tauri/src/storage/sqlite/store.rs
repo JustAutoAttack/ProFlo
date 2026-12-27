@@ -148,9 +148,7 @@ impl Storage for SqliteStorage {
         let mut statement = self.conn.prepare_cached(
             "SELECT tag_id FROM tag_assignments WHERE object_id = ?1 ORDER BY tag_id",
         )?;
-        let rows = statement.query_map(params![object.to_string()], |row| {
-            id_at(row, 0)
-        })?;
+        let rows = statement.query_map(params![object.to_string()], |row| id_at(row, 0))?;
         Ok(rows.collect::<Result<Vec<Id>, rusqlite::Error>>()?)
     }
 
@@ -158,19 +156,17 @@ impl Storage for SqliteStorage {
         let mut statement = self.conn.prepare_cached(
             "SELECT object_id FROM tag_assignments WHERE tag_id = ?1 ORDER BY object_id",
         )?;
-        let rows = statement.query_map(params![tag.to_string()], |row| {
-            id_at(row, 0)
-        })?;
+        let rows = statement.query_map(params![tag.to_string()], |row| id_at(row, 0))?;
         Ok(rows.collect::<Result<Vec<Id>, rusqlite::Error>>()?)
     }
 
     fn has_tag_link(&self, tag: Id, object: Id) -> StorageResult<bool> {
         let found: Option<i64> = self
             .conn
-            .prepare_cached(
-                "SELECT 1 FROM tag_assignments WHERE tag_id = ?1 AND object_id = ?2",
-            )?
-            .query_row(params![tag.to_string(), object.to_string()], |row| row.get(0))
+            .prepare_cached("SELECT 1 FROM tag_assignments WHERE tag_id = ?1 AND object_id = ?2")?
+            .query_row(params![tag.to_string(), object.to_string()], |row| {
+                row.get(0)
+            })
             .optional()?;
         Ok(found.is_some())
     }

@@ -1,4 +1,11 @@
-import { Box, Folder, Image as ImageIcon, Pencil, Shapes, Type } from "lucide-react";
+import {
+  Box,
+  Folder,
+  Image as ImageIcon,
+  Pencil,
+  Shapes,
+  Type,
+} from "lucide-react";
 import type { Kind } from "./dashboardStats";
 
 /** One icon per kind of thing, used everywhere a kind is named. */

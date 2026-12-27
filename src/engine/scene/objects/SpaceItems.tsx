@@ -208,11 +208,7 @@ const SpaceItemView = memo(function SpaceItemView({
     if (item.kind === "shape" && shape) {
       return (
         <>
-          <ShapeObject
-            rect={localRect}
-            data={shape}
-            rotation={item.rotation}
-          />
+          <ShapeObject rect={localRect} data={shape} rotation={item.rotation} />
           {level === 0 && object && (
             <ObjectName
               rect={localRect}

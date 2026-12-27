@@ -61,7 +61,7 @@ impl<S: Storage> Library<S> {
             crop: None,
             link_mode: None,
             pile: None,
-            };
+        };
         self.commit(
             format!("Create {title}"),
             vec![Edit::AddObject { object }, Edit::AddPlacement { placement }],
@@ -78,10 +78,10 @@ impl<S: Storage> Library<S> {
         if !matches!(
             current.kind,
             ObjectKind::Text
-                    | ObjectKind::Drawing
-                    | ObjectKind::Shape
-                    | ObjectKind::Comment
-                    | ObjectKind::Document { .. }
+                | ObjectKind::Drawing
+                | ObjectKind::Shape
+                | ObjectKind::Comment
+                | ObjectKind::Document { .. }
         ) {
             return Err(EditError::Invalid(
                 "only text, drawings, shapes, comments and documents hold data".into(),
@@ -108,7 +108,11 @@ impl<S: Storage> Library<S> {
                     .chars()
                     .take(40)
                     .collect();
-                let title = if line.is_empty() { "Text".to_string() } else { line };
+                let title = if line.is_empty() {
+                    "Text".to_string()
+                } else {
+                    line
+                };
                 if title != current.title {
                     edits.push(Edit::SetTitle {
                         object,
@@ -140,7 +144,7 @@ impl<S: Storage> Library<S> {
             crop: None,
             link_mode: None,
             pile: None,
-            };
+        };
         self.commit(
             format!("Create {title}"),
             vec![Edit::AddObject { object }, Edit::AddPlacement { placement }],
@@ -393,9 +397,7 @@ impl<S: Storage> Library<S> {
             .object(current.object)?
             .ok_or(EditError::Missing(current.object))?;
         if !matches!(object.kind, ObjectKind::Image { .. }) {
-            return Err(EditError::Invalid(
-                "only images can be cropped".into(),
-            ));
+            return Err(EditError::Invalid("only images can be cropped".into()));
         }
         Ok(current)
     }

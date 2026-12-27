@@ -150,7 +150,12 @@ fn clean(input: &str, max: usize) -> String {
         .chars()
         .filter(|c| !c.is_control() || *c == '\n' || *c == '\t')
         .collect();
-    text.trim().chars().take(max).collect::<String>().trim_end().to_string()
+    text.trim()
+        .chars()
+        .take(max)
+        .collect::<String>()
+        .trim_end()
+        .to_string()
 }
 
 /// Percent-encodes everything except unreserved characters, so text cannot add a recipient or
@@ -190,7 +195,10 @@ pub fn build(draft: &Draft, diagnostics: &Diagnostics, date: &str) -> Result<Rep
     let kind = draft.kind.label();
     let subject = format!("[ProFlo {kind}] {title}");
     let other_area = if draft.areas.iter().any(|id| id == OTHER) {
-        clean(&draft.other_area.replace(['\r', '\n', '\t'], " "), MAX_OTHER)
+        clean(
+            &draft.other_area.replace(['\r', '\n', '\t'], " "),
+            MAX_OTHER,
+        )
     } else {
         String::new()
     };

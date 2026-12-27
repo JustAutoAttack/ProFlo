@@ -22,10 +22,7 @@ export function AreaSection({ c, area }: { c: MenuContext; area: Area }) {
     <>
       <Heading>Selected area</Heading>
       <Flyout label="New in this area">
-        <MenuItem
-          label="Space"
-          onClick={run(() => onNewSpace(center, rect))}
-        />
+        <MenuItem label="Space" onClick={run(() => onNewSpace(center, rect))} />
         <MenuItem label="Text" onClick={run(() => onNewText(center, rect))} />
         {SHAPE_TYPES.map((type) => (
           <MenuItem

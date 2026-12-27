@@ -1,9 +1,5 @@
 import { memo } from "react";
-import {
-  shapePath,
-  shapeStroke,
-  type ShapeData,
-} from "@/domain/canvas/shapes";
+import { shapePath, shapeStroke, type ShapeData } from "@/domain/canvas/shapes";
 import type { Rect } from "@/domain/canvas/space";
 import { useDefaultColors } from "@/engine/scene/defaultColors";
 

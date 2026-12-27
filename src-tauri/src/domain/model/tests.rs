@@ -37,7 +37,8 @@ fn a_space_without_children_is_allowed() {
 
 #[test]
 fn an_object_from_before_colors_existed_still_reads() {
-    let json = r#"{ "id": "00000000-0000-7000-8000-000000000001", "kind": "space", "title": "Home" }"#;
+    let json =
+        r#"{ "id": "00000000-0000-7000-8000-000000000001", "kind": "space", "title": "Home" }"#;
     let object: Object = serde_json::from_str(json).unwrap();
     assert_eq!(object, Object::new(legacy_id(1), ObjectKind::Space, "Home"));
 }

@@ -29,7 +29,7 @@ impl<S: Storage> Library<S> {
                     crop: source.crop,
                     link_mode: None,
                     pile: None,
-                    },
+                },
             });
         }
         self.commit("Link", edits)
@@ -168,14 +168,9 @@ impl<S: Storage> Library<S> {
         let trash = self.trash_id()?;
         let mut edits = Vec::new();
         for &id in placements {
-            let source = self
-                .storage
-                .placement(id)?
-                .ok_or(EditError::Missing(id))?;
+            let source = self.storage.placement(id)?.ok_or(EditError::Missing(id))?;
             if Some(source.space) == trash {
-                return Err(EditError::Invalid(
-                    "restore it from the Trash first".into(),
-                ));
+                return Err(EditError::Invalid("restore it from the Trash first".into()));
             }
             // A memo each, so two links to one thing become two separate things
             let mut memo = HashMap::new();

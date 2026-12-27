@@ -29,12 +29,7 @@ fn is_due(next: Option<SystemTime>, now: SystemTime) -> bool {
 }
 
 /// A system notification is for when no window is there to show it, once per version.
-fn should_notify(
-    version: &str,
-    announced: Option<&str>,
-    window_open: bool,
-    allowed: bool,
-) -> bool {
+fn should_notify(version: &str, announced: Option<&str>, window_open: bool, allowed: bool) -> bool {
     allowed && !window_open && announced != Some(version)
 }
 

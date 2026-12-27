@@ -140,6 +140,7 @@ function drawItem(
     return;
   }
 
+  if (item.kind !== "space") return;
   const inner = store.spaces[item.spaceId];
   if (!inner) return;
   ctx.fillStyle = canvasColor(inner);

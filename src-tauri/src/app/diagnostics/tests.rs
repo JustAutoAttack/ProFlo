@@ -20,7 +20,11 @@ fn ordinary_words_stay() {
 #[test]
 fn a_written_line_contains_no_path() {
     let dir = tempfile::tempdir().unwrap();
-    write_line(dir.path(), "ERROR", "could not read D:\\Secret\\Stuff\\file.db now");
+    write_line(
+        dir.path(),
+        "ERROR",
+        "could not read D:\\Secret\\Stuff\\file.db now",
+    );
     let errors = recent_errors(dir.path(), 5);
     assert_eq!(errors.len(), 1);
     assert!(!errors[0].contains("Secret"));
@@ -50,7 +54,10 @@ fn the_summary_lists_settings_and_errors_without_paths() {
 
 #[test]
 fn paths_with_spaces_are_removed_whole() {
-    let clean = scrub_with(r"cannot read C:\Users\John Smith\Client Work\logo final.png (os error 2)", &[]);
+    let clean = scrub_with(
+        r"cannot read C:\Users\John Smith\Client Work\logo final.png (os error 2)",
+        &[],
+    );
     assert_eq!(clean, "cannot read <path> (os error 2)");
     let clean = scrub_with("open /Users/jo/My Art/secret plan", &[]);
     assert_eq!(clean, "open <path>");
@@ -88,14 +95,23 @@ fn secrets_emails_and_file_names_are_removed() {
 
 #[test]
 fn web_addresses_keep_only_the_host() {
-    let clean = scrub_with("got https://me:pw@example.com/a/b?t=1 and https://example.com", &[]);
-    assert_eq!(clean, "got https://example.com/<removed> and https://example.com");
+    let clean = scrub_with(
+        "got https://me:pw@example.com/a/b?t=1 and https://example.com",
+        &[],
+    );
+    assert_eq!(
+        clean,
+        "got https://example.com/<removed> and https://example.com"
+    );
 }
 
 #[test]
 fn names_match_whole_words_in_any_case() {
     let names = vec![("Sam".to_string(), "<user>")];
-    assert_eq!(scrub_with("SAM saved the same", &names), "<user> saved the same");
+    assert_eq!(
+        scrub_with("SAM saved the same", &names),
+        "<user> saved the same"
+    );
 }
 
 #[test]

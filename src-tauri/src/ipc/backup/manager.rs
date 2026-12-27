@@ -37,7 +37,9 @@ pub(crate) fn vault_folder(app: &AppHandle) -> Result<PathBuf, String> {
 }
 
 /// The Vault if it is there. Creates nothing.
-pub(crate) fn existing_vault(app: &AppHandle) -> Result<Option<crate::vault::store::Vault>, String> {
+pub(crate) fn existing_vault(
+    app: &AppHandle,
+) -> Result<Option<crate::vault::store::Vault>, String> {
     let folder = vault_folder(app)?;
     Ok(crate::vault::store::Vault::existing(&folder))
 }
@@ -101,7 +103,11 @@ pub(crate) fn inspect_snapshot(path: &Path) -> Result<Preview, String> {
 }
 
 /// Copies one image from the pool into the library's image folder, unless it is there.
-pub(crate) fn restore_image(pool: &Path, dir: &Path, asset: &crate::domain::model::Asset) -> Result<(), String> {
+pub(crate) fn restore_image(
+    pool: &Path,
+    dir: &Path,
+    asset: &crate::domain::model::Asset,
+) -> Result<(), String> {
     let target = dir.join(&asset.file);
     if asset.live || target.is_file() {
         return Ok(());

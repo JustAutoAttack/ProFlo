@@ -1,14 +1,14 @@
 use super::library::{SharedLibrary, run};
 use crate::domain::edits::Applied;
 use crate::domain::model::{Asset, Id, NewKind, NewNode, Rect};
+use image::ImageFormat;
 use serde::{Deserialize, Serialize};
+use std::io::Cursor;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager, State};
-use image::ImageFormat;
-use std::io::Cursor;
 use tauri_plugin_dialog::DialogExt;
 
 pub mod clipboard;
@@ -21,11 +21,11 @@ pub mod staging;
 #[cfg(test)]
 mod tests;
 
+pub(crate) use download::percent_decode;
 pub(crate) use import::{ImportResult, Point, place};
-pub(crate) use staging::{stage_file, is_staged, remove_staged, clear_staged};
 #[cfg(test)]
-use staging::{safe_file_name};
-pub(crate) use download::{percent_decode};
+use staging::safe_file_name;
+pub(crate) use staging::{clear_staged, is_staged, remove_staged, stage_file};
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]

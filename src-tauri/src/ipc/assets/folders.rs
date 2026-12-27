@@ -21,8 +21,8 @@ pub async fn pick_folder(app: AppHandle) -> Result<Option<String>, String> {
 #[tauri::command]
 pub fn scan_folder(path: String) -> Result<FolderScan, String> {
     let folder = Path::new(&path);
-    let entries = std::fs::read_dir(folder)
-        .map_err(|error| format!("could not read the folder: {error}"))?;
+    let entries =
+        std::fs::read_dir(folder).map_err(|error| format!("could not read the folder: {error}"))?;
     let mut paths: Vec<PathBuf> = entries
         .filter_map(Result::ok)
         .map(|entry| entry.path())

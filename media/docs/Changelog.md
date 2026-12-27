@@ -5,18 +5,43 @@ All notable changes to ProFlo are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+---
+
 ## [1.2.0]
 
 ### Added
 
-- **In-app feedback** — Report issues and send feedback from inside the app, delivered directly to the developer. Always started by you.
+- **In-app feedback** — Report issues and send feedback from inside the app, delivered directly to the developer.
+- **Shape objects** — Place shapes on the canvas.
+- **Document objects** — Place documents on the canvas as objects.
+- **Text file importing** — Import text files.
+- **Content panel** — Browse your Content library from a dedicated panel.
+- **Comments** — Leave comments on your work.
+- **Convert space to project** — Promote a space to a project at the root of the tree.
+- **Rotate and flip canvas** — Rotate or flip the canvas view.
+- **Replace an image object's image** — Swap the image an image object shows without recreating the object.
 - **Grid color setting** — Change the color of the canvas background grid in Settings > Appearance.
+- **Selection arrangement shortcuts** — Trigger grid, column, and row auto-layout from the keyboard as well as the menu.
+- **Quick action to exit the current space** — Leave the current space from the quick-action radial menu.
+- **Move here** — Right-click for a "Move here" option to move selected objects to your cursor position.
+- **Make original** — Linked objects now have a "Make original" option in the context menu. 
+- **Duplicate on move shortcut** — Hold the bound modifier while moving to create a duplicate and leave the original in place.
+- **Move objects across canvas panels** — Drag objects between canvas panels.
+- **Library panel tree view search** — Search the tree view in the library panel.
+- **Tree doubles as a layer editor** — The tree view now works as a layer editor as well as a navigator of the nesting structure.
+- **Selection respects the filter** — When a search filter is active, an option lets selections include only filtered objects.
 
 ### Changed
 
-- **Selection arrangement shortcuts** — Grid, column, and row auto-layout modes can now be triggered from the keyboard as well as the menu.
-- **Quick action to exit the current space** — Leave the current space from the quick-action radial menu.
-- **Duplicate on move shortcut** — Holding the bound modifier while moving creates a duplicate and leaves the original in place.
+- **Grid density** — The grid density setting is less dense.
+- **Updates checked on every launch** — The update checker now runs every time the app starts.
+
+### Fixed
+
+- **Drawing and erasing near tool context menus** — You can now start a drawing or erase where a tool's context menu would be if it were open.
+- **Emptying Trash from Storage management** — Emptying the Trash no longer bugs the UI.
+
+---
 
 ## [1.1.2]
 
@@ -76,6 +101,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Hit testing on rotated objects** — Clicking a rotated object now uses its rotated shape, not its unrotated area.
 - **Image drag and drop on the canvas** — Dropping image files onto the canvas works again.
 - **Blocked shortcut keys are listed** — Settings now shows which keys cannot be bound.
+
+---
 
 ## [1.0.0]
 
