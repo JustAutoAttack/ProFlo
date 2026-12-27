@@ -4,9 +4,9 @@
 //!
 //! `Vault::scan` opens every snapshot, so call this off the interface's threads.
 
+use super::FOLDER;
 use super::prune;
 use super::store::{self, Vault};
-use super::FOLDER;
 use crate::app::autobackup::Plan;
 use serde::Serialize;
 use std::path::Path;
@@ -105,9 +105,7 @@ fn volume(path: &Path) -> Option<String> {
 fn volume(path: &Path) -> Option<String> {
     use std::path::Component;
     match path.components().next()? {
-        Component::Prefix(prefix) => {
-            Some(prefix.as_os_str().to_string_lossy().to_lowercase())
-        }
+        Component::Prefix(prefix) => Some(prefix.as_os_str().to_string_lossy().to_lowercase()),
         _ => None,
     }
 }

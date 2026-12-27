@@ -1,3 +1,4 @@
+import type { Id } from "@/domain/library/library";
 import {
   placementsIn,
   type LibraryObject,
@@ -18,7 +19,7 @@ export function developerRows({
   object: LibraryObject;
   placement: Placement | undefined;
   library: Library;
-  path: number[];
+  path: Id[];
   canUndo: boolean;
   canRedo: boolean;
   hue: number;
@@ -28,11 +29,13 @@ export function developerRows({
     ["object id", String(object.id)],
     ["kind", object.kind],
   ];
-  if (object.kind === "image") rows.push(["asset", object.assetId]);
+  if (object.kind === "image" || object.kind === "document")
+    rows.push(["asset", object.assetId]);
   if (space) {
     rows.push(
       ["background", space.background ?? "null"],
       ["border", space.border ?? "null"],
+      ["grid", space.grid ?? "null"],
       ["hue", String(hue)],
       ["contents", String(placementsIn(library, object.id).length)],
     );

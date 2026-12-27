@@ -58,7 +58,7 @@ impl<S: Storage> Library<S> {
             if alive.contains(&placement.object) || !held.insert(placement.object) {
                 edits.push(Edit::RemovePlacement {
                     placement: placement.clone(),
-    });
+                });
 
                 continue;
             }
@@ -160,7 +160,7 @@ impl<S: Storage> Library<S> {
             edits.push(Edit::SetOrder {
                 placement: member.id,
                 from: member.order,
-                to: self.storage.next_id()? as i64,
+                to: self.storage.next_order()?,
             });
         }
 
@@ -215,7 +215,7 @@ impl<S: Storage> Library<S> {
                 edits.push(Edit::SetOrder {
                     placement: member.id,
                     from: member.order,
-                    to: self.storage.next_id()? as i64,
+                    to: self.storage.next_order()?,
                 });
             }
         }
@@ -224,7 +224,11 @@ impl<S: Storage> Library<S> {
 
     /// Removes placements for good, along with every object that can then no longer be reached
     /// from the global space or from what is left in the Trash. Permanent: clears undo history.
-    pub(crate) fn purge(&mut self, label: &str, removed: Vec<Placement>) -> Result<Applied, EditError> {
+    pub(crate) fn purge(
+        &mut self,
+        label: &str,
+        removed: Vec<Placement>,
+    ) -> Result<Applied, EditError> {
         if removed.is_empty() {
             return self.commit(label, Vec::new());
         }
@@ -255,8 +259,7 @@ impl<S: Storage> Library<S> {
             {
                 edits.push(Edit::RemovePlacement {
                     placement: placement.clone(),
-    });
-
+                });
             }
         }
         for id in purged {
@@ -279,7 +282,8 @@ impl<S: Storage> Library<S> {
         }
         let mut used = HashSet::new();
         for object in self.storage.all_objects()? {
-            if let ObjectKind::Image { asset_id } = &object.kind {
+            if let ObjectKind::Image { asset_id } | ObjectKind::Document { asset_id } = &object.kind
+            {
                 used.insert(asset_id.clone());
             }
             if let Some(cover) = object.cover {
@@ -297,6 +301,24 @@ impl<S: Storage> Library<S> {
             self.storage.remove_asset(&asset.id)?;
         }
         Ok(unused)
+    }
+
+    /// Forgets every image that is not in `listed`, and returns them. For right after a
+    /// restore, when there is no history that could need them.
+    pub fn drop_assets_except(
+        &mut self,
+        listed: &HashSet<String>,
+    ) -> Result<Vec<Asset>, EditError> {
+        let dropped: Vec<Asset> = self
+            .storage
+            .all_assets()?
+            .into_iter()
+            .filter(|asset| !listed.contains(&asset.id))
+            .collect();
+        for asset in &dropped {
+            self.storage.remove_asset(&asset.id)?;
+        }
+        Ok(dropped)
     }
 
     pub fn compact(&mut self) -> Result<(), EditError> {

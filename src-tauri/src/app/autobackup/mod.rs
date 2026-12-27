@@ -27,7 +27,9 @@ const UNLIMITED: u64 = u64::MAX / 4;
 static RUNNING: Mutex<()> = Mutex::new(());
 
 pub fn running() -> MutexGuard<'static, ()> {
-    RUNNING.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    RUNNING
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -72,9 +74,7 @@ pub fn plan_from(settings: &Map<String, Value>) -> Plan {
 /// A backup is due when it is on, something changed since the last one, and the interval has
 /// passed. An idle library never fills the folder.
 pub fn is_due(plan: &Plan, now: u64, last: Option<u64>, changed: bool) -> bool {
-    plan.enabled
-        && changed
-        && last.is_none_or(|last| now.saturating_sub(last) >= plan.interval)
+    plan.enabled && changed && last.is_none_or(|last| now.saturating_sub(last) >= plan.interval)
 }
 
 /// `ProFlo-2026-12-16-1430.pflob`, in local time. The default name for "Save a copy".
@@ -156,9 +156,10 @@ pub fn start(app: AppHandle) {
 pub fn backup_before_quit(app: &AppHandle) {
     let _running = running();
     if due_now(app)
-        && let Err(message) = backup_into_folder(app) {
-            eprintln!("backup before quitting failed: {message}");
-        }
+        && let Err(message) = backup_into_folder(app)
+    {
+        eprintln!("backup before quitting failed: {message}");
+    }
 }
 
 #[cfg(test)]

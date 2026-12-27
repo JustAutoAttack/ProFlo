@@ -1,5 +1,5 @@
 /** One edit made this session, as the History panel lists it. */
-export type HistoryEntry = { id: number; label: string };
+export type HistoryEntry = { id: string; label: string };
 
 /**
  * This session's edits, oldest first. `cursor` is how many of them are applied: the ones
@@ -29,10 +29,11 @@ export function stepForward(history: History): History {
     : history;
 }
 
-/** How many steps to take to have `target` edits applied: negative undoes, positive redoes. */
-export function stepsTo(history: History, target: number): number {
-  const wanted = Math.min(history.entries.length, Math.max(0, target));
-  return wanted - history.cursor;
+/** How many steps to take to reach `target`: negative undoes, positive redoes. */
+export function stepsTo(history: History, target: string): number {
+  const index = history.entries.findIndex((entry) => entry.id === target);
+  if (index < 0) return 0;
+  return index + 1 - history.cursor;
 }
 
 /** Brings the list back in line with what Rust says can be undone and redone. */

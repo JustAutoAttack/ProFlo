@@ -6,6 +6,9 @@ import { useLibraryStore } from "@/stores/library/library";
 import { useSelectionStore } from "@/stores/canvas/selection";
 import { useShortcutStore } from "@/stores/ui/shortcuts";
 import type { ContextMenuProps } from "@/engine/viewport/slots";
+import { useAreaStore } from "@/stores/canvas/area";
+import { inArea } from "../area/areaActions";
+import { AreaSection } from "./sections/AreaSection";
 import { AddSection } from "./sections/AddSection";
 import { ArrangeSection } from "./sections/ArrangeSection";
 import { EditSection } from "./sections/EditSection";
@@ -24,15 +27,25 @@ export function ViewportContextMenu(props: ContextMenuProps) {
   useLayoutEffect(() => {
     const node = element.current;
     if (!node) return;
+    const at = menu.at ?? menu;
     node.style.overflowY = "visible";
     node.style.overflowY =
       node.scrollHeight > node.clientHeight + 1 ? "auto" : "visible";
     const width = node.offsetWidth;
     const height = node.offsetHeight;
-    node.style.left = `${Math.max(4, Math.min(menu.x, viewport.width - width - 4))}px`;
-    node.style.top = `${Math.max(4, Math.min(menu.y, viewport.height - height - 4))}px`;
+    node.style.left = `${Math.max(4, Math.min(at.x, viewport.width - width - 4))}px`;
+    node.style.top = `${Math.max(4, Math.min(at.y, viewport.height - height - 4))}px`;
   });
   const canPaste = useClipboardStore((state) => state.mode !== null);
+  const dragged = useAreaStore((state) => state.area);
+  // Only where the menu was opened inside the box, on the canvas it was dragged on
+  const area =
+    dragged &&
+    dragged.canvasId === props.canvasId &&
+    dragged.space === path[path.length - 1] &&
+    inArea(dragged, menu.world)
+      ? dragged
+      : null;
 
   const model = describeMenu(
     library,
@@ -56,6 +69,7 @@ export function ViewportContextMenu(props: ContextMenuProps) {
   const c: MenuContext = { props, model, canPaste, shortcut, run, withTarget };
 
   const sections: ReactNode[] = [];
+  if (area) sections.push(<AreaSection key="area" c={c} area={area} />);
   if (model.showAdd) sections.push(<AddSection key="add" c={c} />);
   if (model.showEdit) sections.push(<EditSection key="edit" c={c} />);
   if (model.showArrange) sections.push(<ArrangeSection key="arrange" c={c} />);

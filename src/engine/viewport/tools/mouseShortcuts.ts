@@ -1,4 +1,5 @@
 import type { PointerEvent } from "react";
+import { localPoint } from "@/engine/viewport/localPoint";
 import { screenToWorld } from "@/engine/camera/camera";
 // VIOLATION: engine imports features. Move the ShortcutId type to domain/.
 import type { ShortcutId } from "@/domain/shortcuts/registry";
@@ -13,7 +14,7 @@ export function executeMouseShortcut(
   id: ShortcutId,
   event: PointerEvent<HTMLDivElement>,
 ): boolean {
-  const { canvasId, ref, navRef, setBlur, zoom, actions } = c;
+  const { canvasId, ref, navRef, setBlur, zoom, actions, turning } = c;
 
   switch (id) {
     case "view.radialMenu":
@@ -50,13 +51,30 @@ export function executeMouseShortcut(
       const { camera } = navRef.current;
       const box = ref.current?.getBoundingClientRect();
 
-      actions.createSpaceAt(
-        screenToWorld(camera, {
-          x: event.clientX - (box?.left ?? 0),
-          y: event.clientY - (box?.top ?? 0),
-        }),
-      );
+      if (box) {
+        actions.createSpaceAt(
+          screenToWorld(camera, localPoint(canvasId, box, event)),
+        );
+      }
 
+      return true;
+    }
+
+    case "view.rotateLeft":
+    case "view.rotateRight":
+    case "view.flipHorizontal":
+    case "view.flipVertical":
+    case "view.resetTurn": {
+      const box = ref.current?.getBoundingClientRect();
+      const at = box && {
+        x: event.clientX - box.left,
+        y: event.clientY - box.top,
+      };
+      if (id === "view.rotateLeft") turning.rotate(-1, at);
+      else if (id === "view.rotateRight") turning.rotate(1, at);
+      else if (id === "view.flipHorizontal") turning.flip("horizontal", at);
+      else if (id === "view.flipVertical") turning.flip("vertical", at);
+      else turning.reset(at);
       return true;
     }
 

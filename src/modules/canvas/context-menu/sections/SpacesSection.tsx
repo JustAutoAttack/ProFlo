@@ -22,6 +22,7 @@ export function SpacesSection({ c }: { c: MenuContext }) {
     exportable,
     exportObject,
     linkedTarget,
+    projectable,
   } = model;
   return (
     <>
@@ -29,9 +30,7 @@ export function SpacesSection({ c }: { c: MenuContext }) {
       {openable && (
         <MenuItem
           label="Open in new viewport"
-          onClick={run(() =>
-            openInNewViewport([...pathIds, Number(openable.spaceId)]),
-          )}
+          onClick={run(() => openInNewViewport([...pathIds, openable.spaceId]))}
         />
       )}
       {canRemove && (
@@ -44,7 +43,7 @@ export function SpacesSection({ c }: { c: MenuContext }) {
         <MenuItem
           label="Move contents out"
           onClick={run(() => {
-            if (target) moveContentsOut(Number(target.id));
+            if (target) moveContentsOut(target.id);
           })}
         />
       )}
@@ -54,11 +53,21 @@ export function SpacesSection({ c }: { c: MenuContext }) {
           shortcut={shortcut("organize.newSpaceFrom")}
           onClick={run(() => {
             if (single?.kind === "image") {
-              void useLibraryStore.getState().convertToSpace(Number(single.id));
+              void useLibraryStore.getState().convertToSpace(single.id);
             } else {
               void useLibraryStore
                 .getState()
                 .moveToNewSpace(selected, "New space");
+            }
+          })}
+        />
+      )}
+      {projectable && (
+        <MenuItem
+          label="Convert to project"
+          onClick={run(() => {
+            if (target) {
+              void useLibraryStore.getState().convertToProject(target.id);
             }
           })}
         />
@@ -75,7 +84,7 @@ export function SpacesSection({ c }: { c: MenuContext }) {
         <MenuItem
           label="Go to original"
           onClick={run(() => {
-            if (target) goToOriginal(Number(target.id));
+            if (target) goToOriginal(target.id);
           })}
         />
       )}

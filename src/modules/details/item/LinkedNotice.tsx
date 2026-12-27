@@ -5,6 +5,7 @@ import {
   goToPlacement,
 } from "@/modules/navigation/linked/navigateActions";
 import type { Placement } from "@/domain/library/library";
+import { useLibraryStore } from "@/stores/library/library";
 import type { Appearances, Library } from "./itemTypes";
 
 export function LinkedNotice({
@@ -44,6 +45,18 @@ export function LinkedNotice({
             onClick={() => goToOriginal(placement.id)}
           >
             Go to original
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="ml-2"
+            title="Break the link. This becomes its own independent item."
+            onClick={() =>
+              void useLibraryStore.getState().makeOriginal([placement.id])
+            }
+          >
+            Make original
           </Button>
         </>
       )}

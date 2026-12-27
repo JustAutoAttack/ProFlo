@@ -1,3 +1,4 @@
+import { previewPins } from "@/engine/viewport/pointer/pinDrag";
 import { useCallback } from "react";
 import { screenToWorld } from "@/engine/camera/camera";
 import { coverRect, rebaseIn } from "@/engine/camera/rebase";
@@ -66,6 +67,7 @@ export function useCarryInto(base: ViewportBase) {
           }
           dragging.origins = rects;
           dragging.rects = rects;
+          previewPins(dragging, false);
           dragging.start = screenToWorld(camera, dragging.screen);
           dragging.space = item.spaceId;
           dragging.suspended = false;

@@ -1,3 +1,5 @@
+import { pinRects } from "@/engine/viewport/pointer/pinDrag";
+import { useCommentStore } from "@/stores/canvas/comments";
 import { sameRect } from "@/engine/geometry/items";
 import { useErasingStore } from "@/engine/scene/erasing";
 import { useLibraryStore } from "@/stores/library/library";
@@ -7,6 +9,9 @@ import {
   flushMarqueeSelection,
   flushPendingDragUpdate,
 } from "@/engine/viewport/pointer/onPointerMove";
+import { dropOnCanvas } from "./dropOnCanvas";
+import { endShape } from "@/engine/viewport/tools/shapeTool";
+import { hideDropGhost } from "./dropGhost";
 import {
   restoreDraggedRects,
   rotationsOf,
@@ -51,7 +56,7 @@ export function endPointer(c: ViewportController) {
 
     void useLibraryStore
       .getState()
-      .deleteItems(ids.map(Number))
+      .deleteItems(ids)
       .then(() => {
         setErasing([]);
         useErasingStore.getState().set([]);
@@ -62,6 +67,8 @@ export function endPointer(c: ViewportController) {
   }
 
   setGrabbing(false);
+
+  if (endShape(c)) return;
 
   const stroke = brushRef.current;
 
@@ -80,7 +87,7 @@ export function endPointer(c: ViewportController) {
 
     void useLibraryStore
       .getState()
-      .setRotation(Number(turning.id), turning.degrees)
+      .setRotation(turning.id, turning.degrees)
       .then(() => setRotPreview(null));
 
     return;
@@ -90,6 +97,7 @@ export function endPointer(c: ViewportController) {
 
   // Apply the latest pointer position before reading the final drag rectangles.
   flushPendingDragUpdate();
+  hideDropGhost();
 
   flushMarqueeSelection();
   marqueeRef.current = null;
@@ -101,16 +109,29 @@ export function endPointer(c: ViewportController) {
 
   const linkMode = linkRef.current;
   linkRef.current = false;
-  setLinking(false);
 
   const dragging = dragRef.current;
   dragRef.current = null;
 
-  if (!dragging) return;
+  if (!dragging) {
+    setLinking(false);
+    return;
+  }
+
+  const { setMoving } = useCommentStore.getState();
 
   if (dragging.suspended) {
+    setMoving(null);
+    setLinking(false);
     setDrag(null);
     setCarry(null);
+    return;
+  }
+
+  if (!linkMode && dropOnCanvas(c, dragging)) {
+    setMoving(null);
+    restoreDraggedRects(dragging.origins, rotationsOf(dragging.carried));
+    setLinking(false);
     return;
   }
 
@@ -128,7 +149,9 @@ export function endPointer(c: ViewportController) {
   };
 
   if (changed.length === 0) {
+    setMoving(null);
     restore();
+    setLinking(false);
     setDrag(null);
     setCarry(null);
     return;
@@ -137,43 +160,49 @@ export function endPointer(c: ViewportController) {
   const library = useLibraryStore.getState();
 
   if (linkMode) {
-    void library
-      .linkItems(
-        changed.map(([id, rect]) => ({
-          placement: Number(id),
-          space: Number(dragging.space),
-          rect,
-        })),
-      )
-      .then((created) => {
-        restore();
-        setDrag(null);
-        setCarry(null);
+    setMoving(null);
+    const place = linkMode === "copy" ? library.copyItems : library.linkItems;
 
-        if (!cross && created.length > 0) {
-          select(created.map(String));
-        }
-      });
+    void place(
+      changed.map(([id, rect]) => ({
+        placement: id,
+        space: dragging.space,
+        rect,
+      })),
+    ).then((created) => {
+      // `linking` stays on until here, so the originals never jump to the drop
+      // point. A link drag writes nothing to the DOM, so there is no restore.
+      if (created.length > 0) select(created.map(String));
+      setLinking(false);
+      setDrag(null);
+      setCarry(null);
+    });
 
     return;
   }
 
+  setLinking(false);
+
+  // Pins go in the same call as the items, so one undo takes all of them back
+  const moved = [...changed, ...Object.entries(pinRects(dragging))];
+
   const done = cross
     ? library.moveItems(
-        changed.map(([id, rect]) => ({
-          placement: Number(id),
-          space: Number(dragging.space),
+        moved.map(([id, rect]) => ({
+          placement: id,
+          space: dragging.space,
           rect,
         })),
       )
     : library.setRects(
-        changed.map(([id, rect]) => ({
-          placement: Number(id),
+        moved.map(([id, rect]) => ({
+          placement: id,
           rect,
         })),
       );
 
   void done.then(() => {
+    setMoving(null);
     setDrag(null);
     setCarry(null);
   });

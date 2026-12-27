@@ -9,12 +9,28 @@ jobs:
     permissions:
       contents: write
 
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - platform: windows-latest
+            args: ""
+          - platform: ubuntu-24.04
+            args: "--bundles deb,appimage"
+
+    runs-on: ${{ matrix.platform }}
 
     steps:
       - uses: actions/checkout@v7
         with:
           lfs: true
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf
 
       - uses: actions/setup-node@v6
         with:
@@ -36,10 +52,12 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          PROFLO_FEEDBACK_EMAIL: ${{ vars.PROFLO_FEEDBACK_EMAIL }}
         with:
           tagName: v__VERSION__
           releaseName: ProFlo v__VERSION__
-          releaseBody: Download the Windows installer from the assets below.
+          releaseBody: Download the Windows installer, or the Ubuntu .deb or AppImage, from the assets below.
           releaseDraft: true
           prerelease: false
           uploadUpdaterJson: true
+          args: ${{ matrix.args }}

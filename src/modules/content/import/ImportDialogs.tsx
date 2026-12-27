@@ -66,7 +66,7 @@ export default function ImportDialogs() {
           {event.count > 1 ? ` ×${event.count}` : ""}
         </button>
       ))}
-      {importing && <ProgressCard label="Importing images" {...importing} />}
+      {importing && <ProgressCard label="Importing files" {...importing} />}
       {previews && <ProgressCard label="Preparing previews" {...previews} />}
     </div>
   );

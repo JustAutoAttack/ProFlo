@@ -21,7 +21,10 @@ fn with_refs(mut entry: Entry, refs: &[&str]) -> Entry {
 }
 
 fn pool(files: &[(&str, u64)]) -> PoolSizes {
-    files.iter().map(|(id, bytes)| (id.to_string(), *bytes)).collect()
+    files
+        .iter()
+        .map(|(id, bytes)| (id.to_string(), *bytes))
+        .collect()
 }
 
 fn limits(limit: u64, target: u64, keep: usize) -> Limits {
@@ -45,7 +48,11 @@ fn the_worked_example_drops_one_to_get_under_the_target() {
     let entries: Vec<Entry> = (1..=4)
         .map(|n| entry(&format!("a{n}"), n, BACKUP))
         .collect();
-    let plan = plan_prune(&entries, &PoolSizes::new(), limits(3 * GB, 2_500_000_000, 4));
+    let plan = plan_prune(
+        &entries,
+        &PoolSizes::new(),
+        limits(3 * GB, 2_500_000_000, 4),
+    );
     assert_eq!(plan.delete, vec!["a1".to_string()]);
     assert_eq!(plan.used_after, 2_250_000_000);
 }
@@ -108,7 +115,12 @@ fn the_newest_is_never_deleted_even_when_the_target_is_zero() {
 fn pinned_snapshots_are_skipped_and_do_not_use_up_the_keep_count() {
     let mut pinned = entry("a1", 1, 1);
     pinned.pinned = true;
-    let entries = vec![pinned, entry("a2", 2, 1), entry("a3", 3, 1), entry("a4", 4, 1)];
+    let entries = vec![
+        pinned,
+        entry("a2", 2, 1),
+        entry("a3", 3, 1),
+        entry("a4", 4, 1),
+    ];
     let plan = plan_prune(&entries, &PoolSizes::new(), limits(u64::MAX, u64::MAX, 2));
     assert_eq!(plan.delete, vec!["a2"]);
 }
@@ -237,7 +249,11 @@ fn an_image_the_incoming_snapshot_needs_is_not_counted_as_freed() {
 
 #[test]
 fn the_target_is_never_above_the_limit() {
-    let entries = vec![entry("a1", 1, 100), entry("a2", 2, 100), entry("a3", 3, 100)];
+    let entries = vec![
+        entry("a1", 1, 100),
+        entry("a2", 2, 100),
+        entry("a3", 3, 100),
+    ];
     let plan = plan_prune(&entries, &PoolSizes::new(), limits(150, 10_000, 10));
     assert_eq!(plan.delete, vec!["a1", "a2"]);
 }

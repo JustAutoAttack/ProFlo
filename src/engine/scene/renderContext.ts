@@ -6,8 +6,11 @@ export type RenderContext = {
   store: SpaceStore;
   /** The camera of the space being viewed: screen = point * zoom + (x, y). Everything is drawn in its coordinates. */
   view: Camera;
-  viewport: Size;
+  /** The canvas pixels that can show. It starts away from 0, 0 when the view is turned. */
+  viewport: Area;
 };
+
+export type Area = Size & { x?: number; y?: number };
 
 export function toScreen(rect: Rect, view: Camera): Rect {
   return {
@@ -18,11 +21,12 @@ export function toScreen(rect: Rect, view: Camera): Rect {
   };
 }
 
-export function isOffScreen(s: Rect, viewport: Size): boolean {
+export function isOffScreen(s: Rect, viewport: Area): boolean {
+  const { x = 0, y = 0 } = viewport;
   return (
-    s.x > viewport.width ||
-    s.y > viewport.height ||
-    s.x + s.width < 0 ||
-    s.y + s.height < 0
+    s.x > x + viewport.width ||
+    s.y > y + viewport.height ||
+    s.x + s.width < x ||
+    s.y + s.height < y
   );
 }

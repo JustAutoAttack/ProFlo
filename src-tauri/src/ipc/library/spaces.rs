@@ -51,6 +51,8 @@ pub fn create_content(
     let kind = match kind.as_str() {
         "text" => crate::domain::model::ObjectKind::Text,
         "drawing" => crate::domain::model::ObjectKind::Drawing,
+        "shape" => crate::domain::model::ObjectKind::Shape,
+        "comment" => crate::domain::model::ObjectKind::Comment,
         other => return Err(format!("unknown kind {other}")),
     };
     run(&state, |library| {

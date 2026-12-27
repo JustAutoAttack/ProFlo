@@ -1,3 +1,5 @@
+import { compareIds } from "@/domain/library/library";
+import type { Id } from "@/domain/library/library";
 import {
   ROOT_ID,
   type LibraryObject,
@@ -5,6 +7,7 @@ import {
   type Placement,
 } from "@/domain/library/library";
 import { parseDrawing, parseText } from "./annotations";
+import { parseShape } from "./shapes";
 import {
   layoutThumbnail,
   resolveThumbMode,
@@ -19,8 +22,8 @@ import {
 } from "./space";
 
 /** Each space gets a slightly different tint, so depth levels stay distinguishable. */
-export function hueFor(id: number): number {
-  return (id * 137) % 360;
+export function hueFor(id: Id): number {
+  return (parseInt(id.slice(-8), 16) * 137) % 360;
 }
 
 /** Contents bounds, padded so the largest item is at most a third of the space. */
@@ -90,10 +93,13 @@ function deriveSpace(
         thumb,
         group,
       });
-    } else if (target.kind === "image" && assets[target.assetId]) {
+    } else if (
+      (target.kind === "image" || target.kind === "document") &&
+      assets[target.assetId]
+    ) {
       // An image whose file is not loaded cannot be drawn, so it is left out for now
       items.push({
-        kind: "image",
+        kind: target.kind,
         id: String(placement.id),
         assetId: target.assetId,
         title: target.title,
@@ -109,6 +115,17 @@ function deriveSpace(
         id: String(placement.id),
         objectId: target.id,
         text: parseText(target.data),
+        rotation: placement.rotation ?? 0,
+        home: placement.rect,
+        thumb,
+        group,
+      });
+    } else if (target.kind === "shape") {
+      items.push({
+        kind: "shape",
+        id: String(placement.id),
+        objectId: target.id,
+        shape: parseShape(target.data),
         rotation: placement.rotation ?? 0,
         home: placement.rect,
         thumb,
@@ -156,6 +173,7 @@ function deriveSpace(
       ? {
           ...(object.background ? { background: object.background } : {}),
           ...(object.border ? { border: object.border } : {}),
+          ...(object.grid ? { grid: object.grid } : {}),
           ...(object.cover ? { cover: object.cover } : {}),
           ...(mosaic ? { mosaic } : {}),
         }
@@ -191,7 +209,7 @@ export function deriveSpaceStore(
   if (!library.objects[rootId])
     throw new Error("The library has no root space");
 
-  const bySpace = new Map<number, Placement[]>();
+  const bySpace = new Map<Id, Placement[]>();
 
   for (const placement of Object.values(library.placements)) {
     const list = bySpace.get(placement.space);
@@ -200,7 +218,9 @@ export function deriveSpaceStore(
   }
 
   for (const list of bySpace.values()) {
-    list.sort((a, b) => (a.order || a.id) - (b.order || b.id) || a.id - b.id);
+    list.sort(
+      (a, b) => (a.order ?? 0) - (b.order ?? 0) || compareIds(a.id, b.id),
+    );
   }
 
   const spaces: Record<string, Space> = {};

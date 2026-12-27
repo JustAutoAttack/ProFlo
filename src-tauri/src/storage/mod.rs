@@ -22,24 +22,21 @@ impl std::error::Error for StorageError {}
 
 pub type StorageResult<T> = Result<T, StorageError>;
 
-/// The largest id used by any object, placement or group. Ids handed out later must be above it.
-pub(crate) fn highest_id(objects: &[Object], placements: &[Placement]) -> Id {
-    let objects_max = objects.iter().map(|o| o.id).max().unwrap_or(0);
-    let placements_max = placements
-        .iter()
-        .map(|p| p.id.max(p.group.unwrap_or(0))
-            .max(p.pile.and_then(|pile| pile.group).unwrap_or(0)).max(p.order.max(0) as Id))
-        .max()
-        .unwrap_or(0);
-    objects_max.max(placements_max)
+/// The largest stacking order in use. Orders handed out later must be above it.
+pub(crate) fn highest_order(placements: &[Placement]) -> i64 {
+    placements.iter().map(|p| p.order).max().unwrap_or(0)
 }
 
 /// Everything the app needs from a store. SQLite is the real one. The in-memory one
 /// exists for tests, and both must pass the same tests.
 /// Methods return owned values so a database can implement them without borrowing tricks.
 pub trait Storage {
-    /// Hands out an id that has never been used, even across restarts.
-    fn next_id(&mut self) -> StorageResult<Id>;
+    /// Hands out an id that has never been used. They sort by creation time.
+    fn next_id(&mut self) -> StorageResult<Id> {
+        Ok(Id::now_v7())
+    }
+    /// Hands out a stacking order above every earlier one, even across restarts.
+    fn next_order(&mut self) -> StorageResult<i64>;
 
     /// Starts a group of writes that become durable together or not at all.
     /// Backends with nothing to protect can ignore it.
@@ -114,7 +111,7 @@ pub trait Storage {
 
     /// Replaces the whole library, with its tags, adds the given image records and writes the
     /// given settings, all in one step, all or nothing. Also marks the library as seeded and
-    /// keeps the id counter above every id in the new content.
+    /// keeps the order counter above every order in the new content.
     fn replace_all_with(
         &mut self,
         objects: Vec<Object>,

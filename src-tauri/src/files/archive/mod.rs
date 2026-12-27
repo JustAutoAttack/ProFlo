@@ -111,7 +111,8 @@ pub fn write<W: Write + Seek>(
     }
 
     zip.add_directory(ASSETS_DIR, deflated).map_err(fail)?;
-    for asset in assets {
+    // Live content is only its path, so there are no bytes to carry
+    for asset in assets.iter().filter(|asset| !asset.live) {
         match fs::read(assets_dir.join(&asset.file)) {
             Ok(bytes) => {
                 zip.start_file(format!("{ASSETS_DIR}{}", asset.file), stored)
@@ -130,10 +131,7 @@ pub fn write<W: Write + Seek>(
     zip.finish().map_err(fail)
 }
 
-fn read_raw<R: Read + Seek>(
-    zip: &mut ZipArchive<R>,
-    name: &str,
-) -> Result<Vec<u8>, ArchiveError> {
+fn read_raw<R: Read + Seek>(zip: &mut ZipArchive<R>, name: &str) -> Result<Vec<u8>, ArchiveError> {
     let file = zip
         .by_name(name)
         .map_err(|_| ArchiveError(format!("the file is missing {name}")))?;
@@ -208,6 +206,7 @@ pub fn is_safe(asset: &Asset) -> bool {
         && asset.id.bytes().all(|b| b.is_ascii_hexdigit())
         && ["png", "jpg", "webp", "gif"]
             .iter()
+            .chain(crate::files::assets::TEXT_EXTENSIONS.iter())
             .any(|ext| asset.file == format!("{}.{ext}", asset.id))
 }
 
@@ -226,6 +225,9 @@ pub fn check_assets<R: Read + Seek>(
                 "the file has a bad image entry: {}",
                 asset.name
             )));
+        }
+        if asset.live {
+            continue;
         }
         let mut entry = zip
             .by_name(&format!("{ASSETS_DIR}{}", asset.file))
@@ -266,7 +268,7 @@ pub fn extract_assets<R: Read + Seek>(
             )));
         }
         let target = dir.join(&asset.file);
-        if target.exists() {
+        if asset.live || target.exists() {
             continue;
         }
         let entry = zip
@@ -290,3 +292,49 @@ pub fn extract_assets<R: Read + Seek>(
 
 #[cfg(test)]
 mod tests;
+
+/// The last backup and project format that stored ids as integers.
+const LAST_INTEGER_ID_FORMAT: u32 = 2;
+
+/// Reads a file's data, first turning the integer ids of an older format into UUIDs.
+pub(crate) fn parse_data<T: serde::de::DeserializeOwned>(
+    bytes: &[u8],
+    name: &str,
+    format_version: u32,
+) -> Result<T, ArchiveError> {
+    let damaged = |error: serde_json::Error| ArchiveError(format!("{name} is damaged: {error}"));
+    let mut value: serde_json::Value = serde_json::from_slice(bytes).map_err(damaged)?;
+    if format_version <= LAST_INTEGER_ID_FORMAT {
+        upgrade_ids(&mut value);
+    }
+    serde_json::from_value(value).map_err(damaged)
+}
+
+/// Only numbers are converted, so an object's `project` flag stays a flag.
+pub(crate) fn upgrade_ids(value: &mut serde_json::Value) {
+    use serde_json::Value;
+    let uuid = |number: u64| Value::String(crate::domain::model::legacy_id(number).to_string());
+    match value {
+        Value::Array(items) => items.iter_mut().for_each(upgrade_ids),
+        Value::Object(map) => {
+            // A placement with no stacking order took it from its id
+            if map.contains_key("rect")
+                && map.get("order").and_then(Value::as_i64).unwrap_or(0) == 0
+                && let Some(id) = map.get("id").and_then(Value::as_u64)
+            {
+                map.insert("order".into(), id.into());
+            }
+            for (key, entry) in map.iter_mut() {
+                let is_id = matches!(
+                    key.as_str(),
+                    "id" | "space" | "object" | "group" | "parent" | "project" | "tag"
+                );
+                match entry.as_u64() {
+                    Some(number) if is_id => *entry = uuid(number),
+                    _ => upgrade_ids(entry),
+                }
+            }
+        }
+        _ => {}
+    }
+}

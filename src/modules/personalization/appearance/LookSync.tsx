@@ -9,6 +9,7 @@ export default function LookSync() {
     (state) => state.settings.spaceBackground,
   );
   const border = useSettingsStore((state) => state.settings.spaceBorder);
+  const grid = useSettingsStore((state) => state.settings.gridColor);
   const plain = usePlainColorsStore((state) => state.on);
 
   useEffect(() => {
@@ -16,8 +17,9 @@ export default function LookSync() {
       plain,
       spaceBackground: background || null,
       spaceBorder: border || null,
+      gridColor: grid || null,
     });
-  }, [plain, background, border]);
+  }, [plain, background, border, grid]);
 
   return null;
 }

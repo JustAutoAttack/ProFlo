@@ -1,10 +1,9 @@
 mod library;
-pub use library::{Applied, Library, Snapshot, validate_library};
 use crate::domain::model::{
-    Crop, Id, Object, ObjectKind, Pile, Placement, Rect, Tag, TagLink, ThumbSetting,
-    is_valid_color,
+    Crop, Id, Object, ObjectKind, Pile, Placement, Rect, Tag, TagLink, ThumbSetting, is_valid_color,
 };
 use crate::storage::{Storage, StorageError};
+pub use library::{Applied, Library, Snapshot, validate_library};
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
@@ -44,6 +43,11 @@ pub enum Edit {
         to: Option<String>,
     },
     SetBorder {
+        object: Id,
+        from: Option<String>,
+        to: Option<String>,
+    },
+    SetGrid {
         object: Id,
         from: Option<String>,
         to: Option<String>,
@@ -103,6 +107,17 @@ pub enum Edit {
         from: Option<String>,
         to: Option<String>,
     },
+    /// The picture an image object shows.
+    SetAsset {
+        object: Id,
+        from: String,
+        to: String,
+    },
+    SetProject {
+        object: Id,
+        from: bool,
+        to: bool,
+    },
     AddTag {
         tag: Tag,
     },
@@ -138,6 +153,8 @@ pub enum EditError {
     WouldNest(Id),
     /// A whole library, such as one read from a backup, breaks the rules.
     Invalid(String),
+    /// An action that is not allowed, in words meant for the person.
+    Refused(String),
     Storage(String),
 }
 
@@ -158,6 +175,7 @@ impl fmt::Display for EditError {
             EditError::DifferentSpaces => write!(f, "the items are in different spaces"),
             EditError::WouldNest(id) => write!(f, "space {id} cannot be placed inside itself"),
             EditError::Invalid(message) => write!(f, "the library is not valid: {message}"),
+            EditError::Refused(message) => write!(f, "{message}"),
             EditError::Storage(message) => write!(f, "storage error: {message}"),
         }
     }

@@ -21,8 +21,6 @@ import { pushEvent } from "@/stores/ui/feed";
 import { enqueue, takeNote } from "./libraryQueue";
 import type { LibraryStore } from "./libraryTypes";
 
-let historySeq = 0;
-
 export type RunOptions = {
   /** What the call is. Undo and redo move along the history instead of adding to it. */
   kind?: "do" | "undo" | "redo";
@@ -52,9 +50,11 @@ export function createRunner(set: StoreApi<LibraryStore>["setState"]) {
   }
 
   function describe(applied: Applied, prefix: string): string {
-    if (!prefix && applied.label === "Import images") {
+    const imported = /^Import (images|documents|files)$/.exec(applied.label);
+    if (!prefix && imported) {
       const count = createdPlacementIds(applied).length;
-      return `Imported ${count} image${count === 1 ? "" : "s"}`;
+      const noun = imported[1].slice(0, -1);
+      return `Imported ${count} ${noun}${count === 1 ? "" : "s"}`;
     }
     return prefix + applied.label;
   }
@@ -86,7 +86,7 @@ export function createRunner(set: StoreApi<LibraryStore>["setState"]) {
           if (kind === "undo") history = stepBack(history);
           else if (kind === "redo") history = stepForward(history);
           else if (applied.edits.length > 0) {
-            history = recordAction(history, { id: ++historySeq, label });
+            history = recordAction(history, { id: crypto.randomUUID(), label });
           }
           return {
             library: applyEdits(state.library, applied.edits),

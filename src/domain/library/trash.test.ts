@@ -1,3 +1,4 @@
+import { legacyId } from "@/domain/library/library";
 import { describe, expect, it } from "vitest";
 import {
   applyEdits,
@@ -14,11 +15,23 @@ const rect = { x: 0, y: 0, width: 10, height: 10 };
 function withTrash(): LibraryState {
   return {
     objects: {
-      1: { id: 1, kind: "space", title: "Home" },
-      2: { id: 2, kind: "space", title: "Trash", trash: true },
-      3: { id: 3, kind: "space", title: "A" },
+      [legacyId(1)]: { id: legacyId(1), kind: "space", title: "Home" },
+      [legacyId(2)]: {
+        id: legacyId(2),
+        kind: "space",
+        title: "Trash",
+        trash: true,
+      },
+      [legacyId(3)]: { id: legacyId(3), kind: "space", title: "A" },
     },
-    placements: { 4: { id: 4, space: 2, object: 3, rect } },
+    placements: {
+      [legacyId(4)]: {
+        id: legacyId(4),
+        space: legacyId(2),
+        object: legacyId(3),
+        rect,
+      },
+    },
   };
 }
 
@@ -34,46 +47,69 @@ describe("the trash", () => {
 
   it("finds the flagged space and what it holds", () => {
     const state = withTrash();
-    expect(trashId(state)).toBe(2);
-    expect(trashedPlacements(state).map((p) => p.id)).toEqual([4]);
+    expect(trashId(state)).toBe(legacyId(2));
+    expect(trashedPlacements(state).map((p) => p.id)).toEqual([legacyId(4)]);
   });
 
   it("holds nothing once an item is restored", () => {
     const restored = applyEdits(withTrash(), [
-      { type: "setSpace", placement: 4, from: 2, to: 1 },
+      {
+        type: "setSpace",
+        placement: legacyId(4),
+        from: legacyId(2),
+        to: legacyId(1),
+      },
     ]);
     expect(trashedPlacements(restored)).toEqual([]);
-    expect(restored.placements[4].space).toBe(1);
+    expect(restored.placements[legacyId(4)].space).toBe(legacyId(1));
   });
 });
 
 describe("createdPlacementIds", () => {
   it("lists the top-level copies and skips the ones inside them", () => {
     const result = applied([
-      { type: "addObject", object: { id: 10, kind: "space", title: "A" } },
       {
         type: "addObject",
-        object: { id: 11, kind: "image", title: "p", assetId: "p" },
+        object: { id: legacyId(10), kind: "space", title: "A" },
+      },
+      {
+        type: "addObject",
+        object: { id: legacyId(11), kind: "image", title: "p", assetId: "p" },
       },
       {
         type: "addPlacement",
-        placement: { id: 12, space: 10, object: 11, rect },
+        placement: {
+          id: legacyId(12),
+          space: legacyId(10),
+          object: legacyId(11),
+          rect,
+        },
       },
       {
         type: "addPlacement",
-        placement: { id: 13, space: 1, object: 10, rect },
+        placement: {
+          id: legacyId(13),
+          space: legacyId(1),
+          object: legacyId(10),
+          rect,
+        },
       },
     ]);
-    expect(createdPlacementIds(result)).toEqual([13]);
+    expect(createdPlacementIds(result)).toEqual([legacyId(13)]);
   });
 
   it("counts links, which add placements but no objects", () => {
     const result = applied([
       {
         type: "addPlacement",
-        placement: { id: 20, space: 1, object: 3, rect },
+        placement: {
+          id: legacyId(20),
+          space: legacyId(1),
+          object: legacyId(3),
+          rect,
+        },
       },
     ]);
-    expect(createdPlacementIds(result)).toEqual([20]);
+    expect(createdPlacementIds(result)).toEqual([legacyId(20)]);
   });
 });

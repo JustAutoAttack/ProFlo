@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { Id } from "@/domain/library/library";
+import { parseId, type Id } from "@/domain/library/library";
 import { loadJson, saveJson } from "@/lib/persisted";
 import { scoped } from "@/ipc/windowLabel";
 import { useSelectionStore } from "@/stores/canvas/selection";
@@ -38,8 +38,9 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   load: async () => {
     const saved = await loadJson(PROJECT_KEY);
     // A project that no longer exists is cleared by the app shell once the library is loaded
-    if (typeof saved === "number" && get().project === null) {
-      set({ project: saved });
+    const project = parseId(saved);
+    if (project !== null && get().project === null) {
+      set({ project });
     }
   },
   show: () => {

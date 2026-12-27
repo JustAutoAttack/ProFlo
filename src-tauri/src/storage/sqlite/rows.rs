@@ -1,24 +1,43 @@
 use super::*;
 
+fn parse_id(column: usize, text: &str) -> rusqlite::Result<Id> {
+    Id::parse_str(text).map_err(|error| {
+        rusqlite::Error::FromSqlConversionFailure(column, Type::Text, Box::new(error))
+    })
+}
+
+pub(crate) fn id_at(row: &Row<'_>, column: usize) -> rusqlite::Result<Id> {
+    parse_id(column, &row.get::<_, String>(column)?)
+}
+
+fn optional_id_at(row: &Row<'_>, column: usize) -> rusqlite::Result<Option<Id>> {
+    row.get::<_, Option<String>>(column)?
+        .map(|text| parse_id(column, &text))
+        .transpose()
+}
+
 pub(crate) fn insert_object(conn: &Connection, object: &Object) -> StorageResult<()> {
     let (kind, asset_id) = match &object.kind {
         ObjectKind::Space => ("space", None),
         ObjectKind::Text => ("text", None),
         ObjectKind::Drawing => ("drawing", None),
+        ObjectKind::Shape => ("shape", None),
+        ObjectKind::Comment => ("comment", None),
         ObjectKind::Image { asset_id } => ("image", Some(asset_id.as_str())),
+        ObjectKind::Document { asset_id } => ("document", Some(asset_id.as_str())),
     };
     conn.prepare_cached(
-        "INSERT INTO objects (id, kind, title, asset_id, background, border, cover, trash, data, project, hide_in_tree, thumb_mode, thumb_items)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
+        "INSERT INTO objects (id, kind, title, asset_id, background, border, cover, trash, data, project, hide_in_tree, thumb_mode, thumb_items, grid)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)
          ON CONFLICT(id) DO UPDATE SET
              kind = excluded.kind, title = excluded.title, asset_id = excluded.asset_id,
              background = excluded.background, border = excluded.border, cover = excluded.cover,
              trash = excluded.trash, data = excluded.data, project = excluded.project,
              hide_in_tree = excluded.hide_in_tree,
-             thumb_mode = excluded.thumb_mode, thumb_items = excluded.thumb_items",
+             thumb_mode = excluded.thumb_mode, thumb_items = excluded.thumb_items, grid = excluded.grid",
     )?
     .execute(params![
-        object.id as i64,
+        object.id.to_string(),
         kind,
         object.title,
         asset_id,
@@ -31,6 +50,7 @@ pub(crate) fn insert_object(conn: &Connection, object: &Object) -> StorageResult
         object.hide_in_tree as i64,
         object.thumb_mode,
         thumb_items_json(&object.thumb_items),
+        object.grid,
     ])?;
     Ok(())
 }
@@ -61,14 +81,14 @@ pub(crate) fn insert_placement(conn: &Connection, placement: &Placement) -> Stor
              pile_dy = excluded.pile_dy, pile_group = excluded.pile_group",
     )?
     .execute(params![
-        placement.id as i64,
-        placement.space as i64,
-        placement.object as i64,
+        placement.id.to_string(),
+        placement.space.to_string(),
+        placement.object.to_string(),
         placement.rect.x,
         placement.rect.y,
         placement.rect.width,
         placement.rect.height,
-        placement.group.map(|group| group as i64),
+        placement.group.map(|group| group.to_string()),
         placement.order,
         placement.rotation,
         placement.crop.map(|crop| crop.x),
@@ -78,13 +98,16 @@ pub(crate) fn insert_placement(conn: &Connection, placement: &Placement) -> Stor
         placement.link_mode,
         placement.pile.map(|pile| pile.dx),
         placement.pile.map(|pile| pile.dy),
-        placement.pile.and_then(|pile| pile.group).map(|group| group as i64),
+        placement
+            .pile
+            .and_then(|pile| pile.group)
+            .map(|group| group.to_string()),
     ])?;
     Ok(())
 }
 
 pub(crate) fn object_from_row(row: &Row<'_>) -> rusqlite::Result<Object> {
-    let id: i64 = row.get(0)?;
+    let id = id_at(row, 0)?;
     let kind: String = row.get(1)?;
     let title: String = row.get(2)?;
     let asset_id: Option<String> = row.get(3)?;
@@ -97,11 +120,15 @@ pub(crate) fn object_from_row(row: &Row<'_>) -> rusqlite::Result<Object> {
     let hide_in_tree: i64 = row.get(10)?;
     let thumb_mode: String = row.get(11)?;
     let thumb_items: Option<String> = row.get(12)?;
+    let grid: Option<String> = row.get(13)?;
     let kind = match (kind.as_str(), asset_id) {
         ("space", _) => ObjectKind::Space,
         ("text", _) => ObjectKind::Text,
         ("drawing", _) => ObjectKind::Drawing,
+        ("shape", _) => ObjectKind::Shape,
+        ("comment", _) => ObjectKind::Comment,
         ("image", Some(asset_id)) => ObjectKind::Image { asset_id },
+        ("document", Some(asset_id)) => ObjectKind::Document { asset_id },
         (other, _) => {
             return Err(rusqlite::Error::FromSqlConversionFailure(
                 1,
@@ -111,11 +138,12 @@ pub(crate) fn object_from_row(row: &Row<'_>) -> rusqlite::Result<Object> {
         }
     };
     Ok(Object {
-        id: id as Id,
+        id,
         kind,
         title,
         background,
         border,
+        grid,
         cover,
         trash: trash != 0,
         project: project != 0,
@@ -130,16 +158,16 @@ pub(crate) fn object_from_row(row: &Row<'_>) -> rusqlite::Result<Object> {
 
 pub(crate) fn placement_from_row(row: &Row<'_>) -> rusqlite::Result<Placement> {
     Ok(Placement {
-        id: row.get::<_, i64>(0)? as Id,
-        space: row.get::<_, i64>(1)? as Id,
-        object: row.get::<_, i64>(2)? as Id,
+        id: id_at(row, 0)?,
+        space: id_at(row, 1)?,
+        object: id_at(row, 2)?,
         rect: Rect {
             x: row.get(3)?,
             y: row.get(4)?,
             width: row.get(5)?,
             height: row.get(6)?,
         },
-        group: row.get::<_, Option<i64>>(7)?.map(|group| group as Id),
+        group: optional_id_at(row, 7)?,
         order: row.get(8)?,
         rotation: row.get(9)?,
         crop: match (
@@ -164,7 +192,7 @@ pub(crate) fn placement_from_row(row: &Row<'_>) -> rusqlite::Result<Placement> {
             (Some(dx), Some(dy)) => Some(Pile {
                 dx,
                 dy,
-                group: row.get::<_, Option<i64>>(17)?.map(|group| group as Id),
+                group: optional_id_at(row, 17)?,
             }),
             _ => None,
         },
@@ -173,9 +201,9 @@ pub(crate) fn placement_from_row(row: &Row<'_>) -> rusqlite::Result<Placement> {
 
 pub(crate) fn tag_from_row(row: &Row<'_>) -> rusqlite::Result<Tag> {
     Ok(Tag {
-        id: row.get::<_, i64>(0)? as Id,
+        id: id_at(row, 0)?,
         name: row.get(1)?,
-        parent: row.get::<_, Option<i64>>(2)?.map(|parent| parent as Id),
-        project: row.get::<_, Option<i64>>(3)?.map(|project| project as Id),
+        parent: optional_id_at(row, 2)?,
+        project: optional_id_at(row, 3)?,
     })
 }

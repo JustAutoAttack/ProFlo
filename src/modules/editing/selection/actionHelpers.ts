@@ -1,3 +1,4 @@
+import { compareIds } from "@/domain/library/library";
 import type { Id, Placement } from "@/domain/library/library";
 import { useLibraryStore } from "@/stores/library/library";
 import { useSelectionStore } from "@/stores/canvas/selection";
@@ -9,8 +10,10 @@ export const items = (count: number) =>
 
 /** Placements in drawing order, bottom first, so copies keep their stacking. */
 export function byStacking(placements: Placement[]): Placement[] {
-  const stack = (placement: Placement) => placement.order || placement.id;
-  return [...placements].sort((a, b) => stack(a) - stack(b) || a.id - b.id);
+  const stack = (placement: Placement) => placement.order ?? 0;
+  return [...placements].sort(
+    (a, b) => stack(a) - stack(b) || compareIds(a.id, b.id),
+  );
 }
 
 export function selectedPlacements(): Placement[] {
@@ -18,7 +21,7 @@ export function selectedPlacements(): Placement[] {
   return byStacking(
     useSelectionStore
       .getState()
-      .selected.map((id) => library.placements[Number(id)])
+      .selected.map((id) => library.placements[id])
       .filter((placement): placement is Placement => Boolean(placement)),
   );
 }

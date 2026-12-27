@@ -1,4 +1,5 @@
-import { selectionBounds } from "@/engine/geometry/items";
+import type { Id } from "@/domain/library/library";
+import { frameBounds } from "@/engine/geometry/items";
 import { currentSpace, validPath } from "@/engine/camera/nav";
 import type { Size } from "@/engine/camera/rebase";
 import { zoomFloorFor } from "@/engine/camera/zoomLimits";
@@ -13,9 +14,9 @@ import type { useLibraryStore } from "@/stores/library/library";
 
 type Library = ReturnType<typeof useLibraryStore.getState>["library"];
 
-const linkCache = new WeakMap<Library, Map<number, boolean>>();
+const linkCache = new WeakMap<Library, Map<Id, boolean>>();
 
-function isLinked(library: Library, id: number): boolean {
+function isLinked(library: Library, id: Id): boolean {
   let known = linkCache.get(library);
   if (!known) linkCache.set(library, (known = new Map()));
 
@@ -28,7 +29,7 @@ function isLinked(library: Library, id: number): boolean {
 
 type SpaceDerived = {
   linkedIds: Set<string>;
-  groupMembers: Map<number, string[]>;
+  groupMembers: Map<Id, string[]>;
 };
 
 const derivedCache = new WeakMap<Library, WeakMap<SpaceItem[], SpaceDerived>>();
@@ -41,10 +42,10 @@ function deriveFor(library: Library, items: SpaceItem[]): SpaceDerived {
   if (cached) return cached;
 
   const linkedIds = new Set<string>();
-  const groupMembers = new Map<number, string[]>();
+  const groupMembers = new Map<Id, string[]>();
 
   for (const item of items) {
-    if (isLinked(library, Number(item.id))) linkedIds.add(item.id);
+    if (isLinked(library, item.id)) linkedIds.add(item.id);
 
     if (item.group != null) {
       const list = groupMembers.get(item.group);
@@ -63,6 +64,8 @@ export interface SceneInput {
   /** Space ids from the root down to the one being viewed. */
   path: string[];
   size: Size;
+  /** Rotation that reads as upright in this view. */
+  upright: number;
   library: Library;
   selected: string[];
   linking: boolean;
@@ -77,6 +80,7 @@ export function computeScene(input: SceneInput) {
     store,
     path: navPath,
     size,
+    upright,
     library,
     selected,
     linking,
@@ -120,8 +124,10 @@ export function computeScene(input: SceneInput) {
   const chosen = new Set(selected);
 
   const rects: Rect[] = [];
-  const groupRects = new Map<number, Rect[]>();
-  const groupRectIds = new Map<number, string[]>();
+  // Where the selection is drawn. In a move, link or copy it follows the pointer.
+  const selectionRectsByIndex: Rect[] = [];
+  const groupRects = new Map<Id, Rect[]>();
+  const groupRectIds = new Map<Id, string[]>();
   const selectedItems: SpaceItem[] = [];
   const selectedRects: Rect[] = [];
   const selectionParts: { rect: Rect; rotation: number }[] = [];
@@ -135,6 +141,10 @@ export function computeScene(input: SceneInput) {
     const rect = moved?.has(item.id) && drag ? drag[item.id] : item.home;
 
     rects.push(rect);
+
+    // Link and copy leave the objects in place, but the selection still follows
+    const selectionRect = drag?.[item.id] ?? item.home;
+    selectionRectsByIndex.push(selectionRect);
 
     if (item.group != null && (!moved || moved.has(item.id))) {
       const list = groupRects.get(item.group);
@@ -151,9 +161,9 @@ export function computeScene(input: SceneInput) {
 
     if (chosen.has(item.id)) {
       selectedItems.push(item);
-      selectedRects.push(rect);
+      selectedRects.push(selectionRect);
       selectionParts.push({
-        rect,
+        rect: selectionRect,
         rotation: rotOf(item),
       });
 
@@ -168,7 +178,7 @@ export function computeScene(input: SceneInput) {
   }
 
   const groupBox =
-    selectedItems.length > 1 ? selectionBounds(selectionParts) : null;
+    selectedItems.length > 1 ? frameBounds(selectionParts, upright) : null;
 
   return {
     groupBox,
@@ -179,6 +189,7 @@ export function computeScene(input: SceneInput) {
     shown,
     linked,
     rects,
+    selectionRectsByIndex,
     groupRects,
     groupRectIds,
     selectedItems,

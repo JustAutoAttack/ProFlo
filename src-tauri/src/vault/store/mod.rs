@@ -122,11 +122,7 @@ impl Vault {
                     continue;
                 }
                 let (created_at, readable, refs) = match snapshot::open(&item.path()) {
-                    Ok(file) => (
-                        file.manifest.created_at,
-                        true,
-                        snapshot::refs(&file.data),
-                    ),
+                    Ok(file) => (file.manifest.created_at, true, snapshot::refs(&file.data)),
                     Err(_) => (modified(&meta), false, Vec::new()),
                 };
                 entries.push(Entry {

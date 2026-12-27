@@ -1,3 +1,4 @@
+import { bootLibrary } from "@/stores/library/boot";
 import { useEffect } from "react";
 import { useBrushStore } from "@/stores/canvas/brush";
 import { useDashboardStore } from "@/stores/workspace/dashboard";
@@ -11,6 +12,7 @@ export default function PersistSync() {
     void useTreeStore.getState().load();
     void useToolStore.getState().load();
     void useDashboardStore.getState().load();
+    bootLibrary();
   }, []);
   return null;
 }

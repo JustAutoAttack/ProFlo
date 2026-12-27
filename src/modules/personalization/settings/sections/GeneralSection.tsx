@@ -90,6 +90,22 @@ export default function GeneralSection() {
             }
           />
         </SettingRow>
+        {settings.checkForUpdates && (
+          <SettingRow
+            title="Notify me about updates"
+            description="A system notification when an update is found while no window is open. Off: the status bar still shows it."
+          >
+            <Switch
+              checked={settings.updateNotifications}
+              label="Notify me about updates"
+              onCheckedChange={(checked) =>
+                useSettingsStore
+                  .getState()
+                  .update({ updateNotifications: checked })
+              }
+            />
+          </SettingRow>
+        )}
       </Subsection>
       <Subsection title="Data">
         <SettingRow title="Data folder" description="Your library and images.">

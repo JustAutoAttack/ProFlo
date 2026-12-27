@@ -1,8 +1,9 @@
+import type { Id } from "@/domain/library/library";
 import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { useToolStore, type Tool } from "./tool";
 
-export const EMPTY_PATH: number[] = [];
+export const EMPTY_PATH: Id[] = [];
 
 type CanvasStore = {
   /** The canvas that was last clicked. Shortcuts, navigation, the Library and Details follow it. */
@@ -10,17 +11,17 @@ type CanvasStore = {
   ids: string[];
   /** Each canvas has its own tool and its own path (from Home down). */
   tools: Record<string, Tool>;
-  paths: Record<string, number[]>;
+  paths: Record<string, Id[]>;
   setActive: (id: string) => void;
   register: (id: string) => void;
   unregister: (id: string) => void;
   setTool: (id: string, tool: Tool) => void;
-  setPath: (id: string, path: number[]) => void;
+  setPath: (id: string, path: Id[]) => void;
   /** Where a canvas that is about to open should start, by canvas id. */
-  opening: Record<string, number[]>;
-  openAt: (id: string, path: number[]) => void;
+  opening: Record<string, Id[]>;
+  openAt: (id: string, path: Id[]) => void;
   /** Reads that path and forgets it. */
-  takeOpening: (id: string) => number[] | null;
+  takeOpening: (id: string) => Id[] | null;
 };
 
 export const useCanvasStore = create<CanvasStore>()((set, get) => ({

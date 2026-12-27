@@ -1,6 +1,7 @@
 use super::*;
-use crate::files::backup::LibraryData;
+use crate::domain::model::legacy_id;
 use crate::domain::model::{Object, ObjectKind};
+use crate::files::backup::LibraryData;
 use crate::vault::snapshot::{self, SnapshotData};
 use std::fs;
 use std::io::Cursor;
@@ -20,7 +21,7 @@ fn plan() -> Plan {
 fn write_snap(vault: &Vault, name: &str, created_at: u64) -> u64 {
     let data = SnapshotData {
         library: LibraryData {
-            objects: vec![Object::new(1, ObjectKind::Space, "Home")],
+            objects: vec![Object::new(legacy_id(1), ObjectKind::Space, "Home")],
             placements: Vec::new(),
             tags: Vec::new(),
             tag_links: Vec::new(),
@@ -40,7 +41,10 @@ fn a_folder_with_no_vault_yet_is_ready_and_empty() {
     let dir = tempfile::tempdir().unwrap();
     let status = read(dir.path(), None, &plan());
     assert!(status.available);
-    assert_eq!((status.used, status.snapshots, status.last_backup), (0, 0, 0));
+    assert_eq!(
+        (status.used, status.snapshots, status.last_backup),
+        (0, 0, 0)
+    );
     assert_eq!(status.limit, 3 * 1024 * MB);
     assert_eq!(status.target, 2 * 1024 * MB);
     assert_eq!(status.keep, 10);

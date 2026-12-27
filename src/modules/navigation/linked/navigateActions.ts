@@ -1,34 +1,9 @@
-import {
-  appearancesOf,
-  placementsIn,
-  ROOT_ID,
-  type Id,
-  type LibraryState,
-} from "@/domain/library/library";
+import { appearancesOf, ROOT_ID, type Id } from "@/domain/library/library";
+import { routeTo } from "@/domain/library/route";
 import { useLibraryStore } from "@/stores/library/library";
 import { useNavigationStore } from "@/stores/canvas/navigation";
 import { useSelectionStore } from "@/stores/canvas/selection";
 import { pushEvent } from "@/stores/ui/feed";
-
-/** The shortest chain of spaces from `start` to `target`, or null if it cannot be reached. */
-function routeTo(library: LibraryState, start: Id, target: Id): Id[] | null {
-  const queue: Id[][] = [[start]];
-  const seen = new Set<Id>([start]);
-  while (queue.length > 0) {
-    const route = queue.shift()!;
-    const here = route[route.length - 1];
-    if (here === target) return route;
-    for (const placement of placementsIn(library, here)) {
-      const object = library.objects[placement.object];
-      if (object?.kind !== "space" || object.trash || seen.has(object.id)) {
-        continue;
-      }
-      seen.add(object.id);
-      queue.push([...route, object.id]);
-    }
-  }
-  return null;
-}
 
 /** Takes the view to the space an appearance sits in and selects it. */
 export function goToPlacement(placement: Id) {

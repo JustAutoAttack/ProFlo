@@ -1,10 +1,11 @@
+import type { Id } from "@/domain/library/library";
 import type { SpaceItem, SpaceStore } from "@/domain/canvas/space";
 
 /** Adds the rest of every group that any of the ids belongs to, so a group is always selected whole. */
 export function withGroups(items: SpaceItem[], ids: string[]): string[] {
   // perf: Set lookups so a large selection does not make this O(n^2)
   const wanted = new Set(ids);
-  const groups = new Set<number>();
+  const groups = new Set<Id>();
   for (const item of items) {
     if (wanted.has(item.id) && item.group != null) groups.add(item.group);
   }

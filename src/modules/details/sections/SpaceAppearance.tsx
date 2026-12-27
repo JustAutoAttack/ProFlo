@@ -1,8 +1,9 @@
 import { CoverField } from "@/modules/details/fields/CoverField";
 import ColorField from "@/modules/details/fields/ColorField";
 import { ThumbnailField } from "@/modules/details/fields/ThumbnailField";
-import { hslToHex } from "@/domain/settings/color";
+import { gridOn, hslToHex } from "@/domain/settings/color";
 import { useLibraryStore } from "@/stores/library/library";
+import { useSettingsStore } from "@/stores/settings/settings";
 import type { SpaceItem } from "@/modules/details/item/itemTypes";
 import { HideInTreeToggle } from "./HideInTreeToggle";
 
@@ -18,6 +19,15 @@ export function SpaceAppearance({
   isHome: boolean;
   linked: boolean;
 }) {
+  const defaultBackground = useSettingsStore(
+    (state) => state.settings.spaceBackground,
+  );
+  const defaultGrid = useSettingsStore((state) => state.settings.gridColor);
+  // What the grid looks like without a color of its own
+  const background = space.background || defaultBackground;
+  const gridFallback =
+    defaultGrid || (background ? gridOn(background) : hslToHex(hue, 5, 86));
+
   return (
     <fieldset disabled={linked} className="m-0 min-w-0 border-0 p-0">
       <ColorField
@@ -26,6 +36,14 @@ export function SpaceAppearance({
         fallback={hslToHex(hue, 6, 94)}
         onCommit={(color) =>
           void useLibraryStore.getState().setBackground(space.id, color)
+        }
+      />
+      <ColorField
+        label="Grid"
+        value={space.grid ?? null}
+        fallback={gridFallback}
+        onCommit={(color) =>
+          void useLibraryStore.getState().setGrid(space.id, color)
         }
       />
       <ColorField

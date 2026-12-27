@@ -93,7 +93,10 @@ pub fn backup(app: &AppHandle, kind: Kind) -> Result<PathBuf, String> {
     // Any other folder must already be there, or it is a drive that is not connected.
     if default_folder(app).is_ok_and(|default| default == folder) {
         fs::create_dir_all(&folder).map_err(|error| {
-            format!("the backup folder {} cannot be used: {error}", folder.display())
+            format!(
+                "the backup folder {} cannot be used: {error}",
+                folder.display()
+            )
         })?;
     }
     let vault = Vault::open(&folder)?;
@@ -167,7 +170,7 @@ fn write_snapshot(
     // What it needs, with sizes: from the pool if it is there, else from the library
     let scan = vault.scan();
     let mut images = Vec::new();
-    for asset in &data.library.assets {
+    for asset in data.library.assets.iter().filter(|asset| !asset.live) {
         let size = match scan.pool.get(&asset.id) {
             Some(size) => *size,
             None => fs::metadata(assets.join(&asset.file))
@@ -199,7 +202,12 @@ fn write_snapshot(
             snapshot_bytes: incoming.snapshot_bytes,
             images: Vec::new(),
         };
-        prune::plan_make_room(&scan.entries, &prune::PoolSizes::new(), &counted, plan.limit)
+        prune::plan_make_room(
+            &scan.entries,
+            &prune::PoolSizes::new(),
+            &counted,
+            plan.limit,
+        )
     };
     match room {
         Room::NoRoom { needed, limit } => return Err(Failure::NoRoom { needed, limit }),
@@ -275,7 +283,10 @@ pub fn safety_copy(
     let gathered = gather(library)?;
     if default_folder(app).is_ok_and(|default| default == folder) {
         fs::create_dir_all(&folder).map_err(|error| {
-            format!("the backup folder {} cannot be used: {error}", folder.display())
+            format!(
+                "the backup folder {} cannot be used: {error}",
+                folder.display()
+            )
         })?;
     }
     let vault = Vault::open(&folder)?;

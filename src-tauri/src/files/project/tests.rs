@@ -1,6 +1,7 @@
 use super::*;
 use crate::domain::edits::Library;
 use crate::domain::model::Rect;
+use crate::domain::model::legacy_id;
 use crate::storage::SqliteStorage;
 use std::io::Cursor;
 
@@ -14,15 +15,18 @@ fn rect() -> Rect {
 }
 
 fn sample() -> ProjectData {
-    let mut project = Object::new(5, ObjectKind::Space, "Campaign");
+    let mut project = Object::new(legacy_id(5), ObjectKind::Space, "Campaign");
     project.project = true;
     ProjectData {
-        project: 5,
-        objects: vec![project, Object::new(6, ObjectKind::Space, "Board")],
+        project: legacy_id(5),
+        objects: vec![
+            project,
+            Object::new(legacy_id(6), ObjectKind::Space, "Board"),
+        ],
         placements: vec![Placement {
-            id: 7,
-            space: 5,
-            object: 6,
+            id: legacy_id(7),
+            space: legacy_id(5),
+            object: legacy_id(6),
             rect: rect(),
             group: None,
             order: 0,
@@ -85,7 +89,7 @@ fn a_backup_is_refused_as_a_project() {
 #[test]
 fn data_that_breaks_the_rules_is_refused() {
     let mut no_project = sample();
-    no_project.project = 99;
+    no_project.project = legacy_id(99);
     assert!(validate(&no_project).is_err());
 
     let mut not_a_project = sample();
@@ -94,7 +98,7 @@ fn data_that_breaks_the_rules_is_refused() {
 
     let mut missing_image = sample();
     missing_image.objects[1] = Object::new(
-        6,
+        legacy_id(6),
         ObjectKind::Image {
             asset_id: "nope".into(),
         },
@@ -192,6 +196,7 @@ fn a_project_with_an_image_and_a_cover_carries_both_into_a_clean_library() {
         width: 4,
         height: 4,
         source_path: String::new(),
+        live: false,
     };
 
     let mut library = Library::new(SqliteStorage::in_memory().unwrap()).unwrap();
@@ -205,7 +210,9 @@ fn a_project_with_an_image_and_a_cover_carries_both_into_a_clean_library() {
         },
         rect: rect(),
     }];
-    library.create_tree(project, "Import images", &nodes).unwrap();
+    library
+        .create_tree(project, "Import images", &nodes)
+        .unwrap();
     library.set_cover(project, Some(id.clone())).unwrap();
 
     // Out through the file
@@ -251,7 +258,9 @@ fn a_project_with_an_image_and_a_cover_carries_both_into_a_clean_library() {
         .find(|object| object.id == copy)
         .unwrap();
     assert_eq!(copied.cover.as_deref(), Some(id.as_str()));
-    assert!(snapshot.objects.iter().any(
-        |object| matches!(&object.kind, ObjectKind::Image { asset_id } if *asset_id == id)
-    ));
+    assert!(
+        snapshot.objects.iter().any(
+            |object| matches!(&object.kind, ObjectKind::Image { asset_id } if *asset_id == id)
+        )
+    );
 }

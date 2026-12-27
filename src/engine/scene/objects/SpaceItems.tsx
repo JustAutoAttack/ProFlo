@@ -5,6 +5,8 @@ import { useFiltered } from "@/stores/library/filter";
 import { useErasingStore } from "@/engine/scene/erasing";
 import { useLibraryStore } from "@/stores/library/library";
 import DrawingObject from "./drawing/DrawingObject";
+import ShapeObject from "./shape/ShapeObject";
+import { parseShape } from "@/domain/canvas/shapes";
 import ImageObject from "./image/ImageObject";
 import { ObjectName } from "./ObjectName";
 import { EditingContext } from "./text/editingContext";
@@ -18,6 +20,7 @@ import TextObject from "./text/TextObject";
 import { useTextDraftStore } from "@/stores/canvas/textDraft";
 import { titleColor } from "@/engine/scene/spaceStyle";
 import { registerDraggedElement } from "./draggedElements";
+import { unfoldAmount } from "@/engine/camera/unfold";
 
 const FLAGGED_OPACITY = 0.15;
 
@@ -42,10 +45,16 @@ function sameOnScreen(prev: ItemViewProps, next: ItemViewProps): boolean {
   const a = prev.ctx.view;
   const b = next.ctx.view;
   if (a === b) return true;
-  if (next.item.kind === "space" || a.zoom !== b.zoom) return false;
+  if (a.zoom !== b.zoom) return false;
+  const screen = toScreen(next.rect, b);
+  const wasOff = isOffScreen(toScreen(prev.rect, a), prev.ctx.viewport);
+  const isOff = isOffScreen(screen, next.ctx.viewport);
+  if (wasOff !== isOff) return false;
+  // A space still showing its preview does not change as it slides. An unfolding one does.
   return (
-    isOffScreen(toScreen(prev.rect, a), prev.ctx.viewport) ===
-    isOffScreen(toScreen(next.rect, b), next.ctx.viewport)
+    isOff ||
+    next.item.kind !== "space" ||
+    unfoldAmount(screen.width, screen.height, next.ctx.viewport) === 0
   );
 }
 
@@ -69,8 +78,11 @@ function sameItemView(prev: ItemViewProps, next: ItemViewProps): boolean {
   if (next.item.kind === "space") {
     return prev.library === next.library && prev.ctx.store === next.ctx.store;
   }
+  const objectOf = ({ library, item }: ItemViewProps) =>
+    library.objects[library.placements[item.id]?.object ?? ""];
+  if (objectOf(prev) !== objectOf(next)) return false;
   return (
-    next.item.kind !== "image" ||
+    (next.item.kind !== "image" && next.item.kind !== "document") ||
     prev.ctx.store.assets[next.item.assetId] ===
       next.ctx.store.assets[next.item.assetId]
   );
@@ -105,7 +117,7 @@ const SpaceItemView = memo(function SpaceItemView({
     [ctx, rect.x, rect.y],
   );
 
-  const placement = library.placements[Number(item.id)];
+  const placement = library.placements[item.id];
   const object = placement ? library.objects[placement.object] : undefined;
   const raw = object && "data" in object ? object.data : undefined;
 
@@ -126,6 +138,13 @@ const SpaceItemView = memo(function SpaceItemView({
     [drawingRaw, itemDrawing],
   );
 
+  const shapeRaw = item.kind === "shape" ? raw : undefined;
+  const itemShape = item.kind === "shape" && !shapeRaw ? item.shape : null;
+  const shape = useMemo(
+    () => (shapeRaw ? parseShape(shapeRaw) : itemShape),
+    [shapeRaw, itemShape],
+  );
+
   // While typing: blank under this canvas's editor, and the new words everywhere else,
   // including the same item shown on another canvas
   const editedHere = useContext(EditingContext) === item.id;
@@ -139,16 +158,11 @@ const SpaceItemView = memo(function SpaceItemView({
   function draw() {
     if (item.kind === "space") {
       return (
-        <SpaceFrame
-          item={item}
-          rect={localRect}
-          ctx={frameCtx}
-          level={level}
-        />
+        <SpaceFrame item={item} rect={localRect} ctx={frameCtx} level={level} />
       );
     }
 
-    if (item.kind === "image") {
+    if (item.kind === "image" || item.kind === "document") {
       const screenRect = toScreen(rect, ctx.view);
 
       if (screenRect.width < 2 || isOffScreen(screenRect, ctx.viewport)) {
@@ -157,6 +171,7 @@ const SpaceItemView = memo(function SpaceItemView({
 
       return (
         <ImageObject
+          data={typeof raw === "string" ? raw : null}
           rect={localRect}
           asset={ctx.store.assets[item.assetId]}
           view={ctx.view}
@@ -178,6 +193,22 @@ const SpaceItemView = memo(function SpaceItemView({
             rotation={item.rotation}
             zoom={ctx.view.zoom}
           />
+          {level === 0 && object && (
+            <ObjectName
+              rect={localRect}
+              name={object.title}
+              zoom={ctx.view.zoom}
+              color={titleColor(space)}
+            />
+          )}
+        </>
+      );
+    }
+
+    if (item.kind === "shape" && shape) {
+      return (
+        <>
+          <ShapeObject rect={localRect} data={shape} rotation={item.rotation} />
           {level === 0 && object && (
             <ObjectName
               rect={localRect}
@@ -263,7 +294,7 @@ function SpaceItemsImpl({ space, rects, ctx, level }: ItemsProps) {
             level={level}
             library={library}
             erasing={erasingSet.has(item.id)}
-            flagged={flagged?.has(Number(item.id)) ?? false}
+            flagged={flagged?.has(item.id) ?? false}
           />
         );
       })}

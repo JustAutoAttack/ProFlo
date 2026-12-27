@@ -55,7 +55,7 @@ export function beginDragWatch(
   if (event.button !== 0) return;
   stopWatching?.();
 
-  const selected = useSelectionStore.getState().selected.map(Number);
+  const selected = useSelectionStore.getState().selected;
   const placements = selected.includes(placementId) ? selected : [placementId];
   const objects = placements
     .map((id) => library.placements[id]?.object)

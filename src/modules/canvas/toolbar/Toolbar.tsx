@@ -1,4 +1,16 @@
-import { Pencil, Eraser, Hand, MousePointer2, Tag, Type } from "lucide-react";
+import {
+  ArrowUpRight,
+  Circle,
+  Minus,
+  Pencil,
+  Square,
+  Eraser,
+  Hand,
+  MessageCircle,
+  MousePointer2,
+  Tag,
+  Type,
+} from "lucide-react";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { useEraserStore } from "@/stores/canvas/eraser";
@@ -39,6 +51,36 @@ const TOOLS: { id: Tool; label: string; key: string; icon: React.ReactNode }[] =
     },
     { id: "text", label: "Text", key: "T", icon: <Type className="size-4" /> },
     {
+      id: "rectangle",
+      label: "Rectangle",
+      key: "R",
+      icon: <Square className="size-4" />,
+    },
+    {
+      id: "ellipse",
+      label: "Ellipse",
+      key: "O",
+      icon: <Circle className="size-4" />,
+    },
+    {
+      id: "line",
+      label: "Line",
+      key: "L",
+      icon: <Minus className="size-4" />,
+    },
+    {
+      id: "arrow",
+      label: "Arrow",
+      key: "Shift+L",
+      icon: <ArrowUpRight className="size-4" />,
+    },
+    {
+      id: "comment",
+      label: "Comment",
+      key: "C",
+      icon: <MessageCircle className="size-4" />,
+    },
+    {
       id: "eraser",
       label: "Eraser",
       key: "E",
@@ -67,13 +109,14 @@ export default function Toolbar({ canvasId }: { canvasId: string }) {
       <StepPanel />
       <div
         data-tool
-        className="absolute top-14 left-3 z-10 flex items-start gap-2"
+        // The box itself lets the pointer through to the canvas; only the panels catch it
+        className="pointer-events-none absolute top-14 left-3 z-10 flex items-start gap-2"
         onPointerDown={(event) => event.stopPropagation()}
         onWheel={(event) => event.stopPropagation()}
         onDoubleClick={(event) => event.stopPropagation()}
         onContextMenu={(event) => event.stopPropagation()}
       >
-        <div className="flex flex-col items-start gap-2">
+        <div className="flex flex-col items-start gap-2 *:pointer-events-auto">
           <div className="bg-popover flex flex-col gap-0.5 rounded-lg border p-0.5 shadow-sm">
             {TOOLS.map((entry) => (
               <Button

@@ -33,10 +33,10 @@ impl Edit {
             },
             Edit::AddPlacement { placement } => Edit::RemovePlacement {
                 placement: placement.clone(),
-    },
+            },
             Edit::RemovePlacement { placement } => Edit::AddPlacement {
                 placement: placement.clone(),
-    },
+            },
             Edit::SetTitle { object, from, to } => Edit::SetTitle {
                 object: *object,
                 from: to.clone(),
@@ -48,6 +48,11 @@ impl Edit {
                 to: from.clone(),
             },
             Edit::SetBorder { object, from, to } => Edit::SetBorder {
+                object: *object,
+                from: to.clone(),
+                to: from.clone(),
+            },
+            Edit::SetGrid { object, from, to } => Edit::SetGrid {
                 object: *object,
                 from: to.clone(),
                 to: from.clone(),
@@ -135,6 +140,16 @@ impl Edit {
                 from: *to,
                 to: *from,
             },
+            Edit::SetAsset { object, from, to } => Edit::SetAsset {
+                object: *object,
+                from: to.clone(),
+                to: from.clone(),
+            },
+            Edit::SetProject { object, from, to } => Edit::SetProject {
+                object: *object,
+                from: *to,
+                to: *from,
+            },
             Edit::AddTag { tag } => Edit::RemoveTag { tag: tag.clone() },
             Edit::RemoveTag { tag } => Edit::AddTag { tag: tag.clone() },
             Edit::SetTagName { tag, from, to } => Edit::SetTagName {
@@ -210,6 +225,9 @@ impl Edit {
             }
             Edit::SetBackground { object, to, .. } => {
                 set_space_color(storage, *object, to, |o, color| o.background = color)?;
+            }
+            Edit::SetGrid { object, to, .. } => {
+                set_space_color(storage, *object, to, |o, color| o.grid = color)?;
             }
             Edit::SetBorder { object, to, .. } => {
                 set_space_color(storage, *object, to, |o, color| o.border = color)?;
@@ -291,9 +309,16 @@ impl Edit {
                 let mut current = storage
                     .object(*object)?
                     .ok_or(EditError::Missing(*object))?;
-                if !matches!(current.kind, ObjectKind::Text | ObjectKind::Drawing) {
+                if !matches!(
+                    current.kind,
+                    ObjectKind::Text
+                        | ObjectKind::Drawing
+                        | ObjectKind::Shape
+                        | ObjectKind::Comment
+                        | ObjectKind::Document { .. }
+                ) {
                     return Err(EditError::Invalid(
-                        "only text and drawings hold data".into(),
+                        "only text, drawings, shapes, comments and documents hold data".into(),
                     ));
                 }
                 current.data = to.clone();
@@ -301,7 +326,9 @@ impl Edit {
             }
             Edit::SetPile { placement, to, .. } => {
                 if to.is_some_and(|pile| !pile.dx.is_finite() || !pile.dy.is_finite()) {
-                    return Err(EditError::Invalid("the stack offset is not a number".into()));
+                    return Err(EditError::Invalid(
+                        "the stack offset is not a number".into(),
+                    ));
                 }
                 let mut current = storage
                     .placement(*placement)?
@@ -330,6 +357,31 @@ impl Edit {
                 current.space = *to;
                 storage.put_placement(current)?;
             }
+            Edit::SetAsset { object, to, .. } => {
+                let mut current = storage
+                    .object(*object)?
+                    .ok_or(EditError::Missing(*object))?;
+                if !matches!(current.kind, ObjectKind::Image { .. }) {
+                    return Err(EditError::Invalid("only an image has a picture".into()));
+                }
+                current.kind = ObjectKind::Image {
+                    asset_id: to.clone(),
+                };
+                storage.put_object(current)?;
+            }
+            Edit::SetProject { object, to, .. } => {
+                let mut current = storage
+                    .object(*object)?
+                    .ok_or(EditError::Missing(*object))?;
+                if !matches!(current.kind, ObjectKind::Space) {
+                    return Err(EditError::NotASpace(*object));
+                }
+                if *to && !storage.placements_of(*object)?.is_empty() {
+                    return Err(EditError::InUse(*object));
+                }
+                current.project = *to;
+                storage.put_object(current)?;
+            }
             Edit::AddTag { tag } => {
                 if storage.tag(tag.id)?.is_some() {
                     return Err(EditError::Exists(tag.id));
@@ -357,7 +409,10 @@ impl Edit {
                 let target = storage
                     .object(*object)?
                     .ok_or(EditError::Missing(*object))?;
-                if !matches!(target.kind, ObjectKind::Space | ObjectKind::Image { .. }) {
+                if !matches!(
+                    target.kind,
+                    ObjectKind::Space | ObjectKind::Image { .. } | ObjectKind::Document { .. }
+                ) {
                     return Err(EditError::Invalid(
                         "only spaces and images can be tagged".into(),
                     ));

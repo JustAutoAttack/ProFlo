@@ -1,12 +1,13 @@
+import type { Id } from "@/domain/library/library";
 import { unionRect, type Rect } from "@/domain/canvas/space";
 
 export type LayoutMode = "grid" | "row" | "column" | "stack";
 
 export type LayoutItem = {
-  id: number;
+  id: Id;
   rect: Rect;
   rotation?: number | null;
-  group?: number | null;
+  group?: Id | null;
   order?: number;
 };
 
@@ -44,7 +45,7 @@ function toUnits(items: LayoutItem[]): Unit[] {
   return [...grouped.values()].map((members) => ({
     members,
     box: unionRect(members.map(visibleBox)),
-    order: Math.max(...members.map((member) => member.order || member.id)),
+    order: Math.max(...members.map((member) => member.order ?? 0)),
   }));
 }
 
@@ -71,7 +72,7 @@ function readingOrder(units: Unit[]): Unit[] {
 export function autoLayout(
   items: LayoutItem[],
   mode: LayoutMode,
-): { placement: number; rect: Rect }[] {
+): { placement: Id; rect: Rect }[] {
   const units = toUnits(items);
   if (units.length < 2) return [];
 

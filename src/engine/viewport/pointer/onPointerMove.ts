@@ -1,9 +1,21 @@
+import { previewPins } from "@/engine/viewport/pointer/pinDrag";
+import { updateDropGhost } from "./dropGhost";
+import {
+  centerOf,
+  orbit,
+  rotateAbout,
+  turnPoint,
+  unturnVector,
+  uprightAngle,
+} from "@/engine/camera/turn";
+import { turnOf } from "@/stores/canvas/viewTurn";
+import { localPoint } from "@/engine/viewport/localPoint";
 import type { PointerEvent } from "react";
 import { flushSync } from "react-dom";
 import { pan, screenToWorld } from "@/engine/camera/camera";
 import { currentSpace, validPath } from "@/engine/camera/nav";
 import {
-  overlaps,
+  rotatedOverlap,
   rectFromPoints,
   resizeRect,
   scaleGroup,
@@ -19,7 +31,11 @@ import {
   MIN_ITEM,
   ROTATE_SNAP,
 } from "@/engine/geometry/constants";
+import { commentHits } from "@/engine/viewport/pointer/commentHits";
 import { withGroups } from "@/engine/scene/itemQueries";
+import { selectableIds } from "@/stores/library/filter";
+import { useAreaStore } from "@/stores/canvas/area";
+import { moveShape, useShapeDraft } from "@/engine/viewport/tools/shapeTool";
 import {
   applyDraggedRects,
   rotationsOf,
@@ -29,7 +45,13 @@ type PendingMarquee = {
   box: Rect;
   items: SpaceItem[];
   base: string[];
+  /** Comment pins under the box. They are not canvas items, so they are found apart. */
+  pins: string[];
+  /** The marquee in world units, turned by `degrees` about its middle. */
   worldBox: Rect;
+  degrees: number;
+  canvasId: string;
+  space: string;
   select: (ids: string[]) => void;
   setMarquee: (rect: Rect | null) => void;
 };
@@ -40,6 +62,7 @@ type PendingDrag = {
   shiftKey: boolean;
 };
 
+let panFrame = 0;
 let marqueeFrame = 0;
 let pendingMarquee: PendingMarquee | null = null;
 
@@ -57,16 +80,42 @@ export function flushMarqueeSelection() {
   if (!pending) return;
 
   pending.setMarquee(pending.box);
+  // The box stays behind after release, for making things its size
+  useAreaStore.getState().set({
+    canvasId: pending.canvasId,
+    space: pending.space,
+    rect: pending.worldBox,
+    degrees: pending.degrees,
+  });
 
   const hits: string[] = [];
 
   for (const item of pending.items) {
-    if (overlaps(item.home, pending.worldBox)) {
+    if (
+      rotatedOverlap(
+        item.home,
+        item.rotation ?? 0,
+        pending.worldBox,
+        pending.degrees,
+      )
+    ) {
       hits.push(item.id);
     }
   }
 
-  pending.select(withGroups(pending.items, [...pending.base, ...hits]));
+  // Grouping only knows canvas items, so comments are added after it
+  const drawn = new Set(pending.items.map((item) => item.id));
+  const comments = [
+    ...pending.base.filter((id) => !drawn.has(id)),
+    ...selectableIds(pending.pins),
+  ];
+  pending.select([
+    ...new Set([
+      ...withGroups(pending.items, pending.base),
+      ...selectableIds(withGroups(pending.items, hits)),
+      ...comments,
+    ]),
+  ]);
 }
 
 function scheduleMarqueeSelection(pending: PendingMarquee) {
@@ -101,13 +150,23 @@ function updateDragFrame(
   let rects: Record<string, Rect>;
 
   if (dragging.box) {
-    rects = scaleGroup(
-      dragging.origins,
-      dragging.box,
-      dragging.handle ?? "se",
-      { x: dx, y: dy },
-      snapStep,
-      MIN_GROUP_PX / current.camera.zoom,
+    // Scale in the frame the box is drawn in, then turn the result back
+    const turn = dragging.turn ?? 0;
+    const about = centerOf(dragging.box);
+    const each = (all: Record<string, Rect>, degrees: number) =>
+      Object.fromEntries(
+        Object.entries(all).map(([id, r]) => [id, orbit(r, degrees, about)]),
+      );
+    rects = each(
+      scaleGroup(
+        each(dragging.origins, -turn),
+        dragging.box,
+        dragging.handle ?? "se",
+        rotateAbout({ x: dx, y: dy }, -turn, { x: 0, y: 0 }),
+        snapStep,
+        MIN_GROUP_PX / current.camera.zoom,
+      ),
+      turn,
     );
   } else if (dragging.mode === "move") {
     rects = {};
@@ -143,6 +202,7 @@ function updateDragFrame(
   }
 
   dragging.rects = rects;
+  previewPins(dragging, Boolean(c.linkRef.current));
 
   // A plain move is drawn with direct DOM updates only. Resizing, linking and
   // carrying need React, committed within this same frame so that objects,
@@ -159,6 +219,14 @@ function updateDragFrame(
   }
 
   if (dragging.mode !== "move") return;
+
+  // Over another canvas, spaces hidden beyond this one's edge must not open
+  if (updateDropGhost(c, dragging)) {
+    window.clearTimeout(hoverRef.current.timer);
+    hoverRef.current = { id: null, timer: 0 };
+    setHoverId(null);
+    return;
+  }
 
   const items = currentSpace(store, validPath(store, current.path)).items;
   let target: (typeof items)[number] | null = null;
@@ -256,14 +324,18 @@ export function onPointerMove(
   const current = navRef.current;
   const bounds = event.currentTarget.getBoundingClientRect();
 
-  const screen = {
-    x: event.clientX - bounds.left,
-    y: event.clientY - bounds.top,
-  };
+  const screen = localPoint(c.canvasId, bounds, event);
 
   cursor.canvas = c.canvasId;
-  cursor.space = Number(validPath(store, current.path).slice(-1)[0]);
+  cursor.space = validPath(store, current.path).slice(-1)[0];
   cursor.world = screenToWorld(current.camera, screen);
+
+  const { draft } = useShapeDraft.getState();
+
+  if (draft?.canvasId === c.canvasId) {
+    moveShape(draft, cursor.world, event.shiftKey, event.altKey);
+    return;
+  }
 
   const stroke = brushRef.current;
 
@@ -313,6 +385,7 @@ export function onPointerMove(
 
   if (dragging) {
     dragging.screen = screen;
+    dragging.client = { x: event.clientX, y: event.clientY };
 
     if (dragging.suspended) return;
 
@@ -328,18 +401,20 @@ export function onPointerMove(
   const selecting = marqueeRef.current;
 
   if (selecting) {
-    const box = rectFromPoints(selecting.start, screen);
-
-    const worldBox = rectFromPoints(
-      screenToWorld(current.camera, {
-        x: box.x,
-        y: box.y,
-      }),
-      screenToWorld(current.camera, {
-        x: box.x + box.width,
-        y: box.y + box.height,
-      }),
+    // The box is square to the screen, whatever the view's turn
+    const turn = turnOf(c.canvasId);
+    const box = rectFromPoints(
+      turnPoint(turn, bounds, selecting.start),
+      turnPoint(turn, bounds, screen),
     );
+
+    const from = screenToWorld(current.camera, selecting.start);
+    const to = screenToWorld(current.camera, screen);
+    const degrees = uprightAngle(turn);
+    const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+    const corner = rotateAbout(from, -degrees, middle);
+    const opposite = rotateAbout(to, -degrees, middle);
+    const worldBox = rectFromPoints(corner, opposite);
 
     const items = currentSpace(store, validPath(store, current.path)).items;
 
@@ -347,7 +422,11 @@ export function onPointerMove(
       box,
       items,
       base: selecting.base,
+      pins: commentHits(cursor.space, box, current.camera, turn, bounds),
       worldBox,
+      degrees,
+      canvasId: c.canvasId,
+      space: validPath(store, current.path).slice(-1)[0],
       select,
       setMarquee,
     });
@@ -361,13 +440,20 @@ export function onPointerMove(
   const dx = event.clientX - lastPan.x;
   const dy = event.clientY - lastPan.y;
 
+  const move = unturnVector(turnOf(c.canvasId), dx, dy);
+
   lastPointer.current = {
     x: event.clientX,
     y: event.clientY,
   };
 
-  commit({
+  // Mice report faster than the screen draws: move now, render once per frame
+  navRef.current = {
     ...current,
-    camera: pan(current.camera, dx, dy),
+    camera: pan(current.camera, move.x, move.y),
+  };
+  panFrame ||= requestAnimationFrame(() => {
+    panFrame = 0;
+    commit(navRef.current);
   });
 }

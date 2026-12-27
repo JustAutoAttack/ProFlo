@@ -16,18 +16,19 @@ function sameTree(a: LibraryState, b: LibraryState): boolean {
   }
   return (
     objects.every((key) => {
-      const id = Number(key);
+      const id = key;
       return a.objects[id] === b.objects[id];
     }) &&
     placements.every((key) => {
-      const id = Number(key);
+      const id = key;
       const was = a.placements[id];
       const now = b.placements[id];
       return (
         was !== undefined &&
         was.object === now.object &&
         was.space === now.space &&
-        was.group === now.group
+        was.group === now.group &&
+        was.order === now.order
       );
     })
   );

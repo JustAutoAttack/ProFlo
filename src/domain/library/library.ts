@@ -1,10 +1,30 @@
 import type { Crop, Rect } from "@/domain/canvas/space";
 import type { ThumbMode, ThumbSetting } from "@/domain/settings/thumbnailMode";
 
-export type Id = number;
+export type Id = string;
+
+/** The UUID an integer id from 1.1.2 or earlier turned into. Matches migration 0007. */
+export function legacyId(number: number): Id {
+  return `00000000-0000-7000-8000-${number.toString(16).padStart(12, "0")}`;
+}
 
 /** The global space. It exists from the start. */
-export const ROOT_ID: Id = 1;
+export const ROOT_ID: Id = legacyId(1);
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** Reads a saved id, converting one saved as an integer. Null if it is neither. */
+export function parseId(value: unknown): Id | null {
+  if (typeof value === "string") return UUID.test(value) ? value : null;
+  return Number.isInteger(value) && (value as number) > 0
+    ? legacyId(value as number)
+    : null;
+}
+
+/** Sorts ids. New ids sort by the time they were made. */
+export function compareIds(a: Id, b: Id): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
 
 export type LibraryObject =
   | {
@@ -14,6 +34,7 @@ export type LibraryObject =
       /** "#rrggbb". Missing or null means the default look. */
       background?: string | null;
       border?: string | null;
+      grid?: string | null;
       cover?: string | null;
       /** True for a project: the root space of its own world, never placed anywhere. */
       project?: boolean;
@@ -27,8 +48,26 @@ export type LibraryObject =
       thumbItems?: string[];
       data?: string | null;
     }
-  | { id: Id; title: string; kind: "image"; assetId: string }
-  | { id: Id; title: string; kind: "text" | "drawing"; data?: string | null };
+  | {
+      id: Id;
+      title: string;
+      kind: "image";
+      assetId: string;
+    }
+  | {
+      id: Id;
+      title: string;
+      kind: "document";
+      assetId: string;
+      /** The document's colors. */
+      data?: string | null;
+    }
+  | {
+      id: Id;
+      title: string;
+      kind: "text" | "drawing" | "shape" | "comment";
+      data?: string | null;
+    };
 
 /** What a stacked placement was before. */
 export type Pile = { dx: number; dy: number; group?: Id | null };
@@ -76,6 +115,7 @@ export type Edit =
       to: string | null;
     }
   | { type: "setBorder"; object: Id; from: string | null; to: string | null }
+  | { type: "setGrid"; object: Id; from: string | null; to: string | null }
   | { type: "setRect"; placement: Id; from: Rect; to: Rect }
   | { type: "setGroup"; placement: Id; from: Id | null; to: Id | null }
   | { type: "setSpace"; placement: Id; from: Id; to: Id }
@@ -87,6 +127,8 @@ export type Edit =
   | { type: "setCrop"; placement: Id; from: Crop | null; to: Crop | null }
   | { type: "setData"; object: Id; from: string | null; to: string | null }
   | { type: "setPile"; placement: Id; from: Pile | null; to: Pile | null }
+  | { type: "setAsset"; object: Id; from: string; to: string }
+  | { type: "setProject"; object: Id; from: boolean; to: boolean }
   | { type: "addTag"; tag: Tag }
   | { type: "removeTag"; tag: Tag }
   | { type: "setTagName"; tag: Id; from: string; to: string }
@@ -171,6 +213,12 @@ export function applyEdits(state: LibraryState, edits: Edit[]): LibraryState {
         objects[edit.object] = { ...object, border: edit.to };
         break;
       }
+      case "setGrid": {
+        const object = objects[edit.object];
+        if (!object || object.kind !== "space") throw outOfSync(edit.object);
+        objects[edit.object] = { ...object, grid: edit.to };
+        break;
+      }
       case "setRect": {
         const placement = placements[edit.placement];
         if (!placement) throw outOfSync(edit.placement);
@@ -219,10 +267,22 @@ export function applyEdits(state: LibraryState, edits: Edit[]): LibraryState {
       }
       case "setData": {
         const object = objects[edit.object];
-        if (!object || (object.kind !== "text" && object.kind !== "drawing")) {
+        if (!object || object.kind === "space" || object.kind === "image") {
           throw outOfSync(edit.object);
         }
         objects[edit.object] = { ...object, data: edit.to } as LibraryObject;
+        break;
+      }
+      case "setAsset": {
+        const object = objects[edit.object];
+        if (!object || object.kind !== "image") throw outOfSync(edit.object);
+        objects[edit.object] = { ...object, assetId: edit.to };
+        break;
+      }
+      case "setProject": {
+        const object = objects[edit.object];
+        if (!object || object.kind !== "space") throw outOfSync(edit.object);
+        objects[edit.object] = { ...object, project: edit.to };
         break;
       }
       case "setPile": {
@@ -256,7 +316,7 @@ function outOfSync(id: Id): Error {
 export function placementsIn(state: LibraryState, space: Id): Placement[] {
   return Object.values(state.placements)
     .filter((placement) => placement.space === space)
-    .sort((a, b) => a.id - b.id);
+    .sort((a, b) => compareIds(a.id, b.id));
 }
 
 /** The id of the object an action created, if it created one. */
@@ -301,7 +361,8 @@ export type NewNode = {
   title: string;
   rect: Rect;
 } & (
-  { kind: "space"; children?: NewNode[] } | { kind: "image"; assetId: string }
+  | { kind: "space"; children?: NewNode[] }
+  | { kind: "image" | "document"; assetId: string }
 );
 
 type Appearances = Map<Id, Placement[]>;
@@ -318,7 +379,8 @@ function appearanceIndex(state: LibraryState): Appearances {
     if (list) list.push(placement);
     else index.set(placement.object, [placement]);
   }
-  for (const list of index.values()) list.sort((a, b) => a.id - b.id);
+  for (const list of index.values())
+    list.sort((a, b) => compareIds(a.id, b.id));
   appearanceCache.set(state.placements, index);
   return index;
 }

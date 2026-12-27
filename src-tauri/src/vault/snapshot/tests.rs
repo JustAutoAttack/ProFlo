@@ -1,6 +1,7 @@
 use super::*;
-use crate::files::archive::sha256_hex;
+use crate::domain::model::legacy_id;
 use crate::domain::model::{Asset, Object, Placement, Rect};
+use crate::files::archive::sha256_hex;
 use std::fs;
 use std::io::Cursor;
 use zip::ZipArchive;
@@ -15,6 +16,7 @@ fn asset_of(bytes: &[u8]) -> Asset {
         width: 1,
         height: 1,
         source_path: String::new(),
+        live: false,
     }
 }
 
@@ -22,9 +24,9 @@ fn sample(asset: &Asset) -> SnapshotData {
     SnapshotData {
         library: LibraryData {
             objects: vec![
-                Object::new(1, ObjectKind::Space, "Home"),
+                Object::new(legacy_id(1), ObjectKind::Space, "Home"),
                 Object::new(
-                    2,
+                    legacy_id(2),
                     ObjectKind::Image {
                         asset_id: asset.id.clone(),
                     },
@@ -32,9 +34,9 @@ fn sample(asset: &Asset) -> SnapshotData {
                 ),
             ],
             placements: vec![Placement {
-                id: 3,
-                space: 1,
-                object: 2,
+                id: legacy_id(3),
+                space: legacy_id(1),
+                object: legacy_id(2),
                 rect: Rect {
                     x: 0.0,
                     y: 0.0,
@@ -134,7 +136,7 @@ fn a_snapshot_that_breaks_the_rules_is_refused() {
     assert!(validate(&twice).is_err());
 
     let mut dangling = sample(&asset);
-    dangling.library.placements[0].space = 99;
+    dangling.library.placements[0].space = legacy_id(99);
     assert!(validate(&dangling).is_err());
 
     let mut huge = sample(&asset);

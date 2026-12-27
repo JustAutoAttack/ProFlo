@@ -1,3 +1,4 @@
+import { localPoint } from "@/engine/viewport/localPoint";
 import type { MouseEvent } from "react";
 import { screenToWorld } from "@/engine/camera/camera";
 import { currentSpace, validPath } from "@/engine/camera/nav";
@@ -6,6 +7,7 @@ import { isLinkPlacement } from "@/domain/library/library";
 import type { ViewportController } from "@/engine/viewport/controller";
 import { fromOverlay } from "./fromOverlay";
 import { withGroups } from "@/engine/scene/itemQueries";
+import { selectableIds } from "@/stores/library/filter";
 
 /** Double-click: edits a text object, or enters a space. */
 export function onDoubleClick(
@@ -20,10 +22,10 @@ export function onDoubleClick(
   const bounds = event.currentTarget.getBoundingClientRect();
   const current = navRef.current;
 
-  const world = screenToWorld(current.camera, {
-    x: event.clientX - bounds.left,
-    y: event.clientY - bounds.top,
-  });
+  const world = screenToWorld(
+    current.camera,
+    localPoint(c.canvasId, bounds, event),
+  );
 
   const hit = hitItem(
     currentSpace(store, validPath(store, current.path)).items,
@@ -33,7 +35,7 @@ export function onDoubleClick(
 
   if (!hit) return;
 
-  if (hit.kind === "text" && !isLinkPlacement(library, Number(hit.id))) {
+  if (hit.kind === "text" && !isLinkPlacement(library, hit.id)) {
     actions.startTextEdit(hit.id, false);
   } else if (hit.kind === "space") {
     zoom.enterSpace(hit);
@@ -50,16 +52,20 @@ export function onContextMenu(
   if (fromOverlay(event.target)) return;
   cancelGlide();
   const bounds = event.currentTarget.getBoundingClientRect();
-  const screen = {
-    x: event.clientX - bounds.left,
-    y: event.clientY - bounds.top,
-  };
+  const screen = localPoint(c.canvasId, bounds, event);
   const current = navRef.current;
   const world = screenToWorld(current.camera, screen);
   const items = currentSpace(store, validPath(store, current.path)).items;
-  const target = hitItem(items, world, current.camera.zoom);
+  const pickable = new Set(selectableIds(items.map((item) => item.id)));
+  const target = hitItem(
+    items.filter((item) => pickable.has(item.id)),
+    world,
+    current.camera.zoom,
+  );
   if (target && !selectedRef.current.includes(target.id)) {
-    select(withGroups(items, [target.id]));
+    select(selectableIds(withGroups(items, [target.id])));
   }
-  setMenu({ x: screen.x, y: screen.y, world, target });
+  // x and y are canvas pixels, for what the menu does. `at` is where the menu opens
+  const at = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+  setMenu({ x: screen.x, y: screen.y, at, world, target });
 }

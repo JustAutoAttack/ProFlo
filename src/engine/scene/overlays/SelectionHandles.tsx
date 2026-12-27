@@ -41,6 +41,7 @@ export function SelectionHandles({
     <div
       ref={registerSelectionHandlesElement}
       className="pointer-events-none absolute"
+      data-frame={group ? degrees : 0}
       style={style}
     >
       {group ? (

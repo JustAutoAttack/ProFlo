@@ -20,6 +20,16 @@ export const DEFINITIONS = [
   { id: "tool.pan", label: "Pan", category: "Tools", combo: "KeyM" },
   { id: "tool.brush", label: "Drawing", category: "Tools", combo: "KeyD" },
   { id: "tool.text", label: "Text", category: "Tools", combo: "KeyT" },
+  {
+    id: "tool.rectangle",
+    label: "Rectangle",
+    category: "Tools",
+    combo: "KeyR",
+  },
+  { id: "tool.ellipse", label: "Ellipse", category: "Tools", combo: "KeyO" },
+  { id: "tool.line", label: "Line", category: "Tools", combo: "KeyL" },
+  { id: "tool.arrow", label: "Arrow", category: "Tools", combo: "Shift+KeyL" },
+  { id: "tool.comment", label: "Comment", category: "Tools", combo: "KeyC" },
   { id: "tool.eraser", label: "Eraser", category: "Tools", combo: "KeyE" },
 
   {
@@ -150,6 +160,25 @@ export const DEFINITIONS = [
   },
 
   {
+    id: "arrange.grid",
+    label: "Arrange as grid",
+    category: "Arrange",
+    combo: "Alt+KeyG",
+  },
+  {
+    id: "arrange.row",
+    label: "Arrange as row",
+    category: "Arrange",
+    combo: "Alt+KeyR",
+  },
+  {
+    id: "arrange.column",
+    label: "Arrange as column",
+    category: "Arrange",
+    combo: "Alt+KeyC",
+  },
+
+  {
     id: "nav.back",
     label: "Back one breadcrumb",
     category: "Navigation",
@@ -183,6 +212,36 @@ export const DEFINITIONS = [
   { id: "view.zoomIn", label: "Zoom in", category: "View", combo: "Equal" },
   { id: "view.zoomOut", label: "Zoom out", category: "View", combo: "Minus" },
   {
+    id: "view.rotateLeft",
+    label: "Rotate view left",
+    category: "View",
+    combo: "BracketLeft",
+  },
+  {
+    id: "view.rotateRight",
+    label: "Rotate view right",
+    category: "View",
+    combo: "BracketRight",
+  },
+  {
+    id: "view.flipHorizontal",
+    label: "Flip view horizontally",
+    category: "View",
+    combo: "Shift+KeyH",
+  },
+  {
+    id: "view.flipVertical",
+    label: "Flip view vertically",
+    category: "View",
+    combo: "Shift+KeyV",
+  },
+  {
+    id: "view.resetTurn",
+    label: "Reset view rotation and flip",
+    category: "View",
+    combo: "Shift+KeyR",
+  },
+  {
     id: "view.plainColors",
     label: "Plain colors (hide changed colors)",
     category: "View",
@@ -208,7 +267,7 @@ export const DEFINITIONS = [
   },
   {
     id: "view.pan",
-    label: "Pan temporarily (hold)",
+    label: "Grab view (hold): drag to pan, scroll to rotate",
     category: "View",
     combo: "Space",
   },
@@ -230,15 +289,6 @@ export type ShortcutId = (typeof DEFINITIONS)[number]["id"];
 export const DEFAULTS = Object.fromEntries(
   DEFINITIONS.map((def) => [def.id, def.combo]),
 ) as Record<ShortcutId, string>;
-
-/** Shown in Settings but not changeable. */
-export const FIXED: { label: string; combos: string[]; display?: string }[] = [
-  { label: "Return to Select, or leave the space", combos: ["Escape"] },
-  { label: "Undo", combos: ["Mod+KeyZ"] },
-  { label: "Redo", combos: ["Mod+Shift+KeyZ", "Mod+KeyY"] },
-  { label: "Delete (alternate key)", combos: ["Backspace"] },
-  { label: "Open Settings", combos: ["Mod+Comma"] },
-];
 
 const isMac =
   typeof navigator !== "undefined" &&
@@ -362,6 +412,25 @@ export function modifierLabel(mod: string): string {
   if (mod === "Shift") return isMac ? "⇧" : "Shift";
   return mod;
 }
+
+/** Shown in Settings but not changeable. */
+export const FIXED: { label: string; combos: string[]; display?: string }[] = [
+  { label: "Return to Select, or leave the space", combos: ["Escape"] },
+  { label: "Undo", combos: ["Mod+KeyZ"] },
+  { label: "Redo", combos: ["Mod+Shift+KeyZ", "Mod+KeyY"] },
+  { label: "Delete (alternate key)", combos: ["Backspace"] },
+  { label: "Open Settings", combos: ["Mod+Comma"] },
+  {
+    label: "Drag to create a link",
+    combos: [],
+    display: `${modifierLabel("Alt")} + drag`,
+  },
+  {
+    label: "Drag to make a copy",
+    combos: [],
+    display: `${modifierLabel("Mod")} + ${modifierLabel("Alt")} + drag`,
+  },
+];
 
 /** A combo as people read it, for example "Ctrl + Shift + V". */
 export function formatCombo(combo: string): string {

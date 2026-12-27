@@ -14,6 +14,15 @@ pub fn move_placements(
 }
 
 #[tauri::command]
+pub fn reorder_placements(
+    state: State<'_, SharedLibrary>,
+    moves: Vec<PlacementMove>,
+    above: Option<Id>,
+) -> Result<Applied, String> {
+    run(&state, |library| library.reorder_placements(&moves, above))
+}
+
+#[tauri::command]
 pub fn group_placements(
     state: State<'_, SharedLibrary>,
     placements: Vec<Id>,
@@ -63,6 +72,25 @@ pub fn delete_placements(
     run(&state, |library| library.delete_placements(&placements))
 }
 
+#[derive(serde::Deserialize)]
+pub struct Settled {
+    placement: Id,
+    rect: Rect,
+    rotation: f64,
+}
+
+#[tauri::command]
+pub fn settle_placements(
+    state: State<'_, SharedLibrary>,
+    changes: Vec<Settled>,
+) -> Result<Applied, String> {
+    let changes: Vec<_> = changes
+        .iter()
+        .map(|c| (c.placement, c.rect, c.rotation))
+        .collect();
+    run(&state, |library| library.settle(&changes))
+}
+
 #[tauri::command]
 pub fn set_placement_rotation(
     state: tauri::State<'_, SharedLibrary>,
@@ -103,4 +131,12 @@ pub fn stack_placements(
     changes: Vec<PlacementRect>,
 ) -> Result<Applied, String> {
     run(&state, |library| library.pile_up(&changes))
+}
+
+#[tauri::command]
+pub fn make_original(
+    state: State<'_, SharedLibrary>,
+    placements: Vec<Id>,
+) -> Result<Applied, String> {
+    run(&state, |library| library.make_original(&placements))
 }

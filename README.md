@@ -260,7 +260,7 @@ of organization, and content can be used across multiple projects.
 - **Per-viewport cameras**: each viewport keeps its own path, zoom, and pan,
   saved and restored across restarts
 
-### Saving
+## A quick glance
 
 - **Per-edit saving**: every completed action is saved the moment it finishes,
   whether the end of a move or resize, a finished stroke, a committed text edit,
@@ -271,7 +271,7 @@ of organization, and content can be used across multiple projects.
   import, and delete; a multi-object action undoes in one step; zooming,
   panning, and selecting are not undo steps, and history lasts for the session
 
-### Safety
+Read the full model, principles, and feature set in the [Product Design](media/docs/ProductDesign.md).
 
 - **Delete and Trash**: Delete removes the placement; an object with no
   remaining route from the global space goes to the Trash with its contents and
@@ -442,6 +442,8 @@ Local-first, single-user desktop app for macOS and Windows (Linux later).
 - **File formats:** `.pflob` (whole-app backup) and `.pflop` (project export),
   both zip archives with a manifest and checksums, one shared reader and writer
 
+---
+
 ## Status
 
 ProFlo is in active development. Version 1.0 covers the core spatial workspace:
@@ -467,6 +469,8 @@ images are never locked in.
 | Purpose    | Disaster recovery, moving to a new computer                                   | Moving one project to another computer or person         |
 | Opening it | **Restore.** Replaces the library and portable settings, after a confirmation | **Import.** Adds a new project. Never replaces or merges |
 
+---
+
 ## Privacy
 
 ProFlo runs no server and relays nothing. There is no analytics, no telemetry,
@@ -476,6 +480,8 @@ can be turned off. Nothing is sent anywhere without your consent.
 Your data stays on your machine. Nothing is stored on our servers, and we never
 touch your files. Nothing leaves the app except what you selectively send, such
 as feedback and later sharing. There is no subscription.
+
+---
 
 ## Known limitations and constraints
 
@@ -496,6 +502,8 @@ as feedback and later sharing. There is no subscription.
   Every outbound action is started by the user.
 - **No subscription.** The product is a one-time install. Cloud services may be
   offered later as an opt-in.
+
+---
 
 ## Contributing
 

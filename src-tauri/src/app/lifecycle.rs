@@ -1,6 +1,7 @@
 //! Close to tray, the tray menu, quitting, and bringing the window forward.
 
 use crate::app::autobackup;
+use crate::app::updates::TrayUpdates;
 use crate::ipc::backup::app_settings;
 use crate::ipc::library::SharedLibrary;
 use serde_json::Value;
@@ -40,15 +41,12 @@ pub fn open_window(app: &AppHandle) -> Result<String, String> {
         .map(|d| d.as_millis())
         .unwrap_or(0);
     let label = format!("window-{stamp}");
-    let mut builder = tauri::WebviewWindowBuilder::new(
-        app,
-        &label,
-        tauri::WebviewUrl::App("index.html".into()),
-    )
-    .title("ProFlo")
-    .inner_size(1280.0, 800.0)
-    .min_inner_size(800.0, 600.0)
-    .disable_drag_drop_handler();
+    let mut builder =
+        tauri::WebviewWindowBuilder::new(app, &label, tauri::WebviewUrl::App("index.html".into()))
+            .title("ProFlo")
+            .inner_size(1280.0, 800.0)
+            .min_inner_size(800.0, 600.0)
+            .disable_drag_drop_handler();
     #[cfg(target_os = "macos")]
     {
         builder = builder
@@ -97,7 +95,7 @@ pub fn flag(app: &AppHandle, key: &str, default: bool) -> bool {
     let Ok(library) = state.lock() else {
         return default;
     };
-    
+
     app_settings(&library)
         .get(key)
         .and_then(Value::as_bool)
@@ -105,7 +103,8 @@ pub fn flag(app: &AppHandle, key: &str, default: bool) -> bool {
 }
 
 pub fn close_to_tray(app: &AppHandle) -> bool {
-    flag(app, "closeToTray", true)
+    // Off on Linux: some desktops show no tray icon to bring the window back
+    flag(app, "closeToTray", !cfg!(target_os = "linux"))
 }
 
 pub fn show_main(app: &AppHandle) {
@@ -133,9 +132,10 @@ pub fn quit(app: AppHandle) {
 fn note_first_hide(app: &AppHandle) {
     let state = app.state::<SharedLibrary>();
     if let Ok(mut library) = state.lock()
-        && library.setting(TRAY_NOTICE_KEY).ok().flatten().is_none() {
-            let _ = library.put_setting(TRAY_NOTICE_KEY, "pending");
-        };
+        && library.setting(TRAY_NOTICE_KEY).ok().flatten().is_none()
+    {
+        let _ = library.put_setting(TRAY_NOTICE_KEY, "pending");
+    };
 }
 
 /// True once, the first time the window comes back after being hidden to the tray.
@@ -209,6 +209,7 @@ pub fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
     let menu = MenuBuilder::new(app)
         .items(&[&open, &new_win, &backup, &updates, &quit_item])
         .build()?;
+    app.manage(TrayUpdates(updates));
 
     let mut builder = TrayIconBuilder::with_id("main")
         .tooltip("ProFlo")

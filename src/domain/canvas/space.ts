@@ -1,4 +1,6 @@
+import type { Id } from "@/domain/library/library";
 import type { DrawingData, TextData } from "./annotations";
+import type { ShapeData } from "./shapes";
 
 export type Rect = { x: number; y: number; width: number; height: number };
 
@@ -18,8 +20,12 @@ export type ImageAsset = {
   url: string;
   /** PNG and WebP may have transparency, so their smaller copies stay PNG. */
   hasAlpha: boolean;
-  /** Where an imported file came from. It may have moved since. */
+  /** Live content: the file itself. A copy: where it came from. */
   sourcePath?: string;
+  /** Read from the original file. Otherwise a copy kept inside ProFlo. */
+  live?: boolean;
+  /** A live file that is no longer where it was. */
+  missing?: boolean;
 };
 
 /**
@@ -28,7 +34,7 @@ export type ImageAsset = {
  * in the space's packed thumbnail, in thumbnail coordinates (0,0 to thumbSize).
  */
 export type ImageItem = {
-  kind: "image";
+  kind: "image" | "document";
   id: string;
   assetId: string;
   title: string;
@@ -37,7 +43,7 @@ export type ImageItem = {
   crop?: Crop | null;
   home: Rect;
   thumb: Rect;
-  group?: number | null;
+  group?: Id | null;
 };
 export type ChildSpaceItem = {
   kind: "space";
@@ -47,29 +53,40 @@ export type ChildSpaceItem = {
   rotation?: number;
   home: Rect;
   thumb: Rect;
-  group?: number | null;
+  group?: Id | null;
 };
 export type TextItem = {
   kind: "text";
   id: string;
-  objectId: number;
+  objectId: Id;
   text: TextData;
   rotation?: number;
   home: Rect;
   thumb: Rect;
-  group?: number | null;
+  group?: Id | null;
 };
 export type DrawingItem = {
   kind: "drawing";
   id: string;
-  objectId: number;
+  objectId: Id;
   drawing: DrawingData;
   rotation?: number;
   home: Rect;
   thumb: Rect;
-  group?: number | null;
+  group?: Id | null;
 };
-export type SpaceItem = ImageItem | ChildSpaceItem | TextItem | DrawingItem;
+export type ShapeItem = {
+  kind: "shape";
+  id: string;
+  objectId: Id;
+  shape: ShapeData;
+  rotation?: number;
+  home: Rect;
+  thumb: Rect;
+  group?: Id | null;
+};
+export type SpaceItem =
+  ImageItem | ChildSpaceItem | TextItem | DrawingItem | ShapeItem;
 
 export type Space = {
   id: string;
@@ -79,6 +96,8 @@ export type Space = {
   background?: string | null;
   /** Chosen frame border color as "#rrggbb". Missing means the default look. */
   border?: string | null;
+  /** Chosen grid line color as "#rrggbb". Missing means the default look. */
+  grid?: string | null;
   /** Asset shown instead of the generated preview. */
   cover?: string | null;
   /** Images chosen for "Use images". Empty means none; missing means another mode. */

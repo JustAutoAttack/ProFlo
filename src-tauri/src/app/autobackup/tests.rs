@@ -62,13 +62,21 @@ fn a_backup_is_due_only_when_on_changed_and_the_interval_has_passed() {
     assert!(!is_due(&on, 10_000, Some(10_000 - 3599), true));
     // Nothing changed: an idle library does not fill the folder
     assert!(!is_due(&on, 10_000, Some(0), false));
-    assert!(!is_due(&plan(json!({"autoBackup": false})), 10_000, None, true));
+    assert!(!is_due(
+        &plan(json!({"autoBackup": false})),
+        10_000,
+        None,
+        true
+    ));
 }
 
 #[test]
 fn the_copy_name_has_the_documented_shape() {
     let name = file_name();
-    assert!(name.starts_with("ProFlo-") && name.ends_with(".pflob"), "{name}");
+    assert!(
+        name.starts_with("ProFlo-") && name.ends_with(".pflob"),
+        "{name}"
+    );
     // ProFlo-YYYY-MM-DD-HHMM.pflob
     assert_eq!(name.len(), "ProFlo-2026-12-16-1430.pflob".len());
 }

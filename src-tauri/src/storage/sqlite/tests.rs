@@ -1,6 +1,7 @@
 use super::*;
 use crate::domain::edits::Library;
-use crate::domain::model::ROOT_ID;
+use crate::domain::model::{ROOT_ID, legacy_id};
+use crate::storage::highest_order;
 
 fn rect() -> Rect {
     Rect {
@@ -15,9 +16,8 @@ fn open(path: &Path) -> Library<SqliteStorage> {
     Library::new(SqliteStorage::open(path).unwrap()).unwrap()
 }
 
-fn highest(library: &Library<SqliteStorage>) -> Id {
-    let snapshot = library.snapshot().unwrap();
-    highest_id(&snapshot.objects, &snapshot.placements)
+fn highest(library: &Library<SqliteStorage>) -> i64 {
+    highest_order(&library.snapshot().unwrap().placements)
 }
 
 fn version_of(storage: &SqliteStorage) -> i64 {
@@ -119,6 +119,19 @@ fn saved_work_survives_a_restart() {
 }
 
 #[test]
+fn a_library_without_grid_colors_is_upgraded() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("library.db");
+    {
+        let mut conn = Connection::open(&path).unwrap();
+        migrate(&mut conn, &MIGRATIONS[..1]).unwrap();
+    }
+    let mut library = open(&path);
+    library.set_grid(ROOT_ID, Some("#abcdef")).unwrap();
+    assert!(dir.path().join("library.db.v1.bak").exists());
+}
+
+#[test]
 fn colors_survive_a_restart() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("library.db");
@@ -126,11 +139,13 @@ fn colors_survive_a_restart() {
         let mut library = open(&path);
         library.set_background(ROOT_ID, Some("#102030")).unwrap();
         library.set_border(ROOT_ID, Some("#fedcba")).unwrap();
+        library.set_grid(ROOT_ID, Some("#abcdef")).unwrap();
     }
     let snapshot = open(&path).snapshot().unwrap();
     let home = snapshot.objects.iter().find(|o| o.id == ROOT_ID).unwrap();
     assert_eq!(home.background.as_deref(), Some("#102030"));
     assert_eq!(home.border.as_deref(), Some("#fedcba"));
+    assert_eq!(home.grid.as_deref(), Some("#abcdef"));
 }
 
 #[test]
@@ -146,9 +161,7 @@ fn rotation_and_crop_survive_a_restart() {
     };
     let image = {
         let mut library = open(&path);
-        library
-            .create_image(ROOT_ID, "photo", "a", rect())
-            .unwrap();
+        library.create_image(ROOT_ID, "photo", "a", rect()).unwrap();
         let image = library.snapshot().unwrap().placements[0].id;
         library.set_rotation(image, 90.0).unwrap();
         library.set_crop(image, Some(crop)).unwrap();
@@ -238,12 +251,12 @@ fn an_unfinished_action_is_not_saved() {
         let mut storage = SqliteStorage::open(&path).unwrap();
         storage.begin().unwrap();
         storage
-            .put_object(Object::new(50, ObjectKind::Space, "Ghost"))
+            .put_object(Object::new(legacy_id(50), ObjectKind::Space, "Ghost"))
             .unwrap();
         // Dropped without a commit, as in a forced quit
     }
     let storage = SqliteStorage::open(&path).unwrap();
-    assert!(storage.object(50).unwrap().is_none());
+    assert!(storage.object(legacy_id(50)).unwrap().is_none());
 }
 
 #[test]
@@ -277,13 +290,13 @@ fn the_trash_survives_a_restart() {
 fn a_failed_restore_leaves_the_library_alone() {
     let mut storage = SqliteStorage::in_memory().unwrap();
     storage
-        .put_object(Object::new(1, ObjectKind::Space, "Home"))
+        .put_object(Object::new(legacy_id(1), ObjectKind::Space, "Home"))
         .unwrap();
     // A placement pointing at an object that does not exist breaks the foreign key
     let bad = Placement {
-        id: 5,
-        space: 1,
-        object: 404,
+        id: legacy_id(5),
+        space: legacy_id(1),
+        object: legacy_id(404),
         rect: rect(),
         group: None,
         order: 0,
@@ -291,19 +304,19 @@ fn a_failed_restore_leaves_the_library_alone() {
         crop: None,
         link_mode: None,
         pile: None,
-        };
-    let home = Object::new(1, ObjectKind::Space, "Replaced");
+    };
+    let home = Object::new(legacy_id(1), ObjectKind::Space, "Replaced");
     assert!(storage.replace_all(vec![home], vec![bad]).is_err());
-    assert_eq!(storage.object(1).unwrap().unwrap().title, "Home");
+    assert_eq!(storage.object(legacy_id(1)).unwrap().unwrap().title, "Home");
 }
 
 #[test]
 fn a_restore_keeps_the_tags() {
     let mut storage = SqliteStorage::in_memory().unwrap();
-    let home = Object::new(1, ObjectKind::Space, "Home");
-    let board = Object::new(2, ObjectKind::Space, "Board");
+    let home = Object::new(legacy_id(1), ObjectKind::Space, "Home");
+    let board = Object::new(legacy_id(2), ObjectKind::Space, "Board");
     let tag = Tag {
-        id: 3,
+        id: legacy_id(3),
         name: "Moodboard".into(),
         parent: None,
         project: None,
@@ -313,7 +326,10 @@ fn a_restore_keeps_the_tags() {
             vec![home, board],
             Vec::new(),
             vec![tag.clone()],
-            vec![TagLink { tag: 3, object: 2 }],
+            vec![TagLink {
+                tag: legacy_id(3),
+                object: legacy_id(2),
+            }],
             Vec::new(),
             Vec::new(),
         )
@@ -321,8 +337,42 @@ fn a_restore_keeps_the_tags() {
     assert_eq!(storage.all_tags().unwrap(), vec![tag]);
     assert_eq!(
         storage.all_tag_links().unwrap(),
-        vec![TagLink { tag: 3, object: 2 }]
+        vec![TagLink {
+            tag: legacy_id(3),
+            object: legacy_id(2)
+        }]
     );
     // New ids stay above the tag's
-    assert!(storage.next_id().unwrap() > 3);
+    assert!(storage.next_id().unwrap() > legacy_id(3));
+}
+
+#[test]
+fn integer_ids_become_uuids() {
+    let mut conn = Connection::open_in_memory().unwrap();
+    migrate(&mut conn, &MIGRATIONS[..6]).unwrap();
+    conn.execute_batch(
+        "INSERT INTO objects (id, kind, title) VALUES (1, 'space', 'Home'), (2, 'space', 'A');
+         INSERT INTO placements (id, space_id, object_id, x, y, width, height, group_id, z)
+             VALUES (3, 1, 2, 0, 0, 10, 10, 4, 3);
+         INSERT INTO tags (id, name) VALUES (5, 'Moodboard');
+         INSERT INTO tag_assignments (tag_id, object_id) VALUES (5, 2);
+         UPDATE meta SET value = 6 WHERE key = 'next_id';",
+    )
+    .unwrap();
+    migrate(&mut conn, MIGRATIONS).unwrap();
+    let mut storage = SqliteStorage { conn };
+
+    let placement = storage.placement(legacy_id(3)).unwrap().unwrap();
+    assert_eq!(placement.space, ROOT_ID);
+    assert_eq!(placement.object, legacy_id(2));
+    assert_eq!(placement.group, Some(legacy_id(4)));
+    assert_eq!(placement.order, 3);
+    assert_eq!(
+        storage.all_tag_links().unwrap(),
+        vec![TagLink {
+            tag: legacy_id(5),
+            object: legacy_id(2)
+        }]
+    );
+    assert_eq!(storage.next_order().unwrap(), 6);
 }

@@ -37,6 +37,14 @@ export type LibraryStore = {
     assetId: string,
     rect: Rect,
   ) => Promise<Id | null>;
+  /** Places items already in the library, as one undo step. */
+  placeContent: (
+    parent: Id,
+    ids: string[],
+    at: { x: number; y: number },
+    size: number,
+    onPlaced?: (placements: Id[]) => void,
+  ) => Promise<void>;
   /** Returns a message for each file that could not be imported. */
   importImages: (
     parent: Id,
@@ -55,9 +63,12 @@ export type LibraryStore = {
     onPlaced?: (placements: Id[]) => void,
   ) => Promise<string[]>;
   /** Creates a text or drawing. Returns the new placement's id, or null if it failed. */
+  settle: (
+    changes: { placement: Id; rect: Rect; rotation: number }[],
+  ) => Promise<void>;
   createContent: (
     parent: Id,
-    kind: "text" | "drawing",
+    kind: "text" | "drawing" | "shape" | "comment",
     title: string,
     data: string,
     rect: Rect,
@@ -66,6 +77,11 @@ export type LibraryStore = {
   setData: (object: Id, data: string) => Promise<void>;
   restack: (placements: Id[], toFront: boolean) => Promise<void>;
   convertToSpace: (placement: Id) => Promise<void>;
+  /** Asks for a picture and gives it to an image, everywhere it appears. */
+  replaceImage: (object: Id) => Promise<void>;
+  convertToProject: (placement: Id) => Promise<void>;
+  /** Puts items directly above `above` in a space's stack, or at the bottom. */
+  reorderItems: (moves: PlacementMove[], above: Id | null) => Promise<void>;
   chooseCover: (object: Id) => Promise<void>;
   clearCover: (object: Id) => Promise<void>;
   rename: (object: Id, title: string) => Promise<void>;
@@ -74,6 +90,7 @@ export type LibraryStore = {
   /** A hex color, or null for the default look. */
   setBackground: (object: Id, color: string | null) => Promise<void>;
   setBorder: (object: Id, color: string | null) => Promise<void>;
+  setGrid: (object: Id, color: string | null) => Promise<void>;
   /** Leaves a space's contents out of the tree, or puts them back. */
   setHideInTree: (object: Id, hide: boolean) => Promise<void>;
   /** How a space's thumbnail is made. `items` are the images chosen for "images" mode. */
@@ -87,6 +104,8 @@ export type LibraryStore = {
   copyItems: (copies: PlacementMove[]) => Promise<Id[]>;
   /** More appearances of the same objects. Returns the new placement ids. */
   linkItems: (links: PlacementMove[]) => Promise<Id[]>;
+  /** Breaks links, so each placement has its own independent object. */
+  makeOriginal: (placements: Id[]) => Promise<void>;
   restoreFromTrash: (placements: Id[], space: Id) => Promise<void>;
   deleteForever: (placements: Id[]) => Promise<void>;
   emptyTrash: () => Promise<void>;
@@ -115,7 +134,7 @@ export type LibraryStore = {
   undo: () => Promise<void>;
   redo: () => Promise<void>;
   /** Undoes or redoes until `target` edits are applied. 0 is the start of the session. */
-  jumpTo: (target: number) => Promise<void>;
+  jumpTo: (target: Id) => Promise<void>;
   /** Saves a backup. Resolves to the file's path, or null if cancelled or it failed. */
   exportLibrary: () => Promise<string | null>;
   /** Backs up to the backup folder with no questions. Resolves to the file's path, or null if it failed. */

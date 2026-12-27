@@ -15,6 +15,7 @@ export default function DefaultColorSettings() {
     (state) => state.settings.spaceBackground,
   );
   const spaceBorder = useSettingsStore((state) => state.settings.spaceBorder);
+  const gridColor = useSettingsStore((state) => state.settings.gridColor);
   const settings = useSettingsStore((state) => state.settings);
 
   return (
@@ -29,6 +30,19 @@ export default function DefaultColorSettings() {
           placeholder="#efefef"
           onChange={(color) =>
             useSettingsStore.getState().update({ spaceBackground: color })
+          }
+        />
+      </SettingRow>
+      <SettingRow
+        title="Default grid color"
+        description="The grid line color of every space that has no grid color of its own. When not set, the grid adjusts to suit each canvas."
+      >
+        <ColorChoice
+          label="Default grid color"
+          value={gridColor}
+          placeholder="#dcdcdc"
+          onChange={(color) =>
+            useSettingsStore.getState().update({ gridColor: color })
           }
         />
       </SettingRow>

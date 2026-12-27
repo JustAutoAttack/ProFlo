@@ -1,7 +1,8 @@
+import { parseId, type Id } from "@/domain/library/library";
 export type SavedCamera = { x: number; y: number; zoom: number };
 
 /** Where the person was: the spaces they are inside, from Home down, and the view in the last one. */
-export type SavedNav = { path: number[]; camera: SavedCamera };
+export type SavedNav = { path: Id[]; camera: SavedCamera };
 
 /** What ProFlo remembers between launches. Stored by Rust as text, read defensively here. */
 export type Session = {
@@ -30,16 +31,15 @@ function parseNav(value: unknown): SavedNav | null {
   if (typeof value !== "object" || value === null) return null;
   const { path, camera } = value as Record<string, unknown>;
   if (!Array.isArray(path) || path.length === 0) return null;
-  if (!path.every((id) => Number.isInteger(id) && (id as number) > 0)) {
-    return null;
-  }
+  const ids = path.map(parseId);
+  if (!ids.every((id) => id !== null)) return null;
   if (typeof camera !== "object" || camera === null) return null;
   const { x, y, zoom } = camera as Record<string, unknown>;
   if (!isFiniteNumber(x) || !isFiniteNumber(y) || !isFiniteNumber(zoom)) {
     return null;
   }
   if (zoom <= 0) return null;
-  return { path: path as number[], camera: { x, y, zoom } };
+  return { path: ids, camera: { x, y, zoom } };
 }
 
 function parseViews(value: unknown): Record<string, SavedNav> {

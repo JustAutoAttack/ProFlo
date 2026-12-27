@@ -1,4 +1,8 @@
-import { useEffect } from "react";
+import type { Id } from "@/domain/library/library";
+import { useCallback, useEffect } from "react";
+import { routeTo } from "@/domain/library/route";
+import { useCommentStore } from "@/stores/canvas/comments";
+import { useLibraryStore } from "@/stores/library/library";
 import { fitRect } from "@/engine/camera/rebase";
 import {
   currentSpace,
@@ -32,6 +36,41 @@ export function useNavigationSync(base: ViewportBase) {
   } = base;
   const active = useCanvasStore((state) => state.active === canvasId);
 
+  const goToComment = useCallback(
+    (id: Id) => {
+      const { library } = useLibraryStore.getState();
+      const placement = library.placements[id];
+      if (!placement || library.objects[placement.object]?.kind !== "comment")
+        return;
+      const here = navRef.current.path;
+      const route = routeTo(library, here[0], placement.space);
+      const path = route && validChain(store, route.map(String));
+      if (!path) return;
+      const viewport = sizeRef.current;
+      const space = currentSpace(store, path);
+      // A pin has no size to fit: keep the zoom if already there, and put it in the middle
+      const { zoom } =
+        here.join("/") === path.join("/")
+          ? navRef.current.camera
+          : (homeCameraFor(store, path, viewport) ??
+            fitRect(space.bounds, viewport, 0.9));
+      commit({
+        path,
+        camera: {
+          zoom,
+          x: viewport.width / 2 - placement.rect.x * zoom,
+          y: viewport.height / 2 - placement.rect.y * zoom,
+        },
+      });
+      // Entering a space clears the selection once the canvas settles, so select after it
+      window.setTimeout(() => {
+        select([String(id)]);
+        useCommentStore.getState().show(id);
+      }, 120);
+    },
+    [store, commit, select, navRef, sizeRef],
+  );
+
   // The tree, breadcrumbs and buttons ask the canvas to go somewhere through the navigation store
   useEffect(() => {
     return useNavigationStore.subscribe((state, previous) => {
@@ -57,7 +96,10 @@ export function useNavigationSync(base: ViewportBase) {
       }
 
       const found = findItem(store, String(target.placement));
-      if (!found) return;
+      if (!found) {
+        goToComment(target.placement);
+        return;
+      }
       const { path, item } = found;
       if (item.kind === "space") {
         // Open it
@@ -75,7 +117,7 @@ export function useNavigationSync(base: ViewportBase) {
         select([item.id]);
       }
     });
-  }, [store, cancelGlide, commit, select, canvasId, sizeRef]);
+  }, [store, cancelGlide, commit, select, canvasId, sizeRef, goToComment]);
 
   // An undo can remove the space you are standing in: step back to the nearest one that remains
   useEffect(() => {
@@ -95,14 +137,12 @@ export function useNavigationSync(base: ViewportBase) {
   useEffect(() => {
     if (!active) return;
     // A selection being carried into a space stays selected
-    useSelectionStore
-      .getState()
-      .setSpace(Number(currentId), dragRef.current !== null);
+    useSelectionStore.getState().setSpace(currentId, dragRef.current !== null);
   }, [currentId, active, dragRef]);
 
   // Tell the breadcrumbs where we are
   useEffect(() => {
-    const ids = pathKey.split("/").map(Number);
+    const ids = pathKey.split("/");
     useCanvasStore.getState().setPath(canvasId, ids);
     if (active) useNavigationStore.getState().setPath(ids);
   }, [pathKey, active, canvasId]);
@@ -114,6 +154,6 @@ export function useNavigationSync(base: ViewportBase) {
     if (!measured) return;
     useSessionStore
       .getState()
-      .setNav(canvasId, validPath(store, nav.path).map(Number), nav.camera);
+      .setNav(canvasId, validPath(store, nav.path), nav.camera);
   }, [measured, nav, store, canvasId]);
 }

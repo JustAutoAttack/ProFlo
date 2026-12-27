@@ -6,14 +6,16 @@
 //! parents on purpose, but `add` does create the pool and its shards, so a missing mount
 //! point would otherwise be written to the internal disk.
 
-use crate::files::archive::{is_safe, sha256_hex};
 use crate::domain::model::Asset;
+use crate::files::archive::{is_safe, sha256_hex};
 use std::collections::{HashMap, HashSet};
 use std::fs::{self, File};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-const EXTENSIONS: [&str; 4] = ["png", "jpg", "webp", "gif"];
+const EXTENSIONS: [&str; 10] = [
+    "png", "jpg", "webp", "gif", "txt", "md", "markdown", "csv", "log", "json",
+];
 
 /// A recognized file in the pool.
 #[derive(Debug, Clone, PartialEq)]
@@ -36,7 +38,12 @@ pub fn path_for(pool: &Path, asset: &Asset) -> Result<PathBuf, String> {
 pub fn missing<'a>(pool: &Path, assets: &'a [Asset]) -> Vec<&'a Asset> {
     assets
         .iter()
-        .filter(|asset| path_for(pool, asset).map(|path| !path.is_file()).unwrap_or(true))
+        .filter(|asset| !asset.live)
+        .filter(|asset| {
+            path_for(pool, asset)
+                .map(|path| !path.is_file())
+                .unwrap_or(true)
+        })
         .collect()
 }
 
@@ -69,7 +76,10 @@ pub fn add(pool: &Path, assets_dir: &Path, asset: &Asset) -> Result<u64, String>
     })();
     if let Err(error) = written {
         let _ = fs::remove_file(&partial);
-        return Err(format!("could not copy image {} to the pool: {error}", asset.name));
+        return Err(format!(
+            "could not copy image {} to the pool: {error}",
+            asset.name
+        ));
     }
     Ok(bytes.len() as u64)
 }
@@ -95,7 +105,7 @@ pub fn add_missing(
 /// Checks that every image is in the pool. With `hash`, each file is read and compared with
 /// the hash in its name, which catches a changed or cut-off file. Changes nothing.
 pub fn check(pool: &Path, assets: &[Asset], hash: bool) -> Result<(), String> {
-    for asset in assets {
+    for asset in assets.iter().filter(|asset| !asset.live) {
         let path = path_for(pool, asset)?;
         if !path.is_file() {
             return Err(format!("the pool is missing image {}", asset.name));
@@ -163,7 +173,10 @@ pub fn scan(pool: &Path) -> Vec<PoolFile> {
 
 /// Pool file sizes by id, the shape `prune` wants.
 pub fn sizes(files: &[PoolFile]) -> HashMap<String, u64> {
-    files.iter().map(|file| (file.id.clone(), file.bytes)).collect()
+    files
+        .iter()
+        .map(|file| (file.id.clone(), file.bytes))
+        .collect()
 }
 
 /// A copy that was killed half-written leaves only a `.part` file. Clears those out.

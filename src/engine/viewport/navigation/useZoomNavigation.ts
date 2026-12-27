@@ -1,3 +1,8 @@
+import type { Rect } from "@/domain/canvas/space";
+import type { Camera } from "@/engine/camera/camera";
+import type { Size } from "@/engine/camera/rebase";
+import { turnedFit } from "@/engine/camera/turn";
+import { turnOf } from "@/stores/canvas/viewTurn";
 import { useCallback, useRef, useState, type RefObject } from "react";
 import {
   MAX_ZOOM,
@@ -258,6 +263,17 @@ export function useZoomNavigation(
     ],
   );
 
+  /** Zooms a fit out as far as the turned view needs to still show all of `rect`. */
+  const fitTurn = useCallback(
+    (camera: Camera, rect: Rect, viewport: Size) => {
+      const k = turnedFit(turnOf(base.canvasId), rect, viewport);
+      if (k === 1) return camera;
+      const center = { x: viewport.width / 2, y: viewport.height / 2 };
+      return zoomAt(camera, center, k, 0, Infinity);
+    },
+    [base.canvasId],
+  );
+
   /** Zooms all the way out to the home view, staying in the current space. */
   const fitView = useCallback(() => {
     const viewport = sizeRef.current;
@@ -268,8 +284,11 @@ export function useZoomNavigation(
     const target =
       homeCameraFor(store, path, viewport) ??
       fitRect(store.spaces[store.rootId].bounds, viewport, 0.9);
-    startGlide(current.camera, target);
-  }, [startGlide, store, navRef, sizeRef, transitioningRef, dragRef]);
+    startGlide(
+      current.camera,
+      fitTurn(target, currentSpace(store, path).bounds, viewport),
+    );
+  }, [startGlide, store, navRef, sizeRef, transitioningRef, dragRef, fitTurn]);
 
   /** Zooms about the middle of the view. Zooming out stops at the floor and never leaves. */
   const zoomBy = useCallback(
@@ -330,16 +349,14 @@ export function useZoomNavigation(
       selectedRef.current.includes(item.id),
     );
     if (chosen.length > 0 && sizeRef.current.width > 0) {
+      const rect = unionRect(chosen.map((item) => item.home));
+      const viewport = sizeRef.current;
       startGlide(
         current.camera,
-        fitRect(
-          unionRect(chosen.map((item) => item.home)),
-          sizeRef.current,
-          0.65,
-        ),
+        fitTurn(fitRect(rect, viewport, 0.65), rect, viewport),
       );
     }
-  }, [startGlide, store, navRef, sizeRef, selectedRef]);
+  }, [startGlide, store, navRef, sizeRef, selectedRef, fitTurn]);
 
   return {
     pressureShown,

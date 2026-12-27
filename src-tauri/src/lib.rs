@@ -5,7 +5,7 @@ mod ipc;
 mod storage;
 mod vault;
 
-use app::{autobackup, diagnostics, lifecycle};
+use app::{autobackup, diagnostics, lifecycle, updates};
 use domain::edits::Library;
 use std::sync::Mutex;
 use storage::SqliteStorage;
@@ -27,6 +27,7 @@ pub fn run() {
         ))
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
@@ -41,10 +42,11 @@ pub fn run() {
                 &format!("ProFlo {} started", env!("CARGO_PKG_VERSION")),
             );
             app.manage(diagnostics::Unclean(Mutex::new(unclean)));
+            app.manage(ipc::feedback::commands::Previewed::default());
 
             let storage = SqliteStorage::open(dir.join("library.db"))?;
             let mut library = Library::new(storage)?;
-            let _ = ipc::library::reclaim(&mut library, &dir.join("assets"));
+            let _ = library.compact();
             app.manage(Mutex::new(library));
             app.manage(ipc::backup::PendingOpen(Mutex::new(None)));
             // A backup opened from the desktop arrives as an argument (Windows and Linux)
@@ -59,6 +61,7 @@ pub fn run() {
                 lifecycle::hide_main(app.handle());
             }
             autobackup::start(app.handle().clone());
+            updates::start(app.handle().clone());
             Ok(())
         })
         .on_window_event(|window, event| match event {
@@ -71,6 +74,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             ipc::library::placements::copy_placements,
             ipc::library::placements::link_placements,
+            ipc::library::placements::make_original,
             ipc::library::trash::restore_from_trash,
             ipc::library::trash::delete_forever,
             ipc::library::trash::empty_trash,
@@ -81,7 +85,17 @@ pub fn run() {
             ipc::assets::import::list_assets,
             ipc::assets::import::pick_images,
             ipc::assets::import::import_images,
+            ipc::assets::import::read_document,
             ipc::assets::import::add_library_images,
+            ipc::assets::content::rename_content,
+            ipc::assets::content::relink_content,
+            ipc::assets::content::relink_from_folder,
+            ipc::assets::content::make_clone,
+            ipc::assets::content::convert_to_clone,
+            ipc::assets::content::remove_content,
+            ipc::assets::content::place_content,
+            ipc::assets::content::scan_folder_tree,
+            ipc::assets::content::add_library_paths,
             ipc::assets::covers::set_cover,
             ipc::assets::covers::clear_cover,
             ipc::assets::folders::pick_folder,
@@ -95,6 +109,7 @@ pub fn run() {
             ipc::assets::clipboard::read_clipboard_images,
             ipc::assets::clipboard::clear_clipboard,
             ipc::library::placements::set_placement_rotation,
+            ipc::library::placements::settle_placements,
             ipc::library::placements::set_placement_crop,
             ipc::library::spaces::load_snapshot,
             ipc::library::spaces::create_space,
@@ -106,10 +121,14 @@ pub fn run() {
             ipc::library::tags::add_tag,
             ipc::library::tags::remove_tag,
             ipc::library::objects::create_image,
+            ipc::library::objects::replace_image,
+            ipc::library::projects::convert_to_project,
+            ipc::library::placements::reorder_placements,
             ipc::library::objects::rename_object,
             ipc::library::objects::rename_objects,
             ipc::library::objects::set_object_background,
             ipc::library::objects::set_object_border,
+            ipc::library::objects::set_object_grid,
             ipc::library::placements::set_placement_rect,
             ipc::library::placements::set_placement_rects,
             ipc::library::placements::delete_placement,
@@ -153,8 +172,6 @@ pub fn run() {
             ipc::dashboard::last_backup_time,
             ipc::dashboard::clear_previews,
             ipc::dashboard::clear_unused_content,
-            ipc::dashboard::clear_previews,
-            ipc::dashboard::clear_unused_content,
             ipc::session::load_session,
             ipc::session::save_session,
             ipc::settings::load_settings,
@@ -168,6 +185,9 @@ pub fn run() {
             ipc::diagnostics::diagnostics_summary,
             ipc::diagnostics::set_run_on_startup,
             ipc::diagnostics::prepare_update_restart,
+            ipc::feedback::commands::list_feedback_areas,
+            ipc::feedback::commands::preview_feedback,
+            ipc::feedback::commands::send_feedback,
             lifecycle::new_window,
             lifecycle::list_windows,
             lifecycle::focus_window,

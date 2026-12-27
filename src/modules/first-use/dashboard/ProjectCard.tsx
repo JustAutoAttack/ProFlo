@@ -62,6 +62,11 @@ export function ProjectCard({
             count={counts.drawings}
             size={formatSize(counts.drawingBytes)}
           />
+          <ProjectStatLine
+            kind="shapes"
+            count={counts.shapes}
+            size={formatSize(counts.shapeBytes)}
+          />
           <ProjectStatLine kind="spaces" count={counts.spaces} />
         </span>
       </button>

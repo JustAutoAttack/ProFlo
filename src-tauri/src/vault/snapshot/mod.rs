@@ -2,10 +2,10 @@
 //! the pool, found by hash. Same archive layout as `.pflob` (see `archive`), format version 1.
 //! Not portable and not associated with a file type: it cannot be opened without its pool.
 
-use crate::files::archive::{self, ArchiveError, Counts, Header, Manifest};
-use crate::files::backup::{self, LibraryData};
 use crate::domain::edits::validate_library;
 use crate::domain::model::ObjectKind;
+use crate::files::archive::{self, ArchiveError, Counts, Header, Manifest};
+use crate::files::backup::{self, LibraryData};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::fs::File;
@@ -14,7 +14,7 @@ use std::path::Path;
 
 pub const FORMAT: &str = "proflo-snapshot";
 /// Bump when the layout changes, and teach `read_archive` to read the old one too.
-pub const FORMAT_VERSION: u32 = 1;
+pub const FORMAT_VERSION: u32 = 3;
 
 const DATA: &str = "snapshot.json";
 const MAX_SETTINGS_BYTES: usize = 1024 * 1024;
@@ -46,7 +46,11 @@ pub fn write_archive<W: Write + Seek>(
 ) -> Result<W, ArchiveError> {
     let library = &data.library;
     let counts = Counts {
-        projects: library.objects.iter().filter(|object| object.project).count() as u64,
+        projects: library
+            .objects
+            .iter()
+            .filter(|object| object.project)
+            .count() as u64,
         items: library.placements.len() as u64,
         images: library.assets.len() as u64,
         outside: 0,
@@ -73,8 +77,7 @@ pub fn write_archive<W: Write + Seek>(
 pub fn read_archive<R: Read + Seek>(reader: R) -> Result<SnapshotFile, ArchiveError> {
     let mut file = archive::open(reader, FORMAT, FORMAT_VERSION, "snapshot")?;
     let bytes = file.entry(DATA)?;
-    let data: SnapshotData = serde_json::from_slice(&bytes)
-        .map_err(|error| ArchiveError(format!("{DATA} is damaged: {error}")))?;
+    let data: SnapshotData = archive::parse_data(&bytes, DATA, file.manifest.format_version)?;
     Ok(SnapshotFile {
         manifest: file.manifest.clone(),
         data,
@@ -91,14 +94,17 @@ pub fn validate(data: &SnapshotData) -> Result<(), String> {
     let mut ids: HashSet<&str> = HashSet::new();
     for asset in &library.assets {
         if !archive::is_safe(asset) {
-            return Err(format!("the snapshot has a bad image entry: {}", asset.name));
+            return Err(format!(
+                "the snapshot has a bad image entry: {}",
+                asset.name
+            ));
         }
         if !ids.insert(asset.id.as_str()) {
             return Err("two images have the same id".into());
         }
     }
     for object in &library.objects {
-        if let ObjectKind::Image { asset_id } = &object.kind
+        if let ObjectKind::Image { asset_id } | ObjectKind::Document { asset_id } = &object.kind
             && !ids.contains(asset_id.as_str())
         {
             return Err("an image is missing from the snapshot's list".into());

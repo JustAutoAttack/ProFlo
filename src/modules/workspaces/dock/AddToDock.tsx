@@ -95,7 +95,7 @@ export default function AddToDock({
               </button>
             ))}
             {choices.length > 0 && <div className="bg-border my-1 h-px" />}
-            {(["canvas", "library", "details"] as PanelId[]).map((kind) => (
+            {PANEL_IDS.map((kind) => (
               <button
                 key={kind}
                 type="button"

@@ -1,13 +1,13 @@
 use super::*;
 
 impl Storage for SqliteStorage {
-    fn next_id(&mut self) -> StorageResult<Id> {
-        let id: i64 = self.conn.query_row(
-            "UPDATE meta SET value = value + 1 WHERE key = 'next_id' RETURNING value - 1",
+    fn next_order(&mut self) -> StorageResult<i64> {
+        let order: i64 = self.conn.query_row(
+            "UPDATE meta SET value = value + 1 WHERE key = 'next_order' RETURNING value - 1",
             [],
             |row| row.get(0),
         )?;
-        Ok(id as Id)
+        Ok(order)
     }
 
     fn begin(&mut self) -> StorageResult<()> {
@@ -30,7 +30,7 @@ impl Storage for SqliteStorage {
         let object = self
             .conn
             .prepare_cached(&sql)?
-            .query_row(params![id as i64], object_from_row)
+            .query_row(params![id.to_string()], object_from_row)
             .optional()?;
         Ok(object)
     }
@@ -40,7 +40,7 @@ impl Storage for SqliteStorage {
         let placement = self
             .conn
             .prepare_cached(&sql)?
-            .query_row(params![id as i64], placement_from_row)
+            .query_row(params![id.to_string()], placement_from_row)
             .optional()?;
         Ok(placement)
     }
@@ -68,7 +68,7 @@ impl Storage for SqliteStorage {
     fn remove_object(&mut self, id: Id) -> StorageResult<()> {
         self.conn
             .prepare_cached("DELETE FROM objects WHERE id = ?1")?
-            .execute(params![id as i64])?;
+            .execute(params![id.to_string()])?;
         Ok(())
     }
 
@@ -87,7 +87,7 @@ impl Storage for SqliteStorage {
     fn remove_placement(&mut self, id: Id) -> StorageResult<()> {
         self.conn
             .prepare_cached("DELETE FROM placements WHERE id = ?1")?
-            .execute(params![id as i64])?;
+            .execute(params![id.to_string()])?;
         Ok(())
     }
 
@@ -95,7 +95,7 @@ impl Storage for SqliteStorage {
         let tag = self
             .conn
             .prepare_cached("SELECT id, name, parent_id, project_id FROM tags WHERE id = ?1")?
-            .query_row(params![id as i64], tag_from_row)
+            .query_row(params![id.to_string()], tag_from_row)
             .optional()?;
         Ok(tag)
     }
@@ -116,10 +116,10 @@ impl Storage for SqliteStorage {
                      parent_id = excluded.parent_id, project_id = excluded.project_id",
             )?
             .execute(params![
-                tag.id as i64,
+                tag.id.to_string(),
                 tag.name,
-                tag.parent.map(|parent| parent as i64),
-                tag.project.map(|project| project as i64),
+                tag.parent.map(|parent| parent.to_string()),
+                tag.project.map(|project| project.to_string()),
             ])?;
         Ok(())
     }
@@ -127,7 +127,7 @@ impl Storage for SqliteStorage {
     fn remove_tag(&mut self, id: Id) -> StorageResult<()> {
         self.conn
             .prepare_cached("DELETE FROM tags WHERE id = ?1")?
-            .execute(params![id as i64])?;
+            .execute(params![id.to_string()])?;
         Ok(())
     }
 
@@ -137,8 +137,8 @@ impl Storage for SqliteStorage {
         )?;
         let rows = statement.query_map([], |row| {
             Ok(TagLink {
-                tag: row.get::<_, i64>(0)? as Id,
-                object: row.get::<_, i64>(1)? as Id,
+                tag: id_at(row, 0)?,
+                object: id_at(row, 1)?,
             })
         })?;
         Ok(rows.collect::<Result<Vec<TagLink>, rusqlite::Error>>()?)
@@ -148,9 +148,7 @@ impl Storage for SqliteStorage {
         let mut statement = self.conn.prepare_cached(
             "SELECT tag_id FROM tag_assignments WHERE object_id = ?1 ORDER BY tag_id",
         )?;
-        let rows = statement.query_map(params![object as i64], |row| {
-            Ok(row.get::<_, i64>(0)? as Id)
-        })?;
+        let rows = statement.query_map(params![object.to_string()], |row| id_at(row, 0))?;
         Ok(rows.collect::<Result<Vec<Id>, rusqlite::Error>>()?)
     }
 
@@ -158,19 +156,17 @@ impl Storage for SqliteStorage {
         let mut statement = self.conn.prepare_cached(
             "SELECT object_id FROM tag_assignments WHERE tag_id = ?1 ORDER BY object_id",
         )?;
-        let rows = statement.query_map(params![tag as i64], |row| {
-            Ok(row.get::<_, i64>(0)? as Id)
-        })?;
+        let rows = statement.query_map(params![tag.to_string()], |row| id_at(row, 0))?;
         Ok(rows.collect::<Result<Vec<Id>, rusqlite::Error>>()?)
     }
 
     fn has_tag_link(&self, tag: Id, object: Id) -> StorageResult<bool> {
         let found: Option<i64> = self
             .conn
-            .prepare_cached(
-                "SELECT 1 FROM tag_assignments WHERE tag_id = ?1 AND object_id = ?2",
-            )?
-            .query_row(params![tag as i64, object as i64], |row| row.get(0))
+            .prepare_cached("SELECT 1 FROM tag_assignments WHERE tag_id = ?1 AND object_id = ?2")?
+            .query_row(params![tag.to_string(), object.to_string()], |row| {
+                row.get(0)
+            })
             .optional()?;
         Ok(found.is_some())
     }
@@ -180,28 +176,30 @@ impl Storage for SqliteStorage {
             .prepare_cached(
                 "INSERT OR IGNORE INTO tag_assignments (tag_id, object_id) VALUES (?1, ?2)",
             )?
-            .execute(params![link.tag as i64, link.object as i64])?;
+            .execute(params![link.tag.to_string(), link.object.to_string()])?;
         Ok(())
     }
 
     fn remove_tag_link(&mut self, link: TagLink) -> StorageResult<()> {
         self.conn
             .prepare_cached("DELETE FROM tag_assignments WHERE tag_id = ?1 AND object_id = ?2")?
-            .execute(params![link.tag as i64, link.object as i64])?;
+            .execute(params![link.tag.to_string(), link.object.to_string()])?;
         Ok(())
     }
 
     fn put_asset(&mut self, asset: &Asset) -> StorageResult<()> {
         self.conn.execute(
-            "INSERT OR IGNORE INTO assets (id, name, file, width, height, source_path)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            "INSERT INTO assets (id, name, file, width, height, source_path, live)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+             ON CONFLICT (id) DO UPDATE SET width = excluded.width, height = excluded.height",
             params![
                 asset.id,
                 asset.name,
                 asset.file,
                 asset.width,
                 asset.height,
-                asset.source_path
+                asset.source_path,
+                asset.live
             ],
         )?;
         Ok(())
@@ -222,7 +220,7 @@ impl Storage for SqliteStorage {
     fn all_assets(&self) -> StorageResult<Vec<Asset>> {
         let mut statement = self
             .conn
-            .prepare("SELECT id, name, file, width, height, source_path FROM assets")?;
+            .prepare("SELECT id, name, file, width, height, source_path, live FROM assets")?;
         let rows = statement.query_map([], |row| {
             Ok(Asset {
                 id: row.get(0)?,
@@ -231,6 +229,7 @@ impl Storage for SqliteStorage {
                 width: row.get(3)?,
                 height: row.get(4)?,
                 source_path: row.get(5)?,
+                live: row.get(6)?,
             })
         })?;
         Ok(rows.collect::<Result<Vec<_>, rusqlite::Error>>()?)

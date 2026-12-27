@@ -57,6 +57,7 @@ export type Settings = {
   defaultThumbnail: ThumbLayoutChoice;
   spaceBackground: string;
   spaceBorder: string;
+  gridColor: string;
   textColor: string;
   textFill: string;
   textOutline: string;
@@ -73,6 +74,8 @@ export type Settings = {
   closeWindowsTogether: boolean;
   runOnStartup: boolean;
   checkForUpdates: boolean;
+  updateNotifications: boolean;
+  filterSelectsMatches: boolean;
   setupDone: boolean;
 };
 
@@ -91,6 +94,7 @@ export const DEFAULT_SETTINGS: Settings = {
   defaultThumbnail: "preserve",
   spaceBackground: "",
   spaceBorder: "",
+  gridColor: "",
   textColor: "",
   textFill: "",
   textOutline: "",
@@ -103,10 +107,15 @@ export const DEFAULT_SETTINGS: Settings = {
   backupLimitMb: DEFAULT_BACKUP_LIMIT_MB,
   backupTargetMb: DEFAULT_BACKUP_TARGET_MB,
   backupFolder: "",
-  closeToTray: true,
+  // Off on Linux: some desktops show no tray icon to bring the window back
+  closeToTray: !(
+    typeof navigator !== "undefined" && /X11.*Linux/.test(navigator.userAgent)
+  ),
   closeWindowsTogether: false,
   runOnStartup: false,
   checkForUpdates: true,
+  updateNotifications: true,
+  filterSelectsMatches: true,
   setupDone: false,
 };
 
@@ -125,12 +134,14 @@ export const PORTABLE_KEYS = [
   "defaultThumbnail",
   "spaceBackground",
   "spaceBorder",
+  "gridColor",
   "textColor",
   "textFill",
   "textOutline",
   "strokeColor",
   "showNotices",
   "hiddenNotices",
+  "filterSelectsMatches",
 ] as const satisfies readonly (keyof Settings)[];
 
 export const MACHINE_LOCAL_KEYS = [
@@ -144,6 +155,7 @@ export const MACHINE_LOCAL_KEYS = [
   "closeWindowsTogether",
   "runOnStartup",
   "checkForUpdates",
+  "updateNotifications",
   "setupDone",
 ] as const satisfies readonly (keyof Settings)[];
 
@@ -321,6 +333,7 @@ export function parseSettings(text: string | null): Settings {
       : DEFAULT_SETTINGS.defaultThumbnail,
     spaceBackground: hexOrEmpty(data.spaceBackground),
     spaceBorder: hexOrEmpty(data.spaceBorder),
+    gridColor: hexOrEmpty(data.gridColor),
     textColor: hexOrEmpty(data.textColor),
     textFill: hexOrEmpty(data.textFill),
     textOutline: hexOrEmpty(data.textOutline),
@@ -368,6 +381,14 @@ export function parseSettings(text: string | null): Settings {
       typeof data.checkForUpdates === "boolean"
         ? data.checkForUpdates
         : DEFAULT_SETTINGS.checkForUpdates,
+    updateNotifications:
+      typeof data.updateNotifications === "boolean"
+        ? data.updateNotifications
+        : DEFAULT_SETTINGS.updateNotifications,
+    filterSelectsMatches:
+      typeof data.filterSelectsMatches === "boolean"
+        ? data.filterSelectsMatches
+        : DEFAULT_SETTINGS.filterSelectsMatches,
     setupDone:
       typeof data.setupDone === "boolean"
         ? data.setupDone

@@ -33,19 +33,12 @@ pub(crate) fn write_project(path: &Path, data: &ProjectData, assets: &Path) -> R
     let result = (|| -> Result<(), String> {
         let file = File::create(&temp)
             .map_err(|error| format!("could not create the project file: {error}"))?;
-        let file = project::write_archive(
-            file,
-            data,
-            env!("CARGO_PKG_VERSION"),
-            now(),
-            assets,
-            true,
-        )
-        .map_err(err)?;
+        let file =
+            project::write_archive(file, data, env!("CARGO_PKG_VERSION"), now(), assets, true)
+                .map_err(err)?;
         file.sync_all()
             .map_err(|error| format!("could not write the project file: {error}"))?;
-        fs::rename(&temp, path)
-            .map_err(|error| format!("could not save the project file: {error}"))
+        fs::rename(&temp, path).map_err(|error| format!("could not save the project file: {error}"))
     })();
 
     if result.is_err() {

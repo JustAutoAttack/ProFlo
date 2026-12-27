@@ -10,7 +10,10 @@ fn a_name_says_its_kind_and_only_ours_are_recognized() {
         Kind::from_name("before-restore-20261218T143005Z.pflsnap"),
         Some(Kind::BeforeRestore)
     );
-    assert_eq!(Kind::from_name("pre-update-1.pflsnap"), Some(Kind::PreUpdate));
+    assert_eq!(
+        Kind::from_name("pre-update-1.pflsnap"),
+        Some(Kind::PreUpdate)
+    );
     assert_eq!(Kind::from_name("notes.txt"), None);
     assert_eq!(Kind::from_name("ProFlo-2026.pflob"), None);
     assert_eq!(Kind::from_name("ProFlo-.pflsnap"), None);

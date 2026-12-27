@@ -3,6 +3,7 @@ import { setCanvasTool, useCanvasStore } from "@/stores/canvas/canvas";
 import { getCanvasHandle } from "@/stores/canvas/canvasHandles";
 import { useDashboardStore } from "@/stores/workspace/dashboard";
 import { useEraserStore } from "@/stores/canvas/eraser";
+import { useNavigationStore } from "@/stores/canvas/navigation";
 import { pushEvent } from "@/stores/ui/feed";
 import { useFocusStore } from "@/stores/ui/focus";
 import { useLibraryStore } from "@/stores/library/library";
@@ -45,6 +46,13 @@ export function runQuickSlot(n: number, origin?: { x: number; y: number }) {
   if (!action) return;
   const active = useCanvasStore.getState().active;
   switch (action.type) {
+    case "exit": {
+      const navigation = useNavigationStore.getState();
+      if (navigation.path.length > 1) {
+        navigation.goToPath(navigation.path.slice(0, -1));
+      }
+      return;
+    }
     case "brush": {
       const brush = useBrushStore.getState();
       if (!brush.presets.some((p) => p.name === action.name)) return;

@@ -1,3 +1,4 @@
+import { ROOT_ID, type Id } from "@/domain/library/library";
 import { useMemo } from "react";
 import { create } from "zustand";
 
@@ -5,15 +6,15 @@ type SelectionStore = {
   /** Placement ids (as strings, like canvas item ids). */
   selected: string[];
   /** The space object the canvas is currently inside. */
-  space: number;
+  space: Id;
   setSelected: (selected: string[]) => void;
   /** Changing space clears the selection, unless `keep` is set (carrying a selection into a space). */
-  setSpace: (space: number, keep?: boolean) => void;
+  setSpace: (space: Id, keep?: boolean) => void;
 };
 
 export const useSelectionStore = create<SelectionStore>()((set) => ({
   selected: [],
-  space: 1,
+  space: ROOT_ID,
   setSelected: (selected) =>
     set((state) =>
       state.selected.length === selected.length &&

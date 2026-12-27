@@ -1,9 +1,12 @@
+import { parseId } from "@/domain/library/library";
+import type { Id } from "@/domain/library/library";
 import type { ReactNode } from "react";
 import {
   Brush,
   Eraser,
   Target,
   Folder,
+  LogOut,
   Box,
   LayoutDashboard,
   LayoutTemplate,
@@ -34,12 +37,14 @@ export type Shown = {
 export type DescribeContext = {
   presets: BrushPreset[];
   layouts: Record<string, unknown>;
-  objects: Record<number, { title: string } | undefined>;
+  objects: Record<Id, { title: string } | undefined>;
 };
 
 export function encodeAction(action: SlotAction | null): string {
   if (!action) return "";
   switch (action.type) {
+    case "exit":
+      return "exit:space";
     case "brush":
       return `brush:${action.name}`;
     case "layout":
@@ -91,6 +96,13 @@ export function describeSlot(
   if (!action) return null;
   const cls = `${iconClass} shrink-0`;
   switch (action.type) {
+    case "exit":
+      return {
+        icon: <LogOut className={cls} />,
+        kind: "Go",
+        name: "Exit current space",
+        missing: false,
+      };
     case "brush": {
       const preset = ctx.presets.find((p) => p.name === action.name);
       return {
@@ -183,10 +195,15 @@ export function decodeAction(value: string): SlotAction | null {
   if (at < 0) return null;
   const kind = value.slice(0, at);
   const rest = value.slice(at + 1);
+  if (kind === "exit") return { type: "exit" };
   if (kind === "brush") return { type: "brush", name: rest };
   if (kind === "layout") return { type: "layout", name: rest };
   if (kind === "eraser") return { type: "eraser", size: Number(rest) };
-  if (kind === "project") return { type: "project", id: Number(rest) };
+  if (kind === "project") {
+    // Slots saved before 1.2.0 hold an integer
+    const id = parseId(/^\d+$/.test(rest) ? Number(rest) : rest);
+    return id === null ? null : { type: "project", id };
+  }
   if (kind === "open" && OPEN_TARGETS.some((t) => t.id === rest))
     return { type: "open", target: rest as OpenTarget };
   if (kind === "create" && (rest === "text" || rest === "space"))

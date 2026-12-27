@@ -6,6 +6,14 @@ pub fn create_project(state: State<'_, SharedLibrary>, title: String) -> Result<
 }
 
 #[tauri::command]
+pub fn convert_to_project(
+    state: State<'_, SharedLibrary>,
+    placement: Id,
+) -> Result<Applied, String> {
+    run(&state, |library| library.convert_to_project(placement))
+}
+
+#[tauri::command]
 pub fn delete_project(
     app: AppHandle,
     state: State<'_, SharedLibrary>,

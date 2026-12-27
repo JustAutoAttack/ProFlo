@@ -1,7 +1,8 @@
 use super::*;
+use crate::domain::model::legacy_id;
+use crate::domain::model::{Asset, Object, ObjectKind};
 use crate::files::archive::sha256_hex;
 use crate::files::backup::LibraryData;
-use crate::domain::model::{Asset, Object, ObjectKind};
 use snapshot::SnapshotData;
 use std::io::Cursor;
 
@@ -15,13 +16,14 @@ fn asset_of(bytes: &[u8]) -> Asset {
         width: 1,
         height: 1,
         source_path: String::new(),
+        live: false,
     }
 }
 
 fn write_snap(vault: &Vault, name: &str, created_at: u64, assets: &[Asset]) {
     let data = SnapshotData {
         library: LibraryData {
-            objects: vec![Object::new(1, ObjectKind::Space, "Home")],
+            objects: vec![Object::new(legacy_id(1), ObjectKind::Space, "Home")],
             placements: Vec::new(),
             tags: Vec::new(),
             tag_links: Vec::new(),
@@ -72,7 +74,10 @@ fn the_marker_holds_this_folders_own_state() {
     };
     write_marker(vault.root(), &marker).unwrap();
     assert_eq!(marker_in(dir.path()), marker);
-    assert_eq!(read_marker(&dir.path().join("elsewhere")), Marker::default());
+    assert_eq!(
+        read_marker(&dir.path().join("elsewhere")),
+        Marker::default()
+    );
 }
 
 #[test]
@@ -80,7 +85,12 @@ fn a_scan_reads_kinds_pins_and_readability_and_ignores_strangers() {
     let dir = tempfile::tempdir().unwrap();
     let vault = Vault::open(dir.path()).unwrap();
     let image = asset_of(b"x");
-    write_snap(&vault, "ProFlo-1.pflsnap", 100, std::slice::from_ref(&image));
+    write_snap(
+        &vault,
+        "ProFlo-1.pflsnap",
+        100,
+        std::slice::from_ref(&image),
+    );
     write_snap(&vault, "manual-1.pflsnap", 200, &[]);
     vault.set_pinned("manual-1.pflsnap", true).unwrap();
     fs::write(vault.snapshot_path("ProFlo-2.pflsnap"), b"garbage").unwrap();
@@ -137,7 +147,15 @@ fn unreferenced_pool_files_go_but_never_while_a_snapshot_is_unreadable() {
     let kept = asset_of(b"kept");
     let spare = asset_of(b"spare");
     for asset in [&kept, &spare] {
-        fs::write(library.join(&asset.file), if asset.id == kept.id { &b"kept"[..] } else { &b"spare"[..] }).unwrap();
+        fs::write(
+            library.join(&asset.file),
+            if asset.id == kept.id {
+                &b"kept"[..]
+            } else {
+                &b"spare"[..]
+            },
+        )
+        .unwrap();
         pool::add(&vault.pool_dir(), &library, asset).unwrap();
     }
     write_snap(&vault, "ProFlo-1.pflsnap", 100, std::slice::from_ref(&kept));

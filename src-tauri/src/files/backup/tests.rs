@@ -1,4 +1,5 @@
 use super::*;
+use crate::domain::model::legacy_id;
 use crate::domain::model::{ObjectKind, Rect};
 use serde_json::json;
 use sha2::{Digest, Sha256};
@@ -9,22 +10,25 @@ use zip::write::SimpleFileOptions;
 use zip::{ZipArchive, ZipWriter};
 
 fn sample() -> LibraryData {
-    let mut home = Object::new(1, ObjectKind::Space, "Home");
+    let mut home = Object::new(legacy_id(1), ObjectKind::Space, "Home");
     home.background = Some("#101820".into());
     home.border = Some("#ff8800".into());
     LibraryData {
         assets: Vec::new(),
         tags: vec![Tag {
-            id: 4,
+            id: legacy_id(4),
             name: "Moodboard".into(),
             parent: None,
             project: None,
         }],
-        tag_links: vec![TagLink { tag: 4, object: 2 }],
+        tag_links: vec![TagLink {
+            tag: legacy_id(4),
+            object: legacy_id(2),
+        }],
         objects: vec![
             home,
             Object::new(
-                2,
+                legacy_id(2),
                 ObjectKind::Image {
                     asset_id: "a.jpg".into(),
                 },
@@ -32,16 +36,16 @@ fn sample() -> LibraryData {
             ),
         ],
         placements: vec![Placement {
-            id: 3,
-            space: 1,
-            object: 2,
+            id: legacy_id(3),
+            space: legacy_id(1),
+            object: legacy_id(2),
             rect: Rect {
                 x: -5.5,
                 y: 2.0,
                 width: 30.0,
                 height: 20.0,
             },
-            group: Some(7),
+            group: Some(legacy_id(7)),
             order: 0,
             rotation: 0.0,
             crop: None,
@@ -86,7 +90,7 @@ fn a_library_and_its_settings_survive_a_round_trip() {
 
 #[test]
 fn the_format_starts_at_version_one() {
-    assert_eq!(FORMAT_VERSION, 1);
+    assert_eq!(FORMAT_VERSION, 3);
 }
 
 #[test]
@@ -114,6 +118,7 @@ fn image_files_survive_a_round_trip() {
         width: 1,
         height: 1,
         source_path: String::new(),
+        live: false,
     }];
     let bytes = write_archive(
         Cursor::new(Vec::new()),
@@ -233,12 +238,19 @@ fn the_portable_preferences_go_into_a_backup_exactly_as_saved() {
         PortableSettings::default()
     );
     assert!(portable_settings(Some("[1]"), Vec::new()).app.is_null());
-    assert!(portable_settings(Some("nonsense"), Vec::new()).app.is_null());
+    assert!(
+        portable_settings(Some("nonsense"), Vec::new())
+            .app
+            .is_null()
+    );
 }
 
 #[test]
 fn the_portable_blob_is_the_saved_object_or_nothing() {
-    assert_eq!(portable_blob(&json!({"theme": "dark"})), r#"{"theme":"dark"}"#);
+    assert_eq!(
+        portable_blob(&json!({"theme": "dark"})),
+        r#"{"theme":"dark"}"#
+    );
     assert_eq!(portable_blob(&Value::Null), "");
     assert_eq!(portable_blob(&json!([1])), "");
 }
@@ -249,7 +261,10 @@ fn a_restore_only_writes_interface_keys() {
     settings.ui.insert("ui.tool".into(), "pan".into());
     settings.ui.insert("settings.local".into(), "{}".into());
     settings.ui.insert("backup.last".into(), "1".into());
-    let keys: Vec<String> = restorable_ui(&settings).into_iter().map(|(k, _)| k).collect();
+    let keys: Vec<String> = restorable_ui(&settings)
+        .into_iter()
+        .map(|(k, _)| k)
+        .collect();
     assert_eq!(keys, vec!["ui.tool".to_string()]);
 }
 
@@ -267,15 +282,26 @@ fn tags_that_point_nowhere_are_refused() {
     assert!(validate_tags(&sample()).is_ok());
 
     let mut dangling = sample();
-    dangling.tag_links.push(TagLink { tag: 99, object: 2 });
+    dangling.tag_links.push(TagLink {
+        tag: legacy_id(99),
+        object: legacy_id(2),
+    });
     assert!(validate_tags(&dangling).is_err());
 
     let mut twice = sample();
-    twice.tag_links.push(TagLink { tag: 4, object: 2 });
+    twice.tag_links.push(TagLink {
+        tag: legacy_id(4),
+        object: legacy_id(2),
+    });
     assert!(validate_tags(&twice).is_err());
 
     let mut on_text = sample();
-    on_text.objects.push(Object::new(8, ObjectKind::Text, "t"));
-    on_text.tag_links.push(TagLink { tag: 4, object: 8 });
+    on_text
+        .objects
+        .push(Object::new(legacy_id(8), ObjectKind::Text, "t"));
+    on_text.tag_links.push(TagLink {
+        tag: legacy_id(4),
+        object: legacy_id(8),
+    });
     assert!(validate_tags(&on_text).is_err());
 }

@@ -20,6 +20,14 @@ export function gridScale(level: number): number {
 }
 
 /**
+ * The closest the lines may get on screen at a level before the grid thins out. Each level
+ * below the standard doubles it, so a sparse grid stays sparse however far you zoom out.
+ */
+export function minGridPx(level: number): number {
+  return MIN_GRID_PX * 2 ** Math.max(0, GRID_LEVEL_DEFAULT - level);
+}
+
+/**
  * The color a space's canvas really has: its own if it chose one (unless Plain colors is on),
  * otherwise the default from Settings, otherwise null for the built-in tint.
  */
@@ -33,7 +41,14 @@ export function canvasColor(space: Space): string {
   return chosenBackground(space) ?? `hsl(${space.hue} 6% 94%)`;
 }
 
+/**
+ * A space's own grid color (unless Plain colors is on), otherwise the default from Settings,
+ * otherwise one that stays quiet on its canvas.
+ */
 export function gridColor(space: Space): string {
+  const look = useLookStore.getState();
+  const chosen = (look.plain ? null : space.grid) ?? look.gridColor;
+  if (chosen) return chosen;
   const background = chosenBackground(space);
   return background ? gridOn(background) : `hsl(${space.hue} 5% 86%)`;
 }

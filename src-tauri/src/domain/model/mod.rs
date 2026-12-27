@@ -1,11 +1,17 @@
 use serde::{Deserialize, Serialize};
 
-pub type Id = u64;
+pub type Id = uuid::Uuid;
 
 /// The global space. It exists from the start and is never created or deleted by an edit.
-pub const ROOT_ID: Id = 1;
+pub const ROOT_ID: Id = legacy_id(1);
 
-/// A file copied into the library. Not undoable: an undone import keeps its file, so redo works.
+/// The UUID an integer id from 1.1.2 or earlier turns into. Must match migration 0007.
+pub const fn legacy_id(number: u64) -> Id {
+    Id::from_u128(0x0000_0000_0000_7000_8000_0000_0000_0000 | number as u128)
+}
+
+/// Imported content. Live content is only a path to a file the person owns. A copy is kept
+/// inside ProFlo and never follows the original. Not undoable, so redo keeps working.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Asset {
     pub id: String,
@@ -13,8 +19,28 @@ pub struct Asset {
     pub file: String,
     pub width: u32,
     pub height: u32,
-    /// Where it came from, for a future relink feature.
+    /// Live content: the file itself. A copy: where it came from, as a record only.
     pub source_path: String,
+    #[serde(default)]
+    pub live: bool,
+}
+
+impl Asset {
+    /// True for a text file.
+    pub fn is_document(&self) -> bool {
+        crate::files::assets::TEXT_EXTENSIONS
+            .iter()
+            .any(|ext| self.file.ends_with(&format!(".{ext}")))
+    }
+
+    /// Where the file is read from. `dir` holds the copies.
+    pub fn location(&self, dir: &std::path::Path) -> std::path::PathBuf {
+        if self.live {
+            std::path::PathBuf::from(&self.source_path)
+        } else {
+            dir.join(&self.file)
+        }
+    }
 }
 
 /// A label that can be put on spaces and images. Objects refer to it by id, so renaming
@@ -67,7 +93,10 @@ pub enum ObjectKind {
     Space,
     Text,
     Drawing,
+    Shape,
+    Comment,
     Image { asset_id: String },
+    Document { asset_id: String },
 }
 
 /// What a thing is. Shared by every place it appears.
@@ -83,6 +112,9 @@ pub struct Object {
     /// A space's frame border color as "#rrggbb". None means the default look.
     #[serde(default)]
     pub border: Option<String>,
+    /// A space's grid line color as "#rrggbb". None means the default look.
+    #[serde(default)]
+    pub grid: Option<String>,
     /// An asset shown instead of a space's generated preview.
     #[serde(default)]
     pub cover: Option<String>,
@@ -129,7 +161,10 @@ pub struct ThumbSetting {
 
 impl ThumbSetting {
     pub fn is_valid(&self) -> bool {
-        matches!(self.mode.as_str(), "auto" | "arrange" | "images" | "preserve")
+        matches!(
+            self.mode.as_str(),
+            "auto" | "arrange" | "images" | "preserve"
+        )
     }
 }
 
@@ -141,6 +176,7 @@ impl Object {
             title: title.into(),
             background: None,
             border: None,
+            grid: None,
             cover: None,
             trash: false,
             data: None,
@@ -228,7 +264,7 @@ pub struct Placement {
     /// Placements in the same space with the same group id move together.
     #[serde(default)]
     pub group: Option<Id>,
-    /// Higher draws on top. 0 means "as created", see `stack`.
+    /// Higher draws on top. 0 until the edit that adds the placement numbers it.
     #[serde(default)]
     pub order: i64,
     /// Degrees clockwise, 0 up to 360, around the center of the rect. Images only.
@@ -248,8 +284,9 @@ pub struct Placement {
 
 impl Placement {
     pub fn stack(&self) -> i64 {
+        // Not yet numbered: it was just created, so it goes on top
         if self.order == 0 {
-            self.id as i64
+            i64::MAX
         } else {
             self.order
         }
@@ -295,6 +332,21 @@ pub enum NewKind {
     Image {
         asset_id: String,
     },
+    Document {
+        asset_id: String,
+    },
+}
+
+impl NewKind {
+    /// A text file becomes a document, and anything else an image.
+    pub fn for_asset(asset: &Asset) -> Self {
+        let asset_id = asset.id.clone();
+        if asset.is_document() {
+            NewKind::Document { asset_id }
+        } else {
+            NewKind::Image { asset_id }
+        }
+    }
 }
 
 #[cfg(test)]

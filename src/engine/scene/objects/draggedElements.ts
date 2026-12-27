@@ -1,4 +1,4 @@
-import { selectionBounds } from "@/engine/geometry/items";
+import { frameBounds } from "@/engine/geometry/items";
 import { unionRect, type Rect, type SpaceItem } from "@/domain/canvas/space";
 
 type DraggedElementRole = "object" | "outline";
@@ -48,6 +48,16 @@ export function registerDraggedElement(
   }
 
   if (registered.size === 0) elements.delete(id);
+}
+
+/** The element a canvas draws a dragged item with, if it draws it. */
+export function draggedObjectElement(
+  id: string,
+  canvas: Element,
+): HTMLElement | undefined {
+  for (const { element, role } of elements.get(id) ?? []) {
+    if (role === "object" && canvas.contains(element)) return element;
+  }
 }
 
 /** Forgets elements that have left the page. */
@@ -163,18 +173,17 @@ export function applyDraggedRects(
 
   if (selectionHandles.size === 0) return;
 
-  // One item: the handles are rotated by CSS, so they take the plain rect
-  const bounds =
-    entries.length === 1
-      ? entries[0][1]
-      : selectionBounds(
-          entries.map(([id, rect]) => ({
-            rect,
-            rotation: rotations[id] ?? 0,
-          })),
-        );
+  const parts = entries.map(([id, rect]) => ({
+    rect,
+    rotation: rotations[id] ?? 0,
+  }));
 
   for (const element of selectionHandles) {
+    // One item: the handles are rotated by CSS, so they take the plain rect
+    const bounds =
+      entries.length === 1
+        ? entries[0][1]
+        : frameBounds(parts, Number(element.dataset.frame ?? 0));
     element.style.left = `${bounds.x}px`;
     element.style.top = `${bounds.y}px`;
     element.style.width = `${bounds.width}px`;

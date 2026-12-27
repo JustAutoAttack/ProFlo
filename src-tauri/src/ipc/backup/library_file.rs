@@ -160,11 +160,12 @@ pub async fn restore_backup(
         tag_links,
         assets,
     } = data;
+    let listed = assets.iter().map(|asset| asset.id.clone()).collect();
     let snapshot = library
         .restore_all(objects, placements, tags, tag_links, assets, stored)
         .map_err(err)?;
     // The replacement only adds image records, so forget and delete the ones that the
-    // restored library does not use. The safety copy above still holds them.
-    let _ = crate::ipc::library::reclaim(&mut library, &dir);
+    // backup does not list. The safety copy above still holds them.
+    let _ = crate::ipc::library::keep_only(&mut library, &dir, &listed);
     Ok(snapshot)
 }

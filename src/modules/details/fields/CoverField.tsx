@@ -1,3 +1,4 @@
+import type { Id } from "@/domain/library/library";
 import { Button } from "@/components/ui/button";
 import { CoverImage } from "@/engine/scene/objects/space/CoverImage";
 import { useAssetStore } from "@/stores/library/assets";
@@ -11,7 +12,7 @@ export function CoverField({
   id,
   cover,
 }: {
-  id: number;
+  id: Id;
   cover: string | null | undefined;
 }) {
   const asset = useAssetStore((state) =>

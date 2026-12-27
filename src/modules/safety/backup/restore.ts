@@ -25,7 +25,7 @@ function describe(preview: BackupPreview): string {
   const holds = [
     plural(preview.projects, "project"),
     plural(preview.items, "item"),
-    plural(preview.images, "image"),
+    plural(preview.images, "file"),
   ].join(", ");
   const settings = preview.hasSettings ? " Settings included." : "";
   return `${made} (${formatBytes(preview.bytes)}). ${holds}.${settings} Replaces your whole library. An auto-save is made first.`;

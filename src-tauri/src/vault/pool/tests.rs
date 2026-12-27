@@ -10,6 +10,7 @@ fn asset_of(bytes: &[u8]) -> Asset {
         width: 1,
         height: 1,
         source_path: String::new(),
+        live: false,
     }
 }
 
@@ -77,7 +78,11 @@ fn add_missing_reports_progress_and_skips_what_is_there() {
 fn check_finds_a_missing_or_changed_image() {
     let (_dir, library, pool, asset) = setup(b"pixels");
     let list = std::slice::from_ref(&asset);
-    assert!(check(&pool, list, false).unwrap_err().contains("missing image"));
+    assert!(
+        check(&pool, list, false)
+            .unwrap_err()
+            .contains("missing image")
+    );
 
     add(&pool, &library, &asset).unwrap();
     check(&pool, list, true).unwrap();

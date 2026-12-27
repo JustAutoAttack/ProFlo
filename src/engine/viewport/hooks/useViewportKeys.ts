@@ -1,3 +1,4 @@
+import { useAreaStore } from "@/stores/canvas/area";
 import { useEffect } from "react";
 import { screenToWorld } from "@/engine/camera/camera";
 import {
@@ -39,6 +40,7 @@ export function useViewportKeys(c: ViewportController) {
   } = c;
   const { exitSpace, fitView, focusSelection, zoomBy } = zoom;
   const { createSpaceAt, renameSelection } = actions;
+  const { rotate, flip, reset } = c.turning;
 
   useEffect(() => {
     function releaseSpace() {
@@ -109,8 +111,14 @@ export function useViewportKeys(c: ViewportController) {
         const { settings, update } = useSettingsStore.getState();
         update({ showNames: !settings.showNames });
       }
+      if (matches(event, "view.rotateLeft")) rotate(-1);
+      if (matches(event, "view.rotateRight")) rotate(1);
+      if (matches(event, "view.flipHorizontal")) flip("horizontal");
+      if (matches(event, "view.flipVertical")) flip("vertical");
+      if (matches(event, "view.resetTurn")) reset();
       if (event.key === "Escape") {
         if (menu) setMenu(null);
+        else if (useAreaStore.getState().area) useAreaStore.getState().clear();
         else if (getCanvasTool(canvasId) !== "select") {
           setCanvasTool(canvasId, "select");
         } else exitSpace();
@@ -120,12 +128,19 @@ export function useViewportKeys(c: ViewportController) {
         event.preventDefault();
         const { camera } = navRef.current;
         const viewport = sizeRef.current;
-        createSpaceAt(
-          screenToWorld(camera, {
-            x: viewport.width / 2,
-            y: viewport.height / 2,
-          }),
-        );
+        const { area, clear } = useAreaStore.getState();
+        if (area?.canvasId === canvasId) {
+          const { x, y, width, height } = area.rect;
+          clear();
+          createSpaceAt({ x: x + width / 2, y: y + height / 2 }, area.rect);
+        } else {
+          createSpaceAt(
+            screenToWorld(camera, {
+              x: viewport.width / 2,
+              y: viewport.height / 2,
+            }),
+          );
+        }
       }
 
       if (matches(event, "organize.rename")) {
@@ -150,6 +165,9 @@ export function useViewportKeys(c: ViewportController) {
     };
   }, [
     createSpaceAt,
+    rotate,
+    flip,
+    reset,
     exitSpace,
     fitView,
     focusSelection,

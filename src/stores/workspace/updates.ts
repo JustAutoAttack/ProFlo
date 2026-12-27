@@ -35,6 +35,8 @@ type UpdateStore = {
   download: () => Promise<void>;
   /** Installs and restarts. Only called when the person asks. */
   restart: () => Promise<void>;
+  /** Records a scheduled check that found nothing newer. */
+  noteChecked: () => void;
   openDialog: () => void;
   closeDialog: () => void;
 };
@@ -81,7 +83,7 @@ export const useUpdateStore = create<UpdateStore>()((set, get) => ({
       });
       if (!manual) {
         pushEvent(
-          `ProFlo ${update.version} is available. See Settings > About.`,
+          `ProFlo ${update.version} is available. Select Update available in the status bar.`,
         );
       }
     } catch (error) {
@@ -135,6 +137,7 @@ export const useUpdateStore = create<UpdateStore>()((set, get) => ({
       set({ status: "error", error: String(error) });
     }
   },
+  noteChecked: () => set({ lastChecked: Date.now() }),
   openDialog: () => set({ dialog: true }),
   closeDialog: () => set({ dialog: false }),
 }));

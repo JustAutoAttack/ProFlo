@@ -4,12 +4,16 @@ import { FILTER_KINDS, type FilterKind } from "@/domain/library/filter";
 import { allTags } from "@/domain/library/tags";
 import { useFilterResult, useFilterStore } from "@/stores/library/filter";
 import { useLibraryStore } from "@/stores/library/library";
+import { useSettingsStore } from "@/stores/settings/settings";
 
 const KIND_LABELS: Record<FilterKind, string> = {
   space: "Spaces",
   image: "Images",
+  document: "Documents",
   text: "Text",
   drawing: "Drawings",
+  shape: "Shapes",
+  comment: "Comments",
 };
 
 export const SEARCH_INPUT_ID = "proflo-search";
@@ -20,6 +24,9 @@ export default function SearchBar() {
   const filter = useFilterStore((state) => state.filter);
   const tagState = useLibraryStore((state) => state.tags);
   const result = useFilterResult();
+  const matchesOnly = useSettingsStore(
+    (state) => state.settings.filterSelectsMatches,
+  );
   if (!open) return null;
 
   const store = useFilterStore.getState();
@@ -91,7 +98,7 @@ export default function SearchBar() {
           disabled={available.length === 0}
           className="bg-background h-7 rounded border px-1.5 outline-none disabled:opacity-50"
           onChange={(event) => {
-            if (event.target.value) store.addTag(Number(event.target.value));
+            if (event.target.value) store.addTag(event.target.value);
           }}
         >
           <option value="">
@@ -111,7 +118,20 @@ export default function SearchBar() {
           : ""}
       </span>
 
-      <div className="ml-auto flex items-center gap-1">
+      <label className="ml-auto flex items-center gap-1.5">
+        <input
+          type="checkbox"
+          checked={matchesOnly}
+          onChange={(event) =>
+            useSettingsStore
+              .getState()
+              .update({ filterSelectsMatches: event.target.checked })
+          }
+        />
+        Select matches only
+      </label>
+
+      <div className="flex items-center gap-1">
         {hasAny && (
           <Button
             type="button"

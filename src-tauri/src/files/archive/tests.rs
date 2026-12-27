@@ -81,9 +81,11 @@ fn a_manifest_without_a_format_is_refused() {
     zip.write_all(br#"{"formatVersion":1,"appVersion":"1","createdAt":0}"#)
         .unwrap();
     let bytes = zip.finish().unwrap().into_inner();
-    assert!(open(Cursor::new(bytes), "proflo-backup", 1, "backup")
-        .err()
-        .is_some());
+    assert!(
+        open(Cursor::new(bytes), "proflo-backup", 1, "backup")
+            .err()
+            .is_some()
+    );
 }
 
 #[test]
@@ -126,6 +128,7 @@ fn with_image(pixels: &[u8]) -> (Vec<u8>, Vec<Asset>, tempfile::TempDir) {
         width: 1,
         height: 1,
         source_path: String::new(),
+        live: false,
     }];
     let bytes = write(
         Cursor::new(Vec::new()),
@@ -146,7 +149,10 @@ fn images_survive_a_round_trip_and_are_stored_not_compressed() {
     let to = tempfile::tempdir().unwrap();
     check_assets(Cursor::new(bytes.clone()), &assets, true).unwrap();
     extract_assets(Cursor::new(bytes), &assets, to.path()).unwrap();
-    assert_eq!(fs::read(to.path().join(&assets[0].file)).unwrap(), b"pixels");
+    assert_eq!(
+        fs::read(to.path().join(&assets[0].file)).unwrap(),
+        b"pixels"
+    );
 }
 
 #[test]

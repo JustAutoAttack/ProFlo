@@ -1,3 +1,4 @@
+import type { Id } from "@/domain/library/library";
 import { create } from "zustand";
 import type { Camera } from "@/domain/canvas/geometry";
 import * as ipc from "@/ipc/session";
@@ -21,7 +22,7 @@ type SessionStore = {
   /** The view a canvas should open at: its own saved view, or the old single one for the first canvas. */
   viewportFor: (canvasId: string) => SavedNav | null;
   /** Remembers where one canvas is. */
-  setNav: (canvasId: string, path: number[], camera: Camera) => void;
+  setNav: (canvasId: string, path: Id[], camera: Camera) => void;
   /** Forgets a canvas that was closed. */
   dropViewport: (canvasId: string) => void;
   setPanels: (

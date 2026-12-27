@@ -81,9 +81,10 @@ impl<S: Storage> Library<S> {
     pub fn restore(
         &mut self,
         objects: Vec<Object>,
-        placements: Vec<Placement>,
+        mut placements: Vec<Placement>,
     ) -> Result<Snapshot, EditError> {
         validate_library(&objects, &placements)?;
+        number_orders(&mut placements);
         self.storage.replace_all(objects, placements)?;
         self.undo.clear();
         self.redo.clear();
@@ -95,13 +96,14 @@ impl<S: Storage> Library<S> {
     pub fn restore_all(
         &mut self,
         objects: Vec<Object>,
-        placements: Vec<Placement>,
+        mut placements: Vec<Placement>,
         tags: Vec<crate::domain::model::Tag>,
         tag_links: Vec<crate::domain::model::TagLink>,
         assets: Vec<Asset>,
         settings: Vec<(String, String)>,
     ) -> Result<Snapshot, EditError> {
         validate_library(&objects, &placements)?;
+        number_orders(&mut placements);
         self.storage
             .replace_all_with(objects, placements, tags, tag_links, assets, settings)?;
         self.undo.clear();
@@ -111,7 +113,10 @@ impl<S: Storage> Library<S> {
 
     /// Everything a project file holds: the project, all that can be reached from it, the
     /// images those use, and the tags on them. Changes nothing.
-    pub fn export_project(&self, project: Id) -> Result<crate::files::project::ProjectData, EditError> {
+    pub fn export_project(
+        &self,
+        project: Id,
+    ) -> Result<crate::files::project::ProjectData, EditError> {
         let root = self
             .storage
             .object(project)?
@@ -153,7 +158,8 @@ impl<S: Storage> Library<S> {
 
         let mut used: HashSet<String> = HashSet::new();
         for object in &objects {
-            if let ObjectKind::Image { asset_id } = &object.kind {
+            if let ObjectKind::Image { asset_id } | ObjectKind::Document { asset_id } = &object.kind
+            {
                 used.insert(asset_id.clone());
             }
             if let Some(cover) = &object.cover {
@@ -168,7 +174,10 @@ impl<S: Storage> Library<S> {
             .filter(|asset| used.contains(&asset.id))
             .map(|mut asset| {
                 // Where the file came from on this computer is nobody else's business
-                asset.source_path = "imported project".to_string();
+                // Live content is its path, so that one has to travel
+                if !asset.live {
+                    asset.source_path = "imported project".to_string();
+                }
                 asset
             })
             .collect();
@@ -199,7 +208,11 @@ impl<S: Storage> Library<S> {
     }
 
     /// A group id that has not been used, one for each old group, so groups stay groups.
-    pub(crate) fn fresh_group(&mut self, groups: &mut HashMap<Id, Id>, old: Id) -> Result<Id, EditError> {
+    pub(crate) fn fresh_group(
+        &mut self,
+        groups: &mut HashMap<Id, Id>,
+        old: Id,
+    ) -> Result<Id, EditError> {
         if let Some(&new) = groups.get(&old) {
             return Ok(new);
         }
@@ -340,7 +353,9 @@ impl<S: Storage> Library<S> {
                 object_map.get(&placement.space),
                 object_map.get(&placement.object),
             ) else {
-                return Err(EditError::Invalid("a placement points outside the file".into()));
+                return Err(EditError::Invalid(
+                    "a placement points outside the file".into(),
+                ));
             };
             edits.push(Edit::AddPlacement {
                 placement: Placement {
@@ -371,5 +386,17 @@ impl<S: Storage> Library<S> {
         }
 
         self.commit(format!("Import {title}"), edits)
+    }
+}
+
+/// Gives placements without a stacking order one, in the order given.
+fn number_orders(placements: &mut [Placement]) {
+    let mut order = crate::storage::highest_order(placements);
+    for placement in placements
+        .iter_mut()
+        .filter(|placement| placement.order == 0)
+    {
+        order += 1;
+        placement.order = order;
     }
 }

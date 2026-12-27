@@ -45,10 +45,17 @@ pub fn open_logs_folder(app: AppHandle) -> Result<(), String> {
 pub fn diagnostics_summary(app: AppHandle) -> Result<String, String> {
     let dir = diagnostics::logs_dir(&app.path().app_data_dir().map_err(err)?);
     let flags = [
-        ("closeToTray", lifecycle::flag(&app, "closeToTray", true)),
+        ("closeToTray", lifecycle::close_to_tray(&app)),
         ("runOnStartup", lifecycle::flag(&app, "runOnStartup", false)),
         ("autoBackup", lifecycle::flag(&app, "autoBackup", true)),
-        ("checkForUpdates", lifecycle::flag(&app, "checkForUpdates", true)),
+        (
+            "checkForUpdates",
+            lifecycle::flag(&app, "checkForUpdates", true),
+        ),
+        (
+            "updateNotifications",
+            lifecycle::flag(&app, "updateNotifications", true),
+        ),
     ];
     Ok(diagnostics::summary(
         env!("CARGO_PKG_VERSION"),

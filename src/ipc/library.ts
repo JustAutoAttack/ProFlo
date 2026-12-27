@@ -89,6 +89,14 @@ export function setObjectBorder(
   return invoke<Applied>("set_object_border", { object, color });
 }
 
+/** A hex color, or null to go back to the default. */
+export function setObjectGrid(
+  object: Id,
+  color: string | null,
+): Promise<Applied> {
+  return invoke<Applied>("set_object_grid", { object, color });
+}
+
 /** Leaves a space's contents out of the tree, or puts them back. */
 export function setHideInTree(object: Id, hide: boolean): Promise<Applied> {
   return invoke<Applied>("set_hide_in_tree", { object, hide });
@@ -122,6 +130,21 @@ export function restackPlacements(
   return invoke<Applied>("restack_placements", { placements, toFront });
 }
 
+export function replaceImage(object: Id, assetId: string): Promise<Applied> {
+  return invoke<Applied>("replace_image", { object, assetId });
+}
+
+export function convertToProject(placement: Id): Promise<Applied> {
+  return invoke<Applied>("convert_to_project", { placement });
+}
+
+export function reorderPlacements(
+  moves: PlacementMove[],
+  above: Id | null,
+): Promise<Applied> {
+  return invoke<Applied>("reorder_placements", { moves, above });
+}
+
 export function convertToSpace(placement: Id): Promise<Applied> {
   return invoke<Applied>("convert_to_space", { placement });
 }
@@ -148,9 +171,15 @@ export function setPlacementCrop(
   return invoke<Applied>("set_placement_crop", { placement, crop });
 }
 
+export function settlePlacements(
+  changes: { placement: Id; rect: Rect; rotation: number }[],
+): Promise<Applied> {
+  return invoke<Applied>("settle_placements", { changes });
+}
+
 export function createContent(
   parent: Id,
-  kind: "text" | "drawing",
+  kind: "text" | "drawing" | "shape" | "comment",
   title: string,
   data: string,
   rect: Rect,

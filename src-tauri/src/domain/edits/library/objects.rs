@@ -17,13 +17,20 @@ impl<S: Storage> Library<S> {
         asset_id: &str,
         rect: Rect,
     ) -> Result<Applied, EditError> {
-        let kind = ObjectKind::Image {
-            asset_id: asset_id.to_string(),
+        let document = self
+            .assets()?
+            .iter()
+            .any(|asset| asset.id == asset_id && asset.is_document());
+        let asset_id = asset_id.to_string();
+        let kind = if document {
+            ObjectKind::Document { asset_id }
+        } else {
+            ObjectKind::Image { asset_id }
         };
         self.create(parent, title, kind, rect)
     }
 
-    /// Creates a text or drawing object, with its content, in a space.
+    /// Creates a text, drawing, shape or comment object, with its content, in a space.
     pub fn create_content(
         &mut self,
         parent: Id,
@@ -32,9 +39,12 @@ impl<S: Storage> Library<S> {
         data: String,
         rect: Rect,
     ) -> Result<Applied, EditError> {
-        if !matches!(kind, ObjectKind::Text | ObjectKind::Drawing) {
+        if !matches!(
+            kind,
+            ObjectKind::Text | ObjectKind::Drawing | ObjectKind::Shape | ObjectKind::Comment
+        ) {
             return Err(EditError::Invalid(
-                "only text and drawings are created this way".into(),
+                "only text, drawings, shapes and comments are created this way".into(),
             ));
         }
         self.ensure_target(parent)?;
@@ -51,7 +61,7 @@ impl<S: Storage> Library<S> {
             crop: None,
             link_mode: None,
             pile: None,
-            };
+        };
         self.commit(
             format!("Create {title}"),
             vec![Edit::AddObject { object }, Edit::AddPlacement { placement }],
@@ -65,8 +75,17 @@ impl<S: Storage> Library<S> {
             .storage
             .object(object)?
             .ok_or(EditError::Missing(object))?;
-        if !matches!(current.kind, ObjectKind::Text | ObjectKind::Drawing) {
-            return Err(EditError::Invalid("only text and drawings hold data".into()));
+        if !matches!(
+            current.kind,
+            ObjectKind::Text
+                | ObjectKind::Drawing
+                | ObjectKind::Shape
+                | ObjectKind::Comment
+                | ObjectKind::Document { .. }
+        ) {
+            return Err(EditError::Invalid(
+                "only text, drawings, shapes, comments and documents hold data".into(),
+            ));
         }
         if current.data.as_deref() == Some(data.as_str()) {
             return self.commit("Edit", Vec::new());
@@ -76,7 +95,8 @@ impl<S: Storage> Library<S> {
             from: current.data.clone(),
             to: Some(data.clone()),
         }];
-        if matches!(current.kind, ObjectKind::Text) {
+        // A document is named after its file, not its first line
+        if matches!(current.kind, ObjectKind::Text) && !is_document(&data) {
             let old = current.data.as_deref().map(text_of).unwrap_or_default();
             let new = text_of(&data);
             if old != new {
@@ -88,7 +108,11 @@ impl<S: Storage> Library<S> {
                     .chars()
                     .take(40)
                     .collect();
-                let title = if line.is_empty() { "Text".to_string() } else { line };
+                let title = if line.is_empty() {
+                    "Text".to_string()
+                } else {
+                    line
+                };
                 if title != current.title {
                     edits.push(Edit::SetTitle {
                         object,
@@ -120,7 +144,7 @@ impl<S: Storage> Library<S> {
             crop: None,
             link_mode: None,
             pile: None,
-            };
+        };
         self.commit(
             format!("Create {title}"),
             vec![Edit::AddObject { object }, Edit::AddPlacement { placement }],
@@ -147,6 +171,7 @@ impl<S: Storage> Library<S> {
             && let Some(old_data) = current.data.as_deref()
             && let Ok(mut value) = serde_json::from_str::<serde_json::Value>(old_data)
             && let Some(map) = value.as_object_mut()
+            && !map.contains_key("doc")
         {
             map.insert(
                 "text".to_string(),
@@ -230,6 +255,25 @@ impl<S: Storage> Library<S> {
             }]
         };
         self.commit("Change border", edits)
+    }
+
+    /// Sets a space's grid line color, or clears it with None.
+    pub fn set_grid(&mut self, object: Id, color: Option<&str>) -> Result<Applied, EditError> {
+        let to = normalized(color)?;
+        let current = self
+            .storage
+            .object(object)?
+            .ok_or(EditError::Missing(object))?;
+        let edits = if current.grid == to {
+            Vec::new()
+        } else {
+            vec![Edit::SetGrid {
+                object,
+                from: current.grid,
+                to,
+            }]
+        };
+        self.commit("Change grid color", edits)
     }
 
     /// Sets or clears the picture shown for a space from outside.
@@ -353,9 +397,7 @@ impl<S: Storage> Library<S> {
             .object(current.object)?
             .ok_or(EditError::Missing(current.object))?;
         if !matches!(object.kind, ObjectKind::Image { .. }) {
-            return Err(EditError::Invalid(
-                "only images can be cropped".into(),
-            ));
+            return Err(EditError::Invalid("only images can be cropped".into()));
         }
         Ok(current)
     }
@@ -380,6 +422,49 @@ impl<S: Storage> Library<S> {
             }]
         };
         self.commit("Rotate", edits)
+    }
+
+    /// Sets the final rect and rotation of items that were just created or moved, and folds
+    /// that into the same undo step.
+    pub fn settle(&mut self, changes: &[(Id, Rect, f64)]) -> Result<Applied, EditError> {
+        let mut edits = Vec::new();
+        for &(placement, to, degrees) in changes {
+            if !to.is_valid() || !degrees.is_finite() {
+                return Err(EditError::Invalid("the position is not valid".into()));
+            }
+            let current = self
+                .storage
+                .placement(placement)?
+                .ok_or(EditError::Missing(placement))?;
+            if current.rect != to {
+                edits.push(Edit::SetRect {
+                    placement,
+                    from: current.rect,
+                    to,
+                });
+            }
+            let angle = degrees.rem_euclid(360.0);
+            if current.rotation != angle {
+                edits.push(Edit::SetRotation {
+                    placement,
+                    from: current.rotation,
+                    to: angle,
+                });
+            }
+        }
+        if edits.is_empty() {
+            return Ok(self.applied("Place".to_string(), edits));
+        }
+        apply_all(&mut self.storage, &edits)?;
+        self.redo.clear();
+        match self.undo.last_mut() {
+            Some(last) => last.edits.extend(edits.clone()),
+            None => self.undo.push(Transaction {
+                label: "Place".to_string(),
+                edits: edits.clone(),
+            }),
+        }
+        Ok(self.applied("Place".to_string(), edits))
     }
 
     /// Crops an image, or clears the crop with None. The picture keeps its scale and place:
@@ -418,4 +503,8 @@ impl<S: Storage> Library<S> {
         }
         self.commit("Crop", edits)
     }
+}
+
+fn is_document(data: &str) -> bool {
+    serde_json::from_str::<serde_json::Value>(data).is_ok_and(|value| value.get("doc").is_some())
 }

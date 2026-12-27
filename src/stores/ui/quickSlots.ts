@@ -1,3 +1,4 @@
+import { parseId, type Id } from "@/domain/library/library";
 import { create } from "zustand";
 import { loadJson, saveJson } from "@/lib/persisted";
 
@@ -34,24 +35,27 @@ export type SlotAction =
   | { type: "brush"; name: string }
   | { type: "eraser"; size: number }
   | { type: "layout"; name: string }
-  | { type: "project"; id: number }
+  | { type: "project"; id: Id }
   | { type: "open"; target: OpenTarget }
   | { type: "create"; kind: CreateKind }
   | { type: "rotate"; degrees: number }
   | { type: "scale"; factor: number }
-  | { type: "zoom"; percent: number };
+  | { type: "zoom"; percent: number }
+  | { type: "exit" };
 
 function parseAction(value: unknown): SlotAction | null {
   const a = value as Record<string, unknown> | null;
   if (!a || typeof a !== "object") return null;
+  if (a.type === "exit") return { type: "exit" };
   if (a.type === "brush" && typeof a.name === "string")
     return { type: "brush", name: a.name };
   if (a.type === "layout" && typeof a.name === "string")
     return { type: "layout", name: a.name };
   if (a.type === "eraser" && typeof a.size === "number" && a.size > 0)
     return { type: "eraser", size: a.size };
-  if (a.type === "project" && typeof a.id === "number")
-    return { type: "project", id: a.id };
+  // Slots saved before 1.2.0 hold an integer
+  const project = a.type === "project" ? parseId(a.id) : null;
+  if (project !== null) return { type: "project", id: project };
   if (
     a.type === "open" &&
     OPEN_TARGETS.some((target) => target.id === a.target)

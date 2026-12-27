@@ -1,3 +1,4 @@
+import type { Id } from "@/domain/library/library";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, Folder, LayoutTemplate } from "lucide-react";
@@ -138,7 +139,7 @@ export default function QuickSlotPicker({ slot }: { slot: number }) {
     };
   }, [open]);
 
-  const projects: { id: number; title: string }[] = [];
+  const projects: { id: Id; title: string }[] = [];
   for (const object of Object.values(library.objects)) {
     if (object.kind === "space" && object.project) {
       projects.push({ id: object.id, title: object.title });
@@ -150,7 +151,7 @@ export default function QuickSlotPicker({ slot }: { slot: number }) {
   const ctx: DescribeContext = {
     presets,
     layouts,
-    objects: library.objects as Record<number, { title: string } | undefined>,
+    objects: library.objects as Record<Id, { title: string } | undefined>,
   };
   const shown = describeSlot(action, ctx);
   const current = encodeAction(action);
@@ -296,6 +297,14 @@ export default function QuickSlotPicker({ slot }: { slot: number }) {
                 <span className="min-w-0 flex-1 truncate">{project.title}</span>
               </Item>
             ))}
+
+            <Heading>Navigate</Heading>
+            <ActionItem
+              action={{ type: "exit" }}
+              ctx={ctx}
+              current={current}
+              pick={pick}
+            />
 
             <Heading>Open</Heading>
             {OPEN_TARGETS.map((target) => (

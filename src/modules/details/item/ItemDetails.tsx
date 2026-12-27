@@ -1,6 +1,7 @@
 import { Label } from "@/components/Label";
 import { Section } from "@/components/Section";
 import { DrawingFields } from "@/modules/details/annotation/DrawingFields";
+import { ShapeFields } from "@/modules/details/annotation/ShapeFields";
 import { TextFields } from "@/modules/details/annotation/TextFields";
 import { Developer } from "@/modules/details/Developer";
 import { developerRows } from "@/modules/details/developerRows";
@@ -17,6 +18,7 @@ import {
   type LibraryObject,
   type Placement,
 } from "@/domain/library/library";
+import { DocumentColors } from "@/modules/details/sections/DocumentColors";
 import { useAssetStore } from "@/stores/library/assets";
 import { useLibraryStore } from "@/stores/library/library";
 import { useNavigationStore } from "@/stores/canvas/navigation";
@@ -39,10 +41,12 @@ export function ItemDetails({
   const library = useLibraryStore((state) => state.library);
   const canUndo = useLibraryStore((state) => state.canUndo);
   const canRedo = useLibraryStore((state) => state.canRedo);
-  const path = useNavigationStore((state) => state.path).map(Number);
+  const path = useNavigationStore((state) => state.path);
 
   const asset = useAssetStore((state) =>
-    object.kind === "image" ? state.assets[object.assetId] : undefined,
+    object.kind === "image" || object.kind === "document"
+      ? state.assets[object.assetId]
+      : undefined,
   );
 
   const isHome = object.id === ROOT_ID;
@@ -80,7 +84,7 @@ export function ItemDetails({
         </fieldset>
       </div>
 
-      {chosen && placement && (
+      {chosen && placement && object.kind !== "comment" && (
         <Section id="transform" title="Transform">
           <TransformSection key={placement.id} placement={placement} />
         </Section>
@@ -97,6 +101,12 @@ export function ItemDetails({
         </Section>
       )}
 
+      {object.kind === "document" && (
+        <Section id="document" title="Colors">
+          <DocumentColors object={object} readOnly={linked} />
+        </Section>
+      )}
+
       {chosen && object.kind === "image" && placement && (
         <Section id="crop" title="Crop">
           <ImageAdjust placement={placement} />
@@ -105,15 +115,19 @@ export function ItemDetails({
       {chosen && object.kind === "text" && placement && (
         <TextFields object={object} placement={placement} readOnly={linked} />
       )}
+      {chosen && object.kind === "shape" && placement && (
+        <ShapeFields object={object} readOnly={linked} />
+      )}
       {chosen && object.kind === "drawing" && placement && (
         <DrawingFields object={object} readOnly={linked} />
       )}
 
-      {(space || object.kind === "image") && !isHome && (
-        <Section id="tags" title="Tags">
-          <TagsSection object={object} />
-        </Section>
-      )}
+      {(space || object.kind === "image" || object.kind === "document") &&
+        !isHome && (
+          <Section id="tags" title="Tags">
+            <TagsSection object={object} />
+          </Section>
+        )}
 
       <Section id="info" title="Info">
         <ItemInfo

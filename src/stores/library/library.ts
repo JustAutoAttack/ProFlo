@@ -1,9 +1,11 @@
+import type { Id } from "@/domain/library/library";
 import { create } from "zustand";
 import {
   clearCover,
   importImages,
   importUrl as importUrlIpc,
   setCover,
+  placeContent,
 } from "@/ipc/assets";
 import * as backupIpc from "@/ipc/backup";
 import * as ipc from "@/ipc/library";
@@ -17,6 +19,7 @@ import {
   fromSnapshot,
 } from "@/domain/library/library";
 import { emptyTags, tagsFromSnapshot } from "@/domain/library/tags";
+import { useContentFolderStore } from "./contentFolders";
 import { useAssetStore } from "./assets";
 import { useSelectionStore } from "@/stores/canvas/selection";
 import { pushEvent } from "@/stores/ui/feed";
@@ -32,7 +35,7 @@ export const useLibraryStore = create<LibraryStore>()((set, get) => {
   const { fetchSnapshot, run, purge } = createRunner(set);
 
   /** Selects the frame of a space that an action has just made. */
-  function selectNewSpace(created: number[]) {
+  function selectNewSpace(created: Id[]) {
     const { placements, objects } = get().library;
     const frame = created.find(
       (id) => objects[placements[id]?.object]?.kind === "space",
@@ -97,6 +100,10 @@ export const useLibraryStore = create<LibraryStore>()((set, get) => {
       );
       return applied && createdObjectId(applied);
     },
+    placeContent: async (parent, ids, at, size, onPlaced) => {
+      const applied = await run(() => placeContent(parent, ids, at, size));
+      if (applied) onPlaced?.(createdPlacementIds(applied));
+    },
     importImages: async (parent, paths, at, size, onProgress, onPlaced) => {
       let failed: string[] = [];
       const applied = await run(async () => {
@@ -150,6 +157,22 @@ export const useLibraryStore = create<LibraryStore>()((set, get) => {
       const applied = await run(() => ipc.convertToSpace(placement));
       if (applied) selectNewSpace(createdPlacementIds(applied));
     },
+    replaceImage: async (object) => {
+      const current = get().library.objects[object];
+      if (current?.kind !== "image") return;
+      const picked = await useImagePicker
+        .getState()
+        .ask({ multiple: false, selected: [current.assetId] });
+      const assetId = picked?.[0];
+      if (assetId) await run(() => ipc.replaceImage(object, assetId));
+    },
+    convertToProject: async (placement) => {
+      const applied = await run(() => ipc.convertToProject(placement));
+      if (applied) useSelectionStore.getState().setSelected([]);
+    },
+    reorderItems: async (moves, above) => {
+      await run(() => ipc.reorderPlacements(moves, above));
+    },
     chooseCover: async (object) => {
       const picked = await useImagePicker
         .getState()
@@ -174,6 +197,9 @@ export const useLibraryStore = create<LibraryStore>()((set, get) => {
     },
     setBorder: async (object, color) => {
       await run(() => ipc.setObjectBorder(object, color));
+    },
+    setGrid: async (object, color) => {
+      await run(() => ipc.setObjectGrid(object, color));
     },
     setHideInTree: async (object, hide) => {
       await run(() => ipc.setHideInTree(object, hide));
@@ -201,6 +227,9 @@ export const useLibraryStore = create<LibraryStore>()((set, get) => {
       const applied = await run(() => organizeIpc.linkPlacements(links));
       return applied ? createdPlacementIds(applied) : [];
     },
+    makeOriginal: async (placements) => {
+      await run(() => organizeIpc.makeOriginal(placements));
+    },
     restoreFromTrash: async (placements, space) => {
       await run(() => organizeIpc.restoreFromTrash(placements, space));
     },
@@ -212,6 +241,9 @@ export const useLibraryStore = create<LibraryStore>()((set, get) => {
     },
     dissolveSpace: async (placement) => {
       await run(() => ipc.dissolveSpace(placement));
+    },
+    settle: async (changes) => {
+      await run(() => ipc.settlePlacements(changes));
     },
     setRotation: async (placement, degrees) => {
       await run(() => ipc.setPlacementRotation(placement, degrees));
@@ -306,6 +338,7 @@ export const useLibraryStore = create<LibraryStore>()((set, get) => {
           const snapshot = await backupIpc.restoreBackup(path);
           if (!snapshot) return false;
           await useAssetStore.getState().load();
+          await useContentFolderStore.getState().load(true);
           set({
             ready: true,
             library: fromSnapshot(snapshot),

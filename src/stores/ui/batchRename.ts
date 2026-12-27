@@ -1,6 +1,7 @@
+import type { Id } from "@/domain/library/library";
 import { create } from "zustand";
 
-export type BatchRenameItem = { object: number; title: string };
+export type BatchRenameItem = { object: Id; title: string };
 
 type BatchRenameStore = {
   /** The objects waiting to be renamed, in the order they are numbered. Null while closed. */

@@ -31,6 +31,7 @@ export function openPanel(api: DockviewApi, id: PanelId) {
     tabComponent: def.fixed ? "fixed" : undefined,
     renderer: id === "canvas" ? "always" : undefined,
     initialWidth: def.width,
+    initialHeight: def.height,
     position:
       def.side && anyCanvas(api)
         ? { referencePanel: anyCanvas(api)!.id, direction: def.side }
@@ -62,7 +63,7 @@ export function openCanvas(
 }
 
 /**
- * Opens one more panel of a kind (canvas, library or details) and returns its id.
+ * Opens one more panel of a kind (canvas, library, details or content) and returns its id.
  * With a group it becomes a tab there. Otherwise a library or details is split
  * below the first one of its kind, or opens on its usual side.
  */
@@ -83,6 +84,7 @@ export function openNewPanel(
     component: kind,
     title: n === 1 ? def.title : `${def.title} ${n}`,
     initialWidth: group ? widthWithin(group.api.width, def.width) : def.width,
+    initialHeight: group ? undefined : def.height,
     position: group
       ? { referenceGroup: group, direction: "within" }
       : sibling

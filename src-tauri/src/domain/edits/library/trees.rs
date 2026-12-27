@@ -14,6 +14,9 @@ impl<S: Storage> Library<S> {
             NewKind::Image { asset_id } => ObjectKind::Image {
                 asset_id: asset_id.clone(),
             },
+            NewKind::Document { asset_id } => ObjectKind::Document {
+                asset_id: asset_id.clone(),
+            },
         };
         let object = Object::new(self.storage.next_id()?, kind, node.title.clone());
         let placement = Placement {
@@ -27,7 +30,7 @@ impl<S: Storage> Library<S> {
             crop: None,
             link_mode: None,
             pile: None,
-            };
+        };
         let object_id = object.id;
         edits.push(Edit::AddObject { object });
         edits.push(Edit::AddPlacement { placement });

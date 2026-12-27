@@ -23,7 +23,14 @@ export function ItemInfo({
   placement: Placement | undefined;
   chosen: boolean;
   asset:
-    { width: number; height: number; sourcePath?: string | null } | undefined;
+    | {
+        width: number;
+        height: number;
+        sourcePath?: string | null;
+        live?: boolean;
+        missing?: boolean;
+      }
+    | undefined;
   isHome: boolean;
 }) {
   const space = object.kind === "space" ? object : null;
@@ -46,7 +53,13 @@ export function ItemInfo({
       {asset && (
         <Row label="Pixels" value={`${asset.width} × ${asset.height}`} />
       )}
-      {asset?.sourcePath && <ImportedFrom path={asset.sourcePath} />}
+      {asset?.sourcePath && (
+        <ImportedFrom
+          path={asset.sourcePath}
+          live={asset.live}
+          missing={asset.missing}
+        />
+      )}
       {isHome && (
         <p className="text-muted-foreground text-[11px]">
           Home is the root of your library.

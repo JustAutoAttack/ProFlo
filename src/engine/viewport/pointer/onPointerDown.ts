@@ -1,16 +1,29 @@
+import { pinsFor } from "@/engine/viewport/pointer/pinDrag";
+import { useCommentStore } from "@/stores/canvas/comments";
+import { localPoint } from "@/engine/viewport/localPoint";
 import type { PointerEvent } from "react";
 import { screenToWorld } from "@/engine/camera/camera";
 import { currentSpace, validPath } from "@/engine/camera/nav";
-import { hitHandle, hitItem, selectionBounds } from "@/engine/geometry/items";
+import {
+  hitHandle,
+  hitItem,
+  frameBounds,
+  toItemFrame,
+} from "@/engine/geometry/items";
 import type { Rect } from "@/domain/canvas/space";
 import { idForMouseEvent } from "@/stores/ui/shortcuts";
 import { getCanvasTool } from "@/stores/canvas/canvas";
 import type { ViewportController } from "@/engine/viewport/controller";
 import { fromOverlay } from "./fromOverlay";
 import { hitRotateKnob, itemCenter, unturn } from "@/engine/geometry/rotate";
+import { uprightAngle } from "@/engine/camera/turn";
+import { turnOf } from "@/stores/canvas/viewTurn";
 import { eraseAt } from "@/engine/viewport/tools/eraserTool";
 import { executeMouseShortcut } from "@/engine/viewport/tools/mouseShortcuts";
 import { withGroups } from "@/engine/scene/itemQueries";
+import { selectableIds } from "@/stores/library/filter";
+import { useAreaStore } from "@/stores/canvas/area";
+import { isShapeType, startShape } from "@/engine/viewport/tools/shapeTool";
 
 /** Press: runs mouse shortcuts, starts panning, strokes, erasing, rotate, resize, move or a marquee. */
 export function onPointerDown(
@@ -58,6 +71,8 @@ export function onPointerDown(
 
   if (event.button !== 0) return;
 
+  useAreaStore.getState().clear();
+
   cancelGlide();
   event.currentTarget.setPointerCapture(event.pointerId);
 
@@ -68,10 +83,7 @@ export function onPointerDown(
   }
 
   const bounds = event.currentTarget.getBoundingClientRect();
-  const screen = {
-    x: event.clientX - bounds.left,
-    y: event.clientY - bounds.top,
-  };
+  const screen = localPoint(c.canvasId, bounds, event);
 
   const current = navRef.current;
   const world = screenToWorld(current.camera, screen);
@@ -80,6 +92,21 @@ export function onPointerDown(
   if (activeTool === "brush") {
     brushRef.current = { points: [world] };
     setLive([world]);
+    return;
+  }
+
+  useCommentStore.getState().close();
+
+  if (isShapeType(activeTool)) {
+    startShape(c, activeTool, world);
+    return;
+  }
+
+  if (activeTool === "comment") {
+    // Keeps the browser from taking focus away from the new comment's box
+    event.preventDefault();
+    const space = validPath(store, current.path).slice(-1)[0];
+    useCommentStore.getState().start(c.canvasId, space, world);
     return;
   }
 
@@ -96,11 +123,15 @@ export function onPointerDown(
 
   const spaceId = validPath(store, current.path).slice(-1)[0];
   const items = currentSpace(store, validPath(store, current.path)).items;
-  const additive = event.ctrlKey || event.metaKey || event.shiftKey;
+  // Ctrl/Cmd + Alt + drag copies, so there Ctrl/Cmd doesn't mean "add to selection"
+  const copying = event.altKey && (event.ctrlKey || event.metaKey);
+  const additive =
+    !copying && (event.ctrlKey || event.metaKey || event.shiftKey);
   const ids = selectedRef.current;
 
-  const only =
-    ids.length === 1 ? items.find((item) => item.id === ids[0]) : undefined;
+  // Selected comments are not canvas items, so they don't stop one item being resized
+  const drawn = items.filter((item) => ids.includes(item.id));
+  const only = drawn.length === 1 ? drawn[0] : undefined;
 
   if (only && hitRotateKnob(only, world, current.camera.zoom)) {
     const turn = only.rotation ?? 0;
@@ -148,14 +179,20 @@ export function onPointerDown(
   }
 
   if (chosen.length > 1) {
-    const box = selectionBounds(
+    const upright = uprightAngle(turnOf(canvasId));
+    const box = frameBounds(
       chosen.map((item) => ({
         rect: item.home,
         rotation: item.rotation ?? 0,
       })),
+      upright,
     );
 
-    const handle = hitHandle(box, world, current.camera.zoom);
+    const handle = hitHandle(
+      box,
+      toItemFrame(world, box, upright),
+      current.camera.zoom,
+    );
 
     if (handle) {
       const origins = Object.fromEntries(
@@ -166,6 +203,7 @@ export function onPointerDown(
         mode: "resize",
         handle,
         box,
+        turn: upright,
         start: world,
         origins,
         rects: origins,
@@ -179,13 +217,18 @@ export function onPointerDown(
     }
   }
 
-  const hit = hitItem(items, world, current.camera.zoom);
+  const pickable = new Set(selectableIds(items.map((item) => item.id)));
+  const hit = hitItem(
+    items.filter((item) => pickable.has(item.id)),
+    world,
+    current.camera.zoom,
+  );
 
   if (hit) {
     let next = ids;
 
     if (additive) {
-      const members = withGroups(items, [hit.id]);
+      const members = selectableIds(withGroups(items, [hit.id]));
       const memberSet = new Set(members);
       const idSet2 = new Set(ids);
 
@@ -197,7 +240,7 @@ export function onPointerDown(
 
       if (!next.includes(hit.id)) return;
     } else if (!ids.includes(hit.id)) {
-      next = withGroups(items, [hit.id]);
+      next = selectableIds(withGroups(items, [hit.id]));
       select(next);
     }
 
@@ -220,12 +263,16 @@ export function onPointerDown(
       fromSpace: spaceId,
       space: spaceId,
       carried,
+      pins:
+        carried.length > 0
+          ? pinsFor(next, carried[0].id, carried[0].home)
+          : undefined,
       screen,
       suspended: false,
     };
 
     if (event.altKey && !additive) {
-      linkRef.current = true;
+      linkRef.current = copying ? "copy" : "link";
       setLinking(true);
       setCarry({ items: carried, from: spaceId });
     }

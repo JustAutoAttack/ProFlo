@@ -21,6 +21,15 @@ pub fn create_image(
 }
 
 #[tauri::command]
+pub fn replace_image(
+    state: State<'_, SharedLibrary>,
+    object: Id,
+    asset_id: String,
+) -> Result<Applied, String> {
+    run(&state, |library| library.replace_image(object, &asset_id))
+}
+
+#[tauri::command]
 pub fn rename_object(
     state: State<'_, SharedLibrary>,
     object: Id,
@@ -64,6 +73,16 @@ pub fn set_object_border(
     run(&state, |library| {
         library.set_border(object, color.as_deref())
     })
+}
+
+/// Sets a space's grid line color as a hex code, or clears it with null.
+#[tauri::command]
+pub fn set_object_grid(
+    state: State<'_, SharedLibrary>,
+    object: Id,
+    color: Option<String>,
+) -> Result<Applied, String> {
+    run(&state, |library| library.set_grid(object, color.as_deref()))
 }
 
 #[tauri::command]

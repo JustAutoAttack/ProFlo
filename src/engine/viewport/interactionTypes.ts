@@ -1,3 +1,4 @@
+import type { Id } from "@/domain/library/library";
 import type { Point } from "@/engine/camera/camera";
 import type { HandleId } from "@/engine/geometry/items";
 import type { Rect, SpaceItem } from "@/domain/canvas/space";
@@ -17,6 +18,13 @@ export type DragState = {
   fromSpace: string;
   space: string;
   carried: SpaceItem[];
+  /** Comment pins moving along, as offsets from the dragged item `anchor`. */
+  pins?: {
+    anchor: string;
+    offsets: { id: string; dx: number; dy: number }[];
+  };
+  /** Last pointer position in client coordinates, for drops on another canvas. */
+  client?: Point;
   /** Last pointer position on screen. */
   screen: Point;
   /** True while the view glides into a space, when the drag waits. */
@@ -27,5 +35,7 @@ export type Menu = {
   y: number;
   world: Point;
   target: SpaceItem | null;
+  /** Where the menu opens, when that differs from x and y because the view is turned. */
+  at?: Point;
 };
-export type Renaming = { object: number; title: string; x: number; y: number };
+export type Renaming = { object: Id; title: string; x: number; y: number };

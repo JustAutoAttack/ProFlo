@@ -1,3 +1,4 @@
+import type { Id } from "@/domain/library/library";
 import { useEffect, useRef } from "react";
 import { newWindow } from "@/ipc/window";
 import type { ShortcutId } from "@/domain/shortcuts/registry";
@@ -9,7 +10,9 @@ import {
 import { idForEvent, idForMouseEvent } from "@/stores/ui/shortcuts";
 import { QUICK_SLOTS, useQuickSlots } from "@/stores/ui/quickSlots";
 import { runQuickSlot } from "@/modules/personalization/quick-actions/runQuickSlot";
+import { arrangeSelection } from "@/modules/organization/auto-layout/arrangeSelection";
 import { useLibraryStore } from "@/stores/library/library";
+import { getCanvasHandle } from "@/stores/canvas/canvasHandles";
 import { usePlainColorsStore } from "@/stores/settings/plainColors";
 import { useNavigationStore } from "@/stores/canvas/navigation";
 import { useFilterStore } from "@/stores/library/filter";
@@ -17,8 +20,8 @@ import { useSelectionStore } from "@/stores/canvas/selection";
 import type { Tool } from "@/stores/canvas/tool";
 import { setCanvasTool, useCanvasStore } from "@/stores/canvas/canvas";
 
-function selectedIds(): number[] {
-  return useSelectionStore.getState().selected.map(Number);
+function selectedIds(): Id[] {
+  return useSelectionStore.getState().selected;
 }
 
 /** Groups the selection, or ungroups it if any of it is already grouped. */
@@ -50,17 +53,26 @@ function restack(toFront: boolean) {
  * goes down again along the path you just came back from.
  */
 export default function Hotkeys() {
-  const forward = useRef<number[]>([]);
+  const forward = useRef<Id[]>([]);
 
   useEffect(() => {
-    const setTool = (tool: Tool) =>
-      setCanvasTool(useCanvasStore.getState().active, tool);
+    // With a box dragged out, text and shape keys make the object at that size
+    const setTool = (tool: Tool) => {
+      const { active } = useCanvasStore.getState();
+      if (getCanvasHandle(active)?.fillArea(tool)) return;
+      setCanvasTool(active, tool);
+    };
 
     const actions: Partial<Record<ShortcutId, () => void>> = {
       "tool.select": () => setTool("select"),
       "tool.pan": () => setTool("pan"),
       "tool.brush": () => setTool("brush"),
       "tool.text": () => setTool("text"),
+      "tool.rectangle": () => setTool("rectangle"),
+      "tool.ellipse": () => setTool("ellipse"),
+      "tool.line": () => setTool("line"),
+      "tool.arrow": () => setTool("arrow"),
+      "tool.comment": () => setTool("comment"),
       "tool.eraser": () => setTool("eraser"),
       "view.plainColors": () => usePlainColorsStore.getState().toggle(),
       "view.search": () => {
@@ -73,6 +85,9 @@ export default function Hotkeys() {
       "organize.newSpaceFrom": newSpaceFromSelection,
       "arrange.front": () => restack(true),
       "arrange.back": () => restack(false),
+      "arrange.grid": () => arrangeSelection("grid"),
+      "arrange.row": () => arrangeSelection("row"),
+      "arrange.column": () => arrangeSelection("column"),
       "nav.back": () => {
         const navigation = useNavigationStore.getState();
         const path = navigation.path;

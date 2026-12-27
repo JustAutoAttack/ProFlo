@@ -46,7 +46,7 @@ const size = compactBytes;
 
 function contents(row: BackupRow): string {
   if (!row.readable) return "Does not open";
-  return `${plural(row.projects, "project")}, ${plural(row.items, "item")}, uses ${plural(row.images, "image")}`;
+  return `${plural(row.projects, "project")}, ${plural(row.items, "item")}, uses ${plural(row.images, "file")}`;
 }
 
 async function reload() {
@@ -230,7 +230,7 @@ export default function BackupManagerDialog() {
     const before = unused.bytes;
     useConfirmStore.getState().ask({
       title: "Delete unused content?",
-      description: `${plural(unused.files, "file")}, ${formatBytes(unused.bytes)}.`,
+      description: `${plural(unused.files, "item")}, ${formatBytes(unused.bytes)}. This includes content you have not placed yet.`,
       confirmLabel: "Delete",
       destructive: true,
       onConfirm: () =>
@@ -281,7 +281,7 @@ export default function BackupManagerDialog() {
     useConfirmStore.getState().ask({
       title: "Delete all content?",
       description:
-        "Deletes all imported files and the images that use them. An auto-save is made first.",
+        "Removes all content and the images that use it. Your original files are not touched. An auto-save is made first.",
       confirmLabel: "Delete all content",
       destructive: true,
       requireText: "DELETE",
@@ -515,7 +515,7 @@ export default function BackupManagerDialog() {
         <Section
           icon={<StorageSwatch kind="content" />}
           title={STORAGE_LABEL.content}
-          hint="Files you import. ProFlo keeps its own copy of each."
+          hint="Clones kept inside ProFlo. Live files stay where they are."
           amount={amount("content")}
         >
           <Line label="Unused" value={unused ? formatBytes(unused.bytes) : "…"}>

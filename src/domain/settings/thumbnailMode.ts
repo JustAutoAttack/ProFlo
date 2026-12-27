@@ -100,7 +100,9 @@ export function layoutThumbnail(
   }
 
   const all = items.map((_, i) => i);
-  const images = all.filter((i) => items[i].kind === "image");
+  const images = all.filter(
+    (i) => items[i].kind === "image" || items[i].kind === "document",
+  );
   const indexes = mode === "images" && images.length > 0 ? images : all;
   const layout = packSome(items, indexes);
   if (indexes.length === items.length) return layout;

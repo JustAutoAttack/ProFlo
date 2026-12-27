@@ -1,4 +1,5 @@
 import { parseText } from "@/domain/canvas/annotations";
+import { parseComment } from "@/domain/canvas/comments";
 import {
   trashId,
   type Id,
@@ -9,7 +10,15 @@ import {
 import { tagsOf, type TagState } from "./tags";
 
 export type FilterKind = LibraryObject["kind"];
-export const FILTER_KINDS: FilterKind[] = ["space", "image", "text", "drawing"];
+export const FILTER_KINDS: FilterKind[] = [
+  "space",
+  "image",
+  "document",
+  "text",
+  "drawing",
+  "shape",
+  "comment",
+];
 
 /** What the search bar asks for. Every part that is set must match. */
 export type Filter = { text: string; tags: Id[]; kinds: FilterKind[] };
@@ -27,6 +36,8 @@ export function isFilterActive(filter: Filter): boolean {
 export type FilterResult = {
   /** Placements that do not match and hold nothing that does. Drawn faint, never removed. */
   flagged: Set<Id>;
+  /** Placements that match on their own. */
+  matched: Set<Id>;
   /** How many placements match on their own. */
   matches: number;
 };
@@ -34,6 +45,11 @@ export type FilterResult = {
 function contentOf(object: LibraryObject): string {
   if (object.kind === "text" && object.data) {
     return String(parseText(object.data).text ?? "");
+  }
+  if (object.kind === "comment") {
+    return parseComment(object.data)
+      .map((message) => message.text)
+      .join("\n");
   }
   return "";
 }
@@ -49,7 +65,11 @@ export function computeFiltered(
   tagState: TagState,
   filter: Filter,
 ): FilterResult {
-  const result: FilterResult = { flagged: new Set<Id>(), matches: 0 };
+  const result: FilterResult = {
+    flagged: new Set<Id>(),
+    matched: new Set<Id>(),
+    matches: 0,
+  };
   if (!isFilterActive(filter)) return result;
 
   const needle = filter.text.trim().toLowerCase();
@@ -117,7 +137,10 @@ export function computeFiltered(
       const object = library.objects[placement.object];
       if (!object) continue;
       const direct = matches(object);
-      if (direct) result.matches++;
+      if (direct) {
+        result.matches++;
+        result.matched.add(placement.id);
+      }
       if (!direct && !(object.kind === "space" && holdsMatch(object.id))) {
         result.flagged.add(placement.id);
       }

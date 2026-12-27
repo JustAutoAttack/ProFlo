@@ -26,7 +26,11 @@ const VERTICALS = [
 ] as const;
 
 const WRAPS: { value: TextWrap; label: string; hint: string }[] = [
-  { value: "auto", label: "Auto", hint: "Wrap, splitting only very long words" },
+  {
+    value: "auto",
+    label: "Auto",
+    hint: "Wrap, splitting only very long words",
+  },
   { value: "words", label: "Words", hint: "Never split a word" },
   { value: "none", label: "Off", hint: "Break lines only where you do" },
 ];

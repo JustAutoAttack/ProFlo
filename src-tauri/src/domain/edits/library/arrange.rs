@@ -72,7 +72,7 @@ impl<S: Storage> Library<S> {
                 edits.push(Edit::SetOrder {
                     placement: member.id,
                     from: member.order,
-                    to: self.storage.next_id()? as i64,
+                    to: self.storage.next_order()?,
                 });
             }
         }
@@ -131,7 +131,11 @@ impl<S: Storage> Library<S> {
                 Some(_) => {}
             }
             let (x, y, before) = match current.pile {
-                Some(pile) => (current.rect.x + pile.dx, current.rect.y + pile.dy, pile.group),
+                Some(pile) => (
+                    current.rect.x + pile.dx,
+                    current.rect.y + pile.dy,
+                    pile.group,
+                ),
                 None => (current.rect.x, current.rect.y, current.group),
             };
             if current.rect != change.rect {
@@ -301,7 +305,7 @@ impl<S: Storage> Library<S> {
         for (i, member) in members.iter().enumerate() {
             // A fresh id is above everything, including whatever is created later
             let to = if to_front {
-                self.storage.next_id()? as i64
+                self.storage.next_order()?
             } else {
                 back + i as i64
             };
